@@ -21,6 +21,7 @@
 
 ## 화면과 소리
 - 장비 칸, 능력치, 가방 모양, 색, 계산식, 움직임 세기는 `STORY.system`에서 바꿉니다. `kit.html`의 [화면] 탭에서 보며 고치고 코드를 복사할 수 있습니다
+- 창 모양은 `theme.skin`으로 고릅니다: `wood`(기본), `parchment`, `stone`, `tome`, `plain`. 직접 그린 9분할 PNG는 `theme.image`, 새 스킨은 `src/58-skin.js` 맨 위 설명을 보세요
 - 새 메뉴 탭은 `system.menu`에 `{ id, name, draw(box, g) }`, 기본 화면 교체는 `system.screens`
 - 새 곡은 `STORY.music`에 멜로디와 코드로 적거나 `{ name, file: 'music/내곡.mp3' }`로 넣습니다. 파일은 `game/music/`에 두세요
 - 맵 음악 이름 뒤에 `_night`를 붙인 곡이 있으면 밤에 자동으로 바뀝니다
