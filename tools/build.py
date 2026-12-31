@@ -1,6 +1,6 @@
 """src/ → kit.html, game/lantern-kit.js, game/index.html, game/story-sample.js
 game/story.js는 직접 쓰는 파일이므로 건드리지 않는다"""
-import os
+import html as H, os, re
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 ENGINE = '05-core 10-sprites 12-cast 13-weapon 15-monsters 16-monsters-4dir 20-nature-town 22-objects 24-terrain 25-items 40-map 45-sound 48-post 50-engine 52-system 53-rules 54-ai 55-game 56-save 57-net 58-skin 59-platform 60-ui'.split()
 KIT = '70-library 75-editor 78-designer'.split()
@@ -27,3 +27,15 @@ out('game/index.html', '''<!DOCTYPE html>
 <script>setTimeout(() => KIT.boot(document.getElementById('play')), 30);</script>
 </body></html>''')
 out('game/story-sample.js', story)
+
+def guide():
+    """kit.html의 사용법 탭을 docs/GUIDE.md로 옮긴다. 고칠 곳은 src/shell.html"""
+    s = shell[shell.index('<section id="doc"'):]; s = s[s.index('</p>') + 4:s.index('</section>')]; keep = []
+    s = re.sub(r'<pre><code>(.*?)</code></pre>', lambda m: keep.append('\n```js\n' + H.unescape(m[1]).strip('\n') + '\n```\n') or f'\0{len(keep) - 1}\0', s, flags=re.S)
+    s = re.sub(r'<button[^>]*id="dworld".*?</button>', '', s); s = re.sub(r'<code>(.*?)</code>', lambda m: '`' + m[1] + '`', s); s = re.sub(r'</?b>', '**', s)
+    s = re.sub(r'<table>(.*?)</table>', lambda m: '\n| 쓰는 법 | 하는 일 |\n|---|---|\n' + '\n'.join('| ' + ' | '.join(c.strip().replace('|', '\\|') for c in re.findall(r'<td>(.*?)</td>', r, re.S)) + ' |' for r in re.findall(r'<tr>(.*?)</tr>', m[1], re.S)) + '\n', s, flags=re.S)
+    s = re.sub(r'<ol>(.*?)</ol>', lambda m: '\n' + '\n'.join(f'{i + 1}. {x}' for i, x in enumerate(re.findall(r'<li>(.*?)</li>', m[1], re.S))) + '\n', s, flags=re.S)
+    s = re.sub(r'<li>(.*?)</li>', r'- \1\n', s, flags=re.S); s = re.sub(r'<h2>(.*?)</h2>', r'\n## \1\n', s); s = re.sub(r'</?(p|ul)[^>]*>', '\n', s); left = re.findall(r'<[a-z/][^>]*>', s); assert not left, left
+    s = re.sub(r'\0(\d+)\0', lambda m: keep[int(m[1])], H.unescape(s)); heads = re.findall(r'^## (.*)$', s, re.M); slug = lambda h: re.sub(r'[^\w\- ]', '', h.lower()).replace(' ', '-')
+    out('docs/GUIDE.md', '# 사용법\n\n<!-- tools/build.py가 src/shell.html의 사용법 탭으로 만듭니다. 직접 고치지 마세요 -->\n\n`kit.html`의 [사용법] 탭과 같은 내용입니다.\n\n' + '\n'.join(f'- [{h}](#{slug(h)})' for h in heads) + '\n\n' + re.sub(r'\n{3,}', '\n\n', s).strip() + '\n')
+guide()
