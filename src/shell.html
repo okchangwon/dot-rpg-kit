@@ -48,6 +48,9 @@ section{position:absolute;inset:var(--top) 0 0}
 .who{display:flex;gap:10px;align-items:baseline;padding:2px 4px 6px}.who small{color:var(--dim);margin-left:auto}.doll{display:flex;justify-content:center;gap:18px;align-items:center;background:var(--deep);border-radius:var(--r);padding:12px}.col{display:grid;gap:8px}.slot{width:66px;min-height:62px;display:grid;justify-items:center;align-content:center;gap:1px;background:var(--panel);border-radius:calc(var(--r)*.7)}.slot small{font-size:12px;color:var(--dim)!important;margin:0}.slot .noico{width:36px;height:36px}.grid4{display:grid;grid-template-columns:repeat(3,66px);gap:6px}.kvs{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding:10px 4px}.kv u{color:#9be07a;text-decoration:none;font-size:13px;margin-left:5px}.kv span{margin-right:auto;color:var(--dim)}.pick{padding-top:4px}.vol{display:flex;align-items:center;gap:12px}.vol span{width:72px;flex:none}
 .stats small{display:block;color:var(--dim)}.stats{display:flex;gap:16px;padding:6px}.kv{display:flex;justify-content:space-between;margin:2px 0}.quest{padding:10px 6px;border-bottom:1px solid color-mix(in srgb,var(--panel) 82%,var(--ink))}.quest small{display:block;padding-left:12px}.quest small.ok{color:var(--dim);text-decoration:line-through}.quest.done{opacity:.6}
 .sw{display:flex;align-items:center;justify-content:space-between;min-height:46px;border-bottom:1px solid color-mix(in srgb,var(--panel) 82%,var(--ink));gap:10px}.sw input{appearance:none;width:50px;height:30px;border-radius:15px;background:var(--deep);flex:none;margin:0;position:relative;cursor:pointer}.sw input::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--dim);left:4px;top:4px;transition:transform .15s}.sw input:checked{background:var(--hot)}.sw input:checked::after{transform:translateX(20px);background:var(--ink)}input[type=range]{width:100%;height:44px;accent-color:var(--hot);margin:0;display:block}
+#tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}.tag{position:absolute;left:0;top:0;width:0;display:grid;grid-template-columns:0;justify-items:center;align-content:end;height:0}.tag b,.tag p{white-space:nowrap;margin:0}.tag b{font-size:12.5px;line-height:1.3;color:#fff3d8;text-shadow:0 1px 2px #000,0 0 4px #000}.tag p{background:#fff3d8;color:#12292f;font-weight:700;font-size:14px;line-height:1.35;padding:4px 10px;border-radius:10px;margin-bottom:3px;max-width:190px;width:max-content;white-space:normal;overflow-wrap:anywhere}.tag i{width:34px;height:4px;background:#0b1a1e;border-radius:2px;overflow:hidden}.tag u{display:block;height:100%;background:var(--hp)}
+#chatb{position:absolute;right:8px;top:calc(var(--top) + 60px);min-height:44px;padding:0 13px;border-radius:13px;background:color-mix(in srgb,var(--bg) 86%,transparent);font-weight:700;font-size:14px}#chatn{margin-left:6px;background:var(--hot);color:var(--on);border-radius:8px;padding:0 6px}#chatp{height:46%;z-index:13}#chatl p{margin:3px 0;font-size:15px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#chatl b{color:var(--hot);margin-right:7px}#chatl b.me{color:var(--dim)}#chatl .sys{color:var(--dim);font-size:13.5px}#chate{padding:6px 0}#chate button{width:46px;height:44px;border-radius:10px;background:var(--deep);display:grid;place-items:center}#chatf{display:flex;gap:8px}
+.field{width:100%;min-height:46px;border:0;border-radius:calc(var(--r)*.8);background:var(--deep);color:var(--ink);padding:0 14px;font-weight:600;margin-bottom:10px}#chatf .field{margin:0}.faces{margin-bottom:12px}#bagl .codebox+.seg{margin-bottom:12px}.faces button{width:56px;height:66px;border-radius:calc(var(--r)*.7);background:var(--deep);display:grid;place-items:center}.faces button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--hot)}.codebox{width:100%;border:0;border-radius:10px;background:var(--deep);padding:10px;font:13px/1.4 ui-monospace,monospace;margin-bottom:8px;user-select:text;-webkit-user-select:text}.srow{display:flex;align-items:center;gap:7px;min-height:58px;border-bottom:1px solid color-mix(in srgb,var(--panel) 82%,var(--ink))}.srow b,.srow small{display:block;line-height:1.35}.srow small{color:var(--dim);font-size:13px}.mini{min-height:42px;padding:0 10px;border-radius:calc(var(--r)*.7);background:var(--deep);font-weight:700;font-size:14px;flex:none}.mini.hot{background:var(--hot);color:var(--on)}.list .note{font-size:14.5px;color:var(--dim);word-break:keep-all}
 #back{position:absolute;z-index:8;left:50%;transform:translateX(-50%);top:calc(var(--top) + 62px);background:var(--hot);color:var(--on);font-weight:800;border-radius:12px;min-height:44px;padding:0 16px;white-space:nowrap}
 .modal{position:absolute;inset:0;z-index:40;background:rgba(10,22,27,.88);display:grid;place-content:center;gap:10px;padding:20px;text-align:center}.modal button{min-height:50px;border-radius:12px;background:var(--panel);font-weight:700;padding:0 24px}.modal button.hot{background:var(--hot);color:var(--on)}
 </style>
@@ -131,7 +134,7 @@ section{position:absolute;inset:var(--top) 0 0}
 <tr><td><code>g.warp('맵', [x, y], 'down')</code></td><td>다른 맵으로 이동</td></tr>
 <tr><td><code>g.spawn({ id, sprite, at })</code> <code>g.remove('id')</code></td><td>인물 등장, 퇴장</td></tr>
 <tr><td><code>g.hour(20)</code> <code>g.weather('rain')</code></td><td>시간과 날씨</td></tr>
-<tr><td><code>g.title('제목')</code> <code>g.end('끝')</code> <code>g.save()</code> <code>g.heal()</code></td><td>제목 화면, 엔딩, 저장, 회복</td></tr>
+<tr><td><code>g.title('제목')</code> <code>g.end('끝')</code> <code>g.save()</code> <code>g.heal()</code> <code>g.grant('id')</code></td><td>제목 화면, 엔딩, 저장, 회복, 정해 둔 보상</td></tr>
 </table>
 <h2>맵에 넣는 것</h2>
 <pre><code>chests: [{ at: [8, 9], item: 'key' }, { at: [9, 4], gold: 80, need: 'key' }],
@@ -165,7 +168,7 @@ events: [
   },
   motion: 1.2,                                   // 움직임 과장 0~1.5
   // 새 탭을 더하거나, screens로 기본 화면을 통째로 바꾸기
-  menu: ['bag', 'stat', 'quest', 'save',
+  menu: ['bag', 'stat', 'quest', 'save', 'net',
     { id: 'craft', name: '제작', draw: (box, g) => {
         const b = document.createElement('button');
         b.className = 'wide'; b.textContent = '철괴 2개로 검 만들기';
@@ -194,8 +197,43 @@ items: {
   moon_sword: { name: '달빛 검', icon: ['sword', 'white', 'purple'],
                 kind: 'equip', slot: 'weapon', atk: 20, price: 900, desc: '밤에 빛난다' }
 }</code></pre>
+<h2>저장 방식 바꾸기</h2>
+<p>칸 수, 자동 저장, 저장되는 곳은 <b>화면</b> 탭의 저장에서 고를 수 있습니다. 나머지는 코드로 정합니다. <code>g.save()</code>는 칸을 고르게 하고, <code>g.save(1)</code>은 1번 칸에 바로 저장합니다. 이벤트에서 부른 <code>g.save()</code>는 <code>allow</code> 조건을 따지지 않아요.</p>
+<pre><code>system: {
+  save: {
+    slots: 5,                 // 저장 칸 수
+    auto: true, every: 3,     // 맵 이동·퀘스트 완료 때, 그리고 3분마다 자동 저장
+    allow: g =&gt; g.map === 'inn' || '여관에서만 기록할 수 있어요', // 메뉴에서 저장할 조건
+    export: true,             // 저장 코드로 내보내고 가져오기
+    version: 2, migrate: (old, v) =&gt; { if (v &lt; 2) old.luck = 5; return old; },
+    store: 'browser'          // 'cloud' 또는 직접 만든 저장소
+    // store: { load: async key =&gt; 글자, save: async (key, 글자) =&gt; {}, remove: async key =&gt; {} }
+  }
+}</code></pre>
+<h2>함께하기</h2>
+<p>가방의 <b>함께</b> 탭에서 시작합니다. 이야기 코드는 그대로 두고 방식만 고릅니다.</p>
+<table>
+<tr><td><b>이 아티팩트를 연 사람들</b></td><td>공유 메뉴에서 직접 초대했거나 같은 조직에 있는, 로그인한 사람끼리 만나 말하고 함께 사냥합니다. 공개 링크로만 들어온 사람은 함께할 수 없어요. 2~4명에 맞췄습니다. 맵마다 한 사람의 기기가 몬스터를 움직이고, 그 사람이 나가면 다른 사람이 이어받습니다. 이야기 진행과 전리품은 각자 따로입니다.</td></tr>
+<tr><td><b>같은 기기의 다른 탭</b></td><td>혼자서 시험해 보는 용도입니다.</td></tr>
+<tr><td><b>게임 서버</b></td><td>직접 띄운 서버에 들어갑니다. 이동, 전투, 골드, 아이템을 서버가 판정합니다. 아티팩트 안에서는 외부 서버에 연결할 수 없으니 내려받은 게임에서 쓰세요.</td></tr>
+</table>
+<p>앞의 두 방식은 서로 믿는 친구끼리 쓰는 방식입니다. 각자의 기기가 자기 상태를 정하므로 속임수를 막지 못합니다. 끄려면 <code>system: { net: { modes: [] } }</code>라고 적으세요.</p>
+<h2>서버에서 돌리는 게임</h2>
+<p>서버는 기기가 보낸 보상을 믿지 않습니다. 그래서 이야기에서 주는 것은 <code>online</code>에 적고 <code>g.grant</code>로 줍니다. <code>g.give</code>, <code>g.gold</code>, <code>g.take</code>는 서버 방식에서 쓸 수 없어요. <code>g.grant</code>는 혼자 할 때도 똑같이 동작합니다.</p>
+<pre><code>online: {
+  grants: { // await g.grant('lamp')
+    lamp: { items: { lantern: 1 }, map: 'inn', once: true },
+    prize: { gold: 300, kill: { golem: 1 }, need: { bell: 1 } } // 골렘을 잡았고 종이 있어야 함
+  },
+  shops:   [{ map: 'inn', at: [6, 5], items: ['potion', 'bread'] }],
+  battles: { golem: { map: 'cave', list: [['golem', [14, 6]]] } }, // g.battle(목록, { id: 'golem' })
+  warps:   [{ from: 'cave', to: 'town', at: [15, 24], kill: { golem: 1 } }] // 출구(exits)는 안 적어도 됨
+},
+quests: { lost: { name: '…', steps: ['…'], need: { bell: 1 }, reward: { gold: 100 } } }</code></pre>
+<p>월드 파일을 받아 묶음의 <code>server</code> 폴더에 <code>world.json</code>으로 넣고 <code>npm install</code>, <code>node server.js</code>를 실행하세요. 자세한 순서는 <code>server/README.md</code>에 있습니다.</p>
+<button id="dworld" class="wide">지금 이야기의 월드 파일 받기</button>
 <h2>알아 둘 점</h2>
-<ul><li>자동 생성 테마: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house</li><li>몬스터 그림의 숫자는 기본 능력치입니다. 맵마다 <code>hp</code>를 따로 적을 수 있습니다.</li><li>저장은 이 기기의 브라우저에만 남습니다.</li><li>인물이나 주인공을 막힌 곳에 놓으면 가장 가까운 빈 땅으로 옮겨집니다.</li><li>오타가 있으면 화면 아래에 붉은 글씨로 알려 줍니다.</li></ul>
+<ul><li>자동 생성 테마: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house</li><li>몬스터 그림의 숫자는 기본 능력치입니다. 맵마다 <code>hp</code>를 따로 적을 수 있습니다.</li><li>기본 저장은 이 기기의 브라우저에만 남습니다. 다른 기기로 옮기려면 저장 탭의 저장 코드나 클라우드를 쓰세요.</li><li>인물이나 주인공을 막힌 곳에 놓으면 가장 가까운 빈 땅으로 옮겨집니다.</li><li>오타가 있으면 화면 아래에 붉은 글씨로 알려 줍니다.</li></ul>
 </section>
 <div class="fullp" id="cardp" hidden><div style="display:flex"><span class="grow"></span><button id="cx" class="x">닫기</button></div><h1 id="ctitle"></h1><p id="csub" style="margin:0;color:var(--dim)"></p><div class="hero"><canvas id="cbig" class="px"></canvas></div><div id="copt"></div><div class="code" id="ccode"></div><div class="seg"><button id="ccopy">코드 복사</button><button id="cpng">PNG 저장 (4배)</button></div><div class="scr" id="csheetw"><canvas id="csheet" class="px"></canvas></div></div>
 <div class="fullp" id="codep" style="z-index:42" hidden><div style="display:flex;align-items:center"><b class="grow" id="codet"></b><button id="codex" class="x">닫기</button></div><textarea id="codea" readonly spellcheck="false" aria-label="코드"></textarea><div class="seg" style="margin-top:8px"><button id="codec">복사</button></div></div>

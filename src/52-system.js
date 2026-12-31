@@ -3,20 +3,22 @@
 const sysBase = () => ({
   stats: { maxhp: { name: '최대 HP', base: 30, grow: 6, hide: true }, maxmp: { name: '최대 MP', base: 12, grow: 2, hide: true }, atk: { name: '공격', base: 3, grow: 1.5 }, mat: { name: '마법', base: 3, grow: 1.5 }, def: { name: '방어', base: 0, grow: 0.5 }, spd: { name: '속도', base: 0, grow: 0 }, crit: { name: '치명타', base: 8, grow: 0, unit: '%' } },
   slots: { weapon: '무기', shield: '방패', head: '머리', body: '몸', acc: '장신구' },
-  menu: ['bag', 'stat', 'quest', 'save'],                       // { id, name, draw(box, g) } 를 넣으면 새 탭
-  text: { bag: '가방', stat: '능력', quest: '퀘스트', save: '저장', hp: 'HP', mp: 'MP', gold: '골드', level: 'Lv', attack: '베기', talk: '대화', next: '다음' },
+  menu: ['bag', 'stat', 'quest', 'save', 'net'],                // { id, name, draw(box, g) } 를 넣으면 새 탭
+  text: { bag: '가방', stat: '능력', quest: '퀘스트', save: '저장', net: '함께', hp: 'HP', mp: 'MP', gold: '골드', level: 'Lv', attack: '베기', talk: '대화', next: '다음' },
   bag: { view: 'grid', filter: true }, equip: { view: 'doll' },
   hud: { level: true, mp: true, gold: true, quest: true, extra: null }, // extra: g => ['글자', …]
   theme: { panel: '#1b3b41', deep: '#0f262c', bg: '#12292f', ink: '#fff3d8', dim: '#b5cdc6', hot: '#ff8f66', on: '#2b1a26', hp: '#e0503a', mp: '#4fa3d8', radius: 14, frame: 'line' },
   formula: { damage: null, exp: null, levelUp: null },          // damage(atk, def, {crit, skill}) / exp(lv) / levelUp(G, g)
   screens: {},                                                   // { bag(box, g), stat(box, g), … } 화면을 통째로 다시 그리기
+  save: { slots: 3, auto: true, every: 0, allow: null, export: true, store: 'browser', version: 1, migrate: null }, // 56-save.js 참고
+  net: { modes: ['room', 'tab', 'server'], url: '' },            // 함께하기 방식과 서버 주소. modes: []면 끔
   motion: 1                                                      // 애니메이션 과장 정도 0~1.5
 });
 let SYS = sysBase(); const KIND = { all: '전체', use: '소모품', equip: '장비', etc: '재료', key: '중요' };
 function setSystem(o = {}) { const b = sysBase(); for (const k in o) { if (k === 'slots' || k === 'menu') b[k] = o[k]; else if (k === 'stats') for (const s in o.stats) { if (o.stats[s] === null) delete b.stats[s]; else b.stats[s] = { ...(b.stats[s] || { name: s, base: 0, grow: 0 }), ...o.stats[s] }; } else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) b[k] = { ...b[k], ...o[k] }; else b[k] = o[k]; } SYS = b; applyTheme(); }
 function applyTheme() { const s = $('play').style, t = SYS.theme; for (const k of ['panel', 'deep', 'bg', 'ink', 'dim', 'hot', 'on', 'hp', 'mp']) s.setProperty('--' + k, t[k]); s.setProperty('--r', t.radius + 'px'); s.setProperty('--fr', { line: '2px solid var(--ink)', plain: '0 solid transparent', bold: '4px double var(--hot)' }[t.frame] || '0 solid transparent'); if (t.font) s.fontFamily = t.font; }
 const statKeys = () => Object.keys(SYS.stats), bonusText = it => statKeys().filter(k => it[k]).map(k => `${SYS.stats[k].name} ${it[k] > 0 ? '+' : ''}${it[k]}${SYS.stats[k].unit || ''}`).join(', ');
-const calcDamage = (atk, def, o = {}) => Math.max(1, Math.round(SYS.formula.damage ? SYS.formula.damage(atk, def, o) : atk - def / 2 + (Math.random() - 0.5) * 2));
+const calcDamage = (atk, def, o = {}) => RULE.damage(atk, def, o);
 
 /* ───────── 움직임 연출 (애니메이션 12원칙) ─────────
    찌그러짐·늘어남(스프링), 예비 동작, 타격 멈춤, 느린 화면, 잔상, 먼지, 가감속 */

@@ -325,7 +325,7 @@ const BOSS_POSE = (a, f) => ({ b: a === 'idle' ? f : a === 'walk' ? [0, -1, 0, -
 const BOSS = {
   golem(p, q, R, G) { const { b, s, arm, x } = q; rock(p, 23 + x, 55 - Math.max(0, s), 7, 7, R, 1); rock(p, 41 + x, 55 - Math.max(0, -s), 7, 7, R, 2); rock(p, 11 + x, 36 + b - s, 7, 8, R, 3); rock(p, 10 + x, 47 + b - s, 7, 6, R, 4); rock(p, 32 + x, 36 + b, 17, 14, R, 5); rock(p, 33 + x, 17 + b, 11, 9, R, 6);
     for (const e of [29, 38]) { p.rect(e + x, 16 + b, 4, 3, BLACK); p.rect(e + 1 + x, 16 + b, 3, 2, G[4]); p.set(e + 2 + x, 16 + b, G[5]); } p.rect(27 + x, 13 + b, 17, 2, R[1]); for (const [i, j] of [[28, 33], [29, 34], [30, 35], [31, 36], [32, 35], [33, 34], [34, 35], [35, 36], [36, 37], [32, 38], [31, 40], [33, 31], [34, 30]]) { p.set(i + x, j + b, G[4]); p.set(i + x, j + 1 + b, G[2]); }
-    rock(p, 51 + x, 34 + b + s + arm * 0.6, 7, 8, R, 7); rock(p, 51 + x, 46 + b + s + arm, 8, 7, R, 8); for (let i = 0; i < 26; i++) { const X = 16 + hash(i, 3, 8) * 32 | 0, Y = 9 + b + hash(i, 4, 8) * 18 | 0; if (p.a(X, Y) && !p.a(X, Y - 5)) { p.rect(X, Y, 3, 1, RAMP.leaf[4]); p.rect(X, Y + 1, 2, 1, RAMP.leaf[2]); } } p.outline(R[0], R[0]); },
+    rock(p, 51 + x, 34 + b + s + arm * 0.6, 7, 8, R, 7); rock(p, 51 + x, 46 + b + s + arm, 8, 7, R, 8); for (let i = 0; i < 26; i++) { const X = 16 + hash(i, 3, 8) * 32 | 0, Y = 9 + b + hash(i, 4, 8) * 18 | 0; if (p.a(X, Y) && !p.a(X, Y - 5)) { p.rect(X, Y, 3, 1, (R === RAMP.stone ? RAMP.leaf : G)[4]); p.rect(X, Y + 1, 2, 1, (R === RAMP.stone ? RAMP.leaf : G)[2]); } } p.outline(R[0], R[0]); },
   ent(p, q, R, G) { const { b, s, arm, x } = q, W = RAMP.wood; const limb = (x0, y0, x1, y1, w0, w1) => { const n = 30; for (let i = 0; i <= n; i++) { const t = i / n, X = x0 + (x1 - x0) * t, Y = y0 + (y1 - y0) * t + Math.sin(t * 3.1) * -3, w = w0 + (w1 - w0) * t; for (let k = -w; k <= w; k += 0.5) p.set(X + k, Y, W[k < -w * 0.4 ? 4 : k < w * 0.3 ? 3 : k < w * 0.7 ? 2 : 1]); } };
     limb(25 + x, 50, 15 + x + s, 60, 5, 3); limb(38 + x, 50, 48 + x + s, 60, 5, 3); limb(32 + x, 50, 32 + x - s, 61, 5, 3); limb(20 + x, 38 + b, 6 + x, 42 + b - s, 4, 2);
     for (let y = 26; y < 54; y++) { const w = 12 + Math.abs(y - 40) * 0.14; for (let k = -w; k <= w; k++) { const g = hash((k + 40) >> 1, 1, 9), n = hash(k + 40 >> 1, y >> 3, 9); p.set(32 + x + k, y + b, W[k < -w * 0.55 ? 4 : n > 0.78 ? 1 : g > 0.6 ? 2 : k > w * 0.6 ? 1 : 3]); } }
@@ -347,9 +347,9 @@ defBoss('ent_dead', '메마른 왕', 'ent', RAMP.pink, RAMP.red, S(220, 18, 4, 2
 defBoss('dragon', '노을 비룡', 'dragon', RAMP.red, RAMP.straw, S(280, 22, 7, 24, 300, 300), 'boss:fire', [['dragon_scale', 1]]);
 defBoss('dragon_ice', '서리 비룡', 'dragon', RAMP.blue, ['#283a6a', '#5078ac', '#82b8d6', '#a8d4e6', '#c4e8f0', '#ffffff'].map(hexRGB), S(280, 22, 7, 24, 300, 300), 'boss:ice', [['dragon_scale', 1]]);
 const monCache = {};
-function monSheet(id) {
+let monSheet = function (id) {
   if (monCache[id]) return monCache[id]; const M = MON[id], seq = []; for (const a of ['idle', 'walk', 'attack', 'hit']) for (let f = 0; f < MCOL[a][1]; f++) seq.push([a, f]);
   if (M.boss) { const c = mk(640, 128), s = mk(640, 128), g = cx(c), sg = cx(s); seq.forEach(([a, f], i) => { const p = new Px(64, 64); BOSS[M.body](p, BOSS_POSE(a, f), M.R, M.G); const k = p.canvas(); for (const [h, m] of [[g, 0], [sg, 1]]) { h.setTransform(1, 0, 0, 1, 0, 0); h.drawImage(k, i * 64, 0); h.setTransform(-1, 0, 0, 1, i * 64 + 64, 0); h.drawImage(k, 0, 64); } }); sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillRect(0, 0, 640, 128); return monCache[id] = { c, sil: s, n: 10, w: 64, h: 64, colors: [] }; }
   const F = [seq.map(([a, f]) => { const o = MPOSE[M.body](a, f), L = o.up ? o.L.map(l => [l[0], l[1], l[2] - o.up, l[3]]) : o.L; return composeKeys(L, MPARTS[M.body], M, 32, 32, o.q); })];
   return monCache[id] = keysToCanvas(F, 2, 32, 32, M.pal, 1);
-}
+};

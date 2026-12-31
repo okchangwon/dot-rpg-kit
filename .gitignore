@@ -2,3 +2,7 @@ node_modules/
 server/data/
 .DS_Store
 *.log
+tools/test/shot/
+__pycache__/
+server/world.json
+server/custom.js
