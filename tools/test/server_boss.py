@@ -2,7 +2,7 @@ import t
 # 서버 방식: 쓰러짐, 보스, 퀘스트 완료까지
 import subprocess,time,json,os,hashlib
 from playwright.sync_api import sync_playwright
-K=t.ROOT+'/server/';E={**os.environ,'DATA':'/tmp/lkdata2','PORT':'8091'};os.makedirs('/tmp/lkdata2',exist_ok=True)
+K=t.ROOT+'/examples/server/';E={**os.environ,'DATA':'/tmp/lkdata2','PORT':'8091'};os.makedirs('/tmp/lkdata2',exist_ok=True)
 W=json.load(open(K+'world-sample.json'));ex=[w for w in W['online']['warps'] if w['from']=='forest'][0];bx,by=W['online']['battles']['golem']['list'][0][1]
 def save(tok,**o):
     g=dict(maxhp=60,maxmp=20,atk=40,mat=3,**{'def':0},spd=0,crit=0,hp=60,mp=20,lv=5,exp=0,gold=100,items={'sword_wood':1},equip={'weapon':'sword_wood'},skills=['fire'],skill='fire',name='x',sprite='hero');g.update(o.pop('g',{}))

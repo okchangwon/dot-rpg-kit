@@ -4,9 +4,9 @@
    규칙(rules.js)과 몬스터 행동(ai.js)은 게임과 같은 파일입니다 */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), { WebSocketServer } = require('ws');
-const src = f => [path.join(__dirname, f), path.join(__dirname, '../src', f)].find(p => fs.existsSync(p));
+const src = f => [path.join(__dirname, f), path.join(__dirname, '../../src', f)].find(p => fs.existsSync(p));
 const { makeRules } = require(src('53-rules.js')), { makeAI } = require(src('54-ai.js'));
-const ENV = process.env, PORT = +(ENV.PORT || 8080), MAXP = +(ENV.MAX_PLAYERS || 200), ORIGIN = ENV.ORIGIN ? ENV.ORIGIN.split(',') : null, SAMPLE = process.argv.includes('--sample'), GAME = ENV.GAME_DIR || path.join(__dirname, '../game');
+const ENV = process.env, PORT = +(ENV.PORT || 8080), MAXP = +(ENV.MAX_PLAYERS || 200), ORIGIN = ENV.ORIGIN ? ENV.ORIGIN.split(',') : null, SAMPLE = process.argv.includes('--sample'), GAME = ENV.GAME_DIR || path.join(__dirname, '../../game');
 const nul = o => Object.assign(Object.create(null), o), own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined;
 
 /* ── 월드 ── */

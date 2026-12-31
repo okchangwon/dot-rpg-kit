@@ -2,7 +2,7 @@ import t
 # 서버 방식 시험: 월드 굽기 → 서버 실행 → 두 화면 접속 → 플레이, 속임수 거부, 다시 접속
 import subprocess,time,json,os,shutil,urllib.request
 from playwright.sync_api import sync_playwright
-K=t.ROOT+'/server/'
+K=t.ROOT+'/examples/server/'
 with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page();pg.on('pageerror',lambda e:print('ERR',e));pg.goto('file://'+t.ROOT+'/kit.html');pg.wait_for_timeout(2500)
     w=pg.evaluate("()=>{const t=performance.now();const w=KIT.bakeWorld();window.bt=performance.now()-t;return JSON.stringify(w)}");open(K+'world-sample.json','w').write(w);print('bake',len(w),'bytes',round(pg.evaluate('bt')),'ms');b.close()

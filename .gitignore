@@ -1,8 +1,9 @@
 node_modules/
-server/data/
+examples/server/data/
 .DS_Store
 *.log
 tools/test/shot/
 __pycache__/
-server/world.json
-server/custom.js
+examples/server/world.json
+examples/server/custom.js
+dist/

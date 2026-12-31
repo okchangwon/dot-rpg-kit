@@ -1,11 +1,13 @@
-# 참고 서버
+# 예시 서버
+
+키트는 이 폴더 없이도 돌아갑니다. 서버를 직접 만들 때 참고하는 예시이고, 다른 언어나 서비스로 만들려면 [docs/PLATFORM.md](../../docs/PLATFORM.md)의 약속만 지키면 됩니다.
 
 여러 사람이 한 세계에 들어오는 작은 온라인 RPG 서버입니다. 게임과 같은 규칙 파일(`src/53-rules.js`)과 몬스터 행동 파일(`src/54-ai.js`)을 씁니다.
 
 ## 먼저 켜 보기
 
 ```
-cd server
+cd examples/server
 npm install
 node server.js --sample
 ```
@@ -15,7 +17,7 @@ node server.js --sample
 ## 내 게임 올리기
 
 1. `game/story.js`에 이야기를 쓰고 `STORY.online`에 보상, 상점, 이벤트 전투, 이동을 적습니다
-2. `game/index.html#world`를 열면 `world.json`이 내려받아집니다. 이 폴더에 넣으세요
+2. `../../game/index.html#world`를 열면 `world.json`이 내려받아집니다. 이 폴더에 넣으세요
 3. `STORY.system.formula`를 바꿨다면 `custom.example.js`를 `custom.js`로 복사해 같은 식을 적습니다
 4. `node server.js`
 
@@ -41,7 +43,7 @@ node server.js --sample
 | `PORT` | 포트 | 8080 |
 | `MAX_PLAYERS` | 최대 접속자 | 200 |
 | `ORIGIN` | 접속을 허락할 사이트 주소(쉼표로 구분) | 모두 허락 |
-| `DATA` | 저장 폴더 | `server/data` |
+| `DATA` | 저장 폴더 | `examples/server/data` |
 | `WORLD`, `GAME_DIR`, `CUSTOM` | 파일 위치 | |
 
 `/status`에서 접속자 수와 한 박자 계산 시간을 볼 수 있습니다.

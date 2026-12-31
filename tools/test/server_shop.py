@@ -1,7 +1,7 @@
 # 서버 방식의 상점: 여러 개 사고팔기, 이상한 개수, 가게 값
 import t,subprocess,time,json,os,hashlib,shutil
 from playwright.sync_api import sync_playwright
-K=t.ROOT+'/server/';D='/tmp/lkshop';shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
+K=t.ROOT+'/examples/server/';D='/tmp/lkshop';shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
 w=json.load(open(K+'world-sample.json'));w['online']['shops'][0]['items'].append({'id':'elixir','price':7});json.dump(w,open(D+'/w.json','w'))
 T='c'*48;g=dict(maxhp=30,maxmp=20,atk=3,mat=3,**{'def':0},spd=0,crit=0,hp=30,mp=20,lv=1,exp=0,gold=300,items={'mushroom':5,'key_iron':1},equip={},skills=[],skill=None,name='x',sprite='hero')
 json.dump(dict(v=1,g=g,x=6.3*16,y=7*16,map='shop_in',done={},opened={},kills={},story=dict(flags={},quests={},opened={})),open(D+'/'+hashlib.sha256(T.encode()).hexdigest()+'.json','w'))

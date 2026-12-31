@@ -1,9 +1,14 @@
 /* ───────── 저장 ─────────
    STORY.system.save = {
-     slots: 3, auto: true, every: 0(분), export: true, version: 1,
-     allow: g => true|'안내 문구', migrate: (옛 상태, 옛 버전) => 새 상태,
-     store: 'browser' | 'cloud' | { load(key), save(key, 글자), remove(key) }   // 직접 만든 저장소. Promise도 된다
-   } */
+     mode: 'manual' 플레이어가 칸에 저장 | 'auto' 칸 + 맵 이동·퀘스트 완료 때 자동 | 'live' 하는 대로 계속 저장, 칸 없음 | 'none' 저장 안 함
+     slots: 3, every: 0(분, auto에서), liveSec: 0(초, 0이면 저장소에 맞춰), export: true, version: 1,
+     allow: g => true|'안내 문구'      // 메뉴에서 칸에 저장할 수 있는 조건
+     pack: 상태 => 상태                // 저장하기 직전에 빼거나 더하기
+     migrate: (옛 상태, 옛 버전) => 새 상태,
+     store: 'auto'(실행 환경이 정한 곳) | 'browser' | 'cloud' | { load(key), save(key, 글자), remove(key) }
+   }
+   함께하는 동안에는 무엇을 골랐든 실시간 저장이 강제되고 옛 기록을 불러올 수 없다 (되돌려서 물건을 늘리지 못하게).
+   서버 방식에서는 서버가 저장한다. 이벤트나 이벤트 전투 도중의 어중간한 상태는 저장하지 않는다 */
 const STORES = {
   browser: { load: k => localStorage.getItem('lantern-kit:' + k), save: (k, v) => localStorage.setItem('lantern-kit:' + k, v), remove: k => localStorage.removeItem('lantern-kit:' + k) },
   cloud: { // 아티팩트의 개인 저장 공간: 같은 계정이면 다른 기기에서도 이어진다
@@ -14,15 +19,21 @@ const STORES = {
 };
 const b64 = { enc: s => { const u = new TextEncoder().encode(s); let o = ''; for (const c of u) o += String.fromCharCode(c); return btoa(o); }, dec: s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s+/g, '')), c => c.charCodeAt(0))) };
 const SAVE = {
-  cfg: () => SYS.save, store: () => typeof SYS.save.store === 'object' ? SYS.save.store : STORES[SYS.save.store] || STORES.browser, key: s => `${S0.id || S0.title || 'game'}:${s}`, last: 0, slot: 1,
-  slots: () => [...(SYS.save.auto || SYS.save.every ? ['auto'] : []), ...Array.from({ length: SYS.save.slots }, (_, i) => i + 1)], label: s => s === 'auto' ? '자동 저장' : `${s}번 칸`,
-  wrap: () => ({ v: SYS.save.version || 1, t: Date.now(), name: G.name, lv: G.lv, map: (S0.maps[G.map] || {}).name || (MAPS[G.map] || {}).name || G.map, sec: Math.round(G.sec || 0), g: packState() }),
+  cfg: () => SYS.save, store: () => typeof SYS.save.store === 'object' ? SYS.save.store : SYS.save.store === 'auto' ? PF.storage : STORES[SYS.save.store] || PF.storage, key: s => `${S0.id || S0.title || 'game'}:${s}`, last: 0, slot: 1,
+  mode() { const c = SYS.save; return c.mode === 'auto' && c.auto === false && !c.every ? 'manual' : c.mode; }, live: () => !testMode && NET.mode !== 'server' && (SAVE.mode() === 'live' || NET.mode === 'peer'),
+  slots() { const m = SAVE.mode(); return m === 'none' ? (NET.mode === 'peer' ? ['live'] : []) : m === 'live' ? ['live'] : ['live', ...(m === 'auto' ? ['auto'] : []), ...Array.from({ length: SYS.save.slots }, (_, i) => i + 1)]; }, label: s => s === 'live' ? (SAVE.mode() === 'live' ? '실시간 저장' : '함께하기 기록') : s === 'auto' ? '자동 저장' : `${s}번 칸`,
+  wrap: () => ({ v: SYS.save.version || 1, t: Date.now(), name: G.name, lv: G.lv, map: (S0.maps[G.map] || {}).name || (MAPS[G.map] || {}).name || G.map, sec: Math.round(G.sec || 0), g: SYS.save.pack ? SYS.save.pack(packState()) : packState() }),
   open(text) { if (!text) return null; let o = JSON.parse(text); if (!o.g) o = { v: 0, t: 0, name: o.name, lv: o.lv, map: (S0.maps[o.map] || {}).name || (MAPS[o.map] || {}).name || o.map, sec: 0, g: o }; const v = SYS.save.version || 1; if (o.v !== v && SYS.save.migrate) o.g = SYS.save.migrate(o.g, o.v); if (!S0.maps[o.g.map]) { o.g.map = S0.start.map; [o.g.x, o.g.y] = S0.start.at; } return o; },
-  async read(s) { try { let t = await SAVE.store().load(SAVE.key(s)); if (!t && s === 1 && SAVE.store() === STORES.browser) t = localStorage.getItem('lantern-kit:' + (S0.id || S0.title || 'game')); return SAVE.open(t); } catch (e) { if (!/browser/.test(SYS.save.store)) ui.toast(String(e.message || e)); return null; } },
-  async list() { return Promise.all(SAVE.slots().map(async s => ({ slot: s, d: await SAVE.read(s) }))); }, async newest() { let b = null; for (const { d, slot } of await SAVE.list()) if (d && (!b || d.t > b.t)) { b = d; b.slot = slot; } return b; },
-  allowed() { if (testMode) return '시험 플레이는 저장하지 않아요'; if (NET.mode === 'server') return '서버가 알아서 저장하고 있어요'; const r = SYS.save.allow ? SYS.save.allow(g) : true; return r === true ? true : r || '여기서는 저장할 수 없어요'; },
-  async write(s, quiet, force) { const a = testMode || NET.mode === 'server' || !force && s !== 'auto' ? SAVE.allowed() : true; if (a !== true) { if (!quiet) ui.toast(a); return false; } try { await SAVE.store().save(SAVE.key(s), JSON.stringify(SAVE.wrap())); if (!quiet) { sfx('save'); ui.toast(`${SAVE.label(s)}에 저장했어요`); } return true; } catch (e) { if (!quiet) ui.toast('저장하지 못했어요: ' + (e.message || e)); return false; } },
-  async load(s) { const d = await SAVE.read(s); if (!d) return false; SAVE.slot = s === 'auto' ? SAVE.slot : s; startGame(S0, d.g); return true; }, async remove(s) { try { await SAVE.store().remove(SAVE.key(s)); if (s === 1 && SAVE.store() === STORES.browser) localStorage.removeItem('lantern-kit:' + (S0.id || S0.title || 'game')); } catch (e) { ui.toast('지우지 못했어요'); } },
-  auto(why) { if (!SYS.save.auto && why !== 'time' || testMode || !G || NET.mode === 'server') return; const n = performance.now(); if (n - SAVE.last < 4000) return; SAVE.last = n; SAVE.write('auto', true); }, want: false, tick(dt) { G.sec = (G.sec || 0) + dt; if (SAVE.want && !ev.busy) { SAVE.want = false; SAVE.auto('move'); } if (SYS.save.every && performance.now() - SAVE.last > SYS.save.every * 60000 && !ev.busy) SAVE.auto('time'); },
+  async read(s) { try { let t = await SAVE.store().load(SAVE.key(s)); if (!t && s === 1 && SAVE.store() === STORES.browser) t = localStorage.getItem('lantern-kit:' + (S0.id || S0.title || 'game')); return SAVE.open(t); } catch (e) { console.warn(e); SAVE.failed = String(e.message || e); return null; } },
+  async list() { return Promise.all(SAVE.slots().map(async s => ({ slot: s, d: await SAVE.read(s) }))); }, failed: '', async newest() { SAVE.failed = ''; let b = null; for (const { d, slot } of await SAVE.list()) if (d && (!b || d.t > b.t)) { b = d; b.slot = slot; } return b; },
+  allowed() { if (testMode) return '시험 플레이는 저장하지 않아요'; if (NET.mode === 'server') return '서버가 알아서 저장하고 있어요'; if (SAVE.live()) return '하는 대로 저장되고 있어요'; if (ev.depth) return '지금 벌어진 일이 끝나면 저장할 수 있어요'; const r = SYS.save.allow ? SYS.save.allow(g) : true; return r === true ? true : r || '여기서는 저장할 수 없어요'; },
+  async write(s, quiet, force) { const a = testMode || NET.mode === 'server' || !force && s !== 'auto' ? SAVE.allowed() : true; if (a !== true) { if (!quiet) ui.toast(a); return false; } try { await SAVE.store().save(SAVE.key(s), JSON.stringify(SAVE.wrap())); tell('save', { slot: s }); if (!quiet) { sfx('save'); ui.toast(`${SAVE.label(s)}에 저장했어요`); } return true; } catch (e) { if (!quiet) ui.toast('저장하지 못했어요: ' + (e.message || e)); return false; } },
+  async load(s) { if (NET.on) { ui.toast('함께하는 동안에는 불러올 수 없어요'); return false; } const d = await SAVE.read(s); if (!d) return false; SAVE.slot = s === 'auto' ? SAVE.slot : s; startGame(S0, d.g); return true; }, async remove(s) { try { await SAVE.store().remove(SAVE.key(s)); if (s === 1 && SAVE.store() === STORES.browser) localStorage.removeItem('lantern-kit:' + (S0.id || S0.title || 'game')); } catch (e) { ui.toast('지우지 못했어요'); } },
+  auto(why) { if (SAVE.mode() !== 'auto' || SAVE.live() || !SYS.save.auto && why !== 'time' || testMode || !G || NET.mode === 'server') return; const n = performance.now(); if (n - SAVE.last < 4000) return; SAVE.last = n; SAVE.write('auto', true); },
+  /* 실시간 저장: 물건·골드·퀘스트가 바뀌면 바로, 걸어 다니기만 하면 liveSec마다. 한 번에 하나씩 보내고 실패하면 간격을 늘려 다시 */
+  lv: { key: '', all: '', t: 0, chk: 0, busy: false, err: 0, at: 0 }, reset() { Object.assign(SAVE.lv, { key: '', all: '', t: performance.now(), chk: 0, err: 0 }); }, sig() { const s = packState(); delete s.sec; delete s.hour; const all = JSON.stringify(s); for (const k of ['x', 'y', 'face', 'hp', 'mp']) delete s[k]; return [JSON.stringify(s), all]; },
+  async flush(force) { const L = SAVE.lv; if (!G || !hero || !SAVE.live() || ev.depth || G.hp <= 0) return false; const [key, all] = SAVE.sig(); if (all === L.all && !L.err) return true; if (L.busy) { L.again = true; return false; } L.busy = true; L.t = performance.now(); try { await SAVE.store().save(SAVE.key('live'), JSON.stringify(SAVE.wrap())); if (L.err) ui.toast('다시 저장되고 있어요'); L.key = key; L.all = all; L.err = 0; L.at = Date.now(); } catch (e) { if (!L.err++) ui.toast('저장이 안 되고 있어요. 연결을 확인해 주세요'); } L.busy = false; if (L.again) { L.again = false; if (force) return SAVE.flush(); L.chk = 9; } return !L.err; },
+  want: false, tick(dt) { G.sec = (G.sec || 0) + dt; if (SAVE.live()) { SAVE.want = false; const L = SAVE.lv; L.chk += dt; if (L.chk < 0.5 || ev.depth || L.busy) return; L.chk = 0; const n = performance.now() - L.t; if (L.err) { if (n > Math.min(30000, 1000 * 2 ** L.err)) SAVE.flush(); return; } if (SAVE.sig()[0] !== L.key || n > 1000 * (SYS.save.liveSec || (SAVE.store() === STORES.browser ? 2 : 5))) SAVE.flush(); return; } if (SAVE.want && !ev.depth) { SAVE.want = false; SAVE.auto('move'); } if (SYS.save.every && performance.now() - SAVE.last > SYS.save.every * 60000 && !ev.depth) SAVE.auto('time'); },
   code: () => 'LK1.' + b64.enc(JSON.stringify(SAVE.wrap())), fromCode(t) { t = t.trim(); if (!t.startsWith('LK1.')) throw new Error('저장 코드가 아니에요'); return SAVE.open(b64.dec(t.slice(4))); }
 };
+addEventListener('visibilitychange', () => { if (document.hidden && playing) SAVE.flush(); }); addEventListener('pagehide', () => { if (playing) SAVE.flush(); });

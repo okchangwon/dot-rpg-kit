@@ -15,7 +15,7 @@ section{position:absolute;inset:var(--top) 0 0}
 .hs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.hs::-webkit-scrollbar{display:none}.hs button{flex:none}
 .x{min-height:44px;padding:0 12px;font-weight:700;flex:none}
 #toast{position:absolute;z-index:50;left:50%;top:calc(var(--top) + 96px);transform:translate(-50%,-12px);opacity:0;transition:.2s;background:var(--ink);color:#12292f;font-weight:700;font-size:15px;padding:8px 14px;border-radius:11px;pointer-events:none;width:max-content;max-width:90%;word-break:keep-all;display:flex;gap:8px;align-items:center}#toast.on{opacity:1;transform:translate(-50%,0)}
-#load{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:var(--bg);font-weight:700}#err{position:absolute;z-index:49;left:8px;right:8px;bottom:8px;background:#7f2c4b;padding:8px 12px;border-radius:9px;font-size:14px}
+.retry{display:grid;gap:10px;text-align:center;padding:20px}.retry p{margin:0}.retry small{color:var(--dim)}.retry button{min-height:48px;border-radius:12px;background:var(--panel);font-weight:700;padding:0 24px}#load{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:var(--bg);font-weight:700}#err{position:absolute;z-index:49;left:8px;right:8px;bottom:8px;background:#7f2c4b;padding:8px 12px;border-radius:9px;font-size:14px}
 </style><style>
 #play{color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;top:0}#view{display:block;image-rendering:pixelated;touch-action:none}
 #hud{position:absolute;top:calc(var(--top) + 6px);left:10px;right:8px;display:flex;align-items:center;gap:7px;pointer-events:none}#hud button{pointer-events:auto;width:46px;height:46px;border-radius:13px;background:color-mix(in srgb,var(--bg) 86%,transparent);display:grid;place-items:center;flex:none}
@@ -66,6 +66,7 @@ section{position:absolute;inset:var(--top) 0 0}
 .skin .cell small{text-shadow:none}.skin #dlg{padding:16px 10px 8px}.skin #dname{position:absolute;left:10px;top:calc(var(--fw)*-1 - 15px);border:1px solid transparent;border-image:var(--i-hot) var(--bs) fill / var(--bc) / 0 stretch;color:var(--on);padding:3px 13px 5px;font-size:14.5px;line-height:1.4;image-rendering:pixelated}.skin #boss .bar{height:calc(var(--u)*6)}.skin .wide+.wide{margin-top:0}
 </style>
 </head><body><main id="stage"><section id="play"></section><div id="toast" role="status"></div><div id="err" hidden></div><div id="load">준비하는 중…</div></main>
+<script src="platform.js"></script><!-- 어디서 돌릴지 -->
 <script src="story.js"></script><!-- 이야기 -->
 <script src="lantern-kit.js"></script>
 <script>setTimeout(() => KIT.boot(document.getElementById('play')), 30);</script>

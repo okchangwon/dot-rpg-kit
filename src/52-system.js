@@ -10,8 +10,8 @@ const sysBase = () => ({
   theme: { panel: '#1b3b41', deep: '#0f262c', bg: '#12292f', ink: '#fff3d8', dim: '#b5cdc6', hot: '#ff8f66', on: '#2b1a26', hp: '#e0503a', mp: '#4fa3d8', radius: 14, frame: 'line', skin: 'wood', image: null },
   formula: { damage: null, exp: null, levelUp: null },          // damage(atk, def, {crit, skill}) / exp(lv) / levelUp(G, g)
   screens: {},                                                   // { bag(box, g), stat(box, g), … } 화면을 통째로 다시 그리기
-  save: { slots: 3, auto: true, every: 0, allow: null, export: true, store: 'browser', version: 1, migrate: null }, // 56-save.js 참고
-  net: { modes: ['room', 'tab', 'server'], url: '' },            // 함께하기 방식과 서버 주소. modes: []면 끔
+  save: { mode: 'auto', liveSec: 0, pack: null, slots: 3, auto: true, every: 0, allow: null, export: true, store: 'auto', version: 1, migrate: null }, // 56-save.js 참고
+  net: { modes: null, url: '' },                                 // 함께하기: null이면 실행 환경이 주는 방식 모두, []면 끔
   motion: 1                                                      // 애니메이션 과장 정도 0~1.5
 });
 let SYS = sysBase(); const KIND = { all: '전체', use: '소모품', equip: '장비', etc: '재료', key: '중요' };
