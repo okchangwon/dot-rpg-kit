@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <style>
 :root{color-scheme:dark;--bg:#12292f;--panel:#1b3b41;--deep:#0f262c;--ink:#fff3d8;--dim:#b5cdc6;--hot:#ff8f66;--on:#2b1a26;--hp:#e0503a;--mp:#4fa3d8;--r:14px;--fr:2px solid var(--ink);--top:calc(56px + env(safe-area-inset-top))}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}.hint{font-size:14px;color:var(--dim);margin:8px 0 0}
 html,body{height:100%;margin:0;overflow:hidden;background:#0c1c21;color:var(--ink);font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button,input,select,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
 :focus-visible{outline:3px solid var(--hot);outline-offset:-2px}.px{image-rendering:pixelated}.grow{flex:1;display:block}.big{font-size:19px}
@@ -297,6 +297,7 @@ events: [
     levelUp: (G, g) =&gt; { if (G.lv === 5) g.learn('holy'); }
   },
   motion: 1.2,                                   // animation strength, 0 to 1.5
+  settings: ['lang', 'sound', 'graphics', 'motion'], // what players can change. Also { id, name, draw(box, g) }
   // add a new tab, or replace a whole screen with screens
   menu: ['bag', 'stat', 'quest', 'save', 'net',
     { id: 'craft', name: 'Craft', draw: (box, g) =&gt; {
@@ -586,6 +587,7 @@ events: [
     levelUp: (G, g) => { if (G.lv === 5) g.learn('holy'); }
   },
   motion: 1.2,                                   // 움직임 과장 0~1.5
+  settings: ['lang', 'sound', 'graphics', 'motion'], // 플레이어가 바꿀 수 있는 것. { id, name, draw(box, g) }도 가능
   // 새 탭을 더하거나, screens로 기본 화면을 통째로 바꾸기
   menu: ['bag', 'stat', 'quest', 'save', 'net',
     { id: 'craft', name: '제작', draw: (box, g) => {
