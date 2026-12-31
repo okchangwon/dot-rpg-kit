@@ -4,6 +4,13 @@ Versions follow `major.minor.patch`. Until 1.0, a new minor version may change h
 
 To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index.html`, and keep your `story.js` and platform files.
 
+## Unreleased (pickle-demo)
+
+- Party members who follow and fight (`g.party`), human-shaped enemies (`K.defMon`), objective marks and an off-screen arrow (`mark`), `mapDef.tick`, `g.run`
+- `g.battle` options `spare`, `until`, `start`, `tick`, and `guard` on a monster. Battles always start on ground the hero can reach
+- Quests with `main: true` stay in the tracker. Interior light `dim`
+- Fixed: recoloured heroes had no sword motion and could attack without a pause, autosave could be skipped, the camera could start off the map after loading, exits did not open until the map was reloaded
+
 ## 0.1.0 (2026-12-31)
 
 First version.

@@ -3,7 +3,9 @@ const MCOL = { idle: [0, 2], walk: [2, 4], attack: [6, 3], hit: [9, 1] };
 const MON = {}, MPARTS = {};
 const ramp5 = { green: ['#d9f59a', '#7fcf6a', '#3f9a62', '#256a5e', '#173c48'], blue: ['#d2f4f2', '#74c3dd', '#3f86bd', '#2f5690', '#1f2c58'], red: ['#ffe2a0', '#f58f55', '#d24a4a', '#8f2c4c', '#451a3c'], purple: ['#f3c8f0', '#c07cd0', '#824aa6', '#553080', '#2c1a4e'], gray: ['#f6f3e6', '#b9bcc4', '#80839a', '#565676', '#2d2b4a'], brown: ['#f0c890', '#c08a5a', '#8a5a4a', '#5c3a42', '#301f36'], gold: ['#fff6c0', '#f5cc60', '#cf8f42', '#8f5640', '#472a3c'], ice: ['#ffffff', '#c4e8f0', '#82b8d6', '#5078ac', '#283a6a'], dark: ['#a8a2c8', '#6c6594', '#453f6c', '#2c284c', '#171430'], pink: ['#fff0ea', '#f9b8c4', '#dc7294', '#a04274', '#4e2248'] };
 /* 색 자리: 1 밝음 2 중간 3 그늘 4 깊은 그늘 5 외곽 / 보조 a b c d / i 흰색 y 노랑 r 붉은 속살 x 검정 */
-function defMon(id, name, o) { const R = ramp5[o.ramp], Q = ramp5[o.sub || 'brown'], pal = { 1: R[0], 2: R[1], 3: R[2], 4: R[3], 5: R[4], a: Q[0], b: Q[1], c: Q[2], d: Q[3], e: Q[4], i: '#fffdf0', y: '#ffd95e', r: '#d8495a', x: '#1c1430' };
+function defMon(id, name, o) {
+  if (o.char) { MON[id] = { id, name, w: 24, h: 32, ...o, drops: o.drops || [] }; delete monCache[id]; return; }
+  const R = ramp5[o.ramp], Q = ramp5[o.sub || 'brown'], pal = { 1: R[0], 2: R[1], 3: R[2], 4: R[3], 5: R[4], a: Q[0], b: Q[1], c: Q[2], d: Q[3], e: Q[4], i: '#fffdf0', y: '#ffd95e', r: '#d8495a', x: '#1c1430' };
   const dark = { 1: '5', 2: '5', 3: '5', 4: '5', 5: '5', a: 'e', b: 'e', c: 'e', d: 'e', e: 'e', i: '5', y: '5', r: '5', x: 'x' }, lit = { ...dark, 1: '4', 2: '4', a: 'd', b: 'd' };
   MON[id] = { id, name, w: 32, h: 32, pal, dark, lit, body: o.body, stat: o.stat, ai: o.ai, drops: o.drops || [], fly: o.fly, scale: 1 }; }
 MPARTS.slime = { b: A(`

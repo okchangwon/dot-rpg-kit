@@ -405,7 +405,7 @@ defChar('boy', 'Danu', 'Rascal', 'kid', [A(`
 { hair: ['#8f86c8', '#5d549c', '#3d3672', '#231f48'], cloth: ['#ffd27a', '#e8934a', '#b0523f', '#5a2740'], trim: ['#fff3d6', '#dcae86'], skin: 'fair', lea: ['#4f8f8a', '#2c5668'] }, { drop: ['pig', 'pigR'] });
 
 /* 색만 바꾼 변형. 옷과 머리색을 바꿔 같은 도트로 다른 마을 사람을 만든다 */
-function recolor(base, id, name, role, c) { const P = { ...CHARS[base].pal }; if (c.hair) 'abcd'.split('').forEach((k, i) => { if (P[k] && c.hair[i]) P[k] = c.hair[i]; }); if (c.cloth) 'klmn'.split('').forEach((k, i) => { if (P[k]) P[k] = c.cloth[i]; }); if (c.skin) 'stu'.split('').forEach((k, i) => P[k] = SKIN[c.skin][i]); if (c.trim) { P.y = c.trim[0]; P.z = c.trim[1]; } CHARS[id] = { ...CHARS[base], name, role, pal: P }; PARTS[id] = PARTS[base]; POSE[id] = POSE[base]; }
+function recolor(base, id, name, role, c) { const P = { ...CHARS[base].pal }; if (c.hair) 'abcd'.split('').forEach((k, i) => { if (P[k] && c.hair[i]) P[k] = c.hair[i]; }); if (c.cloth) 'klmn'.split('').forEach((k, i) => { if (P[k]) P[k] = c.cloth[i]; }); if (c.skin) 'stu'.split('').forEach((k, i) => P[k] = SKIN[c.skin][i]); if (c.trim) { P.y = c.trim[0]; P.z = c.trim[1]; } CHARS[id] = { ...CHARS[base], from: base, name, role, pal: P }; PARTS[id] = PARTS[base]; POSE[id] = POSE[base]; }
 const HAIRS = { black: ['#7a7fa8', '#474a72', '#2c2c50', '#1a1832'], blond: ['#fff0a8', '#eec05e', '#b87b44', '#5c3440'], red: ['#ff9a6a', '#d0503f', '#8f2f42', '#451d3c'], white: ['#ffffff', '#d5d6e6', '#9698bc', '#4c4c78'], green: ['#c4e07a', '#74ab5a', '#3f7356', '#1f3f48'] };
 const CLOTHS = { red: ['#f0937a', '#bf4550', '#7f2c4b', '#451d3c'], green: ['#a5cf72', '#5a9a55', '#356a55', '#1d3d44'], gold: ['#ffe08a', '#d99b48', '#99603f', '#4f2f3e'], navy: ['#7fa0d6', '#47609f', '#2f3f73', '#1a2148'], black: ['#7d7f98', '#4b4a68', '#312f4c', '#1b1932'], white: ['#ffffff', '#d3dbe2', '#94a2bb', '#4a5078'] };
 recolor('hero', 'hero_red', 'Raon (red outfit)', 'Hero variant', { cloth: CLOTHS.red, trim: ['#f6fbf4', '#b9c4d2'] });
@@ -437,6 +437,6 @@ function keysToCanvas(frames, rows, W, H, pal, flipRow) {
   for (let r = 0; r < rows; r++) for (let q = 0; q < n; q++) { const keys = frames[Math.min(r, frames.length - 1)][q]; im.data.fill(0); si.data.fill(0); for (let i = 0; i < keys.length; i++) if (keys[i] !== '.') { const x = i % W, y = i / W | 0, o = (y * W + (r === flipRow ? W - 1 - x : x)) * 4, v = rgb[keys[i]]; if (!v) throw new Error('Missing color ' + keys[i]); used.add(keys[i]); im.data[o] = v[0]; im.data[o + 1] = v[1]; im.data[o + 2] = v[2]; im.data[o + 3] = si.data[o + 3] = 255; } g.putImageData(im, q * W, r * H); sg.putImageData(si, q * W, r * H); }
   return { c, sil: s, n, w: W, h: H, colors: [...new Set([...used].map(k => pal[k]))] };
 }
-const canFight = id => (CHARS[id].body || id) === 'hero' || id.startsWith('hero');
+const canFight = id => (CHARS[id].body || id) === 'hero' || id.startsWith('hero') || !!CHARS[id].from && canFight(CHARS[id].from);   // 색만 바꾼 인물은 본디 인물의 동작을 그대로 쓴다
 function buildSheet(id) { const n = canFight(id) ? 11 : 6, F = DIRS.map(d => COLS.slice(0, n).map(([a, f]) => composeKeys(POSE[id](d, a, f), PARTS[id], CHARS[id], CW, CH))); return Object.assign(keysToCanvas(F, 4, CW, CH, CHARS[id].pal, 3), { id }); }
 const sheetCache = {}; const charSheet = id => sheetCache[id] || (sheetCache[id] = buildSheet(id));
