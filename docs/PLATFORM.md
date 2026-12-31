@@ -119,7 +119,9 @@ This is based on public mini-app repositories, not official documentation. Check
 - The backend receives an `X-User` header that differs per person. Use it, not the `id` sent by the page, to tell people apart in saves and co-op
 - Co-op works when invited people share the same backend
 - To use a separate server, the backend has to call it for the page. Versions published to the store are said to have no internet in the backend either, so make store versions work with the page alone
-- Saving files (`download`) may be blocked. Saves can be moved with a save code
+- Saving files (`download`) may be blocked. Saves can be moved with a save code if you turn it on with `system.save.export: true`
+- The store is said to refuse sample data with 13 digits in a row, because it can look like a resident number. Saves made by this kit don't contain any
+- The store picture is said to be taken about two seconds after opening, which may still be a dark prologue. Put an early save in the sample data so that the game itself is in the picture
 
 You can ask Pickle: "Make a mini-app from dist/pickle/index.html. Use it exactly as it is, without changes."
 
