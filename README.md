@@ -9,7 +9,7 @@
 
 <img src="docs/images/battle.gif" width="420" alt="광장에서 슬라임과 버섯, 이끼 골렘과 싸우는 게임 화면">
 
-[빠른 시작](#빠른-시작) · [사용법](docs/GUIDE.md) · [어디서든 돌리기](docs/PLATFORM.md) · [에셋](docs/ASSETS.md) · [기여하기](CONTRIBUTING.md)
+[빠른 시작](#빠른-시작) · [사용법](docs/GUIDE.md) · [어디서든 돌리기](docs/PLATFORM.md) · [에셋](docs/ASSETS.md) · [기여하기](CONTRIBUTING.md) · [라이선스](#라이선스)
 
 </div>
 
@@ -126,8 +126,17 @@ tools/      빌드, 묶기, 자동 시험
 - 화면은 세로 방향에 맞춰져 있습니다
 - `examples/server`는 출발점입니다. 정식 서비스에 더 필요한 것은 그 폴더의 README에 적어 두었습니다
 
-문제를 발견하면 [이슈](../../issues)로 알려 주세요.
-
 ## 라이선스
 
-아직 정하지 않았습니다. 정해지기 전까지 다른 프로젝트에 쓰려면 먼저 이슈로 문의해 주세요.
+- **코드**: [MIT](LICENSE)
+- **그림, 소리, 맵 데이터**: [CC0 1.0](LICENSE-ASSETS). 출처를 적지 않아도 됩니다. `assets/`의 파일과, `src/`의 코드가 만들어 내는 그림과 소리가 모두 해당합니다
+
+이 키트로 만든 게임은 만든 사람의 것이고, 상업적으로 써도 됩니다. MIT가 요구하는 저작권 문구는 엔진 파일 맨 위에 들어 있어서 `tools/pack.py`로 묶으면 자동으로 따라갑니다. 지우지만 말아 주세요.
+
+그림과 소리는 AI(Claude)와 함께 코드로 만들었습니다.
+
+## 연락처
+
+okchangwon · [punchto@gmail.com](mailto:punchto@gmail.com)
+
+버그와 제안은 [이슈](../../issues)에 남겨 주시면 다른 분들도 함께 볼 수 있습니다.

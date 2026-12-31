@@ -359,7 +359,7 @@ quests: { lost: { name: '…', steps: ['…'], need: { bell: 1 }, reward: { gold
 <p>월드 파일을 받아 서버에 넣어 쓰세요. 실행되는 서버 예시는 묶음의 <code>examples/server</code>에 있습니다.</p>
 <button id="dworld" class="wide">지금 이야기의 월드 파일 받기</button>
 <h2>알아 둘 점</h2>
-<ul><li>자동 생성 테마: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house</li><li>몬스터 그림의 숫자는 기본 능력치입니다. 맵마다 <code>hp</code>를 따로 적을 수 있습니다.</li><li>기본 저장은 이 기기의 브라우저에만 남습니다. 다른 기기로 옮기려면 저장 탭의 저장 코드나 클라우드를 쓰세요.</li><li>인물이나 주인공을 막힌 곳에 놓으면 가장 가까운 빈 땅으로 옮겨집니다.</li><li>오타가 있으면 화면 아래에 붉은 글씨로 알려 줍니다.</li></ul>
+<ul><li>자동 생성 테마: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house</li><li>몬스터 그림의 숫자는 기본 능력치입니다. 맵마다 <code>hp</code>를 따로 적을 수 있습니다.</li><li>기본 저장은 이 기기의 브라우저에만 남습니다. 다른 기기로 옮기려면 저장 탭의 저장 코드나 클라우드를 쓰세요.</li><li>인물이나 주인공을 막힌 곳에 놓으면 가장 가까운 빈 땅으로 옮겨집니다.</li><li>오타가 있으면 화면 아래에 붉은 글씨로 알려 줍니다.</li><li>코드는 MIT, 그림과 소리와 맵은 CC0입니다. 만든 게임은 만든 사람의 것이고 상업적으로 써도 됩니다.</li></ul>
 </section>
 <div class="fullp" id="cardp" hidden><div style="display:flex"><span class="grow"></span><button id="cx" class="x">닫기</button></div><h1 id="ctitle"></h1><p id="csub" style="margin:0;color:var(--dim)"></p><div class="hero"><canvas id="cbig" class="px"></canvas></div><div id="copt"></div><div class="code" id="ccode"></div><div class="seg"><button id="ccopy">코드 복사</button><button id="cpng">PNG 저장 (4배)</button></div><div class="scr" id="csheetw"><canvas id="csheet" class="px"></canvas></div></div>
 <div class="fullp" id="codep" style="z-index:42" hidden><div style="display:flex;align-items:center"><b class="grow" id="codet"></b><button id="codex" class="x">닫기</button></div><textarea id="codea" readonly spellcheck="false" aria-label="코드"></textarea><div class="seg" style="margin-top:8px"><button id="codec">복사</button></div></div>
@@ -369,6 +369,29 @@ quests: { lost: { name: '…', steps: ['…'], need: { bell: 1 }, reward: { gold
 </main>
 
 <script>
+/*
+Dot RPG Kit (도트 RPG 키트) https://github.com/okchangwon/lantern-kit
+그림, 소리, 맵 데이터: CC0 1.0 / 코드: 아래 MIT License
+
+MIT License
+
+Copyright (c) 2026 okchangwon
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
 "use strict";
 /* ───────── 공용 도구: 팔레트, 난수, 도트 도화지 ───────── */
 const TILE = 16;

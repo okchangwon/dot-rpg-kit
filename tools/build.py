@@ -7,13 +7,16 @@ KIT = '70-library 75-editor 78-designer'.split()
 def src(f): return open(os.path.join(R, 'src', f), encoding='utf8').read()
 def out(f, s):
     open(os.path.join(R, f), 'w', encoding='utf8', newline='\n').write(s); print(f, len(s.encode()))
+MIT = open(os.path.join(R, 'LICENSE'), encoding='utf8').read().strip()
+# 묶은 게임에도 따라가서 MIT의 고지 조건을 채운다
+BANNER = 'Dot RPG Kit (도트 RPG 키트) https://github.com/okchangwon/lantern-kit\n그림, 소리, 맵 데이터: CC0 1.0 / 코드: 아래 MIT License\n\n' + MIT
 shell, story = src('shell.html'), src('story.js'); eng = ''.join(src(f + '.js') for f in ENGINE)
 i = shell.index('<main id="stage">')
-out('kit.html', shell[:i] + '<script id="story">\n' + story + '</script>\n' + shell[i:] + '\n<script>\n"use strict";\n' + eng + ''.join(src(f + '.js') for f in KIT) + '</script></body></html>\n')
+out('kit.html', shell[:i] + '<script id="story">\n' + story + '</script>\n' + shell[i:] + '\n<script>\n/*\n' + BANNER + '\n*/\n"use strict";\n' + eng + ''.join(src(f + '.js') for f in KIT) + '</script></body></html>\n')
 BOOT = """KIT.boot = async root => { const l = $('load'); try { setPlatform(window.PLATFORM); mountGame(root); try { PF.me = await PF.user(); } catch (e) { PF.me = null; } const s = window.STORY(KIT); document.title = s.title || document.title; S0 = s; setSystem(s.system); let n; for (;;) { n = await SAVE.newest(); if (!SAVE.failed || n || SAVE.mode() === 'none') break; const again = await new Promise(res => { const b1 = el('button', '', '다시 시도'), b2 = el('button', '', '새로 시작'), box = el('div', 'retry'); b1.onclick = () => res(true); b2.onclick = () => res(false); box.append(el('p', '', '저장한 기록을 불러오지 못했어요'), el('small', '', SAVE.failed), b1, b2); l.replaceChildren(box); }); l.textContent = '준비하는 중…'; if (!again) break; } startGame(s, n ? n.g : null); if (l) l.remove(); if (location.hash === '#world') saveWorld(); await PF.ready(KIT); } catch (e) { if (l) l.remove(); report(e); } };
 })();
 """
-out('game/dot-rpg-kit.js', '/* 도트 RPG 키트 엔진 + 에셋. STORY만 쓰면 됩니다. README.md 참고 */\n(() => {\n"use strict";\n' + eng + BOOT)
+out('game/dot-rpg-kit.js', '/*\n' + BANNER + '\n*/\n(() => {\n"use strict";\n' + eng + BOOT)
 c1 = shell[shell.index('<style>'):shell.index('</style></head>') + 8].replace('--top:calc(56px + env(safe-area-inset-top))', '--top:env(safe-area-inset-top,0px)')
 j = shell.index('<style>\n#play'); c2 = shell[j:shell.index('</style>', j) + 8]
 out('game/index.html', '''<!DOCTYPE html>
