@@ -13,6 +13,7 @@ def head(js):
     js = re.sub(r'/\*.*?\*/', '', js, flags=re.S); q = r'''(?:'((?:\\.|[^'\\])*)'|"((?:\\.|[^"\\])*)"|`((?:\\.|[^`\\$])*)`)'''; one = lambda m, i=1: re.sub(r'\\(.)', r'\1', next(v for v in m.groups()[i - 1:] if v is not None))
     L = re.search(r'\blanguages:\s*\[([^\]]*)\]', js); langs = re.findall(r'[\'"]([\w-]+)[\'"]', L[1]) if L else ['en']; o = max(0, L.start() - 600) if L else 0; near = js[o:L.end() + 600] if L else js; here = L.start() - o if L else 0
     at = [m for m in re.finditer(r'\btitle:\s*', near)]; at = min(at, key=lambda m: abs(m.start() - here)) if at else None; t = near[at.end():] if at else ''; first = langs[0] if langs else 'en'
+    if (v := re.match(r'(?!_\()([A-Za-z_$][\w$]*)\s*[,}\n]', t)) and (d := re.search(r'\b' + re.escape(v[1]) + r'\s*=\s*(?=[\'"`{_])', js)): t = js[d.end():]   # title: TITLE
     if m := re.match(q, t): return first, one(m)
     if t.startswith('{') and (m := re.search(r'\b' + first + r':\s*' + q, t[:400])): return first, one(m)
     if (m := re.match(r'_\(\s*' + q + r'\s*,\s*' + q, t)): v = [x for x in m.groups() if x is not None]; return first, v[1 if first == 'ko' else 0]
