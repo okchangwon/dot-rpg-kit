@@ -1,10 +1,12 @@
-# 예시 서버
+# Example server
 
-키트는 이 폴더 없이도 돌아갑니다. 서버를 직접 만들 때 참고하는 예시이고, 다른 언어나 서비스로 만들려면 [docs/PLATFORM.md](../../docs/PLATFORM.md)의 약속만 지키면 됩니다.
+**English** · [한국어](README.ko.md)
 
-여러 사람이 한 세계에 들어오는 작은 온라인 RPG 서버입니다. 게임과 같은 규칙 파일(`src/53-rules.js`)과 몬스터 행동 파일(`src/54-ai.js`)을 씁니다.
+The kit works without this folder. It is here as a reference for building your own server. To use another language or service, follow the contract in [docs/PLATFORM.md](../../docs/PLATFORM.md).
 
-## 먼저 켜 보기
+This is a small online RPG server where many people share one world. It uses the same rules (`src/53-rules.js`) and monster behavior (`src/54-ai.js`) as the game.
+
+## Try it
 
 ```
 cd examples/server
@@ -12,54 +14,54 @@ npm install
 node server.js --sample
 ```
 
-브라우저에서 `http://localhost:8080`을 열고 가방 → **함께** → **서버에 들어가기**를 누르세요. 같은 공유기에 있는 휴대폰은 `http://컴퓨터주소:8080`으로 들어옵니다.
+Open `http://localhost:8080`, then choose bag → **Co-op** → **Join server**. Phones on the same Wi-Fi can use `http://<your computer>:8080`.
 
-## 내 게임 올리기
+## Run your own game
 
-1. `game/story.js`에 이야기를 쓰고 `STORY.online`에 보상, 상점, 이벤트 전투, 이동을 적습니다
-2. `../../game/index.html#world`를 열면 `world.json`이 내려받아집니다. 이 폴더에 넣으세요
-3. `STORY.system.formula`를 바꿨다면 `custom.example.js`를 `custom.js`로 복사해 같은 식을 적습니다
-4. `node server.js`
+1. Write your story in `game/story.js`, and list rewards, shops, event battles and warps in `STORY.online`
+2. Open `../../game/index.html#world` to download `world.json`, and put it in this folder
+3. If you changed `STORY.system.formula`, copy `custom.example.js` to `custom.js` and write the same formulas there
+4. Run `node server.js`
 
-이야기나 맵, 아이템을 고칠 때마다 `world.json`을 다시 만들어야 합니다.
+Make `world.json` again whenever you change the story, maps or items.
 
-## 누가 무엇을 정하나
+## Who decides what
 
-| 서버가 판정 | 기기가 정함 |
+| The server | The player's device |
 |---|---|
-| 이동 속도와 벽 | 대사와 퀘스트 단계, `g.set`으로 적은 기억 |
-| 공격 거리, 재사용 시간, 피해, 쓰러짐 | 날씨, 시간, 화면 연출 |
-| 경험치, 골드, 아이템, 장비, 기술 | 캐릭터 모습과 이름 |
-| 상자, 상점, 퀘스트 보상, `g.grant` | |
+| Movement speed and walls | Dialogue, quest steps, anything set with `g.set` |
+| Attack range, cooldowns, damage, defeat | Weather, time of day, staging |
+| Experience, gold, items, equipment, skills | Character look and name |
+| Chests, shops, quest rewards, `g.grant` | |
 
-퀘스트 단계는 기기가 정하므로, 보상이 중요한 퀘스트에는 `need`(가져올 아이템)나 `kill`(쓰러뜨릴 몬스터)을 꼭 적으세요. 서버는 그 조건만 확인합니다.
+Quest steps are decided by the device, so give every quest with a meaningful reward a `need` (items to bring) or a `kill` (monsters to defeat). The server checks only those.
 
-이벤트 전투에 나온 몬스터는 같은 맵에 있는 사람 모두에게 보입니다. `when`이 붙은 몬스터는 서버 월드에 들어가지 않습니다.
+Monsters in event battles are visible to everyone on the same map. Monsters with a `when` are not part of the server's world.
 
-## 설정 (환경 변수)
+## Settings (environment variables)
 
-| 이름 | 뜻 | 기본값 |
+| Name | Meaning | Default |
 |---|---|---|
-| `PORT` | 포트 | 8080 |
-| `MAX_PLAYERS` | 최대 접속자 | 200 |
-| `ORIGIN` | 접속을 허락할 사이트 주소(쉼표로 구분) | 모두 허락 |
-| `DATA` | 저장 폴더 | `examples/server/data` |
-| `WORLD`, `GAME_DIR`, `CUSTOM` | 파일 위치 | |
+| `PORT` | Port | 8080 |
+| `MAX_PLAYERS` | Most players at once | 200 |
+| `ORIGIN` | Sites allowed to connect, separated by commas | Any |
+| `DATA` | Folder for saves | `examples/server/data` |
+| `WORLD`, `GAME_DIR`, `CUSTOM` | File locations | |
 
-`/status`에서 접속자 수와 한 박자 계산 시간을 볼 수 있습니다.
+`/status` shows the number of players and the time each tick takes.
 
-## 부하 시험
+## Load test
 
-`node bots.js 50 20`은 가짜 손님 50명을 20초 동안 넣습니다. 개발 환경에서 한 맵에 150명을 몰아넣었을 때 한 박자 계산은 약 1.4ms였고, 한 사람이 받는 양은 초당 약 73KB였습니다. 사람이 몰리면 계산보다 통신량이 먼저 문제가 됩니다.
+`node bots.js 50 20` sends in 50 bots for 20 seconds. In our development environment, with 150 players on one map, a tick took about 1.4 ms and each player received about 73 KB per second. When a map gets crowded, bandwidth becomes the problem before computation does.
 
-## 정식 서비스 전에 더 필요한 것
+## What a public service still needs
 
-이 서버는 출발점이고, 그대로 공개 서비스에 쓰기에는 모자랍니다.
+This server is a starting point. It is not enough for a public service as it is.
 
-- 계정과 로그인: 지금은 기기에 저장된 비밀 글자 하나로 사람을 구분합니다. 브라우저 기록을 지우면 캐릭터를 잃습니다
-- 암호화 연결(`wss://`): 앞에 HTTPS 프록시를 두세요
-- 데이터베이스: `custom.js`의 `store`로 바꿀 수 있습니다. 지금은 사람마다 파일 하나이고 15초마다 저장하므로, 서버가 갑자기 죽으면 마지막 몇 초를 잃습니다
-- 채팅 신고와 차단, 운영자 도구, 욕설 거르기
-- 가까운 것만 보내기: 한 맵에 수백 명이 모이려면 필요합니다
-- 여러 대로 나누기: 지금은 서버 한 대가 모든 맵을 돌립니다
-- 거래, 파티, 길드는 없습니다
+- Accounts and login: people are recognized only by a secret stored on their device. If they clear their browser data, they lose the character
+- Encrypted connections (`wss://`): put an HTTPS proxy in front
+- A database: replace `store` in `custom.js`. Now there is one file per person, saved every 15 seconds, so a crash loses the last few seconds
+- Reporting and blocking in chat, moderator tools, a profanity filter
+- Sending only what is nearby, if hundreds of people gather on one map
+- Running on several machines. One server runs every map now
+- Trading, parties and guilds don't exist

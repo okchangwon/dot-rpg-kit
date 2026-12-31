@@ -17,7 +17,7 @@ with sync_playwright() as p:
     print('old name',ev("async()=>{localStorage.clear();const o=SAVE.wrap();o.g.gold=555;localStorage.setItem('lantern-kit:'+SAVE.key(2),JSON.stringify(o));const a=(await SAVE.newest()).g.gold;await SAVE.write(2,true,true);const r=[a,Object.keys(localStorage).join()];localStorage.clear();localStorage.setItem('lantern-kit:'+S0.id,JSON.stringify({...packState(),gold:777}));return r}"))
     pg.reload();pg.wait_for_timeout(2500);print('boot resumes',ev("[G.gold,!$('cont').hidden]"));ev("$('cont').hidden=true")
     ev("()=>{setTab('design');des.sec='save';ui.mt='save';desPrev();desDraw()}");pg.wait_for_timeout(400);pg.screenshot(path='shot/sv2.png');b.close()
-    b=p.chromium.launch();c=b.new_context(viewport={'width':412,'height':860},device_scale_factor=2);c.add_init_script(MOCK);P=[]
+    b=p.chromium.launch();c=b.new_context(locale='ko-KR',viewport={'width':412,'height':860},device_scale_factor=2);c.add_init_script(MOCK);P=[]
     import subprocess,time;s=subprocess.Popen(['python3','-m','http.server','8124','--bind','127.0.0.1','-d',t.ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
     try:
         for i in range(4):

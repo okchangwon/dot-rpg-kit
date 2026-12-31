@@ -16,7 +16,7 @@ const KF = [[0, 76, 86, 150, 70, 90, 210, .10, 1, .5, .3, .16, .5, 0, 0], [4.6, 
 const FIXED = { indoor: [0, 232, 208, 190, 255, 190, 130, .14, .5, .25, .22, .2, .3, 0, 0], cave: [0, 78, 80, 128, 90, 80, 200, .10, 1, .3, .2, .3, .5, 0, 0], dark: [0, 44, 46, 84, 90, 80, 200, .08, 1, .3, .2, .3, .55, 0, 0] };
 const env = new Float32Array(15); let mulCol = '', softCol = '', envKey = '';
 function setEnv() { const lt = M.def.light || 'outdoor', F0 = FIXED[lt], w = G.weather || M.def.weather, key = F0 ? lt : (hourQ() + '|' + w); if (key === envKey) return; envKey = key; if (F0) for (let i = 0; i < 15; i++) env[i] = F0[i]; else { let i = 0; while (KF[i + 1][0] < G.hour) i++; const a = KF[i], b = KF[i + 1], t = (G.hour - a[0]) / (b[0] - a[0]); for (let k = 0; k < 15; k++) env[k] = a[k] + (b[k] - a[k]) * t; if (w === 'rain' || w === 'fog' || w === 'ash') { env[1] *= w === 'fog' ? .88 : .74; env[2] *= w === 'ash' ? .7 : .82; env[3] *= w === 'ash' ? .72 : .92; env[13] = 0; env[14] = 0; env[11] *= .4; env[8] = Math.max(env[8], .35); } } mulCol = `rgb(${env[1] | 0},${env[2] | 0},${env[3] | 0})`; softCol = `rgb(${env[4] | 0},${env[5] | 0},${env[6] | 0})`; }
-const hourQ = () => Math.round(G.hour * 40), hourName = h => h < 4.8 || h >= 19.6 ? '밤' : h < 7 ? '새벽' : h < 16.6 ? '낮' : '노을';
+const hourQ = () => Math.round(G.hour * 40), hourName = h => h < 4.8 || h >= 19.6 ? tr('Night') : h < 7 ? tr('Dawn') : h < 16.6 ? tr('Day') : tr('Sunset');
 const wrap = (v, m) => ((v % m) + m) % m;
 /* 입자 */
 const NP = 60, px = new Float32Array(NP), py = new Float32Array(NP), pv = new Float32Array(NP), pp = new Float32Array(NP); for (let i = 0; i < NP; i++) { px[i] = hash(i, 1, 5) * 260; py[i] = hash(i, 2, 5) * 460; pv[i] = 0.6 + hash(i, 3, 5) * 0.8; pp[i] = hash(i, 4, 5) * 7; }

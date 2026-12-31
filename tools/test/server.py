@@ -4,14 +4,14 @@ import subprocess,time,json,os,shutil,urllib.request
 from playwright.sync_api import sync_playwright
 K=t.ROOT+'/examples/server/'
 with sync_playwright() as p:
-    b=p.chromium.launch();pg=b.new_page();pg.on('pageerror',lambda e:print('ERR',e));pg.goto('file://'+t.ROOT+'/kit.html');pg.wait_for_timeout(2500)
+    b=p.chromium.launch();pg=b.new_page(locale='ko-KR');pg.on('pageerror',lambda e:print('ERR',e));pg.goto('file://'+t.ROOT+'/kit.html');pg.wait_for_timeout(2500)
     w=pg.evaluate("()=>{const t=performance.now();const w=KIT.bakeWorld();window.bt=performance.now()-t;return JSON.stringify(w)}");open(K+'world-sample.json','w').write(w);print('bake',len(w),'bytes',round(pg.evaluate('bt')),'ms');b.close()
     shutil.rmtree('/tmp/lkdata',ignore_errors=True);E={**os.environ,'DATA':'/tmp/lkdata','PORT':'8090'};start=lambda:subprocess.Popen(['node',K+'server.js','--sample'],env=E)
     s=start();time.sleep(1.2)
     try:
         b=p.chromium.launch(args=['--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']);P=[]
         for n in ['라온','세렌']:
-            c=b.new_context(viewport={'width':412,'height':800},device_scale_factor=2,has_touch=True);pg=c.new_page();pg.on('pageerror',lambda e:print('ERR',e,(e.stack or '')[:500]));pg.on('console',lambda m:m.type in('error','warning') and 'AudioContext' not in m.text and print('CON',m.text[:300]));pg.goto('http://127.0.0.1:8090/');pg.wait_for_timeout(2500)
+            c=b.new_context(locale='ko-KR',viewport={'width':412,'height':800},device_scale_factor=2,has_touch=True);pg=c.new_page();pg.on('pageerror',lambda e:print('ERR',e,(e.stack or '')[:500]));pg.on('console',lambda m:m.type in('error','warning') and 'AudioContext' not in m.text and print('CON',m.text[:300]));pg.goto('http://127.0.0.1:8090/');pg.wait_for_timeout(2500)
             pg.evaluate("()=>{window.auto=setInterval(()=>{const $=i=>document.getElementById(i);if(!$('choices').hidden)$('choices').children[0].click();else if(!$('dlg').hidden)$('dlg').click();else if(!$('got').hidden)$('got').click();if(!$('end').hidden)$('endb').click()},60)}");pg.wait_for_timeout(4500)
             pg.evaluate("n=>KIT.NET.connect('ws://127.0.0.1:8090',n)",n);P.append(pg)
         A,B=P;A.wait_for_timeout(1000);G="KIT.g.state";al=lambda q:[x.evaluate(q) for x in P]

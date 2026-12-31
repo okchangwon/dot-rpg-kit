@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 srv=subprocess.Popen(['python3','-m','http.server','8123','--bind','127.0.0.1','-d',t.ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 try:
   with sync_playwright() as p:
-    b=p.chromium.launch(args=['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']);c=b.new_context(viewport={'width':412,'height':800},device_scale_factor=2,has_touch=True);P=[]
+    b=p.chromium.launch(args=['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']);c=b.new_context(locale='ko-KR',viewport={'width':412,'height':800},device_scale_factor=2,has_touch=True);P=[]
     for i in range(3):
         pg=c.new_page();pg.on('pageerror',lambda e,i=i:print('ERR',i,e,(e.stack or '')[:400]));pg.on('console',lambda m,i=i:m.type in('error','warning') and 'AudioContext' not in m.text and print('CON',i,m.text[:300]))
         pg.goto('http://127.0.0.1:8123/kit.html');pg.wait_for_timeout(1800);pg.evaluate("()=>{$('cont').hidden=true;startGame(S0,{...newState(),map:'village',x:15+%f,y:23})}"%i);P.append(pg)

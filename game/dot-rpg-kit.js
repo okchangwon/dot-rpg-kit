@@ -1,6 +1,6 @@
 /*
-Dot RPG Kit (도트 RPG 키트) https://github.com/okchangwon/lantern-kit
-그림, 소리, 맵 데이터: CC0 1.0 / 코드: 아래 MIT License
+Dot RPG Kit https://github.com/okchangwon/dot-rpg-kit
+Art, sound and map data: CC0 1.0 / Code: MIT License below
 
 MIT License
 
@@ -65,12 +65,1037 @@ class Px { // 한 번만 쓰는 도트 도화지 (불러올 때만 사용)
 }
 
 const surf = (w, h) => { const c = mk(w, h); return [c, cx(c)]; };
+/* ───────── Languages ─────────
+   Text in the source is English. Other languages are tables in DICT (see 09-lang-ko.js); add one with KIT.addLanguage('ja', { … }).
+   tr('Save')            engine text → the current language
+   tr`Slot ${n}`         text with values. The table key is 'Slot {0}'
+   tr({ en, ko })        story text written in several languages → the current one
+   Anything without a translation is shown as it is, so a story in a single language can just use plain strings */
+const LANGS = { en: 'English', ko: '한국어' }, DICT = {}, onLang = []; let LANG = 'en', appLangs = null;
+const isL10n = o => !!o && typeof o === 'object' && !Array.isArray(o) && (LANG in o || 'en' in o || Object.keys(LANGS).some(k => k in o));
+const lookUp = s => { const D = DICT[LANG]; if (!D) return s; if (Object.prototype.hasOwnProperty.call(D, s)) return D[s]; const m = /^(.*\D) ?(\d+)$/.exec(s); if (!m) return s; const b = m[1].trimEnd(); return Object.prototype.hasOwnProperty.call(D, b + ' ') ? D[b + ' '] + m[2] : Object.prototype.hasOwnProperty.call(D, b) ? D[b] + ' ' + m[2] : s; };
+function tr(x, ...v) { if (typeof x === 'string') return LANG === 'en' ? x : lookUp(x); if (x && x.raw) { let k = x[0]; for (let i = 1; i < x.length; i++) k += `{${i - 1}}` + x[i]; const s = LANG === 'en' ? k : lookUp(k); return s.replace(/\{(\d+)\}/g, (_, i) => v[i]); } if (isL10n(x)) { const r = x[LANG] !== undefined ? x[LANG] : x.en !== undefined ? x.en : x[Object.keys(LANGS).find(k => k in x)]; return r; } return x; }
+const trAll = x => [].concat(tr(x)).map(s => tr(s));   // one or several lines
+/* Make a name follow the language: o.name is translated every time it is read, o.name$ is what was written */
+function lz(o, ...ks) { for (const k of ks) { let raw = Object.getOwnPropertyDescriptor(o, k + '$') ? o[k + '$'] : o[k]; if (raw === undefined) continue; Object.defineProperty(o, k + '$', { get: () => raw, enumerable: false, configurable: true }); Object.defineProperty(o, k, { get: () => tr(raw), set: v => { raw = v; }, enumerable: true, configurable: true }); } return o; }
+/* Fixed text on the page: remember the English once, then rewrite it on every change */
+const domText = []; function trDOM(root, skip) { const has = s => { const t = s.trim(); return t && Object.values(DICT).some(D => t in D); }, w = document.createTreeWalker(root, 5, n => n === skip || /^(SCRIPT|STYLE)$/.test(n.nodeName) ? 2 : 1); for (let n = w.nextNode(); n; n = w.nextNode()) { if (n.nodeType === 3) { if (has(n.data)) { const s = n.data; domText.push(() => { n.data = s.replace(s.trim(), () => tr(s.trim())); }); } } else for (const a of ['aria-label', 'placeholder', 'alt']) { const s = n.getAttribute(a); if (s && has(s)) domText.push(() => n.setAttribute(a, tr(s))); } } }
+const storyLangs = s => s && s.languages && s.languages.length ? s.languages : [/[가-힣]/.test(JSON.stringify(s && s.title || '')) ? 'ko' : 'en'];
+function firstLang(list) { let k = null; try { k = localStorage.getItem('dot-rpg-kit-lang'); } catch (e) { } if (list.includes(k)) return k; for (const n of navigator.languages || [navigator.language || 'en']) if (list.includes(n.slice(0, 2))) return n.slice(0, 2); return list[0]; }
+function setLang(l, keep) { LANG = l; document.documentElement.lang = l; for (const f of domText) f(); for (const f of onLang) f(l); if (keep) try { localStorage.setItem('dot-rpg-kit-lang', l); } catch (e) { } }
+function addLanguage(id, words, name) { DICT[id] = { ...(DICT[id] || {}), ...words }; if (name) LANGS[id] = name; else if (!LANGS[id]) LANGS[id] = id; }
+/* Korean. Left: the English text in the source. Right: what the player sees */
+DICT.ko = {
+  'Raon': '라온',
+  'Hero, swordsman': '주인공 검사',
+  'Seren': '세렌',
+  'Mage': '마법사',
+  'Bori': '보리',
+  'Shopkeeper': '상점 주인',
+  'Tori': '토리',
+  'Village child': '마을 아이',
+  'Doyun': '도윤',
+  'Guard': '경비병',
+  'Hanul': '한울',
+  'Village elder': '촌장',
+  'Daon': '다온',
+  'Healer': '치유사',
+  'Isak': '이삭',
+  'Farmer': '농부',
+  'Gangcheol': '강철',
+  'Blacksmith': '대장장이',
+  'Sua': '수아',
+  'Noble lady': '귀족 아가씨',
+  'Harin': '하린',
+  'Wandering rogue': '떠돌이 도적',
+  'Danu': '단우',
+  'Rascal': '개구쟁이',
+  'Raon (red outfit)': '라온 (붉은 옷)',
+  'Hero variant': '주인공 변형',
+  'Raon (night outfit)': '라온 (밤 옷)',
+  'Seren (ice)': '세렌 (얼음)',
+  'Mage variant': '마법사 변형',
+  'Forest witch': '숲의 마녀',
+  'Haru': '하루',
+  'Mulgyeol': '물결',
+  'Fisher': '낚시꾼',
+  'Eunho': '은호',
+  'Royal knight': '왕국 기사',
+  'Hyeonja': '현자',
+  'Wandering scholar': '떠돌이 학자',
+  'Yeoul': '여울',
+  'Innkeeper': '여관 주인',
+  'Sol': '솔',
+  'Ranger': '숲지기',
+  'Dawn': '새벽',
+  'Priest': '사제',
+  'Missing body part: ': '부위 없음: ',
+  'Missing color ': '색 없음 ',
+  'Green Slime': '풀 슬라임',
+  'Water Slime': '물 슬라임',
+  'Fire Slime': '불 슬라임',
+  'Golden Slime': '황금 슬라임',
+  'Cave Bat': '동굴 박쥐',
+  'Vampire Bat': '흡혈 박쥐',
+  'Cap Shroom': '갓버섯',
+  'Blue Cap Shroom': '파란 갓버섯',
+  'White Ghost': '흰 유령',
+  'Shade Ghost': '그늘 유령',
+  'Boar': '멧돼지',
+  'Snow Boar': '눈멧돼지',
+  'Gray Wolf': '회색 늑대',
+  'Shadow Wolf': '그림자 늑대',
+  'Skeleton': '해골 병사',
+  'Golden Skeleton': '황금 해골',
+  'Horned Beetle': '투구벌레',
+  'Lava Beetle': '용암벌레',
+  'Snapper Plant': '덥석풀',
+  'Poison Snapper': '독 덥석풀',
+  'Goblin': '고블린',
+  'Goblin Chief': '고블린 대장',
+  'Forest Spider': '숲거미',
+  'Striped Spider': '줄무늬 거미',
+  'Imp': '꼬마 악마',
+  'Frost Imp': '서리 악마',
+  'Moss Golem': '이끼 골렘',
+  'Lava Golem': '용암 골렘',
+  'Thornwood King': '가시숲 왕',
+  'Withered King': '메마른 왕',
+  'Sunset Wyvern': '노을 비룡',
+  'Frost Wyvern': '서리 비룡',
+  'Unknown object: ': '없는 오브젝트: ',
+  'Nature': '자연',
+  'Leafy tree ': '활엽수 ',
+  'Maple tree ': '단풍나무 ',
+  'Pine tree ': '침엽수 ',
+  'Blossom tree ': '꽃나무 ',
+  'Snowy pine ': '눈 덮인 침엽수 ',
+  'Dead tree ': '고목 ',
+  'Palm tree ': '야자수 ',
+  'Cactus': '선인장',
+  'Round cactus': '둥근 선인장',
+  'Bush ': '덤불 ',
+  'Autumn bush': '단풍 덤불',
+  'Snowy bush': '눈 덤불',
+  'Rock 1': '바위 1',
+  'Rock 2': '바위 2',
+  'Boulder': '큰 바위',
+  'Sandstone': '사암',
+  'Ice rock': '얼음 바위',
+  'Black rock': '검은 바위',
+  'Stump': '그루터기',
+  'Log': '통나무',
+  'Blue crystal': '푸른 수정',
+  'Pink crystal': '분홍 수정',
+  'Green crystal': '녹색 수정',
+  'Purple crystal': '보라 수정',
+  'Giant red mushroom': '큰 붉은 버섯',
+  'Giant blue mushroom': '큰 푸른 버섯',
+  'Reeds': '갈대',
+  'Water lily': '수련',
+  'Tall grass': '키 큰 풀',
+  'Flower patch': '꽃 무더기',
+  'Bone pile': '뼈 무더기',
+  'Blue': '파란',
+  'Red': '붉은',
+  'Green': '초록',
+  'Purple': '보라',
+  'Buildings': '건물',
+  ' tiled house': ' 기와집',
+  ' gabled house': ' 박공집',
+  'Thatched cottage': '초가집',
+  'Shop': '상점',
+  'Inn': '여관',
+  'Smithy': '대장간',
+  'Adventurers\' guild': '모험가 조합',
+  'Stone tower': '돌탑',
+  'Windmill': '풍차',
+  'Sandy': '모래색',
+  ' tent': ' 천막',
+  'Props': '소품',
+  'Street lamp': '가로등',
+  'Fence (across) ': '울타리 가로 ',
+  'Fence (down)': '울타리 세로',
+  'Barrel': '나무통',
+  'Apple crate': '사과 상자',
+  'Grain crate': '곡식 상자',
+  'Bench': '벤치',
+  'Signpost': '팻말',
+  'Training dummy': '훈련용 허수아비',
+  'Post': '말뚝',
+  'Cabbage': '양배추',
+  'Carrot': '당근',
+  'Pumpkin': '호박',
+  'Crop: ': '작물 ',
+  'Fountain': '분수',
+  'Wooden crate': '나무 상자',
+  'Treasure chest': '보물상자',
+  'Red treasure chest': '붉은 보물상자',
+  'Blue treasure chest': '푸른 보물상자',
+  ' (open)': ' (열림)',
+  'Well': '우물',
+  'Goddess statue': '여신상',
+  ' market stall': ' 노점',
+  'Cart': '짐수레',
+  'Haystack': '건초 더미',
+  ' banner': ' 깃발',
+  'Campfire': '모닥불',
+  'Mailbox': '우체통',
+  'Notice board': '게시판',
+  'Anvil': '모루',
+  'Witch\'s cauldron': '마녀의 솥',
+  'Dungeon': '던전',
+  'Wall torch': '벽 횃불',
+  'Brazier': '화로',
+  'Stone pillar': '돌기둥',
+  'Broken pillar': '부러진 기둥',
+  'Gravestone': '비석',
+  'Cross gravestone': '십자 묘비',
+  'Iron gate': '쇠창살 문',
+  'Iron gate (open)': '쇠창살 문 (열림)',
+  'Lever': '레버',
+  'Lever (pulled)': '레버 (당김)',
+  'Pressure plate': '발판',
+  'Stairs down': '내려가는 계단',
+  'Stairs up': '올라가는 계단',
+  'Portal': '차원문',
+  'Memory crystal': '기억의 수정',
+  'Altar': '제단',
+  'Coffin': '관',
+  'Pale blue': '푸른',
+  'Clay': '황토',
+  ' pot': ' 항아리',
+  'Spike trap': '가시 함정',
+  'Cobweb': '거미줄',
+  'Indoors': '실내',
+  ' bed': ' 침대',
+  'Table': '탁자',
+  'Round table': '둥근 탁자',
+  'Chair': '의자',
+  'Stool': '걸상',
+  'Bookshelf': '책장',
+  'Potion shelf': '물약 선반',
+  'Pantry shelf': '식료품 선반',
+  'Dresser': '서랍장',
+  'Wood': '나무',
+  'Stone': '돌',
+  ' counter': ' 계산대',
+  'Fireplace': '벽난로',
+  'Stove': '화덕',
+  'Potted plant': '화분',
+  ' rug': ' 깔개',
+  'Indoor window': '실내 창문',
+  'Landscape painting': '풍경화',
+  'Weapon rack': '무기 거치대',
+  'Ground': '땅',
+  'Grassland': '풀밭',
+  'Forest floor': '숲 바닥',
+  'Dry grass': '마른 풀밭',
+  'Leafy ground': '낙엽 바닥',
+  'Starlit grass': '별빛 풀밭',
+  'Dirt path': '흙길',
+  'Furrows': '밭고랑',
+  'Swamp mud': '늪 흙',
+  'Sand': '모래',
+  'Snowfield': '눈밭',
+  'Ice sheet': '얼음판',
+  'Volcanic ash': '화산재',
+  'Hardened lava': '굳은 용암',
+  'Cave floor': '동굴 바닥',
+  'Gravel': '자갈밭',
+  'Floors': '바닥',
+  'Cobblestone path': '돌길',
+  'Brick road': '벽돌길',
+  'Flagstone plaza': '판석 광장',
+  'Dungeon floor': '던전 바닥',
+  'Mossy ruins': '이끼 낀 유적',
+  'Sandstone floor': '사암 바닥',
+  'Marble': '대리석',
+  'Hardwood floor': '나무 마루',
+  'Dark hardwood floor': '어두운 마루',
+  'Kitchen tile': '부엌 타일',
+  'Straw mat': '짚자리',
+  'Red carpet': '붉은 융단',
+  'Blue carpet': '푸른 융단',
+  'Water': '물',
+  'Wooden bridge (down)': '나무다리 (세로)',
+  'Wooden bridge (across)': '나무다리 (가로)',
+  'Stone bridge': '돌다리',
+  'Shallow water': '얕은 물',
+  'Lava': '용암',
+  'Swamp': '늪',
+  'Wall': '벽',
+  'Cave wall': '동굴 벽',
+  'Brick wall': '벽돌 벽',
+  'Castle wall': '성벽',
+  'Dungeon wall': '던전 벽',
+  'House wall': '집 안 벽',
+  'Green wallpaper': '초록 벽지',
+  'Log wall': '통나무 벽',
+  'Grassy cliff': '풀 절벽',
+  'Sandy cliff': '모래 절벽',
+  'Snowy cliff': '눈 절벽',
+  'Volcanic cliff': '화산 절벽',
+  'Ice wall': '얼음 벽',
+  'Hedge': '생울타리',
+  'Blank': '빈 공간',
+  'Potion': '회복 물약',
+  'Restores 20 HP': 'HP를 20 회복한다',
+  'Large Potion': '큰 회복 물약',
+  'Restores 60 HP': 'HP를 60 회복한다',
+  'Ether': '마나 물약',
+  'Restores 15 MP': 'MP를 15 회복한다',
+  'Large Ether': '큰 마나 물약',
+  'Restores 40 MP': 'MP를 40 회복한다',
+  'Elixir': '엘릭서',
+  'Fully restores HP and MP': 'HP와 MP를 모두 채운다',
+  'Antidote': '해독제',
+  'Bitter, but it settles the stomach': '쌉쌀하지만 속이 편해진다',
+  'Wine': '포도주',
+  'For grown-ups only': '어른만 마실 수 있다',
+  'Apple': '사과',
+  'Crisp. Restores 6 HP': '아삭하다. HP 6 회복',
+  'Green Apple': '풋사과',
+  'Tart. Restores 5 HP': '새콤하다. HP 5 회복',
+  'Golden Apple': '황금 사과',
+  'It gleams. Restores 100 HP': '반짝인다. HP 100 회복',
+  'Bread': '빵',
+  'Restores 12 HP': 'HP 12 회복',
+  'Cheese': '치즈',
+  'Restores 14 HP': 'HP 14 회복',
+  'Meat': '고기',
+  'Restores 25 HP': 'HP 25 회복',
+  'Fish': '물고기',
+  'Restores 15 HP': 'HP 15 회복',
+  'Red Fish': '붉은 물고기',
+  'Restores 22 HP': 'HP 22 회복',
+  'Egg': '달걀',
+  'Restores 7 HP': 'HP 7 회복',
+  'Strawberry Cake': '딸기 케이크',
+  'Tastes like a special day': '특별한 날의 맛',
+  'Pumpkin Soup': '호박 수프',
+  'Warm. Restores 30 HP': '따뜻하다. HP 30 회복',
+  'Used in cooking and medicine': '요리와 약에 쓴다',
+  'Blue Mushroom': '파란 버섯',
+  'Glows faintly at night': '밤에 살짝 빛난다',
+  'Herb': '약초',
+  'Restores 8 HP. A medicine ingredient': 'HP 8 회복. 약의 재료',
+  'Restores 5 HP': 'HP 5 회복',
+  'Wooden Sword': '나무 검',
+  'For practice': '연습용 검',
+  'Iron Sword': '철검',
+  'A trusty sword': '믿음직한 검',
+  'Golden Sword': '황금 검',
+  'A shiny sword': '번쩍이는 검',
+  'Frost Sword': '서리 검',
+  'The blade is cold': '칼날이 차갑다',
+  'Flame Sword': '불꽃 검',
+  'A burning greatsword': '뜨거운 대검',
+  'Greatsword': '대검',
+  'Heavy': '묵직하다',
+  'Dagger': '단검',
+  'Light and quick': '가볍고 빠르다',
+  'Spear': '창',
+  'Long reach': '길다',
+  'Axe': '도끼',
+  'Cuts trees too': '나무도 벤다',
+  'Hammer': '망치',
+  'For tough enemies': '단단한 적에게',
+  'Bow': '활',
+  'A ranger\'s bow': '숲지기의 활',
+  'Wooden Staff': '나무 지팡이',
+  'Strengthens magic': '마법이 강해진다',
+  'Flame Staff': '불꽃 지팡이',
+  'Greatly strengthens magic': '마법이 크게 강해진다',
+  'Star Wand': '별 지팡이',
+  'Small but strong': '작지만 강하다',
+  'Wooden Shield': '나무 방패',
+  'A basic shield': '기본 방패',
+  'Iron Shield': '철 방패',
+  'Sturdy': '튼튼하다',
+  'Royal Shield': '왕국 방패',
+  'Engraved with a crest': '문장이 새겨져 있다',
+  'Helmet': '투구',
+  'Protects your head': '머리를 지킨다',
+  'Crown': '왕관',
+  'Heavy and bright': '무겁고 빛난다',
+  'Leather Armor': '가죽 갑옷',
+  'Easy to move in': '움직이기 편하다',
+  'Iron Armor': '철 갑옷',
+  'Solid': '단단하다',
+  'Mage Robe': '마법사 옷',
+  'Woven with magic': '마력이 깃든 옷',
+  'Red Cape': '붉은 망토',
+  'Flutters in the wind': '바람에 휘날린다',
+  'Boots': '장화',
+  'Quickens your step': '걸음이 빨라진다',
+  'Gloves': '장갑',
+  'Firms up your grip': '힘이 들어간다',
+  'Ruby Ring': '루비 반지',
+  'Strengthens attacks': '공격이 강해진다',
+  'Sapphire Ring': '사파이어 반지',
+  'Necklace': '목걸이',
+  'Keeps you safe': '몸을 지켜 준다',
+  'Key': '열쇠',
+  'It opens something': '무언가를 여는 열쇠',
+  'Iron Key': '철 열쇠',
+  'An old key': '낡은 열쇠',
+  'Red Key': '붉은 열쇠',
+  'Warm to the touch': '따뜻한 열쇠',
+  'Letter': '편지',
+  'A sealed letter': '봉인된 편지',
+  'Area Map': '지도',
+  'A map of the area': '이 근처의 지도',
+  'Scroll': '두루마리',
+  'Covered in old writing': '오래된 글이 적혀 있다',
+  'Red Book': '붉은 책',
+  'A storybook': '이야기책',
+  'Blue Book': '푸른 책',
+  'Magic for beginners': '마법 입문서',
+  'Lantern': '등불',
+  'Lights up the dark': '어둠을 밝힌다',
+  'Oil Lamp': '등잔',
+  'Warm when rubbed': '문지르면 따뜻하다',
+  'Bell': '종',
+  'Rings clearly': '맑은 소리가 난다',
+  'Flute': '피리',
+  'Sounds like the wind': '바람 소리가 난다',
+  'Hourglass': '모래시계',
+  'Time flows on': '시간이 흐른다',
+  'Crystal Ball': '예언 구슬',
+  'Something shimmers inside': '무언가 비친다',
+  'Life Shard': '생명의 조각',
+  'Raises max HP by 10': '최대 HP가 10 늘어난다',
+  'Star Shard': '별 조각',
+  'Raises max MP by 5': '최대 MP가 5 늘어난다',
+  'Bomb': '폭탄',
+  'Deals 30 damage to nearby enemies': '주변 적에게 30 피해',
+  'Old Coin': '옛 금화',
+  'Sells for a lot': '비싸게 팔린다',
+  'Pouch': '주머니',
+  'Ruby': '루비',
+  'A red gem': '붉은 보석',
+  'Sapphire': '사파이어',
+  'A blue gem': '푸른 보석',
+  'Emerald': '에메랄드',
+  'A green gem': '초록 보석',
+  'Amethyst': '자수정',
+  'A purple gem': '보라 보석',
+  'Diamond': '다이아몬드',
+  'The hardest gem': '가장 단단한 보석',
+  'Iron Ore': '철광석',
+  'Smelts into iron': '제련하면 철이 된다',
+  'Gold Ore': '금광석',
+  'Smelts into gold': '제련하면 금이 된다',
+  'Iron Ingot': '철괴',
+  'For making weapons': '무기의 재료',
+  'Gold Ingot': '금괴',
+  'Dazzling': '눈부시다',
+  'Firewood': '장작',
+  'Well dried': '잘 마른 나무',
+  'Feather': '깃털',
+  'Weighs nothing': '가볍다',
+  'Phoenix Feather': '불새 깃털',
+  'Pleasantly warm': '따뜻하다',
+  'Bone': '뼈',
+  'Somebody\'s bone': '누군가의 뼈',
+  'Fang': '송곳니',
+  'Sharp': '날카롭다',
+  'Shell': '등껍질',
+  'Jelly': '젤리',
+  'Squishy': '말랑하다',
+  'Spider Silk': '거미 실타래',
+  'Very tough': '아주 질기다',
+  'World Tree Leaf': '세계수 잎',
+  'Faintly fragrant': '은은한 향이 난다',
+  'Dragon Scale': '용의 비늘',
+  'Fireproof': '불에 타지 않는다',
+  'Pickaxe': '곡괭이',
+  'Breaks rocks': '돌을 깬다',
+  'Fishing Rod': '낚싯대',
+  'For the waterside': '물가에서 쓴다',
+  'Sword slash': '칼자국',
+  'Flame slash': '불꽃 베기',
+  'Shadow slash': '어둠 베기',
+  'Claw': '할퀴기',
+  'Impact': '타격',
+  'Blaze': '화염',
+  'Explosion': '폭발',
+  'Fire pillar': '불기둥',
+  'Ice': '얼음',
+  'Blizzard': '눈보라',
+  'Lightning': '번개',
+  'Heal': '치유',
+  'Light pillar': '빛기둥',
+  'Darkness': '어둠',
+  'Poison': '독',
+  'Splash': '물보라',
+  'Wind': '바람',
+  'Level up': '레벨 업',
+  'Power up': '강화',
+  'Weaken': '약화',
+  'Puff of smoke': '연기 퐁',
+  'Dust': '흙먼지',
+  'Sparkle': '반짝임',
+  'Teleport': '순간이동',
+  'Shockwave': '충격파',
+  'Leaf whirl': '낙엽 회오리',
+  'Music note': '음표',
+  'Heart': '하트',
+  'Surprised': '놀람',
+  'Curious': '궁금',
+  'Silent': '침묵',
+  'Love': '사랑',
+  'Singing': '노래',
+  'Sleepy': '졸림',
+  'Flustered': '당황',
+  'Angry': '화남',
+  'Idea': '깨달음',
+  'Twinkle': '반짝',
+  'Money': '돈',
+  'Meadow': '초원',
+  'Forest': '숲',
+  'Autumn forest': '가을 숲',
+  'Snowlands': '설원',
+  'Desert': '사막',
+  'Swampland': '늪지',
+  'Volcano': '화산',
+  'Starlit field': '별빛 들판',
+  'Cave': '동굴',
+  'Lava cave': '용암 동굴',
+  'Ice cave': '얼음 동굴',
+  'Castle': '성',
+  'House': '집 안',
+  'Lantern Village': '등불 마을',
+  'Piano': '피아노',
+  'Electric piano': '전기 피아노',
+  'Harp': '하프',
+  'Guitar': '기타',
+  'Oud': '우드',
+  'Celesta': '첼레스타',
+  'Concert flute': '플루트',
+  'Ocarina': '오카리나',
+  'Violin': '바이올린',
+  'Strings': '현악 합주',
+  'Cello': '첼로',
+  'Brass': '금관',
+  'Choir': '합창',
+  'Double bass': '콘트라베이스',
+  'Night in Lantern Village': '등불 마을의 밤',
+  'Country road': '들길',
+  'Deep forest': '깊은 숲',
+  'Dripping cave': '물방울 동굴',
+  'Shade': '그늘',
+  'Snowflakes': '눈꽃',
+  'Sandstorm': '모래바람',
+  'Royal hall': '왕의 홀',
+  'Warm home': '따뜻한 집',
+  'Clash': '격돌',
+  'Giant shadow': '거대한 그림자',
+  'Farewell': '이별',
+  'Victory': '승리',
+  'Festival night': '축제의 밤',
+  'Secret of the stars': '별의 비밀',
+  'Select': '선택',
+  'Confirm': '확인',
+  'Cancel': '취소',
+  'Swing': '휘두르기',
+  'Damage': '피해',
+  'Defeat': '처치',
+  'Coin': '동전',
+  'Obtain': '획득',
+  'Recover': '회복',
+  'Quest chime': '퀘스트 알림',
+  'Door': '문',
+  'Chest': '상자',
+  'Jump': '뛰기',
+  'Alert': '경고',
+  'Save': '저장',
+  'Move': '이동',
+  'Footstep': '발소리',
+  'Drink': '마시기',
+  'Rumble': '바위',
+  'Night': '밤',
+  'Day': '낮',
+  'Sunset': '노을',
+  'Max HP': '최대 HP',
+  'Max MP': '최대 MP',
+  'Attack': '공격',
+  'Magic': '마법',
+  'Defense': '방어',
+  'Speed': '속도',
+  'Critical': '치명타',
+  'Weapon': '무기',
+  'Shield': '방패',
+  'Head': '머리',
+  'Body': '몸',
+  'Accessory': '장신구',
+  'Bag': '가방',
+  'Stats': '능력',
+  'Quests': '퀘스트',
+  'Co-op': '함께',
+  'Gold': '골드',
+  'Slash': '베기',
+  'Talk': '대화',
+  'Next': '다음',
+  'All': '전체',
+  'Consumables': '소모품',
+  'Gear': '장비',
+  'Materials': '재료',
+  'Key items': '중요',
+  'Fireball': '화염구',
+  'Throws a ball of fire ahead': '앞으로 불덩이를 쏜다',
+  'Ice Spikes': '얼음 가시',
+  'Freezes nearby enemies': '주변 적을 얼린다',
+  'Thunderbolt': '낙뢰',
+  'Strikes the three nearest enemies': '가까운 적 셋에게 떨어진다',
+  'Restores HP': 'HP를 회복한다',
+  'Calls down light over a wide area': '넓은 범위에 빛을 내린다',
+  'Whirlwind': '돌개바람',
+  'Pushes enemies away': '적을 밀쳐 낸다',
+  'Unknown monster: ': '없는 몬스터: ',
+  'Can\'t find layout \'{0}\' for map \'{1}\'': '맵 \'{1}\'의 layout \'{0}\'을(를) 찾을 수 없어요',
+  'Unknown map: ': '없는 맵: ',
+  'Open': '열기',
+  'It\'s locked. You need: {0}.': '잠겨 있다. {0}이(가) 필요하다.',
+  'Read': '읽기',
+  'Inspect': '조사',
+  'There is no \'{0}\' on this map': '이 맵에 \'{0}\'이(가) 없어요',
+  'On a server, list it in STORY.online and use g.grant instead of {0}': '서버 방식에서는 {0} 대신 STORY.online에 적고 g.grant를 쓰세요',
+  'Unknown item: ': '없는 아이템: ',
+  '{0} gold': '{0} 골드',
+  'Unknown quest: ': '없는 퀘스트: ',
+  'New quest: ': '새 퀘스트: ',
+  'Quest updated: ': '퀘스트 진행: ',
+  'Quest complete: ': '퀘스트 완료: ',
+  'Unknown grant: ': '없는 보상: ',
+  'New skill: ': '새 기술: ',
+  'On a server, list the battle in STORY.online.battles and call g.battle(list, { id })': '서버 방식의 전투는 STORY.online.battles에 적고 g.battle(목록, { id })로 부르세요',
+  'You left the battle': '전투에서 물러났다',
+  'You reached level {0}': '레벨 {0}이 됐어요',
+  'Everything goes dark…': '눈앞이 캄캄해졌다…',
+  'You don\'t need that right now': '지금은 필요 없어요',
+  'Not enough MP': 'MP가 부족해요',
+  'Depth of field': '피사계 심도',
+  'Bloom': '블룸',
+  'Water reflections': '물 반사',
+  'Below 30 fps, so {0} was turned off': '30fps 아래로 떨어져 {0} 효과를 껐어요',
+  'Cloud saving isn\'t available here': '여기서는 클라우드 저장을 쓸 수 없어요',
+  'The cloud isn\'t responding': '클라우드가 응답하지 않아요',
+  'Sign in to use cloud saving': '로그인한 화면에서만 클라우드 저장을 쓸 수 있어요',
+  'Couldn\'t reach the cloud': '클라우드에 연결되지 않았어요',
+  'Live save': '실시간 저장',
+  'Co-op save': '함께하기 기록',
+  'Autosave': '자동 저장',
+  'Slot {0}': '{0}번 칸',
+  'Test play isn\'t saved': '시험 플레이는 저장하지 않아요',
+  'The server saves for you': '서버가 알아서 저장하고 있어요',
+  'Saving as you play': '하는 대로 저장되고 있어요',
+  'You can save once this scene ends': '지금 벌어진 일이 끝나면 저장할 수 있어요',
+  'You can\'t save here': '여기서는 저장할 수 없어요',
+  'Saved to {0}': '{0}에 저장했어요',
+  'Couldn\'t save: ': '저장하지 못했어요: ',
+  'You can\'t load while playing together': '함께하는 동안에는 불러올 수 없어요',
+  'Couldn\'t delete it': '지우지 못했어요',
+  'Saving again': '다시 저장되고 있어요',
+  'Saving isn\'t working. Check your connection': '저장이 안 되고 있어요. 연결을 확인해 주세요',
+  'That isn\'t a save code': '저장 코드가 아니에요',
+  'Disconnected': '연결이 끊겼어요',
+  'That isn\'t available here': '여기서는 쓸 수 없는 방식이에요',
+  'Playing together': '함께하기를 시작했어요',
+  'Back to playing alone': '혼자 하기로 돌아왔어요',
+  'Someone': '누군가',
+  '{0} joined': '{0} 님이 들어왔어요',
+  '{0} left': '{0} 님이 나갔어요',
+  'Please slow down a little': '조금 천천히 보내 주세요',
+  'Not connected to the server': '서버에 연결되어 있지 않아요',
+  'The server isn\'t responding': '서버가 응답하지 않아요',
+  'Joined the server': '서버에 들어왔어요',
+  'The server closed the connection': '서버가 연결을 끊었어요',
+  'Lost connection to the server': '서버 연결이 끊겼어요',
+  'You can\'t do that': '할 수 없어요',
+  'You were defeated. You\'ll wake up somewhere safe': '쓰러졌어요. 안전한 곳에서 다시 일어납니다',
+  'Wood and brass': '나무와 놋쇠',
+  'Parchment scroll': '양피지 두루마리',
+  'Mossy stone': '이끼 낀 석조',
+  'Gilded tome': '금박 마법서',
+  'Can\'t find the frame image: ': '창틀 그림을 찾을 수 없어요: ',
+  'The server refused (': '서버가 거절했어요 (',
+  'Couldn\'t reach the server': '서버에 닿지 못했어요',
+  'Test with another tab on this device': '같은 기기의 다른 탭과 시험하기',
+  'Play with friends': '친구와 함께하기',
+  'Check the server address': '서버 주소를 확인해 주세요',
+  'Couldn\'t connect to the server': '서버에 연결하지 못했어요',
+  'Play with people viewing this artifact': '이 아티팩트를 연 사람들과 함께하기',
+  'Only works in an artifact on claude.ai': 'claude.ai에 올린 아티팩트에서만 쓸 수 있어요',
+  'The live room isn\'t responding': '실시간 방이 응답하지 않아요',
+  'Can\'t join the live room here. Make sure you\'re signed in': '이 화면에서는 실시간 방에 들어갈 수 없어요. 로그인했는지 확인해 주세요',
+  'Couldn\'t join the room': '방에 들어가지 못했어요',
+  'Game server': '게임 서버',
+  '. Artifacts can\'t connect to outside servers': '. 아티팩트 안에서는 외부 서버에 연결할 수 없어요',
+  'Can\'t copy here': '복사할 수 없어요',
+  'This device': '내 기기',
+  'Pickle mini-app': '피클 미니앱',
+  'Muse space': '뮤즈 스페이스',
+  'claude.ai artifact': 'claude.ai 아티팩트',
+  'Unknown platform: ': '없는 실행 환경: ',
+  'The End': '끝',
+  'You can\'t sell that': '팔 수 없어요',
+  'Not enough gold': '골드가 부족해요',
+  'Take your time.': '천천히 둘러보세요.',
+  'Equipped': '착용 중',
+  'Nothing to sell': '팔 물건이 없어요',
+  'Pick something': '물건을 골라 보세요',
+  'Sell': '팔기',
+  'Buy': '사기',
+  'One less': '하나 줄이기',
+  'One more': '하나 늘리기',
+  'Max': '최대',
+  'As many as possible': '최대로',
+  'It\'s equipped, so you can\'t sell it': '착용 중이라 팔 수 없어요',
+  'You need {0} more gold': '{0} 골드가 모자라요',
+  'I\'ll take {0} × {1} for {2} gold.': '{1} {0}개, {2} 골드에 살게요.',
+  'Here you go: {0} × {1}!': '{1} {0}개, 여기 있어요!',
+  'Wear': '착용하기',
+  'That suits you!': '잘 어울려요!',
+  '{0} owned': '{0}개 있음',
+  'What are you selling?': '무엇을 파시겠어요?',
+  'This screen is empty': '빈 화면이에요',
+  'Use': '사용',
+  'Take off': '해제',
+  'Equip': '장착',
+  'Nothing here': '비어 있어요',
+  '{0} to next level': '다음 레벨까지 {0}',
+  ' options': ' 고르기',
+  'You don\'t own any': '가진 장비가 없어요',
+  'Skills (tap to put one on the button)': '기술 (누르면 버튼에 올라가요)',
+  'Selected': '선택됨',
+  'No quests yet': '아직 받은 퀘스트가 없어요',
+  ' (done)': ' (완료)',
+  'Your game is saved all the time while you play together. You can load older saves after you go back to playing alone.': '함께하는 동안에는 하는 대로 계속 저장돼요. 이전 기록은 혼자 하기로 돌아온 뒤에 불러올 수 있어요.',
+  'Your game is saved all the time. There\'s no need to save.': '따로 저장하지 않아도 하는 대로 계속 저장돼요.',
+  'Looking for saves…': '기록을 살펴보는 중…',
+  'Empty': '비어 있음',
+  'Load': '불러오기',
+  'Overwrite': '덮어쓰기',
+  'Are you sure?': '정말요?',
+  'Delete': '삭제',
+  'Continue on another device': '다른 기기에서 이어 하기',
+  'Upload to cloud': '클라우드에 올리기',
+  'Download from cloud': '클라우드에서 받기',
+  'Uploaded to the cloud': '클라우드에 올렸어요',
+  'Couldn\'t upload': '올리지 못했어요',
+  'There\'s no save in the cloud': '클라우드에 기록이 없어요',
+  'Couldn\'t download': '받지 못했어요',
+  'Move with a save code': '저장 코드로 옮기기',
+  'Make a code': '코드 만들기',
+  'Load from code': '코드로 불러오기',
+  'Save code': '저장 코드',
+  'Paste a save code here': '여기에 저장 코드를 붙여 넣으세요',
+  'Code copied': '코드를 복사했어요',
+  'Press and hold the code to copy it': '코드를 길게 눌러 복사하세요',
+  'Loaded': '불러왔어요',
+  'That save code isn\'t valid': '올바른 저장 코드가 아니에요',
+  'Start over': '처음부터 다시',
+  'Tap again to start over': '한 번 더 누르면 처음부터 시작해요',
+  'Saving isn\'t working. It will continue once you\'re back online.': '저장이 안 되고 있어요. 연결되면 이어서 저장할게요.',
+  'The first save is coming up': '곧 첫 저장을 해요',
+  'Last saved: ': '마지막 저장: ',
+  'just now': '방금',
+  ' s ago': '초 전',
+  ' min ago': '분 전',
+  'Saved': '저장했어요',
+  'Save to which slot?': '어느 칸에 기록할까요?',
+  'Never mind': '그만두기',
+  'Not available in test play': '시험 플레이에서는 쓸 수 없어요',
+  'Meet others who have the same story open. Once you start, they can see your name, character, position and messages.': '같은 이야기를 연 사람과 한 세계에서 만납니다. 시작하면 이름, 캐릭터, 위치, 보낸 말이 함께 있는 사람에게 보여요.',
+  'Your name': '보일 이름',
+  'Character': '모습',
+  'Joining…': '들어가는 중…',
+  'Couldn\'t join': '들어가지 못했어요',
+  'Type the same word as your friends': '친구와 같은 글자를 적으세요',
+  'Room name': '방 이름',
+  'Server address': '서버 주소',
+  'Join server': '서버에 들어가기',
+  'Enter a room name': '방 이름을 적어 주세요',
+  'Co-op is turned off in this game.': '이 게임에서는 함께하기가 꺼져 있어요.',
+  'Connected to server': '서버에 접속 중',
+  'Playing together now': '함께하는 중',
+  '{0} others': '나 말고 {0}명',
+  'Just you so far': '아직 혼자예요',
+  'Hide': '안 보기',
+  'Go back to playing alone': '혼자 하기로 돌아가기',
+  'Time-of-day colors': '시간대 색보정',
+  'Lantern and window light': '등불·창문 빛',
+  'Slanted shadows': '기울어지는 그림자',
+  'Depth of field (DoF)': '피사계 심도(DoF)',
+  'Ripples and reflections': '물결과 반사',
+  'Weather and particles': '날씨·입자',
+  'God rays': '갓레이',
+  'Cloud shadows': '구름 그림자',
+  'Foreground leaves': '전경 나뭇잎',
+  'Vignette': '비네트',
+  'Off': '끔',
+  'Map default': '맵 기본',
+  'Clear': '맑음',
+  'Petals': '꽃잎',
+  'Falling leaves': '낙엽',
+  'Rain': '비',
+  'Snow': '눈',
+  'Fog': '안개',
+  'Ash': '재',
+  'Stardust': '별가루',
+  'Get a little closer to {0}': '{0}에게 조금 더 가까이 가세요',
+  'Go back': '돌아가기',
+  'Characters': '인물',
+  'Monsters': '몬스터',
+  'Objects': '오브젝트',
+  'Terrain': '지형',
+  'Items': '아이템',
+  'Effects': '이펙트',
+  'Emotes and shots': '표정·탄',
+  'Sounds': '소리',
+  'HP {0}  Attack {1}  Defense {2}': 'HP {0} 공격 {1} 방어 {2}',
+  ', glows': ', 빛남',
+  ', walk-through': ', 통과',
+  'character {0}': '글자 {0}',
+  '(blank)': '(빈칸)',
+  ', solid': ', 막힘',
+  '48×48, 8 frames': '48×48, 8프레임',
+  'Emote': '표정',
+  'Projectile': '투사체',
+  '{0} songs and {1} sound effects. Tap to listen': '배경음악 {0}곡, 효과음 {1}개. 누르면 들려요',
+  '{0} items. Tap one to see it larger and copy its code': '{0}개. 누르면 크게 보고 코드를 복사할 수 있어요',
+  'Idle': '대기',
+  'Walk': '걷기',
+  'Hurt': '피격',
+  'Front': '앞',
+  'Back': '뒤',
+  'Right': '오른쪽',
+  'Left': '왼쪽',
+  'Save cancelled': '저장을 취소했어요',
+  'Copied': '복사했어요',
+  'Please copy it yourself': '직접 복사해 주세요',
+  'Paint': '칠하기',
+  'Fill': '채우기',
+  'Place': '놓기',
+  'Erase': '지우기',
+  'Markers': '표시',
+  'New map': '새 맵',
+  'Start position': '시작 위치',
+  'Brush {0}': '붓 {0}',
+  '(Your dialogue goes here)': '(여기에 대사가 들어갑니다)',
+  'Test': '시험',
+  'Nothing to erase here. To change the ground, paint over it': '지울 오브젝트가 없어요. 땅은 칠하기로 덮어 주세요',
+  'Map code (paste into STORY.maps)': '맵 코드 (STORY.maps에 붙여 넣기)',
+  'Wooden floor': '마루',
+  'Sea': '바다',
+  'My first map': '내 첫 맵',
+  'Copy': '복사',
+  'Colors and shape': '색과 모양',
+  'Equipment slots': '장비 칸',
+  'Stat list': '능력치',
+  'Layout': '구성',
+  'Motion': '움직임',
+  'Window style': '창 모양',
+  'Plain': '단순하게',
+  'Color sets': '색 묶음',
+  'Single colors': '색 하나씩',
+  'Panel': '창 색',
+  'Slots': '칸',
+  'Dialogue and HUD': '대화창·HUD',
+  'Text': '글자',
+  'Faint text': '흐린 글자',
+  'Accent': '강조',
+  'Text on accent': '강조 위 글자',
+  'The window style sets the frame material. These colors fill the inside': '창틀의 재질은 창 모양이, 안쪽 색은 여기서 고른 색이 정해요',
+  'Border': '테두리',
+  'Single line': '한 줄',
+  'Double line': '두 줄',
+  'None': '없음',
+  'Corner roundness': '모서리 둥글기',
+  'Slots your character can equip. Rename, add or remove them': '캐릭터가 착용하는 칸. 이름을 바꾸거나 더하고 뺄 수 있어요',
+  'Remove': '빼기',
+  'Add a slot': '칸 더하기',
+  'New slot': '새 칸',
+  'The gray text is the name to use in an item\'s slot. Example: slot: \'acc\'': '회색 글자는 아이템의 slot에 적는 이름이에요. 예: slot: \'acc\'',
+  'Starting value and growth per level': '시작 값과 레벨마다 오르는 값',
+  'Start': '시작',
+  'Growth': '성장',
+  'Hidden': '숨김',
+  'Shown': '보임',
+  'Add a stat': '능력치 더하기',
+  'Luck': '행운',
+  'You can put a new stat on items, read it in your story with g.stat(\'stat1\') or use it in formulas': '새 능력치는 아이템에 붙일 수 있고, 스토리에서 g.stat(\'stat1\')로 읽거나 계산식에 넣을 수 있어요',
+  'New sword': '새 검',
+  'Write a description': '설명을 적어 주세요',
+  'Restores {0} HP and {1} MP': 'HP {0}, MP {1} 회복',
+  'Name': '이름',
+  'Price': '가격',
+  'Description': '설명',
+  'Picture': '그림',
+  'Main color': '주색',
+  'Second color': '보조색',
+  'Type': '종류',
+  'Equips to': '착용하는 칸',
+  'Stat bonuses': '붙는 능력치',
+  'HP restored': 'HP 회복',
+  'MP restored': 'MP 회복',
+  'Finish and put it in the bag': '완성해서 가방에 넣기',
+  'Put {0} in the bag': '{0}을(를) 가방에 넣었어요',
+  'Your items': '만든 아이템',
+  'Edit': '고치기',
+  'Bag layout': '가방 모양',
+  'Grid': '칸으로',
+  'List': '목록으로',
+  'Equipment layout': '장비 모양',
+  'Beside the character': '캐릭터 양옆',
+  'Grid next to the character': '캐릭터 옆 격자',
+  'Shop layout': '상점 모양',
+  'Resale value': '되파는 값',
+  'To see it, enter a shop in the Play tab': '상점은 플레이 탭에서 가게에 들어가면 볼 수 있어요',
+  'Menus to show': '보일 메뉴',
+  'On-screen info': '화면 위 정보',
+  'Level': '레벨',
+  'MP bar': 'MP 막대',
+  'Current goal': '지금 할 일',
+  'How to save': '저장 방식',
+  'Player saves': '플레이어가 저장',
+  'Slots + autosave': '저장 칸 + 자동',
+  'Live': '실시간',
+  'No saving': '저장 안 함',
+  'Saved only when the player picks a slot': '플레이어가 칸을 골라 저장할 때만 남아요',
+  'The player can save, and it also saves on map changes and finished quests': '플레이어도 저장하고, 맵 이동과 퀘스트 완료 때도 저장해요',
+  'Saves constantly as you play, with no slots': '칸 없이 하는 대로 계속 저장해요',
+  'Starts over every time': '껐다 켜면 처음부터예요',
+  '. While playing together it always saves live': '. 함께하는 동안에는 언제나 실시간으로 저장돼요',
+  'Number of slots': '저장 칸 수',
+  'Autosave timer': '시간마다 자동 저장',
+  'Never': '안 함',
+  'Every minute': '1분마다',
+  'Every 5 minutes': '5분마다',
+  'Save interval while walking': '걸어 다닐 때 저장 간격',
+  'Automatic': '알아서',
+  '1 s': '1초',
+  '5 s': '5초',
+  '15 s': '15초',
+  'Where to save': '저장되는 곳',
+  'Let the platform decide': '실행 환경에 맡기기',
+  'On this device': '이 기기',
+  'claude.ai cloud': 'claude.ai 클라우드',
+  'Moving saves': '기록 옮기기',
+  'Export as a save code': '저장 코드로 내보내기',
+  'Save conditions, upgrading old saves and custom storage are set in code. See the Guide tab': '저장할 수 있는 조건, 옛 기록 변환, 직접 만든 저장소는 코드로 정합니다. 사용법 탭을 보세요',
+  'Animation strength': '움직임 과장 정도',
+  'Changes hit pauses, squash and stretch, afterimages and camera kick together. 0 turns them all off. Try it in the Play tab': '타격 멈춤, 찌그러짐과 늘어남, 잔상, 화면 밀림의 세기가 함께 바뀝니다. 0이면 모두 꺼져요. 플레이 탭에서 확인해 보세요',
+  'Look and item code': '화면·아이템 설정 코드',
+  'Back to the original look': '처음 모양으로 되돌렸어요',
+  'Dot RPG Kit': '도트 RPG 키트',
+  'Play': '플레이',
+  'Maps': '맵',
+  'Look': '화면',
+  'Assets': '에셋',
+  'Guide': '사용법',
+  'Map name': '맵 이름',
+  'New / settings': '새 맵·설정',
+  'Code': '코드',
+  'Walk it': '걸어 보기',
+  'Map editor': '맵 편집 화면',
+  'Zoom+': '확대',
+  'Zoom−': '축소',
+  'Undo': '취소',
+  'Redo': '다시',
+  'Lines': '격자',
+  'New map and settings': '새 맵과 설정',
+  'Close': '닫기',
+  'Size (tiles, 8–60)': '크기 (타일, 8~60)',
+  'Width': '가로',
+  'Height': '세로',
+  'Resize this map': '지금 맵 크기 바꾸기',
+  'Generate from a theme (different every tap)': '테마로 자동 생성 (누를 때마다 다른 모양)',
+  'Start from a blank map': '빈 맵으로 시작',
+  'Load a sample': '견본 불러오기',
+  'Mood of this map': '이 맵의 분위기',
+  'Brightness': '밝기',
+  'Outdoors (follows the time of day)': '야외 (시간대 적용)',
+  'Pitch dark': '칠흑',
+  'Weather': '날씨',
+  'No weather': '날씨 없음',
+  'Music': '배경음악',
+  'See in game': '게임에서 보기',
+  'Reset': '되돌리기',
+  'Search by name': '이름으로 찾기',
+  'Search assets': '에셋 찾기',
+  'This category as PNG': '이 분류 모음 PNG',
+  'Coordinates JSON': '좌표 JSON',
+  'Copy code': '코드 복사',
+  'Save PNG (4×)': 'PNG 저장 (4배)',
+  'Image to save': '저장할 이미지',
+  'Continued from your last save': '저장한 곳에서 이어서 시작했어요',
+  'Continue': '이어서 하기',
+  'New game': '처음부터',
+  'Getting the kit ready…': '키트를 준비하는 중…',
+  'Game screen': '게임 화면',
+  'Settings': '설정',
+  'Original': '원본',
+  'Remastered': '리마스터',
+  'Chat': '말하기',
+  'Back to editing': '편집으로 돌아가기',
+  'Movement pad': '이동 패드',
+  'Skill': '기술',
+  'Keep playing': '계속하기',
+  'Leave': '나가기',
+  'Conversation': '대화',
+  'Your message': '할 말',
+  'Type a message': '할 말을 적으세요',
+  'Send': '보내기',
+  'Compare': '비교',
+  'Raw pixels': '원본 도트',
+  'Half and half': '반반',
+  'Time of day': '시간대',
+  'Let time pass': '시간 흐르게 하기',
+  'Sound effects': '효과음',
+  'Ambience': '환경음',
+  'Animation': '움직임 과장',
+  'Visual effects': '효과',
+  'Show FPS': 'FPS 표시',
+  'Press and hold the image to save it.': '이미지를 길게 눌러 저장하세요.',
+  'Download PNG': 'PNG 내려받기',
+  'You can\'t use that now': '지금은 쓸 수 없어요',
+  'You can\'t use that': '쓸 수 없어요',
+  'You can\'t equip that': '장비할 수 없어요',
+  'That isn\'t sold here': '여기서는 팔지 않아요',
+  'That amount isn\'t valid': '개수가 잘못됐어요',
+  'You can only sell at a shop': '가게에서만 팔 수 있어요',
+  'The chest is too far away': '상자가 너무 멀어요',
+  'Already opened': '이미 열었어요',
+  'It\'s locked': '잠겨 있어요',
+  'No such quest': '없는 퀘스트예요',
+  'Already finished': '이미 끝냈어요',
+  'You haven\'t met the conditions yet': '아직 조건을 채우지 못했어요',
+  'No such reward': '없는 보상이에요',
+  'Already received': '이미 받았어요',
+  'You can\'t receive that here': '여기서는 받을 수 없어요',
+  'You can\'t go there': '갈 수 없는 곳이에요',
+  'You can\'t rest here': '여기서는 쉴 수 없어요',
+  'No such battle': '없는 전투예요',
+  'Try again in a moment': '잠시 뒤에 다시 해 보세요',
+  'This server runs a different story': '이 서버는 다른 이야기를 쓰고 있어요',
+  'The server is full': '서버가 가득 찼어요',
+  'Something went wrong': '처리하지 못했어요',
+  'Blue tiled house': '파란 기와집', 'Blue gabled house': '파란 박공집', 'Red tiled house': '붉은 기와집', 'Red gabled house': '붉은 박공집', 'Green tiled house': '초록 기와집', 'Green gabled house': '초록 박공집', 'Purple tiled house': '보라 기와집', 'Purple gabled house': '보라 박공집', 'Red tent': '붉은 천막', 'Blue tent': '파란 천막', 'Sandy tent': '모래색 천막', 'Crop: Cabbage': '작물 양배추', 'Crop: Carrot': '작물 당근', 'Crop: Pumpkin': '작물 호박', 'Treasure chest (open)': '보물상자 (열림)', 'Red treasure chest (open)': '붉은 보물상자 (열림)', 'Blue treasure chest (open)': '푸른 보물상자 (열림)', 'Red market stall': '붉은 노점', 'Blue market stall': '파란 노점', 'Green market stall': '초록 노점', 'Red banner': '붉은 깃발', 'Blue banner': '파란 깃발', 'Red pot': '붉은 항아리', 'Pale blue pot': '푸른 항아리', 'Clay pot': '황토 항아리', 'Red bed': '붉은 침대', 'Blue bed': '파란 침대', 'Green bed': '초록 침대', 'Wood counter': '나무 계산대', 'Stone counter': '돌 계산대', 'Red rug': '붉은 깔개', 'Blue rug': '파란 깔개',
+  'Try again': '다시 시도',
+  'Start a new game': '새로 시작',
+  'Couldn\'t load your save': '저장한 기록을 불러오지 못했어요',
+  'Getting ready…': '준비하는 중…',
+  'Purple night': '보랏빛 밤', 'Default': '기본', 'Parchment': '양피지', 'Woodland': '숲', 'Ocean': '바다', 'Black and white': '흑백'
+};
 /* ───────── 캐릭터 도트 (24×32) ─────────
    글자 하나가 픽셀 하나. 부위별 도트를 프레임마다 겹친 뒤 셀아웃 외곽선을 입힌다. */
 const CW = 24, CH = 32;
 const CHARS = {
   hero: {
-    name: '라온', role: '주인공 검사',
+    name: 'Raon', role: 'Hero, swordsman',
     pal: { a:'#f0a35e', b:'#c4623f', c:'#8a3a3f', d:'#3f1f33',      // 머리: 빛은 노랑, 그늘은 자주로
            s:'#ffe0bd', t:'#f0ae8c', u:'#c4776f',                    // 피부
            k:'#5fb8b0', l:'#2f7f8c', m:'#24566f', n:'#1b2f4a',       // 외투
@@ -80,7 +1105,7 @@ const CHARS = {
     lit:  { a:'c',b:'c',c:'d',d:'d', s:'c',t:'c',u:'c', k:'m',l:'n',m:'n',n:'n', y:'p',z:'q',p:'q',q:'d', i:'m' }
   },
   mage: {
-    name: '세렌', role: '마법사',
+    name: 'Seren', role: 'Mage',
     pal: { a:'#f4f1ff', b:'#bdb4e6', c:'#7f74b8',
            s:'#ffe6d2', t:'#eeb3a4', u:'#b9778a',
            k:'#c86fb0', l:'#8b4397', m:'#5a2f7c', n:'#2f1c4c',
@@ -90,7 +1115,7 @@ const CHARS = {
     lit:  { a:'c',b:'c',c:'n', s:'q',t:'q',u:'q', k:'m',l:'m',m:'n',n:'n', y:'z',z:'q',p:'q',q:'n', i:'j',j:'m' }
   },
   shop: {
-    name: '보리', role: '상점 주인',
+    name: 'Bori', role: 'Shopkeeper',
     pal: { a:'#c9b7a4', b:'#927a78', c:'#5f4a5c', d:'#33253c',
            s:'#ffd2a6', t:'#e39a78', u:'#b0635f',
            k:'#ef7f5a', l:'#bf4550', m:'#7f2c4b',
@@ -100,7 +1125,7 @@ const CHARS = {
     lit:  { a:'c',b:'c',c:'d',d:'d', s:'c',t:'c',u:'c', k:'m',l:'m',m:'d', i:'x',j:'c',x:'c', p:'q',q:'d' }
   },
   kid: {
-    name: '토리', role: '마을 아이',
+    name: 'Tori', role: 'Village child',
     pal: { a:'#ffcf6e', b:'#ec8f43', c:'#ae5243', d:'#4f2538',
            s:'#ffe3c4', t:'#f3ae92', u:'#c07472',
            k:'#a9d66a', l:'#58a257', m:'#2f6b57', n:'#1d3d44',
@@ -715,7 +1740,7 @@ function defChar(id, name, role, body, heads, c, o = {}) {
 const NOGEAR = ['hiltF', 'hiltB', 'hiltS', 'sheath', 'sheathB', 'sheathS', 'tail', 'tailS'];
 const holdSpear = (L, dir, anim) => { if (anim === 'attack' || anim === 'hit') return; const b = L.find(p => /^head/.test(p[0]))[2] - 2, it = ['spear', dir === 'back' ? 19 : dir === 'side' ? 14 : 1, 1 + b, {}]; if (dir === 'back') L.unshift(it); else L.push(it, ['fist', dir === 'side' ? 14 : 1, 21 + b, {}]); };
 
-defChar('guard', '도윤', '경비병', 'hero', [A(`
+defChar('guard', 'Doyun', 'Guard', 'hero', [A(`
 .......yz.......
 ......yyzz......
 ....aabbbbcc....
@@ -758,7 +1783,7 @@ defChar('guard', '도윤', '경비병', 'hero', [A(`
 { hair: ['#eef3f2', '#a9b6c4', '#6b7792', '#363a5c'], cloth: ['#e88a6a', '#b8434e', '#7d2b48', '#451d3c'], trim: ['#ffd766', '#cf8a3b'], skin: 'tan' },
 { drop: NOGEAR, parts: { spear: ['.i..', '.ik.', 'iik.', 'iij.', '.pq.'].map(r => r.replace(/[kj]/g, 'b')).concat(Array(23).fill('.pq.')), fist: ['stt', 'ttu'] }, extra: holdSpear, dark: { i: 'c' }, lit: { i: 'c' } });
 
-defChar('elder', '한울', '촌장', 'mage', [A(`
+defChar('elder', 'Hanul', 'Village elder', 'mage', [A(`
 ......................
 ......................
 ......................
@@ -820,7 +1845,7 @@ defChar('elder', '한울', '촌장', 'mage', [A(`
 { hair: ['#fffdf4', '#d8d3dc', '#9a93b4', '#4f4a70'], cloth: ['#9fb06a', '#66803f', '#3f5a42', '#24353f'], trim: ['#ecd69c', '#b98a52'], skin: 'fair' },
 { drop: ['hairBack', 'lockF', 'lockFR', 'lockS'], parts: { staff: ['......', '......', '......', '......', '......', '......', '.ppp..', '.p.pq.', '.q.pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...q..'] }, dark: { c: 'n', b: 'c', a: 'c', s: 'q', t: 'q', u: 'q' }, lit: { a: 'c', b: 'c', c: 'n', s: 'q', t: 'q' } });
 
-defChar('healer', '다온', '치유사', 'mage', [A(`
+defChar('healer', 'Daon', 'Healer', 'mage', [A(`
 ......................
 ......................
 ......................
@@ -875,7 +1900,7 @@ defChar('healer', '다온', '치유사', 'mage', [A(`
 { hair: ['#ffcf8a', '#d9874f', '#9a4a4c', '#4a2440'], cloth: ['#ffffff', '#cfe0e4', '#8aa3bd', '#465078'], trim: ['#ffd98a', '#d9874f'], skin: 'pale' },
 { j: '#4fb79a', drop: ['hairBack', 'lockF', 'lockFR', 'lockS'], parts: { staff: ['.yzyz.', 'y....z', 'y.jj.z', 'z.jj.z', '.z..z.', '..zz..'].concat(Array(19).fill('..pq..')) }, dark: { j: 'n' }, lit: { j: 'n' } });
 
-defChar('farmer', '이삭', '농부', 'hero', [A(`
+defChar('farmer', 'Isak', 'Farmer', 'hero', [A(`
 .....yyyyyz.....
 ....yyyyyyzz....
 ....yyyyyyyzz...
@@ -917,7 +1942,7 @@ yyyyyyyyyyyzzzzz
 ........tssstu..`)],
 { hair: ['#d99b5e', '#9d5f42', '#6a3a3c', '#38202f'], cloth: ['#8fc0d8', '#4f86ae', '#365a86', '#222f58'], trim: ['#f7dc8c', '#c9964e'], skin: 'tan' }, { drop: NOGEAR });
 
-defChar('smith', '강철', '대장장이', 'shop', [A(`
+defChar('smith', 'Gangcheol', 'Blacksmith', 'shop', [A(`
 ................
 .....ssssst.....
 ...sssssssstt...
@@ -967,7 +1992,7 @@ defChar('smith', '강철', '대장장이', 'shop', [A(`
 { dark: { k: 'm', l: 'd', m: 'd', i: 'c', p: 'd', q: 'd' }, lit: { k: 'm', l: 'm', m: 'd', i: 'c', p: 'q', q: 'd' } });
 { const re = a => a.map(r => r.replace(/i/g, 'p').replace(/j/g, 'q').replace(/x/g, 'd')); for (const k of ['bodyF', 'bodyB', 'bodyS']) PARTS.smith[k] = re(PARTS.shop[k]); } // 가죽 앞치마
 
-defChar('noble', '수아', '귀족 아가씨', 'mage', [A(`
+defChar('noble', 'Sua', 'Noble lady', 'mage', [A(`
 ......................
 ......................
 ......................
@@ -1022,7 +2047,7 @@ defChar('noble', '수아', '귀족 아가씨', 'mage', [A(`
 { hair: ['#ffe9a8', '#e8b45e', '#b0704a', '#5a3040'], cloth: ['#ffc4d0', '#e0708f', '#a23f6e', '#521f4c'], trim: ['#fff0c0', '#d9a04e'], skin: 'pale' },
 { drop: ['staff', 'grip'] });
 
-defChar('rogue', '하린', '떠돌이 도적', 'hero', [A(`
+defChar('rogue', 'Harin', 'Wandering rogue', 'hero', [A(`
 .......kl.......
 .....kkkllm.....
 ...kkkklllllm...
@@ -1064,7 +2089,7 @@ defChar('rogue', '하린', '떠돌이 도적', 'hero', [A(`
 ...mlllmm.zyyzp.`)],
 { hair: ['#c9d2dc', '#8a93aa', '#5b5f80', '#2c2c4a'], cloth: ['#6f8f7a', '#456458', '#2f4550', '#1b2538'], trim: ['#e8705a', '#9c3648'], skin: 'tan' }, { drop: ['hiltF', 'hiltB', 'hiltS', 'sheath', 'sheathB', 'sheathS'] });
 
-defChar('boy', '단우', '개구쟁이', 'kid', [A(`
+defChar('boy', 'Danu', 'Rascal', 'kid', [A(`
 ................
 .....a..ab......
 ...aab.abbb.b...
@@ -1110,23 +2135,23 @@ defChar('boy', '단우', '개구쟁이', 'kid', [A(`
 function recolor(base, id, name, role, c) { const P = { ...CHARS[base].pal }; if (c.hair) 'abcd'.split('').forEach((k, i) => { if (P[k] && c.hair[i]) P[k] = c.hair[i]; }); if (c.cloth) 'klmn'.split('').forEach((k, i) => { if (P[k]) P[k] = c.cloth[i]; }); if (c.skin) 'stu'.split('').forEach((k, i) => P[k] = SKIN[c.skin][i]); if (c.trim) { P.y = c.trim[0]; P.z = c.trim[1]; } CHARS[id] = { ...CHARS[base], name, role, pal: P }; PARTS[id] = PARTS[base]; POSE[id] = POSE[base]; }
 const HAIRS = { black: ['#7a7fa8', '#474a72', '#2c2c50', '#1a1832'], blond: ['#fff0a8', '#eec05e', '#b87b44', '#5c3440'], red: ['#ff9a6a', '#d0503f', '#8f2f42', '#451d3c'], white: ['#ffffff', '#d5d6e6', '#9698bc', '#4c4c78'], green: ['#c4e07a', '#74ab5a', '#3f7356', '#1f3f48'] };
 const CLOTHS = { red: ['#f0937a', '#bf4550', '#7f2c4b', '#451d3c'], green: ['#a5cf72', '#5a9a55', '#356a55', '#1d3d44'], gold: ['#ffe08a', '#d99b48', '#99603f', '#4f2f3e'], navy: ['#7fa0d6', '#47609f', '#2f3f73', '#1a2148'], black: ['#7d7f98', '#4b4a68', '#312f4c', '#1b1932'], white: ['#ffffff', '#d3dbe2', '#94a2bb', '#4a5078'] };
-recolor('hero', 'hero_red', '라온 (붉은 옷)', '주인공 변형', { cloth: CLOTHS.red, trim: ['#f6fbf4', '#b9c4d2'] });
-recolor('hero', 'hero_black', '라온 (밤 옷)', '주인공 변형', { cloth: CLOTHS.black, hair: HAIRS.white, trim: ['#ff9a7a', '#c4485a'] });
-recolor('mage', 'mage_ice', '세렌 (얼음)', '마법사 변형', { cloth: ['#a8e0ee', '#4f9fc4', '#33648f', '#1f3560'] });
-recolor('mage', 'witch', '숲의 마녀', '마법사 변형', { cloth: ['#9fc46a', '#557f45', '#355548', '#1c2c38'], hair: HAIRS.red });
-recolor('kid', 'girl', '하루', '마을 아이', { cloth: ['#ffb0b8', '#e0688a', '#9c3f70', '#4c1f4a'], hair: HAIRS.black });
-recolor('farmer', 'fisher', '물결', '낚시꾼', { cloth: CLOTHS.red, hair: HAIRS.black });
-recolor('guard', 'guard_blue', '은호', '왕국 기사', { cloth: CLOTHS.navy });
-recolor('elder', 'sage', '현자', '떠돌이 학자', { cloth: CLOTHS.navy });
-recolor('noble', 'innkeeper', '여울', '여관 주인', { cloth: CLOTHS.green, hair: HAIRS.red });
-recolor('rogue', 'ranger', '솔', '숲지기', { cloth: CLOTHS.green, hair: HAIRS.blond });
-recolor('healer', 'priest', '새벽', '사제', { cloth: CLOTHS.gold });
+recolor('hero', 'hero_red', 'Raon (red outfit)', 'Hero variant', { cloth: CLOTHS.red, trim: ['#f6fbf4', '#b9c4d2'] });
+recolor('hero', 'hero_black', 'Raon (night outfit)', 'Hero variant', { cloth: CLOTHS.black, hair: HAIRS.white, trim: ['#ff9a7a', '#c4485a'] });
+recolor('mage', 'mage_ice', 'Seren (ice)', 'Mage variant', { cloth: ['#a8e0ee', '#4f9fc4', '#33648f', '#1f3560'] });
+recolor('mage', 'witch', 'Forest witch', 'Mage variant', { cloth: ['#9fc46a', '#557f45', '#355548', '#1c2c38'], hair: HAIRS.red });
+recolor('kid', 'girl', 'Haru', 'Village child', { cloth: ['#ffb0b8', '#e0688a', '#9c3f70', '#4c1f4a'], hair: HAIRS.black });
+recolor('farmer', 'fisher', 'Mulgyeol', 'Fisher', { cloth: CLOTHS.red, hair: HAIRS.black });
+recolor('guard', 'guard_blue', 'Eunho', 'Royal knight', { cloth: CLOTHS.navy });
+recolor('elder', 'sage', 'Hyeonja', 'Wandering scholar', { cloth: CLOTHS.navy });
+recolor('noble', 'innkeeper', 'Yeoul', 'Innkeeper', { cloth: CLOTHS.green, hair: HAIRS.red });
+recolor('rogue', 'ranger', 'Sol', 'Ranger', { cloth: CLOTHS.green, hair: HAIRS.blond });
+recolor('healer', 'priest', 'Dawn', 'Priest', { cloth: CLOTHS.gold });
 
 /* ── 도트 합성기 (크기 자유) ── */
 function composeKeys(layers, set, C, W, H, squash) {
   let g = Array(W * H).fill('.');
   for (const [n, x, y, o] of layers) {
-    const p = set[n]; if (!p) throw new Error('부위 없음: ' + n); const w = Math.max(...p.map(r => r.length));
+    const p = set[n]; if (!p) throw new Error('Missing body part: ' + n); const w = Math.max(...p.map(r => r.length));
     p.forEach((r, j) => { const dx = o.sf !== undefined && j >= o.sf ? o.sd : 0; for (let i = 0; i < r.length; i++) { const c = r[i]; if (c === '.') continue; const X = x + dx + (o.f ? w - 1 - i : i), Y = y + (o.v ? p.length - 1 - j : j); if (X >= 0 && X < W && Y >= 0 && Y < H) g[Y * W + X] = c; } });
   }
   if (squash) { const [sx, sy] = squash, q = Array(W * H).fill('.'), base = H - 2; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = Math.round((x - W / 2 + 0.5) / sx + W / 2 - 0.5), Y = Math.round(base - (base - y) / sy); if (X >= 0 && X < W && Y >= 0 && Y < H) q[y * W + x] = g[Y * W + X]; } g = q; }
@@ -1136,7 +2161,7 @@ function composeKeys(layers, set, C, W, H, squash) {
 }
 function keysToCanvas(frames, rows, W, H, pal, flipRow) {
   const n = frames[0].length, c = mk(n * W, rows * H), s = mk(n * W, rows * H), g = cx(c), sg = cx(s), im = new ImageData(W, H), si = new ImageData(W, H), rgb = {}, used = new Set(); for (const k in pal) rgb[k] = hexRGB(pal[k]);
-  for (let r = 0; r < rows; r++) for (let q = 0; q < n; q++) { const keys = frames[Math.min(r, frames.length - 1)][q]; im.data.fill(0); si.data.fill(0); for (let i = 0; i < keys.length; i++) if (keys[i] !== '.') { const x = i % W, y = i / W | 0, o = (y * W + (r === flipRow ? W - 1 - x : x)) * 4, v = rgb[keys[i]]; if (!v) throw new Error('색 없음 ' + keys[i]); used.add(keys[i]); im.data[o] = v[0]; im.data[o + 1] = v[1]; im.data[o + 2] = v[2]; im.data[o + 3] = si.data[o + 3] = 255; } g.putImageData(im, q * W, r * H); sg.putImageData(si, q * W, r * H); }
+  for (let r = 0; r < rows; r++) for (let q = 0; q < n; q++) { const keys = frames[Math.min(r, frames.length - 1)][q]; im.data.fill(0); si.data.fill(0); for (let i = 0; i < keys.length; i++) if (keys[i] !== '.') { const x = i % W, y = i / W | 0, o = (y * W + (r === flipRow ? W - 1 - x : x)) * 4, v = rgb[keys[i]]; if (!v) throw new Error('Missing color ' + keys[i]); used.add(keys[i]); im.data[o] = v[0]; im.data[o + 1] = v[1]; im.data[o + 2] = v[2]; im.data[o + 3] = si.data[o + 3] = 255; } g.putImageData(im, q * W, r * H); sg.putImageData(si, q * W, r * H); }
   return { c, sil: s, n, w: W, h: H, colors: [...new Set([...used].map(k => pal[k]))] };
 }
 const canFight = id => (CHARS[id].body || id) === 'hero' || id.startsWith('hero');
@@ -1464,18 +2489,18 @@ const MPOSE = {
 };
 /* 이름, 그림, 색, 능력치, 행동. 스토리 쪽에서 KIT.monster()로 더 늘릴 수 있다 */
 const S = (hp, atk, def, spd, exp, gold) => ({ hp, atk, def, spd, exp, gold });
-[['slime', '풀 슬라임', 'slime', 'green', 'brown', S(10, 4, 0, 22, 4, 3), 'hop', [['jelly', .5]]], ['slime_blue', '물 슬라임', 'slime', 'blue', 'brown', S(14, 5, 1, 24, 6, 4), 'hop', [['jelly', .5], ['potion', .15]]], ['slime_red', '불 슬라임', 'slime', 'red', 'brown', S(20, 8, 1, 30, 10, 7), 'hop', [['ruby', .08]]], ['slime_gold', '황금 슬라임', 'slime', 'gold', 'brown', S(8, 3, 6, 52, 40, 60), 'flee', [['coin', 1]]],
-['bat', '동굴 박쥐', 'bat', 'purple', 'brown', S(8, 5, 0, 40, 5, 3), 'fly', [['fang', .3]]], ['bat_red', '흡혈 박쥐', 'bat', 'red', 'brown', S(16, 9, 1, 46, 12, 8), 'fly', [['fang', .5]]],
-['mush', '갓버섯', 'mush', 'red', 'gold', S(14, 5, 1, 14, 6, 4), 'shoot:spore', [['mushroom', .8]]], ['mush_blue', '파란 갓버섯', 'mush', 'blue', 'ice', S(20, 7, 2, 14, 10, 6), 'shoot:spore', [['mushroom_blue', .7]]],
-['ghost', '흰 유령', 'ghost', 'ice', 'brown', S(16, 7, 0, 26, 9, 5), 'fly', [['ether', .2]]], ['ghost_dark', '그늘 유령', 'ghost', 'dark', 'brown', S(26, 11, 1, 30, 18, 12), 'fly', [['ether', .3]]],
-['boar', '멧돼지', 'boar', 'brown', 'brown', S(26, 8, 2, 26, 12, 6), 'charge', [['meat', .7]]], ['boar_snow', '눈멧돼지', 'boar', 'ice', 'dark', S(34, 10, 3, 28, 18, 10), 'charge', [['meat', .8]]],
-['wolf', '회색 늑대', 'wolf', 'gray', 'brown', S(20, 9, 1, 44, 12, 5), 'chase', [['fang', .5]]], ['wolf_dark', '그림자 늑대', 'wolf', 'dark', 'brown', S(32, 13, 2, 50, 22, 12), 'chase', [['fang', .6]]],
-['skeleton', '해골 병사', 'skel', 'gray', 'brown', S(24, 9, 3, 24, 14, 10), 'chase', [['bone', .8]]], ['skeleton_gold', '황금 해골', 'skel', 'gold', 'brown', S(44, 14, 5, 28, 30, 40), 'chase', [['bone', .8], ['key', .1]]],
-['beetle', '투구벌레', 'beetle', 'blue', 'gray', S(18, 7, 6, 18, 11, 7), 'charge', [['shell', .5]]], ['beetle_red', '용암벌레', 'beetle', 'red', 'dark', S(30, 11, 8, 20, 20, 14), 'charge', [['shell', .6]]],
-['plant', '덥석풀', 'plant', 'pink', 'green', S(22, 9, 1, 0, 10, 6), 'root', [['herb', .8]]], ['plant_poison', '독 덥석풀', 'plant', 'purple', 'green', S(30, 12, 2, 0, 18, 9), 'root:poison', [['herb', .9]]],
-['goblin', '고블린', 'goblin', 'green', 'brown', S(22, 8, 2, 32, 12, 12), 'chase', [['bread', .3]]], ['goblin_red', '고블린 대장', 'goblin', 'red', 'gold', S(48, 13, 4, 36, 32, 40), 'chase', [['bread', .5], ['sapphire', .3]]],
-['spider', '숲거미', 'spider', 'dark', 'purple', S(16, 8, 1, 38, 10, 5), 'chase', [['silk', .6]]], ['spider_gold', '줄무늬 거미', 'spider', 'gold', 'brown', S(26, 11, 2, 42, 16, 9), 'shoot:web', [['silk', .8]]],
-['imp', '꼬마 악마', 'imp', 'red', 'gold', S(22, 10, 1, 30, 16, 12), 'shoot:fire', [['ruby', .15]]], ['imp_ice', '서리 악마', 'imp', 'ice', 'blue', S(26, 11, 2, 30, 18, 12), 'shoot:ice', [['sapphire', .15]]]
+[['slime', 'Green Slime', 'slime', 'green', 'brown', S(10, 4, 0, 22, 4, 3), 'hop', [['jelly', .5]]], ['slime_blue', 'Water Slime', 'slime', 'blue', 'brown', S(14, 5, 1, 24, 6, 4), 'hop', [['jelly', .5], ['potion', .15]]], ['slime_red', 'Fire Slime', 'slime', 'red', 'brown', S(20, 8, 1, 30, 10, 7), 'hop', [['ruby', .08]]], ['slime_gold', 'Golden Slime', 'slime', 'gold', 'brown', S(8, 3, 6, 52, 40, 60), 'flee', [['coin', 1]]],
+['bat', 'Cave Bat', 'bat', 'purple', 'brown', S(8, 5, 0, 40, 5, 3), 'fly', [['fang', .3]]], ['bat_red', 'Vampire Bat', 'bat', 'red', 'brown', S(16, 9, 1, 46, 12, 8), 'fly', [['fang', .5]]],
+['mush', 'Cap Shroom', 'mush', 'red', 'gold', S(14, 5, 1, 14, 6, 4), 'shoot:spore', [['mushroom', .8]]], ['mush_blue', 'Blue Cap Shroom', 'mush', 'blue', 'ice', S(20, 7, 2, 14, 10, 6), 'shoot:spore', [['mushroom_blue', .7]]],
+['ghost', 'White Ghost', 'ghost', 'ice', 'brown', S(16, 7, 0, 26, 9, 5), 'fly', [['ether', .2]]], ['ghost_dark', 'Shade Ghost', 'ghost', 'dark', 'brown', S(26, 11, 1, 30, 18, 12), 'fly', [['ether', .3]]],
+['boar', 'Boar', 'boar', 'brown', 'brown', S(26, 8, 2, 26, 12, 6), 'charge', [['meat', .7]]], ['boar_snow', 'Snow Boar', 'boar', 'ice', 'dark', S(34, 10, 3, 28, 18, 10), 'charge', [['meat', .8]]],
+['wolf', 'Gray Wolf', 'wolf', 'gray', 'brown', S(20, 9, 1, 44, 12, 5), 'chase', [['fang', .5]]], ['wolf_dark', 'Shadow Wolf', 'wolf', 'dark', 'brown', S(32, 13, 2, 50, 22, 12), 'chase', [['fang', .6]]],
+['skeleton', 'Skeleton', 'skel', 'gray', 'brown', S(24, 9, 3, 24, 14, 10), 'chase', [['bone', .8]]], ['skeleton_gold', 'Golden Skeleton', 'skel', 'gold', 'brown', S(44, 14, 5, 28, 30, 40), 'chase', [['bone', .8], ['key', .1]]],
+['beetle', 'Horned Beetle', 'beetle', 'blue', 'gray', S(18, 7, 6, 18, 11, 7), 'charge', [['shell', .5]]], ['beetle_red', 'Lava Beetle', 'beetle', 'red', 'dark', S(30, 11, 8, 20, 20, 14), 'charge', [['shell', .6]]],
+['plant', 'Snapper Plant', 'plant', 'pink', 'green', S(22, 9, 1, 0, 10, 6), 'root', [['herb', .8]]], ['plant_poison', 'Poison Snapper', 'plant', 'purple', 'green', S(30, 12, 2, 0, 18, 9), 'root:poison', [['herb', .9]]],
+['goblin', 'Goblin', 'goblin', 'green', 'brown', S(22, 8, 2, 32, 12, 12), 'chase', [['bread', .3]]], ['goblin_red', 'Goblin Chief', 'goblin', 'red', 'gold', S(48, 13, 4, 36, 32, 40), 'chase', [['bread', .5], ['sapphire', .3]]],
+['spider', 'Forest Spider', 'spider', 'dark', 'purple', S(16, 8, 1, 38, 10, 5), 'chase', [['silk', .6]]], ['spider_gold', 'Striped Spider', 'spider', 'gold', 'brown', S(26, 11, 2, 42, 16, 9), 'shoot:web', [['silk', .8]]],
+['imp', 'Imp', 'imp', 'red', 'gold', S(22, 10, 1, 30, 16, 12), 'shoot:fire', [['ruby', .15]]], ['imp_ice', 'Frost Imp', 'imp', 'ice', 'blue', S(26, 11, 2, 30, 18, 12), 'shoot:ice', [['sapphire', .15]]]
 ].forEach(([id, n, body, ramp, sub, stat, ai, drops]) => defMon(id, n, { body, ramp, sub, stat, ai, drops, fly: ai === 'fly' || body === 'imp' }));
 
 /* 큰 몬스터: 코드로 덩어리를 쌓아 그린다 (64×64) */
@@ -1499,12 +2524,12 @@ const BOSS = {
     for (let i = 0; i < 9; i++) { p.rect(41 + x - i, hy - 6 - (i >> 1), 2, 2, RAMP.straw[i > 5 ? 3 : 5]); } fan(29 + x, 26 + b, -1); p.outline(R[0], R[0]); }
 };
 function defBoss(id, name, body, R, G, stat, ai, drops) { MON[id] = { id, name, w: 64, h: 64, boss: true, body, R, G, stat, ai, drops, fly: false }; }
-defBoss('golem', '이끼 골렘', 'golem', RAMP.stone, RAMP.teal, S(120, 14, 5, 16, 80, 80), 'boss:rock', [['sapphire', 1]]);
-defBoss('golem_lava', '용암 골렘', 'golem', ['#1c1430', '#2f2342', '#4a3450', '#6b4a5c', '#8f6a6a', '#b89080'].map(hexRGB), RAMP.red, S(200, 20, 8, 18, 160, 150), 'boss:fire', [['ruby', 1]]);
-defBoss('ent', '가시숲 왕', 'ent', RAMP.leaf, RAMP.straw, S(150, 13, 3, 16, 100, 100), 'boss:leaf', [['emerald', 1]]);
-defBoss('ent_dead', '메마른 왕', 'ent', RAMP.pink, RAMP.red, S(220, 18, 4, 20, 180, 160), 'boss:leaf', [['ruby', 1]]);
-defBoss('dragon', '노을 비룡', 'dragon', RAMP.red, RAMP.straw, S(280, 22, 7, 24, 300, 300), 'boss:fire', [['dragon_scale', 1]]);
-defBoss('dragon_ice', '서리 비룡', 'dragon', RAMP.blue, ['#283a6a', '#5078ac', '#82b8d6', '#a8d4e6', '#c4e8f0', '#ffffff'].map(hexRGB), S(280, 22, 7, 24, 300, 300), 'boss:ice', [['dragon_scale', 1]]);
+defBoss('golem', 'Moss Golem', 'golem', RAMP.stone, RAMP.teal, S(120, 14, 5, 16, 80, 80), 'boss:rock', [['sapphire', 1]]);
+defBoss('golem_lava', 'Lava Golem', 'golem', ['#1c1430', '#2f2342', '#4a3450', '#6b4a5c', '#8f6a6a', '#b89080'].map(hexRGB), RAMP.red, S(200, 20, 8, 18, 160, 150), 'boss:fire', [['ruby', 1]]);
+defBoss('ent', 'Thornwood King', 'ent', RAMP.leaf, RAMP.straw, S(150, 13, 3, 16, 100, 100), 'boss:leaf', [['emerald', 1]]);
+defBoss('ent_dead', 'Withered King', 'ent', RAMP.pink, RAMP.red, S(220, 18, 4, 20, 180, 160), 'boss:leaf', [['ruby', 1]]);
+defBoss('dragon', 'Sunset Wyvern', 'dragon', RAMP.red, RAMP.straw, S(280, 22, 7, 24, 300, 300), 'boss:fire', [['dragon_scale', 1]]);
+defBoss('dragon_ice', 'Frost Wyvern', 'dragon', RAMP.blue, ['#283a6a', '#5078ac', '#82b8d6', '#a8d4e6', '#c4e8f0', '#ffffff'].map(hexRGB), S(280, 22, 7, 24, 300, 300), 'boss:ice', [['dragon_scale', 1]]);
 const monCache = {};
 let monSheet = function (id) {
   if (monCache[id]) return monCache[id]; const M = MON[id], seq = []; for (const a of ['idle', 'walk', 'attack', 'hit']) for (let f = 0; f < MCOL[a][1]; f++) seq.push([a, f]);
@@ -1973,8 +2998,8 @@ function makeFountain() {
 /* ───────── 오브젝트 목록 OBJ ─────────
    OBJ[이름] = { cat, name, make(): {c, frames?, g?}, solid:[가로, 세로], light:{y, r, k}, sh:그림자, tall } */
 const OBJ = {}, objCache = {};
-const obj = (id, cat, name, make, o = {}) => { OBJ[id] = { id, cat, name, make, sh: 1, solid: null, ...o }; };
-function getObj(id) { if (objCache[id]) return objCache[id]; const d = OBJ[id]; if (!d) throw new Error('없는 오브젝트: ' + id); let r = d.make(); if (r.getContext) r = { c: r }; if (r.frames) r.c = r.frames[0]; r.w = r.c.width; r.h = r.c.height; return objCache[id] = r; }
+const obj = (id, cat, name, make, o = {}) => { OBJ[id] = lz({ id, cat, name, make, sh: 1, solid: null, ...o }, 'name'); };
+function getObj(id) { if (objCache[id]) return objCache[id]; const d = OBJ[id]; if (!d) throw new Error('Unknown object: ' + id); let r = d.make(); if (r.getContext) r = { c: r }; if (r.frames) r.c = r.frames[0]; r.w = r.c.width; r.h = r.c.height; return objCache[id] = r; }
 const px2 = (w, h, fn, line = RAMP.wood[0], lit) => { const p = new Px(w, h); fn(p); if (line) p.outline(line, lit); return p.canvas(); };
 const anim = (n, w, h, fn, line, lit) => ({ frames: Array.from({ length: n }, (_, f) => px2(w, h, p => fn(p, f), line, lit)) });
 /* 재질 도우미 */
@@ -1988,24 +3013,24 @@ const litAnim = (w, h, fn, line = RAMP.wood[0]) => { const fr = [], gl = []; for
 
 /* 자연 */
 RAMP.autumn = ['#4a2038', '#7a3240', '#b4503f', '#dc7f45', '#f2b254', '#ffe07e'].map(hexRGB); RAMP.snow = ['#4a5a8c', '#7f98c4', '#a9c2dc', '#d0e2ee', '#eef7f8', '#ffffff', '#ffffff'].map(hexRGB); RAMP.sand = ['#7a5650', '#a87c5c', '#cda06a', '#e4c081', '#f2d99c', '#fdeebb', '#fff8d6'].map(hexRGB); RAMP.palm = ['#1d4048', '#2b6350', '#3f8a50', '#66ad50', '#9ccb58', '#dbe67e'].map(hexRGB); RAMP.violet = ['#2a1b50', '#4a3085', '#7450b4', '#a47bd6', '#d0aef0', '#f5e6ff'].map(hexRGB); RAMP.iron = ['#23233f', '#41435f', '#666b85', '#939aac', '#c3cad2', '#f2f6f4'].map(hexRGB);
-for (let i = 1; i <= 4; i++) { obj('tree' + i, '자연', '활엽수 ' + i, () => makeTree('leaf', i), { solid: [12, 8], tall: 1 }); obj('tree_autumn' + i, '자연', '단풍나무 ' + i, () => makeTree('autumn', i + 20), { solid: [12, 8], tall: 1 }); }
-for (let i = 1; i <= 3; i++) { obj('pine' + i, '자연', '침엽수 ' + i, () => makeTree('pine', i + 4), { solid: [12, 8], tall: 1 }); obj('blossom' + i, '자연', '꽃나무 ' + i, () => makeTree('pink', i + 7), { solid: [12, 8], tall: 1 }); obj('pine_snow' + i, '자연', '눈 덮인 침엽수 ' + i, () => { const c = makeTree('pine', i + 4), g = cx(c), im = g.getImageData(0, 0, c.width, c.height), d = im.data; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const o = (y * c.width + x) * 4; if (d[o + 3] && d[o + 1] > d[o] + 12) { const l = d[o + 1], k = l > 145 ? 5 : l > 115 ? 4 : l > 90 && hash(x >> 1, y >> 1, i) > 0.45 ? 3 : -1; if (k > 0) { const v = RAMP.snow[k]; d[o] = v[0]; d[o + 1] = v[1]; d[o + 2] = v[2]; } } } g.putImageData(im, 0, 0); return c; }, { solid: [12, 8], tall: 1 }); }
+for (let i = 1; i <= 4; i++) { obj('tree' + i, 'Nature', 'Leafy tree ' + i, () => makeTree('leaf', i), { solid: [12, 8], tall: 1 }); obj('tree_autumn' + i, 'Nature', 'Maple tree ' + i, () => makeTree('autumn', i + 20), { solid: [12, 8], tall: 1 }); }
+for (let i = 1; i <= 3; i++) { obj('pine' + i, 'Nature', 'Pine tree ' + i, () => makeTree('pine', i + 4), { solid: [12, 8], tall: 1 }); obj('blossom' + i, 'Nature', 'Blossom tree ' + i, () => makeTree('pink', i + 7), { solid: [12, 8], tall: 1 }); obj('pine_snow' + i, 'Nature', 'Snowy pine ' + i, () => { const c = makeTree('pine', i + 4), g = cx(c), im = g.getImageData(0, 0, c.width, c.height), d = im.data; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const o = (y * c.width + x) * 4; if (d[o + 3] && d[o + 1] > d[o] + 12) { const l = d[o + 1], k = l > 145 ? 5 : l > 115 ? 4 : l > 90 && hash(x >> 1, y >> 1, i) > 0.45 ? 3 : -1; if (k > 0) { const v = RAMP.snow[k]; d[o] = v[0]; d[o + 1] = v[1]; d[o + 2] = v[2]; } } } g.putImageData(im, 0, 0); return c; }, { solid: [12, 8], tall: 1 }); }
 const bough = (p, x0, y0, a, len, w, d, R, seed) => { let x = x0, y = y0; for (let i = 0; i < len; i++) { x += Math.cos(a); y += Math.sin(a); a += (hash(i, seed, d) - 0.5) * 0.22; const q = w * (1 - i / len * 0.6); for (let k = -q; k <= q; k++) p.set(x + k, y, R[k < -q * 0.3 ? 4 : k < q * 0.4 ? 3 : 1]); if (d < 3 && (i === (len * 0.5 | 0) || i === len - 1)) for (const s of [-1, 1]) bough(p, x, y, a + s * (0.5 + hash(i, seed, s + 9) * 0.4), len * 0.62, q * 0.7, d + 1, R, seed + s + i); } };
-for (let i = 1; i <= 2; i++) obj('dead_tree' + i, '자연', '고목 ' + i, () => px2(54, 60, p => { for (let k = 0; k < 9; k++) p.rect(27 - 4 - k * 0.5, 50 + k, 8 + k, 1, RAMP.wood[k % 3 ? 2 : 3]); bough(p, 27, 52, -1.57 + (i - 1.5) * 0.12, 26, 4, 0, RAMP.wood, i * 7); }), { solid: [12, 7], tall: 1 });
-for (let i = 1; i <= 2; i++) obj('palm' + i, '자연', '야자수 ' + i, () => px2(60, 66, p => { const d = i === 1 ? 1 : -1; let X = 30 - d * 4; for (let y = 63; y > 20; y--) { X += d * 0.16; const w = y > 58 ? 4 : 3; for (let k = -w; k <= w; k++) p.set(X + k, y, RAMP.dirt[y % 5 === 0 ? 1 : k < -1 ? 5 : k < 2 ? 3 : 2]); } const ty = 20; for (const [a, l] of [[-2.9, 24], [-2.2, 20], [-0.9, 20], [-0.25, 24], [2.6, 20], [0.55, 20], [-1.57, 13]]) for (let t = 0; t < l; t++) { const x = X + Math.cos(a) * t, y = ty + Math.sin(a) * t * 0.7 + t * t * 0.022; for (let k = 0; k < 6 * Math.sin(Math.min(1, t / l * 1.15 + 0.12) * 2.9); k++) if (k < 2 || (t + k) % 3) p.set(x - k * 0.25 * Math.sign(Math.cos(a)), y + k, RAMP.palm[k === 0 ? 5 : k < 2 ? 4 : k < 4 ? 3 : 2]); } for (const [a, b] of [[-3, 1], [2, 2], [0, 4]]) { p.rect(X + a, ty + b, 4, 4, RAMP.dirt[2]); p.set(X + a + 1, ty + b + 1, RAMP.dirt[5]); } }, RAMP.palm[0]), { solid: [9, 6], tall: 1 });
+for (let i = 1; i <= 2; i++) obj('dead_tree' + i, 'Nature', 'Dead tree ' + i, () => px2(54, 60, p => { for (let k = 0; k < 9; k++) p.rect(27 - 4 - k * 0.5, 50 + k, 8 + k, 1, RAMP.wood[k % 3 ? 2 : 3]); bough(p, 27, 52, -1.57 + (i - 1.5) * 0.12, 26, 4, 0, RAMP.wood, i * 7); }), { solid: [12, 7], tall: 1 });
+for (let i = 1; i <= 2; i++) obj('palm' + i, 'Nature', 'Palm tree ' + i, () => px2(60, 66, p => { const d = i === 1 ? 1 : -1; let X = 30 - d * 4; for (let y = 63; y > 20; y--) { X += d * 0.16; const w = y > 58 ? 4 : 3; for (let k = -w; k <= w; k++) p.set(X + k, y, RAMP.dirt[y % 5 === 0 ? 1 : k < -1 ? 5 : k < 2 ? 3 : 2]); } const ty = 20; for (const [a, l] of [[-2.9, 24], [-2.2, 20], [-0.9, 20], [-0.25, 24], [2.6, 20], [0.55, 20], [-1.57, 13]]) for (let t = 0; t < l; t++) { const x = X + Math.cos(a) * t, y = ty + Math.sin(a) * t * 0.7 + t * t * 0.022; for (let k = 0; k < 6 * Math.sin(Math.min(1, t / l * 1.15 + 0.12) * 2.9); k++) if (k < 2 || (t + k) % 3) p.set(x - k * 0.25 * Math.sign(Math.cos(a)), y + k, RAMP.palm[k === 0 ? 5 : k < 2 ? 4 : k < 4 ? 3 : 2]); } for (const [a, b] of [[-3, 1], [2, 2], [0, 4]]) { p.rect(X + a, ty + b, 4, 4, RAMP.dirt[2]); p.set(X + a + 1, ty + b + 1, RAMP.dirt[5]); } }, RAMP.palm[0]), { solid: [9, 6], tall: 1 });
 const cactus = (v) => px2(28, 38, p => { const col = (x, y0, y1, w) => { for (let y = y0; y < y1; y++) for (let k = 0; k < w; k++) { if (y === y0 && (k === 0 || k === w - 1)) continue; p.set(x + k, y, RAMP.leaf[k % 3 === 2 ? 1 : k < w * 0.4 ? 4 : k < w * 0.75 ? 3 : 2]); if (hash(k, y, 5) > 0.93) p.set(x + k, y, RAMP.plas[4]); } }; if (v) { rock(p, 14, 24, 10, 11, RAMP.leaf, 3); for (let i = 0; i < 22; i++) { const X = 6 + hash(i, 1, 4) * 16 | 0, Y = 15 + hash(i, 2, 4) * 18 | 0; if (p.a(X, Y)) p.set(X, Y, RAMP.plas[4]); } p.art(11, 9, ['.p.p.', 'pPyPp', '.PPP.'], KEY); } else { col(10, 4, 36, 8); col(2, 13, 22, 5); p.rect(5, 20, 6, 4, RAMP.leaf[2]); col(21, 8, 18, 5); p.rect(17, 16, 6, 4, RAMP.leaf[2]); p.art(12, 1, ['.p.', 'pyp', '.p.'], KEY); } }, RAMP.leaf[0]);
-obj('cactus1', '자연', '선인장', () => cactus(0), { solid: [9, 6], tall: 1 }); obj('cactus2', '자연', '둥근 선인장', () => cactus(1), { solid: [16, 7] });
-for (let i = 1; i <= 4; i++) obj('bush' + i, '자연', '덤불 ' + i, () => makeBush(i), { solid: [18, 7] }); obj('bush_autumn', '자연', '단풍 덤불', () => makeBush(6, RAMP.autumn), { solid: [18, 7] }); obj('bush_snow', '자연', '눈 덤불', () => makeBush(8, RAMP.snow), { solid: [18, 7] });
-[['rock1', '바위 1', 18, 15, 'stone', 1], ['rock2', '바위 2', 26, 20, 'stone', 2], ['rock3', '큰 바위', 40, 32, 'stone', 3], ['rock_sand', '사암', 34, 26, 'sand', 4], ['rock_ice', '얼음 바위', 30, 24, 'snow', 5], ['rock_dark', '검은 바위', 30, 24, 'iron', 6]].forEach(([id, n, w, h, r, s]) => obj(id, '자연', n, () => boulder(w, h, RAMP[r], s, r === 'stone' ? p => { for (let i = 0; i < w / 4; i++) { const X = 3 + hash(i, 1, s) * (w - 8) | 0, Y = 2 + hash(i, 2, s) * h * 0.35 | 0; if (p.a(X, Y)) { p.rect(X, Y, 3, 1, RAMP.leaf[4]); p.rect(X, Y + 1, 2, 1, RAMP.leaf[2]); } } } : null), { solid: [w - 6, 8] }));
-obj('stump', '자연', '그루터기', () => px2(24, 18, p => { cyl(p, 12, 6, 7, 7, RAMP.wood); p.rect(3, 14, 4, 2, RAMP.wood[2]); p.rect(17, 14, 4, 2, RAMP.wood[1]); p.rect(9, 5, 6, 1, RAMP.wood[3]); p.rect(10, 7, 5, 1, RAMP.wood[3]); p.set(12, 6, RAMP.wood[2]); }), { solid: [14, 7] });
-obj('log', '자연', '통나무', () => px2(34, 14, p => { for (let y = 2; y < 12; y++) for (let x = 6; x < 32; x++) p.set(x, y, RAMP.wood[y < 4 ? 4 : hash(x >> 2, y, 4) > 0.7 ? 1 : y < 8 ? 3 : 2]); for (let y = 2; y < 12; y++) for (let x = 2; x < 10; x++) { const e = Math.hypot((x - 6) / 4, (y - 6.5) / 5); if (e < 1.05) p.set(x, y, RAMP.wood[e > 0.8 ? 2 : e > 0.5 ? 5 : e > 0.25 ? 4 : 5]); } p.rect(18, 1, 6, 2, RAMP.leaf[4]); p.rect(19, 3, 3, 1, RAMP.leaf[2]); }), { solid: [28, 7] });
-for (const [id, n, r] of [['crystal_blue', '푸른 수정', 'blue'], ['crystal_pink', '분홍 수정', 'pink'], ['crystal_green', '녹색 수정', 'teal'], ['crystal_violet', '보라 수정', 'violet']]) obj(id, '자연', n, () => { const g = new Px(28, 30), c = px2(28, 30, p => { for (const [x, h, w, l] of [[7, 13, 5, -2], [21, 15, 5, 2], [14, 24, 8, 0]]) for (let y = 0; y < h; y++) { const t = Math.min(1, y / (w * 0.8)), hw = w / 2 * t; for (let k = -Math.ceil(hw); k <= hw; k++) { const X = x + k + l * (1 - y / h), Y = 28 - h + y, c2 = RAMP[r][k < -hw * 0.3 ? 5 : k < hw * 0.35 ? 4 : 2]; p.set(X, Y, c2); if (k < hw * 0.35) g.set(X, Y, RAMP[r][k < -hw * 0.3 ? 5 : 4]); } } }, RAMP[r][0]); return { c, g: g.canvas() }; }, { solid: [18, 7], light: { y: 14, r: 38, k: 0.6, hue: r } });
-for (const [id, n, r] of [['shroom_red', '큰 붉은 버섯', 'red'], ['shroom_blue', '큰 푸른 버섯', 'blue']]) obj(id, '자연', n, () => px2(30, 32, p => { p.rect(11, 16, 8, 14, RAMP.plas[3]); p.rect(11, 16, 2, 14, RAMP.plas[4]); p.rect(17, 16, 2, 14, RAMP.plas[1]); p.rect(11, 16, 8, 2, RAMP.plas[1]); for (let y = 0; y < 16; y++) for (let x = -13; x <= 13; x++) { const e = (x / 13) ** 2 + ((y - 14) / 13) ** 2; if (e < 1) p.set(15 + x, y + 2, RAMP[r][-x * 0.05 - (y - 8) * 0.09 > 0.5 ? 5 : -x * 0.05 - (y - 8) * 0.09 > 0.05 ? 4 : y > 12 ? 1 : 3]); } for (const [x, y] of [[8, 7], [16, 4], [20, 10], [12, 12]]) { p.rect(x, y, 3, 2, RAMP.plas[4]); } }, RAMP[r][0]), { solid: [10, 6] });
-obj('reeds', '자연', '갈대', () => px2(20, 24, p => { for (let i = 0; i < 9; i++) { const x = 3 + i * 1.7, h = 12 + hash(i, 1, 2) * 9; for (let y = 0; y < h; y++) p.set(x + (y / h) ** 2 * (i - 4) * 0.7, 23 - y, RAMP.leaf[i & 1 ? 3 : 4]); if (i % 3 === 1) p.rect(x + (i - 4) * 0.6, 22 - h, 2, 5, RAMP.wood[2]); } }, null), { sh: 0 });
-obj('lily', '자연', '수련', () => px2(18, 10, p => { for (let y = 0; y < 8; y++) for (let x = 0; x < 16; x++) if (((x - 8) / 8) ** 2 + ((y - 4) / 4) ** 2 < 1 && !(x > 8 && Math.abs(y - 4) < (x - 8) * 0.3)) p.set(x + 1, y + 1, RAMP.leaf[y < 3 ? 4 : 3]); p.art(4, 1, ['.p.', 'pip', '.P.'], KEY); }, RAMP.leaf[1]), { sh: 0, flat: 1 });
-obj('tall_grass', '자연', '키 큰 풀', () => px2(18, 14, p => { for (let i = 0; i < 12; i++) { const x = 2 + i * 1.25, h = 6 + hash(i, 1, 6) * 7; for (let y = 0; y < h; y++) p.set(x + (y / h) ** 2 * (hash(i, 2, 6) - 0.5) * 5, 13 - y, RAMP.grass[y > h * 0.6 ? 5 : y > h * 0.3 ? 4 : 2]); } }, null), { sh: 0 });
-obj('flowers', '자연', '꽃 무더기', () => px2(20, 12, p => { for (let i = 0; i < 7; i++) { const x = 1 + hash(i, 1, 3) * 15 | 0, y = 1 + hash(i, 2, 3) * 6 | 0; p.rect(x + 1, y + 3, 1, 3, RAMP.leaf[2]); p.art(x, y, ['.a.', 'aya', '.a.'], { a: [RAMP.pink[4], RAMP.plas[4], RAMP.blue[4], RAMP.red[4]][i % 4], y: RAMP.straw[5] }); } }, null), { sh: 0, flat: 1 });
-obj('bones', '자연', '뼈 무더기', () => px2(26, 16, p => { p.art(3, 2, ['...HHHH....', '..HHHHHG...', '..HKHHKG.HH', '..HHKHGG.GH', '...HGHG.HG.', 'HH.......HH', 'GHHHHHHHHHG', 'HG.......GG'], KEY); }, RAMP.stone[1]), { sh: 0, solid: [16, 5] });
+obj('cactus1', 'Nature', 'Cactus', () => cactus(0), { solid: [9, 6], tall: 1 }); obj('cactus2', 'Nature', 'Round cactus', () => cactus(1), { solid: [16, 7] });
+for (let i = 1; i <= 4; i++) obj('bush' + i, 'Nature', 'Bush ' + i, () => makeBush(i), { solid: [18, 7] }); obj('bush_autumn', 'Nature', 'Autumn bush', () => makeBush(6, RAMP.autumn), { solid: [18, 7] }); obj('bush_snow', 'Nature', 'Snowy bush', () => makeBush(8, RAMP.snow), { solid: [18, 7] });
+[['rock1', 'Rock 1', 18, 15, 'stone', 1], ['rock2', 'Rock 2', 26, 20, 'stone', 2], ['rock3', 'Boulder', 40, 32, 'stone', 3], ['rock_sand', 'Sandstone', 34, 26, 'sand', 4], ['rock_ice', 'Ice rock', 30, 24, 'snow', 5], ['rock_dark', 'Black rock', 30, 24, 'iron', 6]].forEach(([id, n, w, h, r, s]) => obj(id, 'Nature', n, () => boulder(w, h, RAMP[r], s, r === 'stone' ? p => { for (let i = 0; i < w / 4; i++) { const X = 3 + hash(i, 1, s) * (w - 8) | 0, Y = 2 + hash(i, 2, s) * h * 0.35 | 0; if (p.a(X, Y)) { p.rect(X, Y, 3, 1, RAMP.leaf[4]); p.rect(X, Y + 1, 2, 1, RAMP.leaf[2]); } } } : null), { solid: [w - 6, 8] }));
+obj('stump', 'Nature', 'Stump', () => px2(24, 18, p => { cyl(p, 12, 6, 7, 7, RAMP.wood); p.rect(3, 14, 4, 2, RAMP.wood[2]); p.rect(17, 14, 4, 2, RAMP.wood[1]); p.rect(9, 5, 6, 1, RAMP.wood[3]); p.rect(10, 7, 5, 1, RAMP.wood[3]); p.set(12, 6, RAMP.wood[2]); }), { solid: [14, 7] });
+obj('log', 'Nature', 'Log', () => px2(34, 14, p => { for (let y = 2; y < 12; y++) for (let x = 6; x < 32; x++) p.set(x, y, RAMP.wood[y < 4 ? 4 : hash(x >> 2, y, 4) > 0.7 ? 1 : y < 8 ? 3 : 2]); for (let y = 2; y < 12; y++) for (let x = 2; x < 10; x++) { const e = Math.hypot((x - 6) / 4, (y - 6.5) / 5); if (e < 1.05) p.set(x, y, RAMP.wood[e > 0.8 ? 2 : e > 0.5 ? 5 : e > 0.25 ? 4 : 5]); } p.rect(18, 1, 6, 2, RAMP.leaf[4]); p.rect(19, 3, 3, 1, RAMP.leaf[2]); }), { solid: [28, 7] });
+for (const [id, n, r] of [['crystal_blue', 'Blue crystal', 'blue'], ['crystal_pink', 'Pink crystal', 'pink'], ['crystal_green', 'Green crystal', 'teal'], ['crystal_violet', 'Purple crystal', 'violet']]) obj(id, 'Nature', n, () => { const g = new Px(28, 30), c = px2(28, 30, p => { for (const [x, h, w, l] of [[7, 13, 5, -2], [21, 15, 5, 2], [14, 24, 8, 0]]) for (let y = 0; y < h; y++) { const t = Math.min(1, y / (w * 0.8)), hw = w / 2 * t; for (let k = -Math.ceil(hw); k <= hw; k++) { const X = x + k + l * (1 - y / h), Y = 28 - h + y, c2 = RAMP[r][k < -hw * 0.3 ? 5 : k < hw * 0.35 ? 4 : 2]; p.set(X, Y, c2); if (k < hw * 0.35) g.set(X, Y, RAMP[r][k < -hw * 0.3 ? 5 : 4]); } } }, RAMP[r][0]); return { c, g: g.canvas() }; }, { solid: [18, 7], light: { y: 14, r: 38, k: 0.6, hue: r } });
+for (const [id, n, r] of [['shroom_red', 'Giant red mushroom', 'red'], ['shroom_blue', 'Giant blue mushroom', 'blue']]) obj(id, 'Nature', n, () => px2(30, 32, p => { p.rect(11, 16, 8, 14, RAMP.plas[3]); p.rect(11, 16, 2, 14, RAMP.plas[4]); p.rect(17, 16, 2, 14, RAMP.plas[1]); p.rect(11, 16, 8, 2, RAMP.plas[1]); for (let y = 0; y < 16; y++) for (let x = -13; x <= 13; x++) { const e = (x / 13) ** 2 + ((y - 14) / 13) ** 2; if (e < 1) p.set(15 + x, y + 2, RAMP[r][-x * 0.05 - (y - 8) * 0.09 > 0.5 ? 5 : -x * 0.05 - (y - 8) * 0.09 > 0.05 ? 4 : y > 12 ? 1 : 3]); } for (const [x, y] of [[8, 7], [16, 4], [20, 10], [12, 12]]) { p.rect(x, y, 3, 2, RAMP.plas[4]); } }, RAMP[r][0]), { solid: [10, 6] });
+obj('reeds', 'Nature', 'Reeds', () => px2(20, 24, p => { for (let i = 0; i < 9; i++) { const x = 3 + i * 1.7, h = 12 + hash(i, 1, 2) * 9; for (let y = 0; y < h; y++) p.set(x + (y / h) ** 2 * (i - 4) * 0.7, 23 - y, RAMP.leaf[i & 1 ? 3 : 4]); if (i % 3 === 1) p.rect(x + (i - 4) * 0.6, 22 - h, 2, 5, RAMP.wood[2]); } }, null), { sh: 0 });
+obj('lily', 'Nature', 'Water lily', () => px2(18, 10, p => { for (let y = 0; y < 8; y++) for (let x = 0; x < 16; x++) if (((x - 8) / 8) ** 2 + ((y - 4) / 4) ** 2 < 1 && !(x > 8 && Math.abs(y - 4) < (x - 8) * 0.3)) p.set(x + 1, y + 1, RAMP.leaf[y < 3 ? 4 : 3]); p.art(4, 1, ['.p.', 'pip', '.P.'], KEY); }, RAMP.leaf[1]), { sh: 0, flat: 1 });
+obj('tall_grass', 'Nature', 'Tall grass', () => px2(18, 14, p => { for (let i = 0; i < 12; i++) { const x = 2 + i * 1.25, h = 6 + hash(i, 1, 6) * 7; for (let y = 0; y < h; y++) p.set(x + (y / h) ** 2 * (hash(i, 2, 6) - 0.5) * 5, 13 - y, RAMP.grass[y > h * 0.6 ? 5 : y > h * 0.3 ? 4 : 2]); } }, null), { sh: 0 });
+obj('flowers', 'Nature', 'Flower patch', () => px2(20, 12, p => { for (let i = 0; i < 7; i++) { const x = 1 + hash(i, 1, 3) * 15 | 0, y = 1 + hash(i, 2, 3) * 6 | 0; p.rect(x + 1, y + 3, 1, 3, RAMP.leaf[2]); p.art(x, y, ['.a.', 'aya', '.a.'], { a: [RAMP.pink[4], RAMP.plas[4], RAMP.blue[4], RAMP.red[4]][i % 4], y: RAMP.straw[5] }); } }, null), { sh: 0, flat: 1 });
+obj('bones', 'Nature', 'Bone pile', () => px2(26, 16, p => { p.art(3, 2, ['...HHHH....', '..HHHHHG...', '..HKHHKG.HH', '..HHKHGG.GH', '...HGHG.HG.', 'HH.......HH', 'GHHHHHHHHHG', 'HG.......GG'], KEY); }, RAMP.stone[1]), { sh: 0, solid: [16, 5] });
 
 /* 건물 */
 const doors = ['red', 'teal', 'blue', 'straw'];
@@ -2014,77 +3039,77 @@ const gableCottage = (roof, seed, dr = 'teal') => () => gableHouse({ w: 78, wh: 
 const SIGNS = { shop: ['WWWHggHWWW', 'WWWWGgWWWW', 'WWWWGgWWWW', 'WWWGPPgWWW', 'WWGppPPgWW', 'WWGpPPPgWW', 'WWGPPPqgWW', 'WWWgggsWWW'], inn: ['WWWWWWWWWW', 'WyyWWWyWWW', 'WyWWWyyWWW', 'WiiWWWWWWW', 'WiiBBBBBBW', 'WLLBBBBBBW', 'WLLLLLLLLW', 'WLWWWWWWLW'], smith: ['WWWWWWWWWW', 'WGGGGGWWWW', 'WGGGGGHWWW', 'WWgggWWWWW', 'WWWOoWWWWW', 'WWWWOoWWWW', 'WWWWWOoWWW', 'WWWWWWWWWW'], guild: ['WHWWWWWWHW', 'WGHWWWWHGW', 'WWGHWWHGWW', 'WWWGHHGWWW', 'WWWWGGWWWW', 'WWyGWWGyWW', 'WWWyWWyWWW', 'WWyWWWWyWW'] };
 const bigShop = (roof, sign, seed, stripe) => () => eaveHouse({ w: 112, wh: 42, rh: 46, R: RAMP[roof], seed, shop: true, chim: sign === 'smith' ? 90 : 0, detail(p, g, x, y) { doorAt(p, g, x + 49, y + 16, 14, 26, RAMP.straw); windowAt(p, g, x + 10, y + 19, 27, 12); windowAt(p, g, x + 75, y + 19, 27, 12); for (const s of [x + 5, x + 70]) for (let j = 0; j < 13; j++) for (let i = 0; i < 37; i++) { const st = Math.floor(i / 5) & 1; if (j > 9 && Math.abs(i % 5 - 2) > 12 - j) continue; const Rr = st ? RAMP.plas : RAMP[stripe]; p.set(s + i, y + 5 + j, Rr[j === 0 ? (st ? 4 : 5) : j > 8 ? 2 : j > 5 ? 3 : 4]); } const S = SIGNS[sign]; p.art(x + 47, y - 13, ['KKKKKKKKKKKKKKKKKK', 'KLLLLLLLLLLLLLLLOK', ...S.map(r => 'KLWW' + r + 'WWoK'), 'KOoooooooooooooowK', 'KKKKKKKKKKKKKKKKKK'], KEY); } });
 const BLD = { solid: [92, 40], sh: 2, tall: 1 }, wl = (a, y) => a.map(x => [x, y]);
-for (const [r, n, d, s] of [['blue', '파란', 'red', 'teal'], ['red', '붉은', 'blue', 'straw'], ['teal', '초록', 'straw', 'red'], ['violet', '보라', 'teal', 'blue']]) { obj('cottage_' + r, '건물', n + ' 기와집', eaveCottage(r, 11, d, s), { ...BLD, solid: [94, 40], win: wl([-23, 22, 0], -26) }); obj('gable_' + r, '건물', n + ' 박공집', gableCottage(r, 23, d), { ...BLD, solid: [80, 42], win: [[-24, -26], [25, -26], [0, -54]] }); }
-obj('cottage_thatch', '건물', '초가집', () => thatchHouse({ w: 82, wh: 36, rh: 50, seed: 37, chim: 58, brow: 30, detail(p, g, x, y) { doorAt(p, g, x + 15, y + 14, 14, 26, RAMP.blue); windowAt(p, g, x + 48, y + 13, 16, 12, { shutter: RAMP.red, box: 1 }); } }), { ...BLD, solid: [84, 38], win: [[-32, -26], [23, -28]] });
-obj('shop', '건물', '상점', bigShop('teal', 'shop', 53, 'red'), { ...BLD, solid: [114, 40], win: wl([-42, 43, 0], -20) }); obj('inn', '건물', '여관', bigShop('red', 'inn', 54, 'blue'), { ...BLD, solid: [114, 40], win: wl([-42, 43, 0], -20) }); obj('smithy', '건물', '대장간', bigShop('blue', 'smith', 55, 'straw'), { ...BLD, solid: [114, 40], win: wl([-42, 43, 0], -20) }); obj('guild', '건물', '모험가 조합', bigShop('violet', 'guild', 56, 'teal'), { ...BLD, solid: [114, 40], win: wl([-42, 43, 0], -20) });
+for (const [r, n, d, s] of [['blue', 'Blue', 'red', 'teal'], ['red', 'Red', 'blue', 'straw'], ['teal', 'Green', 'straw', 'red'], ['violet', 'Purple', 'teal', 'blue']]) { obj('cottage_' + r, 'Buildings', n + ' tiled house', eaveCottage(r, 11, d, s), { ...BLD, solid: [94, 40], win: wl([-23, 22, 0], -26) }); obj('gable_' + r, 'Buildings', n + ' gabled house', gableCottage(r, 23, d), { ...BLD, solid: [80, 42], win: [[-24, -26], [25, -26], [0, -54]] }); }
+obj('cottage_thatch', 'Buildings', 'Thatched cottage', () => thatchHouse({ w: 82, wh: 36, rh: 50, seed: 37, chim: 58, brow: 30, detail(p, g, x, y) { doorAt(p, g, x + 15, y + 14, 14, 26, RAMP.blue); windowAt(p, g, x + 48, y + 13, 16, 12, { shutter: RAMP.red, box: 1 }); } }), { ...BLD, solid: [84, 38], win: [[-32, -26], [23, -28]] });
+obj('shop', 'Buildings', 'Shop', bigShop('teal', 'shop', 53, 'red'), { ...BLD, solid: [114, 40], win: wl([-42, 43, 0], -20) }); obj('inn', 'Buildings', 'Inn', bigShop('red', 'inn', 54, 'blue'), { ...BLD, solid: [114, 40], win: wl([-42, 43, 0], -20) }); obj('smithy', 'Buildings', 'Smithy', bigShop('blue', 'smith', 55, 'straw'), { ...BLD, solid: [114, 40], win: wl([-42, 43, 0], -20) }); obj('guild', 'Buildings', 'Adventurers\' guild', bigShop('violet', 'guild', 56, 'teal'), { ...BLD, solid: [114, 40], win: wl([-42, 43, 0], -20) });
 const towerBase = (p, g, c, y0, y1, r0, r1) => { const S = RAMP.stone; for (let y = y0; y < y1; y++) { const r = r0 + (r1 - r0) * (y - y0) / (y1 - y0); for (let x = -r; x <= r; x++) { const u = x / r, row = y >> 2, c2 = (Math.asin(u) * r + (row & 1) * 4 + 40) % 8, dip = Math.round(Math.sqrt(1 - u * u) * 3); p.set(c + x, y + dip - 3, S[c2 < 1 || y % 4 === 3 ? 1 : u < -0.55 ? 4 : u < 0 ? 5 : u < 0.5 ? 3 : 2]); } } };
-obj('tower', '건물', '돌탑', () => { const p = new Px(60, 122), g = new Px(60, 122); towerBase(p, g, 30, 44, 121, 18, 21); for (let y = 0; y < 42; y++) { const w = y * 0.6 + 1; for (let x = -w; x <= w; x++) { const u = x / w; p.set(30 + x, 4 + y + Math.sqrt(1 - Math.min(1, u * u)) * 3, RAMP.blue[clampi(shingle(RAMP.blue, x + 60 + y * u, y, 5, 7, 6) + (u < -0.3 ? 1 : u > 0.45 ? -1 : 0), 1, 5)]); } } p.rect(29, 0, 2, 6, RAMP.straw[4]); windowAt(p, g, 25, 60, 9, 12, {}); windowAt(p, g, 33, 82, 7, 9, {}); doorAt(p, g, 23, 95, 14, 24, RAMP.red); p.outline(RAMP.stone[0]); return { c: p.canvas(), g: g.canvas() }; }, { solid: [42, 22], sh: 1, tall: 1, win: [[0, -56], [0, -16]] });
-obj('windmill', '건물', '풍차', () => { const fr = []; let gl; for (let f = 0; f < 4; f++) { const p = new Px(92, 124), g = new Px(92, 124); towerBase(p, g, 46, 52, 122, 16, 22); for (let y = 0; y < 26; y++) { const w = Math.sqrt(1 - ((25 - y) / 26) ** 2) * 19; for (let x = -w; x <= w; x++) p.set(46 + x, 30 + y, RAMP.red[clampi(shingle(RAMP.red, x + 40, y, 7, 7, 6) + (x < -w * 0.3 ? 1 : x > w * 0.5 ? -1 : 0), 1, 5)]); } windowAt(p, g, 42, 66, 9, 10, {}); doorAt(p, g, 39, 97, 14, 24, RAMP.teal); p.outline(RAMP.stone[0]); const a0 = f * Math.PI / 8; for (let k = 0; k < 4; k++) { const a = a0 + k * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a); for (let t = 3; t < 41; t += 0.5) for (let u = -1; u < 9; u += 0.5) { const X = 46 + ca * t - sa * u, Y = 46 + sa * t + ca * u; if (u < 1) p.set(X, Y, RAMP.wood[u < 0 ? 4 : 2]); else if (t > 9 && t < 40) p.set(X, Y, (t | 0) % 8 === 0 || u >= 8 ? RAMP.wood[2] : RAMP.plas[u < 4 ? 4 : 3]); } } p.rect(44, 44, 5, 5, RAMP.wood[1]); p.rect(45, 45, 2, 2, RAMP.straw[5]); fr.push(p.canvas()); gl = g.canvas(); } return { frames: fr, g: gl, rate: 5 }; }, { solid: [44, 22], sh: 0, tall: 1, win: [[0, -20]] });
-for (const [r, n] of [['red', '붉은'], ['blue', '파란'], ['straw', '모래색']]) obj('tent_' + r, '건물', n + ' 천막', () => px2(58, 46, p => { for (let y = 0; y < 40; y++) { const w = 3 + y * 0.6; for (let x = -w; x <= w; x++) { const st = Math.floor((x / w + 1) * 3.5) & 1, R = st ? RAMP.plas : RAMP[r]; p.set(29 + x, 4 + y, R[clampi((x < -w * 0.35 ? 4 : x < w * 0.35 ? 3 : 2) + (y % 11 === 10 ? -1 : 0), 0, R.length - 1)]); } } for (let y = 14; y < 40; y++) { const w = (y - 13) * 0.3; for (let x = -w; x <= w; x++) p.set(29 + x, 4 + y, x < -w + 1.5 ? RAMP[r][4] : RAMP.wood[0]); } p.rect(28, 0, 2, 7, RAMP.wood[4]); p.art(30, 0, ['Rr.', 'RRr', 'Rr.'], KEY); }), { solid: [50, 20], sh: 2, tall: 1 });
+obj('tower', 'Buildings', 'Stone tower', () => { const p = new Px(60, 122), g = new Px(60, 122); towerBase(p, g, 30, 44, 121, 18, 21); for (let y = 0; y < 42; y++) { const w = y * 0.6 + 1; for (let x = -w; x <= w; x++) { const u = x / w; p.set(30 + x, 4 + y + Math.sqrt(1 - Math.min(1, u * u)) * 3, RAMP.blue[clampi(shingle(RAMP.blue, x + 60 + y * u, y, 5, 7, 6) + (u < -0.3 ? 1 : u > 0.45 ? -1 : 0), 1, 5)]); } } p.rect(29, 0, 2, 6, RAMP.straw[4]); windowAt(p, g, 25, 60, 9, 12, {}); windowAt(p, g, 33, 82, 7, 9, {}); doorAt(p, g, 23, 95, 14, 24, RAMP.red); p.outline(RAMP.stone[0]); return { c: p.canvas(), g: g.canvas() }; }, { solid: [42, 22], sh: 1, tall: 1, win: [[0, -56], [0, -16]] });
+obj('windmill', 'Buildings', 'Windmill', () => { const fr = []; let gl; for (let f = 0; f < 4; f++) { const p = new Px(92, 124), g = new Px(92, 124); towerBase(p, g, 46, 52, 122, 16, 22); for (let y = 0; y < 26; y++) { const w = Math.sqrt(1 - ((25 - y) / 26) ** 2) * 19; for (let x = -w; x <= w; x++) p.set(46 + x, 30 + y, RAMP.red[clampi(shingle(RAMP.red, x + 40, y, 7, 7, 6) + (x < -w * 0.3 ? 1 : x > w * 0.5 ? -1 : 0), 1, 5)]); } windowAt(p, g, 42, 66, 9, 10, {}); doorAt(p, g, 39, 97, 14, 24, RAMP.teal); p.outline(RAMP.stone[0]); const a0 = f * Math.PI / 8; for (let k = 0; k < 4; k++) { const a = a0 + k * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a); for (let t = 3; t < 41; t += 0.5) for (let u = -1; u < 9; u += 0.5) { const X = 46 + ca * t - sa * u, Y = 46 + sa * t + ca * u; if (u < 1) p.set(X, Y, RAMP.wood[u < 0 ? 4 : 2]); else if (t > 9 && t < 40) p.set(X, Y, (t | 0) % 8 === 0 || u >= 8 ? RAMP.wood[2] : RAMP.plas[u < 4 ? 4 : 3]); } } p.rect(44, 44, 5, 5, RAMP.wood[1]); p.rect(45, 45, 2, 2, RAMP.straw[5]); fr.push(p.canvas()); gl = g.canvas(); } return { frames: fr, g: gl, rate: 5 }; }, { solid: [44, 22], sh: 0, tall: 1, win: [[0, -20]] });
+for (const [r, n] of [['red', 'Red'], ['blue', 'Blue'], ['straw', 'Sandy']]) obj('tent_' + r, 'Buildings', n + ' tent', () => px2(58, 46, p => { for (let y = 0; y < 40; y++) { const w = 3 + y * 0.6; for (let x = -w; x <= w; x++) { const st = Math.floor((x / w + 1) * 3.5) & 1, R = st ? RAMP.plas : RAMP[r]; p.set(29 + x, 4 + y, R[clampi((x < -w * 0.35 ? 4 : x < w * 0.35 ? 3 : 2) + (y % 11 === 10 ? -1 : 0), 0, R.length - 1)]); } } for (let y = 14; y < 40; y++) { const w = (y - 13) * 0.3; for (let x = -w; x <= w; x++) p.set(29 + x, 4 + y, x < -w + 1.5 ? RAMP[r][4] : RAMP.wood[0]); } p.rect(28, 0, 2, 7, RAMP.wood[4]); p.art(30, 0, ['Rr.', 'RRr', 'Rr.'], KEY); }), { solid: [50, 20], sh: 2, tall: 1 });
 
 /* 마을 소품 (첫 샘플의 도트를 그대로 등록) */
 const lampG = () => { const g = new Px(10, 34); for (let y = 4; y < 9; y++) for (let x = 2; x < 8; x++) g.set(x, y, LITW[x > 2 && x < 6 && y > 4 && y < 8 ? 2 : 1]); return g.canvas(); };
-obj('lamp', '소품', '가로등', () => ({ c: PROP.lamp, g: lampG() }), { solid: [8, 5], light: { y: 27, r: 72, k: 1 } });
-for (let i = 0; i < 3; i++) obj('fence' + (i + 1), '소품', '울타리 가로 ' + (i + 1), () => PROP.fenceH[i], { solid: [16, 4], sh: 0 }); obj('fence_v', '소품', '울타리 세로', () => PROP.fenceV, { solid: [6, 16], sh: 0 });
-obj('barrel', '소품', '나무통', () => PROP.barrel, { solid: [12, 8] }); obj('crate_apple', '소품', '사과 상자', () => PROP.crate, { solid: [14, 8] }); obj('crate_grain', '소품', '곡식 상자', () => PROP.crate2, { solid: [14, 8] }); obj('bench', '소품', '벤치', () => PROP.bench, { solid: [22, 7] }); obj('sign', '소품', '팻말', () => PROP.sign, { solid: [12, 6] }); obj('dummy', '소품', '훈련용 허수아비', () => PROP.dummy[0], { solid: [12, 7] }); obj('post', '소품', '말뚝', () => PROP.post, { sh: 0 });
-['양배추', '당근', '호박'].forEach((n, i) => obj('crop' + (i + 1), '소품', '작물 ' + n, () => PROP.crops[i], { sh: 0 }));
-obj('fountain', '소품', '분수', () => ({ frames: makeFountain(), rate: 7 }), { solid: [70, 34], ell: 1, sh: 0 });
-obj('crate', '소품', '나무 상자', () => px2(18, 20, p => { boxy(p, 1, 1, 16, 6, 12, RAMP.wood, 3); p.rect(1, 7, 16, 2, RAMP.wood[4]); p.rect(1, 16, 16, 2, RAMP.wood[4]); for (let i = 0; i < 8; i++) p.rect(4 + i, 9 + i * 0.9, 2, 1, RAMP.wood[4]); }), { solid: [16, 9] });
+obj('lamp', 'Props', 'Street lamp', () => ({ c: PROP.lamp, g: lampG() }), { solid: [8, 5], light: { y: 27, r: 72, k: 1 } });
+for (let i = 0; i < 3; i++) obj('fence' + (i + 1), 'Props', 'Fence (across) ' + (i + 1), () => PROP.fenceH[i], { solid: [16, 4], sh: 0 }); obj('fence_v', 'Props', 'Fence (down)', () => PROP.fenceV, { solid: [6, 16], sh: 0 });
+obj('barrel', 'Props', 'Barrel', () => PROP.barrel, { solid: [12, 8] }); obj('crate_apple', 'Props', 'Apple crate', () => PROP.crate, { solid: [14, 8] }); obj('crate_grain', 'Props', 'Grain crate', () => PROP.crate2, { solid: [14, 8] }); obj('bench', 'Props', 'Bench', () => PROP.bench, { solid: [22, 7] }); obj('sign', 'Props', 'Signpost', () => PROP.sign, { solid: [12, 6] }); obj('dummy', 'Props', 'Training dummy', () => PROP.dummy[0], { solid: [12, 7] }); obj('post', 'Props', 'Post', () => PROP.post, { sh: 0 });
+['Cabbage', 'Carrot', 'Pumpkin'].forEach((n, i) => obj('crop' + (i + 1), 'Props', 'Crop: ' + n, () => PROP.crops[i], { sh: 0 }));
+obj('fountain', 'Props', 'Fountain', () => ({ frames: makeFountain(), rate: 7 }), { solid: [70, 34], ell: 1, sh: 0 });
+obj('crate', 'Props', 'Wooden crate', () => px2(18, 20, p => { boxy(p, 1, 1, 16, 6, 12, RAMP.wood, 3); p.rect(1, 7, 16, 2, RAMP.wood[4]); p.rect(1, 16, 16, 2, RAMP.wood[4]); for (let i = 0; i < 8; i++) p.rect(4 + i, 9 + i * 0.9, 2, 1, RAMP.wood[4]); }), { solid: [16, 9] });
 const chest = open => (R, T) => px2(22, open ? 24 : 20, p => { const y = open ? 9 : 5; if (open) { p.rect(2, 1, 18, 8, R[1]); p.rect(3, 2, 16, 6, R[0]); p.rect(2, 1, 18, 1, T[4]); p.rect(3, 9, 16, 3, RAMP.wood[0]); p.rect(5, 9, 11, 2, T[4]); p.rect(7, 8, 4, 2, T[5]); } else for (let j = 0; j < 7; j++) p.rect(2 + (j === 0 ? 1 : 0), 1 + j, 18 - (j === 0 ? 2 : 0), 1, R[j < 2 ? 5 : j < 5 ? 4 : 3]); p.rect(2, y + 3, 18, 10, R[3]); p.rect(2, y + 3, 18, 1, R[1]); p.rect(16, y + 4, 4, 9, R[2]); for (const x of [2, 18]) p.rect(x, open ? y + 3 : 1, 2, open ? 10 : 17, T[x < 9 ? 4 : 2]); p.rect(2, y + 11, 18, 2, T[3]); p.rect(9, y + 1, 4, 6, T[4]); p.rect(10, y + 3, 2, 2, RAMP.wood[0]); });
-for (const [k, n, R, T] of [['chest', '보물상자', 'wood', 'straw'], ['chest_red', '붉은 보물상자', 'red', 'straw'], ['chest_blue', '푸른 보물상자', 'blue', 'iron']]) { obj(k, '소품', n, () => chest(0)(RAMP[R], RAMP[T]), { solid: [18, 9] }); obj(k + '_open', '소품', n + ' (열림)', () => chest(1)(RAMP[R], RAMP[T]), { solid: [18, 9] }); }
-obj('well', '소품', '우물', () => px2(38, 48, p => { cyl(p, 19, 30, 13, 11, RAMP.stone, 1); for (let i = 0; i < 40; i++) { const x = 7 + hash(i, 1, 5) * 24 | 0, y = 36 + hash(i, 2, 5) * 8 | 0; if (p.a(x, y)) p.rect(x, y, 3, 1, RAMP.stone[1]); } p.rect(5, 12, 3, 22, RAMP.wood[3]); p.rect(30, 12, 3, 22, RAMP.wood[2]); p.rect(7, 17, 24, 2, RAMP.wood[4]); p.rect(18, 19, 1, 9, RAMP.plas[3]); p.rect(16, 26, 6, 5, RAMP.wood[3]); for (let y = 0; y < 13; y++) for (let x = 2 + (12 - y) * 0.5; x < 36 - (12 - y) * 0.5; x++) p.set(x, 1 + y, RAMP.red[shingle(RAMP.red, x, y, 6, 7, 5)]); }), { solid: [28, 14] });
-obj('statue', '소품', '여신상', () => px2(30, 56, p => { boxy(p, 4, 44, 22, 5, 7, RAMP.stone, 2); const S = RAMP.stone; for (let y = 16; y < 45; y++) { const w = 4 + (y - 16) * 0.2; for (let x = -w; x <= w; x++) p.set(15 + x, y, S[(x + (y >> 3)) % 4 === 0 && y > 24 ? 2 : x < -w * 0.4 ? 6 : x < w * 0.4 ? 4 : 2]); } for (let y = 4; y < 16; y++) for (let x = -5; x <= 5; x++) if (Math.hypot(x, (y - 10) * 0.9) < 5.3) p.set(15 + x, y, S[x < -2 ? 5 : x < 2 ? 4 : 3]); p.rect(13, 10, 1, 1, S[1]); p.rect(17, 10, 1, 1, S[1]); for (let i = 0; i < 14; i++) for (const s of [-1, 1]) p.rect(15 + s * (6 + i * 0.6) - 1, 26 - i, 2, 8 - i * 0.45, S[s < 0 ? 5 : 3]); }, RAMP.stone[0]), { solid: [22, 10], tall: 1 });
-for (const [r, n] of [['red', '붉은'], ['blue', '파란'], ['teal', '초록']]) obj('stall_' + r, '소품', n + ' 노점', () => px2(52, 46, p => { p.rect(4, 14, 3, 30, RAMP.wood[3]); p.rect(45, 14, 3, 30, RAMP.wood[2]); boxy(p, 3, 26, 46, 6, 12, RAMP.wood, 8); for (let i = 0; i < 9; i++) p.art(6 + i * 4.6, 25, [['.R.', 'RRr', '.r.'], ['.y.', 'yYz', '.z.'], ['.V.', 'VVv', '.v.']][i % 3], KEY); for (let y = 0; y < 17; y++) for (let x = 0; x < 50; x++) { const st = (x / 7 | 0) & 1; if (y > 12 && Math.abs(x % 7 - 3) > 16 - y) continue; const R = st ? RAMP.plas : RAMP[r]; p.set(1 + x, 1 + y, R[y < 1 ? (st ? 4 : 5) : y > 11 ? 2 : y > 7 ? 3 : 4]); } }), { solid: [46, 14], sh: 2, tall: 1 });
-obj('cart', '소품', '짐수레', () => px2(46, 32, p => { boxy(p, 6, 8, 32, 7, 9, RAMP.wood, 6); for (let i = 0; i < 18; i++) p.rect(8 + hash(i, 1, 2) * 25, 4 + hash(i, 2, 2) * 7, 4, 2, RAMP.straw[3 + (i % 3)]); p.rect(37, 18, 8, 2, RAMP.wood[4]); for (const c of [14, 30]) for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) { const d = Math.hypot(x, y); if (d < 7.3 && (d > 5 || Math.abs(x) < 1 || Math.abs(y) < 1)) p.set(c + x, 23 + y, RAMP.wood[d > 5 ? (x + y < 0 ? 4 : 2) : 3]); } }), { solid: [36, 10] });
-obj('haystack', '소품', '건초 더미', () => px2(34, 28, p => { for (let y = 0; y < 25; y++) for (let x = -15; x <= 15; x++) { const w = 15 * Math.sqrt(Math.min(1, (y + 2) / 13)); if (Math.abs(x) > w + hash(x, y >> 1, 4) * 1.6 - 1) continue; const q = hash((x + y) >> 1, y >> 2, 9); p.set(17 + x, 1 + y, RAMP.straw[clampi((q > 0.7 ? 5 : q < 0.25 ? 3 : 4) - (x > 5 ? 1 : 0) - (y > 19 ? 1 : 0), 1, 5)]); } }), { solid: [28, 10] });
-for (const [r, n] of [['red', '붉은'], ['blue', '파란']]) obj('flag_' + r, '소품', n + ' 깃발', () => anim(4, 26, 46, (p, f) => { p.rect(4, 2, 2, 42, RAMP.wood[4]); p.rect(6, 2, 1, 42, RAMP.wood[2]); p.rect(3, 0, 4, 3, RAMP.straw[5]); for (let x = 0; x < 17; x++) { const w = Math.round(Math.sin(x * 0.45 - f * 1.57) * 1.4 * (x / 10)); for (let y = 0; y < 13 - (x > 12 ? (x - 12) : 0) * 0; y++) p.set(7 + x, 5 + y + w, RAMP[r][Math.cos(x * 0.45 - f * 1.57) > 0.3 ? 4 : Math.cos(x * 0.45 - f * 1.57) < -0.4 ? 2 : 3]); } p.rect(12, 10, 4, 4, RAMP.straw[5]); }), { solid: [6, 4] });
-obj('campfire', '소품', '모닥불', () => litAnim(26, 26, (p, g, f) => { for (const [x, y, w] of [[3, 20, 7], [16, 20, 7], [7, 22, 12]]) { p.rect(x, y, w, 3, RAMP.stone[4]); p.rect(x, y + 2, w, 1, RAMP.stone[1]); } p.rect(7, 18, 12, 3, RAMP.wood[2]); p.rect(9, 16, 8, 2, RAMP.wood[3]); flame(p, g, 8, 10, f); flame(p, g, 12, 9, f + 2); flame(p, g, 10, 5, f + 1); }), { solid: [18, 8], light: { y: 12, r: 84, k: 1 } });
-obj('mailbox', '소품', '우체통', () => px2(16, 26, p => { p.rect(6, 12, 3, 13, RAMP.wood[3]); boxy(p, 2, 3, 12, 3, 8, RAMP.red, 2, 0); p.rect(5, 8, 5, 1, RAMP.red[0]); p.rect(13, 2, 2, 5, RAMP.straw[5]); }), { solid: [8, 5] });
-obj('noticeboard', '소품', '게시판', () => px2(38, 34, p => { p.rect(5, 6, 3, 27, RAMP.wood[3]); p.rect(30, 6, 3, 27, RAMP.wood[2]); p.rect(2, 6, 34, 18, RAMP.wood[2]); p.rect(4, 8, 30, 14, RAMP.wood[4]); p.rect(1, 2, 36, 4, RAMP.wood[4]); p.rect(1, 5, 36, 1, RAMP.wood[1]); for (const [x, y, w, h] of [[6, 9, 8, 9], [16, 10, 7, 7], [25, 9, 7, 10]]) { p.rect(x, y, w, h, RAMP.plas[4]); p.rect(x + w / 2, y, 1, 1, RAMP.red[3]); for (let j = 2; j < h - 1; j += 2) p.rect(x + 1, y + j, w - 2 - (j % 3), 1, RAMP.plas[1]); } }), { solid: [32, 7] });
-obj('anvil', '소품', '모루', () => px2(24, 18, p => { p.rect(3, 3, 18, 4, RAMP.iron[4]); p.rect(3, 3, 18, 1, RAMP.iron[5]); p.rect(1, 3, 3, 2, RAMP.iron[3]); p.rect(3, 6, 18, 2, RAMP.iron[2]); p.rect(8, 8, 8, 4, RAMP.iron[2]); p.rect(5, 12, 14, 4, RAMP.iron[3]); p.rect(5, 15, 14, 1, RAMP.iron[1]); }, RAMP.iron[0]), { solid: [18, 7] });
-obj('cauldron', '소품', '마녀의 솥', () => litAnim(28, 28, (p, g, f) => { p.rect(6, 23, 16, 3, RAMP.wood[2]); for (let y = 0; y < 16; y++) for (let x = -11; x <= 11; x++) if ((x / 11.5) ** 2 + ((y - 6) / 10) ** 2 < 1 && y > 2) p.set(14 + x, 8 + y, RAMP.iron[x < -6 ? 3 : x < -2 ? 4 : x < 5 ? 2 : 1]); for (let y = -3; y <= 3; y++) for (let x = -10; x <= 10; x++) { const e = (x / 10.5) ** 2 + (y / 3.5) ** 2; if (e < 1) { const c = e > 0.7 ? RAMP.iron[3] : RAMP.teal[(x + y * 3 + f * 3 + 30) % 7 < 2 ? 5 : 4]; p.set(14 + x, 10 + y, c); if (e <= 0.7) g.set(14 + x, 10 + y, c); } } for (let i = 0; i < 3; i++) { const h = (f * 2 + i * 3) % 8; p.rect(9 + i * 4, 7 - h * 0.7, 2, 2, RAMP.teal[5]); } }, RAMP.iron[0]), { solid: [22, 9], light: { y: 18, r: 34, k: 0.5, hue: 'teal' } });
+for (const [k, n, R, T] of [['chest', 'Treasure chest', 'wood', 'straw'], ['chest_red', 'Red treasure chest', 'red', 'straw'], ['chest_blue', 'Blue treasure chest', 'blue', 'iron']]) { obj(k, 'Props', n, () => chest(0)(RAMP[R], RAMP[T]), { solid: [18, 9] }); obj(k + '_open', 'Props', n + ' (open)', () => chest(1)(RAMP[R], RAMP[T]), { solid: [18, 9] }); }
+obj('well', 'Props', 'Well', () => px2(38, 48, p => { cyl(p, 19, 30, 13, 11, RAMP.stone, 1); for (let i = 0; i < 40; i++) { const x = 7 + hash(i, 1, 5) * 24 | 0, y = 36 + hash(i, 2, 5) * 8 | 0; if (p.a(x, y)) p.rect(x, y, 3, 1, RAMP.stone[1]); } p.rect(5, 12, 3, 22, RAMP.wood[3]); p.rect(30, 12, 3, 22, RAMP.wood[2]); p.rect(7, 17, 24, 2, RAMP.wood[4]); p.rect(18, 19, 1, 9, RAMP.plas[3]); p.rect(16, 26, 6, 5, RAMP.wood[3]); for (let y = 0; y < 13; y++) for (let x = 2 + (12 - y) * 0.5; x < 36 - (12 - y) * 0.5; x++) p.set(x, 1 + y, RAMP.red[shingle(RAMP.red, x, y, 6, 7, 5)]); }), { solid: [28, 14] });
+obj('statue', 'Props', 'Goddess statue', () => px2(30, 56, p => { boxy(p, 4, 44, 22, 5, 7, RAMP.stone, 2); const S = RAMP.stone; for (let y = 16; y < 45; y++) { const w = 4 + (y - 16) * 0.2; for (let x = -w; x <= w; x++) p.set(15 + x, y, S[(x + (y >> 3)) % 4 === 0 && y > 24 ? 2 : x < -w * 0.4 ? 6 : x < w * 0.4 ? 4 : 2]); } for (let y = 4; y < 16; y++) for (let x = -5; x <= 5; x++) if (Math.hypot(x, (y - 10) * 0.9) < 5.3) p.set(15 + x, y, S[x < -2 ? 5 : x < 2 ? 4 : 3]); p.rect(13, 10, 1, 1, S[1]); p.rect(17, 10, 1, 1, S[1]); for (let i = 0; i < 14; i++) for (const s of [-1, 1]) p.rect(15 + s * (6 + i * 0.6) - 1, 26 - i, 2, 8 - i * 0.45, S[s < 0 ? 5 : 3]); }, RAMP.stone[0]), { solid: [22, 10], tall: 1 });
+for (const [r, n] of [['red', 'Red'], ['blue', 'Blue'], ['teal', 'Green']]) obj('stall_' + r, 'Props', n + ' market stall', () => px2(52, 46, p => { p.rect(4, 14, 3, 30, RAMP.wood[3]); p.rect(45, 14, 3, 30, RAMP.wood[2]); boxy(p, 3, 26, 46, 6, 12, RAMP.wood, 8); for (let i = 0; i < 9; i++) p.art(6 + i * 4.6, 25, [['.R.', 'RRr', '.r.'], ['.y.', 'yYz', '.z.'], ['.V.', 'VVv', '.v.']][i % 3], KEY); for (let y = 0; y < 17; y++) for (let x = 0; x < 50; x++) { const st = (x / 7 | 0) & 1; if (y > 12 && Math.abs(x % 7 - 3) > 16 - y) continue; const R = st ? RAMP.plas : RAMP[r]; p.set(1 + x, 1 + y, R[y < 1 ? (st ? 4 : 5) : y > 11 ? 2 : y > 7 ? 3 : 4]); } }), { solid: [46, 14], sh: 2, tall: 1 });
+obj('cart', 'Props', 'Cart', () => px2(46, 32, p => { boxy(p, 6, 8, 32, 7, 9, RAMP.wood, 6); for (let i = 0; i < 18; i++) p.rect(8 + hash(i, 1, 2) * 25, 4 + hash(i, 2, 2) * 7, 4, 2, RAMP.straw[3 + (i % 3)]); p.rect(37, 18, 8, 2, RAMP.wood[4]); for (const c of [14, 30]) for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) { const d = Math.hypot(x, y); if (d < 7.3 && (d > 5 || Math.abs(x) < 1 || Math.abs(y) < 1)) p.set(c + x, 23 + y, RAMP.wood[d > 5 ? (x + y < 0 ? 4 : 2) : 3]); } }), { solid: [36, 10] });
+obj('haystack', 'Props', 'Haystack', () => px2(34, 28, p => { for (let y = 0; y < 25; y++) for (let x = -15; x <= 15; x++) { const w = 15 * Math.sqrt(Math.min(1, (y + 2) / 13)); if (Math.abs(x) > w + hash(x, y >> 1, 4) * 1.6 - 1) continue; const q = hash((x + y) >> 1, y >> 2, 9); p.set(17 + x, 1 + y, RAMP.straw[clampi((q > 0.7 ? 5 : q < 0.25 ? 3 : 4) - (x > 5 ? 1 : 0) - (y > 19 ? 1 : 0), 1, 5)]); } }), { solid: [28, 10] });
+for (const [r, n] of [['red', 'Red'], ['blue', 'Blue']]) obj('flag_' + r, 'Props', n + ' banner', () => anim(4, 26, 46, (p, f) => { p.rect(4, 2, 2, 42, RAMP.wood[4]); p.rect(6, 2, 1, 42, RAMP.wood[2]); p.rect(3, 0, 4, 3, RAMP.straw[5]); for (let x = 0; x < 17; x++) { const w = Math.round(Math.sin(x * 0.45 - f * 1.57) * 1.4 * (x / 10)); for (let y = 0; y < 13 - (x > 12 ? (x - 12) : 0) * 0; y++) p.set(7 + x, 5 + y + w, RAMP[r][Math.cos(x * 0.45 - f * 1.57) > 0.3 ? 4 : Math.cos(x * 0.45 - f * 1.57) < -0.4 ? 2 : 3]); } p.rect(12, 10, 4, 4, RAMP.straw[5]); }), { solid: [6, 4] });
+obj('campfire', 'Props', 'Campfire', () => litAnim(26, 26, (p, g, f) => { for (const [x, y, w] of [[3, 20, 7], [16, 20, 7], [7, 22, 12]]) { p.rect(x, y, w, 3, RAMP.stone[4]); p.rect(x, y + 2, w, 1, RAMP.stone[1]); } p.rect(7, 18, 12, 3, RAMP.wood[2]); p.rect(9, 16, 8, 2, RAMP.wood[3]); flame(p, g, 8, 10, f); flame(p, g, 12, 9, f + 2); flame(p, g, 10, 5, f + 1); }), { solid: [18, 8], light: { y: 12, r: 84, k: 1 } });
+obj('mailbox', 'Props', 'Mailbox', () => px2(16, 26, p => { p.rect(6, 12, 3, 13, RAMP.wood[3]); boxy(p, 2, 3, 12, 3, 8, RAMP.red, 2, 0); p.rect(5, 8, 5, 1, RAMP.red[0]); p.rect(13, 2, 2, 5, RAMP.straw[5]); }), { solid: [8, 5] });
+obj('noticeboard', 'Props', 'Notice board', () => px2(38, 34, p => { p.rect(5, 6, 3, 27, RAMP.wood[3]); p.rect(30, 6, 3, 27, RAMP.wood[2]); p.rect(2, 6, 34, 18, RAMP.wood[2]); p.rect(4, 8, 30, 14, RAMP.wood[4]); p.rect(1, 2, 36, 4, RAMP.wood[4]); p.rect(1, 5, 36, 1, RAMP.wood[1]); for (const [x, y, w, h] of [[6, 9, 8, 9], [16, 10, 7, 7], [25, 9, 7, 10]]) { p.rect(x, y, w, h, RAMP.plas[4]); p.rect(x + w / 2, y, 1, 1, RAMP.red[3]); for (let j = 2; j < h - 1; j += 2) p.rect(x + 1, y + j, w - 2 - (j % 3), 1, RAMP.plas[1]); } }), { solid: [32, 7] });
+obj('anvil', 'Props', 'Anvil', () => px2(24, 18, p => { p.rect(3, 3, 18, 4, RAMP.iron[4]); p.rect(3, 3, 18, 1, RAMP.iron[5]); p.rect(1, 3, 3, 2, RAMP.iron[3]); p.rect(3, 6, 18, 2, RAMP.iron[2]); p.rect(8, 8, 8, 4, RAMP.iron[2]); p.rect(5, 12, 14, 4, RAMP.iron[3]); p.rect(5, 15, 14, 1, RAMP.iron[1]); }, RAMP.iron[0]), { solid: [18, 7] });
+obj('cauldron', 'Props', 'Witch\'s cauldron', () => litAnim(28, 28, (p, g, f) => { p.rect(6, 23, 16, 3, RAMP.wood[2]); for (let y = 0; y < 16; y++) for (let x = -11; x <= 11; x++) if ((x / 11.5) ** 2 + ((y - 6) / 10) ** 2 < 1 && y > 2) p.set(14 + x, 8 + y, RAMP.iron[x < -6 ? 3 : x < -2 ? 4 : x < 5 ? 2 : 1]); for (let y = -3; y <= 3; y++) for (let x = -10; x <= 10; x++) { const e = (x / 10.5) ** 2 + (y / 3.5) ** 2; if (e < 1) { const c = e > 0.7 ? RAMP.iron[3] : RAMP.teal[(x + y * 3 + f * 3 + 30) % 7 < 2 ? 5 : 4]; p.set(14 + x, 10 + y, c); if (e <= 0.7) g.set(14 + x, 10 + y, c); } } for (let i = 0; i < 3; i++) { const h = (f * 2 + i * 3) % 8; p.rect(9 + i * 4, 7 - h * 0.7, 2, 2, RAMP.teal[5]); } }, RAMP.iron[0]), { solid: [22, 9], light: { y: 18, r: 34, k: 0.5, hue: 'teal' } });
 
 /* 던전 */
 const torch = (w, h, base) => litAnim(w, h, (p, g, f) => { base(p); flame(p, g, w / 2 - 3, 1, f); });
-obj('torch', '던전', '벽 횃불', () => torch(12, 22, p => { p.rect(5, 8, 3, 9, RAMP.wood[3]); p.rect(4, 7, 5, 2, RAMP.iron[3]); p.rect(4, 14, 5, 3, RAMP.iron[2]); }), { sh: 0, light: { y: 18, r: 76, k: 1 } });
-obj('brazier', '던전', '화로', () => torch(20, 28, p => { p.rect(3, 8, 14, 3, RAMP.iron[4]); p.rect(4, 11, 12, 3, RAMP.iron[2]); p.rect(7, 14, 6, 9, RAMP.iron[3]); p.rect(4, 23, 12, 3, RAMP.iron[3]); }), { solid: [14, 7], light: { y: 22, r: 84, k: 1 } });
+obj('torch', 'Dungeon', 'Wall torch', () => torch(12, 22, p => { p.rect(5, 8, 3, 9, RAMP.wood[3]); p.rect(4, 7, 5, 2, RAMP.iron[3]); p.rect(4, 14, 5, 3, RAMP.iron[2]); }), { sh: 0, light: { y: 18, r: 76, k: 1 } });
+obj('brazier', 'Dungeon', 'Brazier', () => torch(20, 28, p => { p.rect(3, 8, 14, 3, RAMP.iron[4]); p.rect(4, 11, 12, 3, RAMP.iron[2]); p.rect(7, 14, 6, 9, RAMP.iron[3]); p.rect(4, 23, 12, 3, RAMP.iron[3]); }), { solid: [14, 7], light: { y: 22, r: 84, k: 1 } });
 const pillar = h => px2(26, h, p => { towerBase(p, p, 13, h > 40 ? 9 : 8, h - 5, 8, 8); boxy(p, 2, h - 9, 22, 4, 4, RAMP.stone, 1); if (h > 40) boxy(p, 2, 1, 22, 5, 5, RAMP.stone, 2); else for (let i = 0; i < 9; i++) p.rect(5 + i * 2, 5 + hash(i, 1, 3) * 5, 2, 4, RAMP.stone[i < 4 ? 5 : 3]); }, RAMP.stone[0]);
-obj('pillar', '던전', '돌기둥', () => pillar(56), { solid: [20, 9], tall: 1 }); obj('pillar_broken', '던전', '부러진 기둥', () => pillar(28), { solid: [20, 9] });
-obj('grave1', '던전', '비석', () => px2(20, 24, p => { const S = RAMP.stone; for (let y = 0; y < 20; y++) for (let x = 0; x < 14; x++) if (y > 5 || Math.hypot(x - 6.5, y - 6) < 7) p.set(3 + x, 2 + y, S[x < 2 ? 5 : x > 10 ? 2 : hash(x >> 1, y >> 1, 4) > 0.85 ? 3 : 4]); p.rect(9, 6, 2, 8, S[1]); p.rect(6, 8, 8, 2, S[1]); p.rect(3, 19, 5, 3, RAMP.leaf[3]); }, RAMP.stone[0]), { solid: [14, 6] });
-obj('grave2', '던전', '십자 묘비', () => px2(20, 26, p => { const S = RAMP.stone; p.rect(8, 1, 5, 19, S[4]); p.rect(8, 1, 1, 19, S[5]); p.rect(3, 6, 14, 5, S[4]); p.rect(3, 6, 14, 1, S[6]); p.rect(12, 1, 1, 19, S[2]); boxy(p, 3, 19, 14, 2, 4, S, 1); }, RAMP.stone[0]), { solid: [14, 6] });
+obj('pillar', 'Dungeon', 'Stone pillar', () => pillar(56), { solid: [20, 9], tall: 1 }); obj('pillar_broken', 'Dungeon', 'Broken pillar', () => pillar(28), { solid: [20, 9] });
+obj('grave1', 'Dungeon', 'Gravestone', () => px2(20, 24, p => { const S = RAMP.stone; for (let y = 0; y < 20; y++) for (let x = 0; x < 14; x++) if (y > 5 || Math.hypot(x - 6.5, y - 6) < 7) p.set(3 + x, 2 + y, S[x < 2 ? 5 : x > 10 ? 2 : hash(x >> 1, y >> 1, 4) > 0.85 ? 3 : 4]); p.rect(9, 6, 2, 8, S[1]); p.rect(6, 8, 8, 2, S[1]); p.rect(3, 19, 5, 3, RAMP.leaf[3]); }, RAMP.stone[0]), { solid: [14, 6] });
+obj('grave2', 'Dungeon', 'Cross gravestone', () => px2(20, 26, p => { const S = RAMP.stone; p.rect(8, 1, 5, 19, S[4]); p.rect(8, 1, 1, 19, S[5]); p.rect(3, 6, 14, 5, S[4]); p.rect(3, 6, 14, 1, S[6]); p.rect(12, 1, 1, 19, S[2]); boxy(p, 3, 19, 14, 2, 4, S, 1); }, RAMP.stone[0]), { solid: [14, 6] });
 const gate = open => px2(36, 46, p => { const S = RAMP.stone; for (let y = 0; y < 44; y++) for (let x = 0; x < 34; x++) { const inn = Math.abs(x - 16.5) < 11 && (y > 14 || Math.hypot(x - 16.5, y - 15) < 11); if (!inn) p.set(1 + x, 1 + y, S[(x + (y >> 3 & 1) * 4) % 8 === 0 || y % 8 === 7 ? 1 : x < 6 ? 5 : x > 28 ? 2 : 4]); else if (open) p.set(1 + x, 1 + y, y < 9 && x % 5 < 2 ? RAMP.iron[3] : BLACK); else p.set(1 + x, 1 + y, x % 5 < 2 ? RAMP.iron[x % 5 ? 2 : 4] : y % 11 < 2 ? RAMP.iron[3] : RAMP.wood[0]); } }, RAMP.stone[0]);
-obj('gate', '던전', '쇠창살 문', () => gate(0), { solid: [34, 10], tall: 1 }); obj('gate_open', '던전', '쇠창살 문 (열림)', () => gate(1), { tall: 1, sh: 0 });
+obj('gate', 'Dungeon', 'Iron gate', () => gate(0), { solid: [34, 10], tall: 1 }); obj('gate_open', 'Dungeon', 'Iron gate (open)', () => gate(1), { tall: 1, sh: 0 });
 const lever = d => px2(18, 18, p => { boxy(p, 2, 10, 14, 3, 5, RAMP.stone, 1); for (let i = 0; i < 9; i++) p.rect(9 + d * i * 0.7 - 1, 11 - i, 2, 1, RAMP.iron[4]); p.rect(8 + d * 6, 1, 4, 3, RAMP.red[d < 0 ? 3 : 4]); }, RAMP.stone[0]);
-obj('lever', '던전', '레버', () => lever(-1), { solid: [12, 6] }); obj('lever_on', '던전', '레버 (당김)', () => lever(1), { solid: [12, 6] });
-obj('plate', '던전', '발판', () => px2(18, 12, p => boxy(p, 1, 1, 16, 7, 3, RAMP.stone, 2), RAMP.stone[0]), { sh: 0, flat: 1 });
+obj('lever', 'Dungeon', 'Lever', () => lever(-1), { solid: [12, 6] }); obj('lever_on', 'Dungeon', 'Lever (pulled)', () => lever(1), { solid: [12, 6] });
+obj('plate', 'Dungeon', 'Pressure plate', () => px2(18, 12, p => boxy(p, 1, 1, 16, 7, 3, RAMP.stone, 2), RAMP.stone[0]), { sh: 0, flat: 1 });
 const stairs = d => px2(34, 34, p => { for (let i = 0; i < 6; i++) { const k = d > 0 ? i : 5 - i, y = 2 + i * 5; p.rect(2, y, 30, 2, RAMP.stone[clampi(6 - k, 1, 6)]); p.rect(2, y + 2, 30, 3, RAMP.stone[clampi(4 - k, 0, 4)]); } p.rect(1, 1, 3, 31, RAMP.stone[4]); p.rect(30, 1, 3, 31, RAMP.stone[2]); }, RAMP.stone[0]);
-obj('stairs_down', '던전', '내려가는 계단', () => stairs(1), { sh: 0, flat: 1 }); obj('stairs_up', '던전', '올라가는 계단', () => stairs(-1), { sh: 0, flat: 1 });
-obj('portal', '던전', '차원문', () => litAnim(40, 50, (p, g, f) => { for (let y = 0; y < 46; y++) for (let x = 0; x < 36; x++) { const dx = (x - 17.5) / 17, dy = (y - 23) / 22.5, d = Math.hypot(dx, dy); if (d > 1) continue; const a = Math.atan2(dy, dx), s = Math.sin(a * 3 + d * 9 - f * 1.57); const c = d > 0.8 ? RAMP.stone[dx + dy < -0.3 ? 5 : dx + dy < 0.5 ? 3 : 2] : RAMP.violet[s > 0.6 ? 5 : s > 0 ? 3 : 2]; p.set(2 + x, 2 + y, c); if (d <= 0.8) g.set(2 + x, 2 + y, c); } }, RAMP.stone[0]), { solid: null, sh: 0, tall: 1, light: { y: 24, r: 64, k: 0.8, hue: 'violet' } });
-obj('save_crystal', '던전', '기억의 수정', () => litAnim(26, 44, (p, g, f) => { boxy(p, 4, 34, 18, 4, 5, RAMP.stone, 2); const o = [0, -1, -2, -1][f]; for (let y = 0; y < 26; y++) { const w = y < 10 ? y * 0.75 : (26 - y) * 0.47; for (let x = -w; x <= w; x++) { const c = RAMP.blue[x < -w * 0.3 ? 5 : x < w * 0.3 ? 4 : 3]; p.set(13 + x, 6 + y + o, c); g.set(13 + x, 6 + y + o, c); } } }, RAMP.blue[0]), { solid: [18, 7], light: { y: 24, r: 56, k: 0.8, hue: 'blue' } });
-obj('altar', '던전', '제단', () => px2(44, 30, p => { boxy(p, 2, 6, 40, 8, 14, RAMP.stone, 3); p.rect(12, 6, 20, 8, RAMP.red[3]); p.rect(12, 14, 20, 9, RAMP.red[2]); p.rect(12, 22, 20, 1, RAMP.straw[5]); p.rect(19, 3, 6, 6, RAMP.straw[4]); p.rect(20, 2, 4, 2, RAMP.straw[5]); }, RAMP.stone[0]), { solid: [40, 12] });
-obj('coffin', '던전', '관', () => px2(24, 40, p => { for (let y = 0; y < 34; y++) { const w = y < 10 ? 7 + y * 0.35 : 10.5 - (y - 10) * 0.17; for (let x = -w; x <= w; x++) p.set(12 + x, 2 + y, RAMP.wood[Math.abs(x) > w - 2 ? (x < 0 ? 5 : 2) : 3]); } p.rect(11, 8, 2, 14, RAMP.straw[4]); p.rect(8, 12, 8, 2, RAMP.straw[4]); p.rect(6, 36, 12, 2, RAMP.wood[1]); }), { solid: [20, 24] });
-for (const [r, n, s] of [['red', '붉은', 1], ['blue', '푸른', 2], ['straw', '황토', 3]]) obj('pot_' + r, '던전', n + ' 항아리', () => px2(18, 20, p => { for (let y = 0; y < 15; y++) { const w = y < 3 ? 4 : 7.5 * Math.sin(0.55 + (y - 3) / 12 * 2.1); for (let x = -w; x <= w; x++) p.set(9 + x, 3 + y, RAMP[r][x < -w * 0.45 ? 5 : x < w * 0.3 ? 4 - (y === 8 || y === 9 ? 2 : 0) : 2]); } p.rect(5, 1, 8, 2, RAMP[r][5]); p.rect(6, 2, 6, 1, RAMP[r][0]); }, RAMP[r][0]), { solid: [12, 6] });
-obj('spikes', '던전', '가시 함정', () => anim(4, 18, 16, (p, f) => { p.rect(1, 8, 16, 7, RAMP.iron[1]); const h = [1, 4, 9, 9][f]; for (let i = 0; i < 3; i++) for (let r = 0; r < 2; r++) for (let y = 0; y < h; y++) p.rect(3 + i * 5 + (r ? 0 : 1) - (y > h * 0.5 ? 1 : 0), 10 + r * 3 - h + y, y > h * 0.5 ? 3 : 1, 1, RAMP.iron[y < h * 0.5 ? 5 : 4]); }, RAMP.iron[0]), { sh: 0, flat: 1 });
-obj('cobweb', '던전', '거미줄', () => px2(24, 22, p => { for (let r = 5; r < 23; r += 5) for (let a = 0; a <= 1.57; a += 0.03) { const s = Math.abs(((a * 3.8) % 1) - 0.5) * 2; p.set(Math.cos(a) * (r - s * 1.4), Math.sin(a) * (r - s * 1.4), RAMP.stone[5]); } for (const a of [0.02, 0.4, 0.8, 1.2, 1.55]) for (let r = 0; r < 22; r++) p.set(Math.cos(a) * r, Math.sin(a) * r, RAMP.stone[4]); }, null), { sh: 0 });
+obj('stairs_down', 'Dungeon', 'Stairs down', () => stairs(1), { sh: 0, flat: 1 }); obj('stairs_up', 'Dungeon', 'Stairs up', () => stairs(-1), { sh: 0, flat: 1 });
+obj('portal', 'Dungeon', 'Portal', () => litAnim(40, 50, (p, g, f) => { for (let y = 0; y < 46; y++) for (let x = 0; x < 36; x++) { const dx = (x - 17.5) / 17, dy = (y - 23) / 22.5, d = Math.hypot(dx, dy); if (d > 1) continue; const a = Math.atan2(dy, dx), s = Math.sin(a * 3 + d * 9 - f * 1.57); const c = d > 0.8 ? RAMP.stone[dx + dy < -0.3 ? 5 : dx + dy < 0.5 ? 3 : 2] : RAMP.violet[s > 0.6 ? 5 : s > 0 ? 3 : 2]; p.set(2 + x, 2 + y, c); if (d <= 0.8) g.set(2 + x, 2 + y, c); } }, RAMP.stone[0]), { solid: null, sh: 0, tall: 1, light: { y: 24, r: 64, k: 0.8, hue: 'violet' } });
+obj('save_crystal', 'Dungeon', 'Memory crystal', () => litAnim(26, 44, (p, g, f) => { boxy(p, 4, 34, 18, 4, 5, RAMP.stone, 2); const o = [0, -1, -2, -1][f]; for (let y = 0; y < 26; y++) { const w = y < 10 ? y * 0.75 : (26 - y) * 0.47; for (let x = -w; x <= w; x++) { const c = RAMP.blue[x < -w * 0.3 ? 5 : x < w * 0.3 ? 4 : 3]; p.set(13 + x, 6 + y + o, c); g.set(13 + x, 6 + y + o, c); } } }, RAMP.blue[0]), { solid: [18, 7], light: { y: 24, r: 56, k: 0.8, hue: 'blue' } });
+obj('altar', 'Dungeon', 'Altar', () => px2(44, 30, p => { boxy(p, 2, 6, 40, 8, 14, RAMP.stone, 3); p.rect(12, 6, 20, 8, RAMP.red[3]); p.rect(12, 14, 20, 9, RAMP.red[2]); p.rect(12, 22, 20, 1, RAMP.straw[5]); p.rect(19, 3, 6, 6, RAMP.straw[4]); p.rect(20, 2, 4, 2, RAMP.straw[5]); }, RAMP.stone[0]), { solid: [40, 12] });
+obj('coffin', 'Dungeon', 'Coffin', () => px2(24, 40, p => { for (let y = 0; y < 34; y++) { const w = y < 10 ? 7 + y * 0.35 : 10.5 - (y - 10) * 0.17; for (let x = -w; x <= w; x++) p.set(12 + x, 2 + y, RAMP.wood[Math.abs(x) > w - 2 ? (x < 0 ? 5 : 2) : 3]); } p.rect(11, 8, 2, 14, RAMP.straw[4]); p.rect(8, 12, 8, 2, RAMP.straw[4]); p.rect(6, 36, 12, 2, RAMP.wood[1]); }), { solid: [20, 24] });
+for (const [r, n, s] of [['red', 'Red', 1], ['blue', 'Pale blue', 2], ['straw', 'Clay', 3]]) obj('pot_' + r, 'Dungeon', n + ' pot', () => px2(18, 20, p => { for (let y = 0; y < 15; y++) { const w = y < 3 ? 4 : 7.5 * Math.sin(0.55 + (y - 3) / 12 * 2.1); for (let x = -w; x <= w; x++) p.set(9 + x, 3 + y, RAMP[r][x < -w * 0.45 ? 5 : x < w * 0.3 ? 4 - (y === 8 || y === 9 ? 2 : 0) : 2]); } p.rect(5, 1, 8, 2, RAMP[r][5]); p.rect(6, 2, 6, 1, RAMP[r][0]); }, RAMP[r][0]), { solid: [12, 6] });
+obj('spikes', 'Dungeon', 'Spike trap', () => anim(4, 18, 16, (p, f) => { p.rect(1, 8, 16, 7, RAMP.iron[1]); const h = [1, 4, 9, 9][f]; for (let i = 0; i < 3; i++) for (let r = 0; r < 2; r++) for (let y = 0; y < h; y++) p.rect(3 + i * 5 + (r ? 0 : 1) - (y > h * 0.5 ? 1 : 0), 10 + r * 3 - h + y, y > h * 0.5 ? 3 : 1, 1, RAMP.iron[y < h * 0.5 ? 5 : 4]); }, RAMP.iron[0]), { sh: 0, flat: 1 });
+obj('cobweb', 'Dungeon', 'Cobweb', () => px2(24, 22, p => { for (let r = 5; r < 23; r += 5) for (let a = 0; a <= 1.57; a += 0.03) { const s = Math.abs(((a * 3.8) % 1) - 0.5) * 2; p.set(Math.cos(a) * (r - s * 1.4), Math.sin(a) * (r - s * 1.4), RAMP.stone[5]); } for (const a of [0.02, 0.4, 0.8, 1.2, 1.55]) for (let r = 0; r < 22; r++) p.set(Math.cos(a) * r, Math.sin(a) * r, RAMP.stone[4]); }, null), { sh: 0 });
 
 /* 실내 */
-for (const [r, n] of [['red', '붉은'], ['blue', '파란'], ['teal', '초록']]) obj('bed_' + r, '실내', n + ' 침대', () => px2(28, 42, p => { p.rect(2, 1, 24, 11, RAMP.wood[3]); p.rect(2, 1, 24, 2, RAMP.wood[5]); p.rect(3, 9, 22, 27, RAMP.plas[4]); p.rect(6, 10, 16, 6, RAMP.plas[3]); p.rect(6, 10, 16, 1, RAMP.stone[6]); p.rect(3, 18, 22, 17, RAMP[r][3]); p.rect(3, 18, 22, 3, RAMP[r][5]); p.rect(20, 21, 5, 14, RAMP[r][2]); for (let i = 0; i < 6; i++) p.rect(6 + i * 3, 24 + (i % 2) * 5, 2, 2, RAMP[r][4]); p.rect(2, 35, 24, 5, RAMP.wood[3]); p.rect(2, 35, 24, 1, RAMP.wood[5]); p.rect(2, 39, 24, 1, RAMP.wood[1]); }), { solid: [24, 32], sh: 0 });
-obj('table', '실내', '탁자', () => px2(38, 28, p => { boxy(p, 2, 3, 34, 14, 4, RAMP.wood, 5); p.rect(4, 21, 3, 6, RAMP.wood[3]); p.rect(31, 21, 3, 6, RAMP.wood[1]); p.art(8, 6, ['.iii.', 'iIIIi', '.iii.'], KEY); p.art(22, 4, ['.rR.', 'rRRr', 'gGGg', '.gg.'], KEY); }), { solid: [34, 16], sh: 0 });
-obj('table_round', '실내', '둥근 탁자', () => px2(30, 26, p => { p.rect(13, 12, 5, 12, RAMP.wood[2]); p.rect(9, 22, 13, 2, RAMP.wood[1]); cyl(p, 15, 8, 13, 2, RAMP.wood); p.rect(12, 4, 6, 4, RAMP.straw[4]); p.rect(12, 4, 6, 1, RAMP.straw[5]); }), { solid: [24, 12], sh: 0 });
-obj('chair', '실내', '의자', () => px2(16, 24, p => { p.rect(2, 1, 12, 11, RAMP.wood[3]); p.rect(4, 3, 8, 6, RAMP.wood[1]); p.rect(2, 1, 12, 2, RAMP.wood[5]); boxy(p, 2, 11, 12, 5, 2, RAMP.wood, 2); p.rect(2, 18, 2, 5, RAMP.wood[3]); p.rect(12, 18, 2, 5, RAMP.wood[1]); }), { solid: [12, 7], sh: 0 }); obj('stool', '실내', '걸상', () => px2(16, 14, p => { p.rect(4, 6, 2, 7, RAMP.wood[3]); p.rect(10, 6, 2, 7, RAMP.wood[1]); cyl(p, 8, 4, 6, 1, RAMP.wood); }), { solid: [10, 5], sh: 0 });
+for (const [r, n] of [['red', 'Red'], ['blue', 'Blue'], ['teal', 'Green']]) obj('bed_' + r, 'Indoors', n + ' bed', () => px2(28, 42, p => { p.rect(2, 1, 24, 11, RAMP.wood[3]); p.rect(2, 1, 24, 2, RAMP.wood[5]); p.rect(3, 9, 22, 27, RAMP.plas[4]); p.rect(6, 10, 16, 6, RAMP.plas[3]); p.rect(6, 10, 16, 1, RAMP.stone[6]); p.rect(3, 18, 22, 17, RAMP[r][3]); p.rect(3, 18, 22, 3, RAMP[r][5]); p.rect(20, 21, 5, 14, RAMP[r][2]); for (let i = 0; i < 6; i++) p.rect(6 + i * 3, 24 + (i % 2) * 5, 2, 2, RAMP[r][4]); p.rect(2, 35, 24, 5, RAMP.wood[3]); p.rect(2, 35, 24, 1, RAMP.wood[5]); p.rect(2, 39, 24, 1, RAMP.wood[1]); }), { solid: [24, 32], sh: 0 });
+obj('table', 'Indoors', 'Table', () => px2(38, 28, p => { boxy(p, 2, 3, 34, 14, 4, RAMP.wood, 5); p.rect(4, 21, 3, 6, RAMP.wood[3]); p.rect(31, 21, 3, 6, RAMP.wood[1]); p.art(8, 6, ['.iii.', 'iIIIi', '.iii.'], KEY); p.art(22, 4, ['.rR.', 'rRRr', 'gGGg', '.gg.'], KEY); }), { solid: [34, 16], sh: 0 });
+obj('table_round', 'Indoors', 'Round table', () => px2(30, 26, p => { p.rect(13, 12, 5, 12, RAMP.wood[2]); p.rect(9, 22, 13, 2, RAMP.wood[1]); cyl(p, 15, 8, 13, 2, RAMP.wood); p.rect(12, 4, 6, 4, RAMP.straw[4]); p.rect(12, 4, 6, 1, RAMP.straw[5]); }), { solid: [24, 12], sh: 0 });
+obj('chair', 'Indoors', 'Chair', () => px2(16, 24, p => { p.rect(2, 1, 12, 11, RAMP.wood[3]); p.rect(4, 3, 8, 6, RAMP.wood[1]); p.rect(2, 1, 12, 2, RAMP.wood[5]); boxy(p, 2, 11, 12, 5, 2, RAMP.wood, 2); p.rect(2, 18, 2, 5, RAMP.wood[3]); p.rect(12, 18, 2, 5, RAMP.wood[1]); }), { solid: [12, 7], sh: 0 }); obj('stool', 'Indoors', 'Stool', () => px2(16, 14, p => { p.rect(4, 6, 2, 7, RAMP.wood[3]); p.rect(10, 6, 2, 7, RAMP.wood[1]); cyl(p, 8, 4, 6, 1, RAMP.wood); }), { solid: [10, 5], sh: 0 });
 const shelf = (fill, w = 34) => px2(w, 42, p => { p.rect(1, 1, w - 2, 40, RAMP.wood[3]); p.rect(1, 1, w - 2, 3, RAMP.wood[5]); p.rect(w - 3, 4, 2, 37, RAMP.wood[1]); for (let r = 0; r < 3; r++) { const y = 5 + r * 12; p.rect(3, y, w - 6, 10, RAMP.wood[0]); p.rect(3, y + 10, w - 6, 1, RAMP.wood[5]); fill(p, 3, y, w - 6, r); } });
-obj('bookshelf', '실내', '책장', () => shelf((p, x, y, w, r) => { let i = 0, k = 0; while (i < w - 2) { const b = 2 + (hash(k, r, 7) * 2 | 0), h = 7 + (hash(k, r, 8) * 3 | 0), R = RAMP[['red', 'blue', 'teal', 'straw', 'violet'][hash(k, r, 9) * 5 | 0]]; p.rect(x + i, y + 10 - h, b, h, R[3]); p.rect(x + i, y + 10 - h, 1, h, R[4]); p.rect(x + i, y + 12 - h, b, 1, R[5]); i += b + (hash(k, r, 6) > 0.85 ? 2 : 0); k++; } }), { solid: [32, 10], tall: 1, sh: 0 });
-obj('shelf_potion', '실내', '물약 선반', () => shelf((p, x, y, w, r) => { for (let i = 0; i < 4; i++) { const R = RAMP[['red', 'blue', 'teal', 'violet', 'straw'][(i + r * 2) % 5]], X = x + 2 + i * 7; p.rect(X + 1, y + 2, 2, 3, RAMP.plas[3]); p.rect(X, y + 5, 4, 5, R[3]); p.rect(X, y + 5, 1, 4, R[5]); } }), { solid: [32, 10], tall: 1, sh: 0 });
-obj('shelf_food', '실내', '식료품 선반', () => shelf((p, x, y, w, r) => { for (let i = 0; i < 4; i++) p.art(x + 1 + i * 7, y + 5, [['.RR..', 'RRRr.', 'RRrr.', '.rr..'], ['.LOO.', 'LOOoo', 'OoOow', '.www.'], ['.yyy.', 'yYYzz', 'yYYzz', '.zzz.']][(i + r) % 3], KEY); }), { solid: [32, 10], tall: 1, sh: 0 });
-obj('dresser', '실내', '서랍장', () => px2(28, 30, p => { boxy(p, 1, 2, 26, 7, 19, RAMP.wood, 4); for (let r = 0; r < 3; r++) { p.rect(3, 11 + r * 6, 22, 1, RAMP.wood[1]); p.rect(12, 13 + r * 6, 4, 2, RAMP.straw[4]); } p.art(5, 0, ['.p.', 'pPp', '.v.', 'BBb', 'BBb'], KEY); }), { solid: [26, 11], sh: 0 });
-for (const [r, n] of [['wood', '나무'], ['stone', '돌']]) obj('counter_' + r, '실내', n + ' 계산대', () => px2(34, 26, p => { boxy(p, 1, 2, 32, 9, 14, RAMP[r], 4); p.rect(4, 13, 26, 8, RAMP[r][2]); p.rect(4, 13, 26, 1, RAMP[r][1]); }), { solid: [32, 14], sh: 0 });
-obj('fireplace', '실내', '벽난로', () => litAnim(44, 50, (p, g, f) => { const S = RAMP.stone; for (let y = 0; y < 48; y++) for (let x = 0; x < 42; x++) p.set(1 + x, 1 + y, S[(x + (y >> 2 & 1) * 5) % 10 === 0 || y % 4 === 3 ? 1 : x > 33 ? 2 : y < 12 ? 4 : 3]); p.rect(0, 14, 44, 5, RAMP.wood[4]); p.rect(0, 18, 44, 1, RAMP.wood[1]); p.rect(9, 24, 26, 24, RAMP.wood[0]); p.rect(12, 43, 20, 4, RAMP.wood[2]); for (const [x, y, k] of [[13, 37, 0], [19, 34, 1], [25, 37, 2], [16, 32, 3], [22, 38, 1]]) flame(p, g, x, y, f + k); p.art(8, 8, ['.y.', 'yYy', '.z.'], KEY); p.art(30, 9, ['BBb', 'BBb', 'bbb'], KEY); }, RAMP.stone[0]), { solid: [42, 12], tall: 1, sh: 0, light: { y: 12, r: 86, k: 1 } });
-obj('stove', '실내', '화덕', () => litAnim(30, 32, (p, g, f) => { boxy(p, 1, 3, 28, 9, 18, RAMP.stone, 2); p.rect(8, 17, 14, 12, RAMP.wood[0]); flame(p, g, 9, 21, f); flame(p, g, 14, 21, f + 2); cyl(p, 15, 5, 7, 3, RAMP.iron, 1); }, RAMP.stone[0]), { solid: [28, 14], sh: 0, light: { y: 8, r: 52, k: 0.7 } });
-obj('plant_pot', '실내', '화분', () => px2(20, 30, p => { p.rect(5, 19, 10, 9, RAMP.red[3]); p.rect(4, 18, 12, 3, RAMP.red[4]); p.rect(13, 21, 2, 7, RAMP.red[2]); crown(p, [[10, 9, 6], [6, 13, 4], [14, 13, 4]], RAMP.leaf, 3); }), { solid: [12, 6], sh: 0 });
-for (const [r, n] of [['red', '붉은'], ['blue', '파란']]) obj('rug_' + r, '실내', n + ' 깔개', () => px2(52, 36, p => { for (let y = 0; y < 34; y++) for (let x = 0; x < 48; x++) { const d = Math.min(x, y, 47 - x, 33 - y), m = Math.abs(x - 23.5) / 23.5 + Math.abs(y - 16.5) / 16.5; p.set(2 + x, 1 + y, d === 2 || d === 3 ? RAMP.straw[4] : m < 0.35 ? RAMP.straw[4] : m < 0.5 ? RAMP[r][5] : RAMP[r][(x >> 1) + (y >> 1) & 1 ? 3 : 2]); } for (let y = 0; y < 34; y += 2) { p.set(1, 1 + y, RAMP.plas[4]); p.set(50, 1 + y, RAMP.plas[4]); } }, null), { sh: 0, flat: 1 });
-obj('window_in', '실내', '실내 창문', () => { const p = new Px(28, 26), g = new Px(28, 26); windowAt(p, g, 7, 4, 14, 15, {}); p.rect(2, 2, 24, 2, RAMP.wood[4]); for (const x of [3, 20]) for (let y = 0; y < 17; y++) p.rect(x, 4 + y, 5, 1, RAMP.red[(y >> 2) % 2 ? 3 : 4]); return p.canvas(); }, { sh: 0 });
-obj('painting', '실내', '풍경화', () => px2(26, 20, p => { p.rect(1, 1, 24, 18, RAMP.straw[4]); p.rect(3, 3, 20, 14, RAMP.blue[4]); p.rect(3, 11, 20, 6, RAMP.leaf[3]); p.rect(3, 10, 9, 3, RAMP.leaf[2]); p.rect(17, 5, 3, 3, RAMP.straw[5]); p.rect(12, 9, 5, 4, RAMP.red[3]); }), { sh: 0 });
-obj('weapon_rack', '실내', '무기 거치대', () => px2(36, 32, p => { p.rect(1, 8, 34, 3, RAMP.wood[4]); p.rect(1, 22, 34, 3, RAMP.wood[4]); p.rect(2, 4, 3, 26, RAMP.wood[3]); p.rect(31, 4, 3, 26, RAMP.wood[2]); for (const [x, l] of [[9, 0], [16, 1], [23, 2]]) { p.rect(x, 2, 3, 20, RAMP.iron[4]); p.rect(x, 2, 1, 20, RAMP.iron[5]); if (l === 1) p.rect(x - 2, 3, 7, 7, RAMP.iron[3]); p.rect(x - 2, 20, 7, 2, RAMP.straw[4]); p.rect(x, 22, 3, 7, RAMP.wood[2]); } }), { solid: [34, 8], sh: 0 });
+obj('bookshelf', 'Indoors', 'Bookshelf', () => shelf((p, x, y, w, r) => { let i = 0, k = 0; while (i < w - 2) { const b = 2 + (hash(k, r, 7) * 2 | 0), h = 7 + (hash(k, r, 8) * 3 | 0), R = RAMP[['red', 'blue', 'teal', 'straw', 'violet'][hash(k, r, 9) * 5 | 0]]; p.rect(x + i, y + 10 - h, b, h, R[3]); p.rect(x + i, y + 10 - h, 1, h, R[4]); p.rect(x + i, y + 12 - h, b, 1, R[5]); i += b + (hash(k, r, 6) > 0.85 ? 2 : 0); k++; } }), { solid: [32, 10], tall: 1, sh: 0 });
+obj('shelf_potion', 'Indoors', 'Potion shelf', () => shelf((p, x, y, w, r) => { for (let i = 0; i < 4; i++) { const R = RAMP[['red', 'blue', 'teal', 'violet', 'straw'][(i + r * 2) % 5]], X = x + 2 + i * 7; p.rect(X + 1, y + 2, 2, 3, RAMP.plas[3]); p.rect(X, y + 5, 4, 5, R[3]); p.rect(X, y + 5, 1, 4, R[5]); } }), { solid: [32, 10], tall: 1, sh: 0 });
+obj('shelf_food', 'Indoors', 'Pantry shelf', () => shelf((p, x, y, w, r) => { for (let i = 0; i < 4; i++) p.art(x + 1 + i * 7, y + 5, [['.RR..', 'RRRr.', 'RRrr.', '.rr..'], ['.LOO.', 'LOOoo', 'OoOow', '.www.'], ['.yyy.', 'yYYzz', 'yYYzz', '.zzz.']][(i + r) % 3], KEY); }), { solid: [32, 10], tall: 1, sh: 0 });
+obj('dresser', 'Indoors', 'Dresser', () => px2(28, 30, p => { boxy(p, 1, 2, 26, 7, 19, RAMP.wood, 4); for (let r = 0; r < 3; r++) { p.rect(3, 11 + r * 6, 22, 1, RAMP.wood[1]); p.rect(12, 13 + r * 6, 4, 2, RAMP.straw[4]); } p.art(5, 0, ['.p.', 'pPp', '.v.', 'BBb', 'BBb'], KEY); }), { solid: [26, 11], sh: 0 });
+for (const [r, n] of [['wood', 'Wood'], ['stone', 'Stone']]) obj('counter_' + r, 'Indoors', n + ' counter', () => px2(34, 26, p => { boxy(p, 1, 2, 32, 9, 14, RAMP[r], 4); p.rect(4, 13, 26, 8, RAMP[r][2]); p.rect(4, 13, 26, 1, RAMP[r][1]); }), { solid: [32, 14], sh: 0 });
+obj('fireplace', 'Indoors', 'Fireplace', () => litAnim(44, 50, (p, g, f) => { const S = RAMP.stone; for (let y = 0; y < 48; y++) for (let x = 0; x < 42; x++) p.set(1 + x, 1 + y, S[(x + (y >> 2 & 1) * 5) % 10 === 0 || y % 4 === 3 ? 1 : x > 33 ? 2 : y < 12 ? 4 : 3]); p.rect(0, 14, 44, 5, RAMP.wood[4]); p.rect(0, 18, 44, 1, RAMP.wood[1]); p.rect(9, 24, 26, 24, RAMP.wood[0]); p.rect(12, 43, 20, 4, RAMP.wood[2]); for (const [x, y, k] of [[13, 37, 0], [19, 34, 1], [25, 37, 2], [16, 32, 3], [22, 38, 1]]) flame(p, g, x, y, f + k); p.art(8, 8, ['.y.', 'yYy', '.z.'], KEY); p.art(30, 9, ['BBb', 'BBb', 'bbb'], KEY); }, RAMP.stone[0]), { solid: [42, 12], tall: 1, sh: 0, light: { y: 12, r: 86, k: 1 } });
+obj('stove', 'Indoors', 'Stove', () => litAnim(30, 32, (p, g, f) => { boxy(p, 1, 3, 28, 9, 18, RAMP.stone, 2); p.rect(8, 17, 14, 12, RAMP.wood[0]); flame(p, g, 9, 21, f); flame(p, g, 14, 21, f + 2); cyl(p, 15, 5, 7, 3, RAMP.iron, 1); }, RAMP.stone[0]), { solid: [28, 14], sh: 0, light: { y: 8, r: 52, k: 0.7 } });
+obj('plant_pot', 'Indoors', 'Potted plant', () => px2(20, 30, p => { p.rect(5, 19, 10, 9, RAMP.red[3]); p.rect(4, 18, 12, 3, RAMP.red[4]); p.rect(13, 21, 2, 7, RAMP.red[2]); crown(p, [[10, 9, 6], [6, 13, 4], [14, 13, 4]], RAMP.leaf, 3); }), { solid: [12, 6], sh: 0 });
+for (const [r, n] of [['red', 'Red'], ['blue', 'Blue']]) obj('rug_' + r, 'Indoors', n + ' rug', () => px2(52, 36, p => { for (let y = 0; y < 34; y++) for (let x = 0; x < 48; x++) { const d = Math.min(x, y, 47 - x, 33 - y), m = Math.abs(x - 23.5) / 23.5 + Math.abs(y - 16.5) / 16.5; p.set(2 + x, 1 + y, d === 2 || d === 3 ? RAMP.straw[4] : m < 0.35 ? RAMP.straw[4] : m < 0.5 ? RAMP[r][5] : RAMP[r][(x >> 1) + (y >> 1) & 1 ? 3 : 2]); } for (let y = 0; y < 34; y += 2) { p.set(1, 1 + y, RAMP.plas[4]); p.set(50, 1 + y, RAMP.plas[4]); } }, null), { sh: 0, flat: 1 });
+obj('window_in', 'Indoors', 'Indoor window', () => { const p = new Px(28, 26), g = new Px(28, 26); windowAt(p, g, 7, 4, 14, 15, {}); p.rect(2, 2, 24, 2, RAMP.wood[4]); for (const x of [3, 20]) for (let y = 0; y < 17; y++) p.rect(x, 4 + y, 5, 1, RAMP.red[(y >> 2) % 2 ? 3 : 4]); return p.canvas(); }, { sh: 0 });
+obj('painting', 'Indoors', 'Landscape painting', () => px2(26, 20, p => { p.rect(1, 1, 24, 18, RAMP.straw[4]); p.rect(3, 3, 20, 14, RAMP.blue[4]); p.rect(3, 11, 20, 6, RAMP.leaf[3]); p.rect(3, 10, 9, 3, RAMP.leaf[2]); p.rect(17, 5, 3, 3, RAMP.straw[5]); p.rect(12, 9, 5, 4, RAMP.red[3]); }), { sh: 0 });
+obj('weapon_rack', 'Indoors', 'Weapon rack', () => px2(36, 32, p => { p.rect(1, 8, 34, 3, RAMP.wood[4]); p.rect(1, 22, 34, 3, RAMP.wood[4]); p.rect(2, 4, 3, 26, RAMP.wood[3]); p.rect(31, 4, 3, 26, RAMP.wood[2]); for (const [x, l] of [[9, 0], [16, 1], [23, 2]]) { p.rect(x, 2, 3, 20, RAMP.iron[4]); p.rect(x, 2, 1, 20, RAMP.iron[5]); if (l === 1) p.rect(x - 2, 3, 7, 7, RAMP.iron[3]); p.rect(x - 2, 20, 7, 2, RAMP.straw[4]); p.rect(x, 22, 3, 7, RAMP.wood[2]); } }), { solid: [34, 8], sh: 0 });
 /* ───────── 지형 목록 TER: 글자 하나 = 타일 하나. 경계는 픽셀 단위로 자동 연결된다 ─────────
    soft: 경계가 자연스럽게 흐트러짐 / wall: 벽(앞면 24px) / liquid: 물결 / pr: 높을수록 위에 덮인다 */
 const TER = {}, TID = []; const ter = (ch, id, cat, name, px, o = {}) => { const t = { ch, id, cat, name, px, pr: 5, soft: false, n: TID.length, ...o }; TER[id] = t; TID.push(t); };
@@ -2103,28 +3128,28 @@ const STONES = [RAMP.stone, RAMP.stone, RAMP.stone, RAMP.dirt, RAMP.stone];
 RAMP.ash = ['#1a1630', '#2a2440', '#3c3350', '#51445c', '#6b5a68', '#8c7a7c'].map(hexRGB); RAMP.cave = ['#1e1a34', '#302a48', '#463d5c', '#5f5470', '#7d7086', '#a397a2'].map(hexRGB); RAMP.dry = ['#5a4a48', '#7d6a4c', '#9c8850', '#b9a65c', '#d2c070', '#e8da92', '#f6eeb8'].map(hexRGB); RAMP.swampg = ['#1f3540', '#2c4a46', '#3e5f4a', '#557550', '#6f8c56', '#90a562', '#b3bf78'].map(hexRGB); RAMP.magic = ['#241c48', '#38306a', '#4c4a8c', '#5f6cae', '#7c98cc', '#a8cce4', '#d8f2f4'].map(hexRGB);
 
 /* 풀과 흙 */
-ter('.', 'grass', '땅', '풀밭', grassy(RAMP.grass), { soft: true, pr: 9 }); ter(',', 'grass_dark', '땅', '숲 바닥', grassy(RAMP.grass, -1), { soft: true, pr: 8 }); ter('"', 'grass_dry', '땅', '마른 풀밭', grassy(RAMP.dry), { soft: true, pr: 8 }); ter('u', 'grass_autumn', '땅', '낙엽 바닥', (x, y) => { const q = hash(x >> 1, y >> 1, 77); return q > 0.86 ? RAMP.autumn[2 + (q * 100 % 3 | 0)] : grassy(RAMP.dry, -1)(x, y); }, { soft: true, pr: 8 }); ter('m', 'grass_magic', '땅', '별빛 풀밭', grassy(RAMP.magic), { soft: true, pr: 8 });
-ter('d', 'dirt', '땅', '흙길', speck(RAMP.dirt, 3, 41), { soft: true, pr: 4 }); ter('f', 'farm', '땅', '밭고랑', (x, y) => { const r = y % 16, e = E2(x, y, 51), D = RAMP.dirt; return D[r < 2 ? 1 : r < 4 ? 0 : r < 6 ? 3 : e > 0.85 ? 3 : e < 0.2 ? 1 : 2]; }, { soft: true, pr: 3 }); ter('g', 'mud', '땅', '늪 흙', grassy(RAMP.swampg, -1), { soft: true, pr: 7 });
-ter('s', 'sand', '땅', '모래', (x, y) => { const w = Math.sin(y * 0.55 + Math.sin(x * 0.06 + y * 0.02) * 3 + vnoise(x / 20, y / 20, 5) * 5), n = vnoise(x / 40, y / 30, 6); const t = w > 0.93 ? 5 : w < -0.95 ? 3 : 4; return RAMP.sand[clampi(t + (n > 0.68 ? 1 : n < 0.3 ? -1 : 0) - (hash(x, y, 7) > 0.985 ? 2 : 0), 1, 6)]; }, { soft: true, pr: 6 });
-ter('n', 'snow', '땅', '눈밭', (x, y) => { const n = vnoise(x / 30, y / 20, 61) + (E2(x, y, 62) - 0.5) * 0.1, q = hash(x, y, 63); return RAMP.snow[q > 0.985 ? 3 : n > 0.6 ? 5 : n < 0.3 ? 3 : 4]; }, { soft: true, pr: 10 }); ter('i', 'ice', '땅', '얼음판', (x, y) => { const k = (x + y * 2) % 46, n = vnoise(x / 12, y / 9, 71); worley(x, y, 34, 26); if (worley.d < 0.7) return RAMP.snow[1]; return RAMP.water[k < 3 || k === 6 ? 5 : n > 0.62 ? 5 : 4]; }, { soft: true, pr: 2, slip: true }); ter('a', 'ash', '땅', '화산재', speck(RAMP.ash, 3, 81, 0.95), { soft: true, pr: 6 }); ter('v', 'lava_rock', '땅', '굳은 용암', (x, y) => { worley(x, y, 15, 11); return worley.d < 1 ? RAMP.red[vnoise(x / 14, y / 12, 3) > 0.5 ? 4 : 2] : cobbleTone(RAMP.ash, x, y); }, { soft: true, pr: 5 }); ter('e', 'cave', '땅', '동굴 바닥', speck(RAMP.cave, 3, 91, 0.94), { soft: true, pr: 5 }); ter('k', 'gravel', '땅', '자갈밭', (x, y) => { worley(x, y, 5, 4); return worley.d < 0.8 ? RAMP.dirt[1] : cobbleTone(STONES, x, y); }, { soft: true, pr: 4 });
+ter('.', 'grass', 'Ground', 'Grassland', grassy(RAMP.grass), { soft: true, pr: 9 }); ter(',', 'grass_dark', 'Ground', 'Forest floor', grassy(RAMP.grass, -1), { soft: true, pr: 8 }); ter('"', 'grass_dry', 'Ground', 'Dry grass', grassy(RAMP.dry), { soft: true, pr: 8 }); ter('u', 'grass_autumn', 'Ground', 'Leafy ground', (x, y) => { const q = hash(x >> 1, y >> 1, 77); return q > 0.86 ? RAMP.autumn[2 + (q * 100 % 3 | 0)] : grassy(RAMP.dry, -1)(x, y); }, { soft: true, pr: 8 }); ter('m', 'grass_magic', 'Ground', 'Starlit grass', grassy(RAMP.magic), { soft: true, pr: 8 });
+ter('d', 'dirt', 'Ground', 'Dirt path', speck(RAMP.dirt, 3, 41), { soft: true, pr: 4 }); ter('f', 'farm', 'Ground', 'Furrows', (x, y) => { const r = y % 16, e = E2(x, y, 51), D = RAMP.dirt; return D[r < 2 ? 1 : r < 4 ? 0 : r < 6 ? 3 : e > 0.85 ? 3 : e < 0.2 ? 1 : 2]; }, { soft: true, pr: 3 }); ter('g', 'mud', 'Ground', 'Swamp mud', grassy(RAMP.swampg, -1), { soft: true, pr: 7 });
+ter('s', 'sand', 'Ground', 'Sand', (x, y) => { const w = Math.sin(y * 0.55 + Math.sin(x * 0.06 + y * 0.02) * 3 + vnoise(x / 20, y / 20, 5) * 5), n = vnoise(x / 40, y / 30, 6); const t = w > 0.93 ? 5 : w < -0.95 ? 3 : 4; return RAMP.sand[clampi(t + (n > 0.68 ? 1 : n < 0.3 ? -1 : 0) - (hash(x, y, 7) > 0.985 ? 2 : 0), 1, 6)]; }, { soft: true, pr: 6 });
+ter('n', 'snow', 'Ground', 'Snowfield', (x, y) => { const n = vnoise(x / 30, y / 20, 61) + (E2(x, y, 62) - 0.5) * 0.1, q = hash(x, y, 63); return RAMP.snow[q > 0.985 ? 3 : n > 0.6 ? 5 : n < 0.3 ? 3 : 4]; }, { soft: true, pr: 10 }); ter('i', 'ice', 'Ground', 'Ice sheet', (x, y) => { const k = (x + y * 2) % 46, n = vnoise(x / 12, y / 9, 71); worley(x, y, 34, 26); if (worley.d < 0.7) return RAMP.snow[1]; return RAMP.water[k < 3 || k === 6 ? 5 : n > 0.62 ? 5 : 4]; }, { soft: true, pr: 2, slip: true }); ter('a', 'ash', 'Ground', 'Volcanic ash', speck(RAMP.ash, 3, 81, 0.95), { soft: true, pr: 6 }); ter('v', 'lava_rock', 'Ground', 'Hardened lava', (x, y) => { worley(x, y, 15, 11); return worley.d < 1 ? RAMP.red[vnoise(x / 14, y / 12, 3) > 0.5 ? 4 : 2] : cobbleTone(RAMP.ash, x, y); }, { soft: true, pr: 5 }); ter('e', 'cave', 'Ground', 'Cave floor', speck(RAMP.cave, 3, 91, 0.94), { soft: true, pr: 5 }); ter('k', 'gravel', 'Ground', 'Gravel', (x, y) => { worley(x, y, 5, 4); return worley.d < 0.8 ? RAMP.dirt[1] : cobbleTone(STONES, x, y); }, { soft: true, pr: 4 });
 /* 길과 바닥 */
-ter('p', 'cobble', '바닥', '돌길', (x, y) => { worley(x, y, 9, 7); const e = E2(x, y, 9); return worley.d < 1.25 ? (e > 0.8 ? RAMP.grass[2] : RAMP.dirt[1]) : cobbleTone(STONES, x, y); }, { soft: true, pr: 4, scatter: true });
-ter('q', 'brick', '바닥', '벽돌길', slabs(RAMP.red, 12, 6, 101, { base: 3 })); ter('t', 'plaza', '바닥', '판석 광장', slabs(RAMP.stone, 16, 16, 102, { base: 4, stag: 0 })); ter('o', 'dungeon', '바닥', '던전 바닥', slabs(RAMP.cave, 16, 16, 103, { base: 3, stag: 0, crack: 1 })); ter('O', 'ruins', '바닥', '이끼 낀 유적', slabs(RAMP.stone, 16, 16, 104, { base: 3, crack: 1, moss: 1 })); ter('S', 'sandstone', '바닥', '사암 바닥', slabs(RAMP.sand, 16, 8, 105, { base: 3, crack: 1 })); ter('M', 'marble', '바닥', '대리석', checker(RAMP.stone, RAMP.snow, 16)); ter('w', 'wood', '바닥', '나무 마루', planks(RAMP.wood, 111)); ter('W', 'wood_dark', '바닥', '어두운 마루', planks([RAMP.wood[0], RAMP.wood[0], RAMP.wood[1], RAMP.wood[2], RAMP.wood[3], RAMP.wood[3]], 112)); ter('c', 'tile', '바닥', '부엌 타일', checker(RAMP.plas.concat([RAMP.plas[4]]), RAMP.teal)); ter('l', 'tatami', '바닥', '짚자리', (x, y) => { const j = y >> 4, i = (x + (j & 1) * 16) >> 5, u = (x + (j & 1) * 16) & 31, v = y & 15; return v === 0 || v === 15 ? RAMP.teal[1] : u === 0 ? RAMP.straw[1] : RAMP.straw[(v & 1 ? 4 : 5) - (hash(x >> 2, y, i) > 0.85 ? 1 : 0)]; }); ter('r', 'carpet_red', '바닥', '붉은 융단', plush(RAMP.red), { trim: RAMP.straw[4] }); ter('b', 'carpet_blue', '바닥', '푸른 융단', plush(RAMP.blue), { trim: RAMP.straw[4] });
+ter('p', 'cobble', 'Floors', 'Cobblestone path', (x, y) => { worley(x, y, 9, 7); const e = E2(x, y, 9); return worley.d < 1.25 ? (e > 0.8 ? RAMP.grass[2] : RAMP.dirt[1]) : cobbleTone(STONES, x, y); }, { soft: true, pr: 4, scatter: true });
+ter('q', 'brick', 'Floors', 'Brick road', slabs(RAMP.red, 12, 6, 101, { base: 3 })); ter('t', 'plaza', 'Floors', 'Flagstone plaza', slabs(RAMP.stone, 16, 16, 102, { base: 4, stag: 0 })); ter('o', 'dungeon', 'Floors', 'Dungeon floor', slabs(RAMP.cave, 16, 16, 103, { base: 3, stag: 0, crack: 1 })); ter('O', 'ruins', 'Floors', 'Mossy ruins', slabs(RAMP.stone, 16, 16, 104, { base: 3, crack: 1, moss: 1 })); ter('S', 'sandstone', 'Floors', 'Sandstone floor', slabs(RAMP.sand, 16, 8, 105, { base: 3, crack: 1 })); ter('M', 'marble', 'Floors', 'Marble', checker(RAMP.stone, RAMP.snow, 16)); ter('w', 'wood', 'Floors', 'Hardwood floor', planks(RAMP.wood, 111)); ter('W', 'wood_dark', 'Floors', 'Dark hardwood floor', planks([RAMP.wood[0], RAMP.wood[0], RAMP.wood[1], RAMP.wood[2], RAMP.wood[3], RAMP.wood[3]], 112)); ter('c', 'tile', 'Floors', 'Kitchen tile', checker(RAMP.plas.concat([RAMP.plas[4]]), RAMP.teal)); ter('l', 'tatami', 'Floors', 'Straw mat', (x, y) => { const j = y >> 4, i = (x + (j & 1) * 16) >> 5, u = (x + (j & 1) * 16) & 31, v = y & 15; return v === 0 || v === 15 ? RAMP.teal[1] : u === 0 ? RAMP.straw[1] : RAMP.straw[(v & 1 ? 4 : 5) - (hash(x >> 2, y, i) > 0.85 ? 1 : 0)]; }); ter('r', 'carpet_red', 'Floors', 'Red carpet', plush(RAMP.red), { trim: RAMP.straw[4] }); ter('b', 'carpet_blue', 'Floors', 'Blue carpet', plush(RAMP.blue), { trim: RAMP.straw[4] });
 /* 다리 */
 const plank = (u, v, seed) => { const r = v % 6, pl = v / 6 | 0, q = hash(pl, 1, seed); let t = r === 5 ? 0 : r === 0 ? 5 : q > 0.7 ? 4 : q < 0.25 ? 2 : 3; if (r > 0 && r < 5 && hash(u >> 2, v, 82) > 0.86) t--; return RAMP.wood[Math.max(0, t)]; };
-ter('H', 'bridge', '물', '나무다리 (세로)', (x, y) => plank(x, y, 81), { bridge: 'v' }); ter('=', 'bridge_h', '물', '나무다리 (가로)', (x, y) => plank(y, x, 83), { bridge: 'h' }); ter('x', 'stone_bridge', '물', '돌다리', slabs(RAMP.stone, 10, 8, 84, { base: 4 }), { bridge: 's' });
+ter('H', 'bridge', 'Water', 'Wooden bridge (down)', (x, y) => plank(x, y, 81), { bridge: 'v' }); ter('=', 'bridge_h', 'Water', 'Wooden bridge (across)', (x, y) => plank(y, x, 83), { bridge: 'h' }); ter('x', 'stone_bridge', 'Water', 'Stone bridge', slabs(RAMP.stone, 10, 8, 84, { base: 4 }), { bridge: 's' });
 /* 물 */
-ter('~', 'water', '물', '물', null, { soft: true, pr: 0, liquid: 1, ramp: 'water', solid: true, bank: 'dirt' }); ter('-', 'shallow', '물', '얕은 물', null, { soft: true, pr: 1, liquid: 1, ramp: 'water', shallow: true, bank: 'dirt' }); RAMP.lava = ['#6b1f33', '#a8323a', '#dd5a37', '#f98b3a', '#ffc75a', '#fff3b0'].map(hexRGB); RAMP.swamp = ['#1c3038', '#27443f', '#365a43', '#4c7048', '#6d8c4e', '#a2b565'].map(hexRGB);
-ter('^', 'lava', '물', '용암', null, { soft: true, pr: 0, liquid: 2, ramp: 'lava', solid: true, bank: 'ash' }); ter('%', 'swamp', '물', '늪', null, { soft: true, pr: 0, liquid: 3, ramp: 'swamp', solid: true, bank: 'mud' });
+ter('~', 'water', 'Water', 'Water', null, { soft: true, pr: 0, liquid: 1, ramp: 'water', solid: true, bank: 'dirt' }); ter('-', 'shallow', 'Water', 'Shallow water', null, { soft: true, pr: 1, liquid: 1, ramp: 'water', shallow: true, bank: 'dirt' }); RAMP.lava = ['#6b1f33', '#a8323a', '#dd5a37', '#f98b3a', '#ffc75a', '#fff3b0'].map(hexRGB); RAMP.swamp = ['#1c3038', '#27443f', '#365a43', '#4c7048', '#6d8c4e', '#a2b565'].map(hexRGB);
+ter('^', 'lava', 'Water', 'Lava', null, { soft: true, pr: 0, liquid: 2, ramp: 'lava', solid: true, bank: 'ash' }); ter('%', 'swamp', 'Water', 'Swamp', null, { soft: true, pr: 0, liquid: 3, ramp: 'swamp', solid: true, bank: 'mud' });
 /* 벽: front(x, d) d=바닥에서의 높이, top(x, y) */
 const brickF = (R, w, h, seed, moss) => (x, d) => { const c = slabs(R, w, h, seed, { base: 3, moss })(x, 480 - d); return d < 3 ? R[1] : c; };
-const wal = (ch, id, name, front, top, o = {}) => ter(ch, id, '벽', name, null, { wall: { front, top, h: 24 }, solid: true, pr: 20, ...o });
+const wal = (ch, id, name, front, top, o = {}) => ter(ch, id, 'Wall', name, null, { wall: { front, top, h: 24 }, solid: true, pr: 20, ...o });
 const crag = (R, G) => (x, d) => { const c = vnoise(x / 6, d / 13, 131), k = Math.abs(((x + (hash(x >> 3, 2, 5) * 5 | 0) + (d >> 3)) % 11) - 5); let t = c > 0.62 ? 4 : c < 0.35 ? 2 : 3; if (k === 0) t = 1; else if (k === 1) t++; if (d < 4) t--; if (d > 20 && G) return G[d > 22 || hash(x >> 1, 1, 9) > 0.5 ? 4 : 2]; return R[clampi(t, 1, R.length - 1)]; };
 const flat = (R, t) => (x, y) => R[t + (E2(x, y, 141) > 0.9 ? 1 : 0)];
-wal('#', 'wall_cave', '동굴 벽', crag(RAMP.cave.slice(1)), flat(RAMP.cave, 0), { soft: true }); wal('B', 'wall_brick', '벽돌 벽', brickF(RAMP.red, 10, 5, 121), flat(RAMP.wood, 0)); wal('C', 'wall_castle', '성벽', brickF(RAMP.stone, 14, 8, 122), (x, y) => RAMP.stone[(x >> 3) + (y >> 3) & 1 ? 1 : 0]); wal('D', 'wall_dungeon', '던전 벽', brickF(RAMP.cave.map((c, i) => RAMP.stone[Math.max(0, i - 1)]), 12, 6, 123, 1), flat(RAMP.cave, 0)); wal('P', 'wall_house', '집 안 벽', (x, d) => d < 5 ? RAMP.wood[d === 4 ? 5 : 3] : d > 21 ? RAMP.wood[d === 22 ? 1 : 4] : RAMP.plas[d > 18 ? 1 : E2(x, d, 5) > 0.94 ? 2 : 3], flat(RAMP.wood, 0)); wal('G', 'wall_green', '초록 벽지', (x, d) => d < 7 ? RAMP.wood[d === 6 ? 5 : x % 8 === 0 ? 1 : 3] : d > 21 ? RAMP.wood[d === 22 ? 1 : 4] : d > 19 ? RAMP.teal[1] : (x % 12 === 6 && d % 6 === 2) ? RAMP.straw[5] : RAMP.teal[(x / 6 | 0) & 1 ? 3 : 2], flat(RAMP.wood, 0)); wal('L', 'wall_log', '통나무 벽', (x, d) => { const v = d % 6; return RAMP.wood[v === 0 ? 1 : v === 5 ? 5 : v > 3 ? 4 : hash(x >> 3, d / 6 | 0, 6) > 0.8 ? 2 : 3]; }, flat(RAMP.wood, 1));
-wal('A', 'cliff', '풀 절벽', crag(RAMP.dirt, RAMP.grass), grassy(RAMP.grass, 1), { soft: true }); wal('Y', 'cliff_sand', '모래 절벽', crag(RAMP.sand), speck(RAMP.sand, 5, 6), { soft: true }); wal('N', 'cliff_snow', '눈 절벽', crag(RAMP.magic, RAMP.snow), (x, y) => TER.snow.px(x, y), { soft: true }); wal('V', 'cliff_ash', '화산 절벽', crag(RAMP.ash), flat(RAMP.ash, 1), { soft: true }); wal('I', 'wall_ice', '얼음 벽', crag(RAMP.snow), flat(RAMP.snow, 2), { soft: true });
-wal('J', 'hedge', '생울타리', (x, d) => { const q = hash(x >> 1, d >> 1, 151); return RAMP.leaf[clampi((q > 0.7 ? 4 : q < 0.3 ? 2 : 3) - (d < 5 ? 1 : 0) + (d > 20 ? 1 : 0), 1, 5)]; }, (x, y) => { const q = hash(x >> 1, y >> 1, 152); return RAMP.leaf[q > 0.7 ? 5 : q < 0.3 ? 3 : 4]; }, { soft: true });
-ter(' ', 'void', '벽', '빈 공간', () => [14, 12, 28], { solid: true, pr: 21 });
+wal('#', 'wall_cave', 'Cave wall', crag(RAMP.cave.slice(1)), flat(RAMP.cave, 0), { soft: true }); wal('B', 'wall_brick', 'Brick wall', brickF(RAMP.red, 10, 5, 121), flat(RAMP.wood, 0)); wal('C', 'wall_castle', 'Castle wall', brickF(RAMP.stone, 14, 8, 122), (x, y) => RAMP.stone[(x >> 3) + (y >> 3) & 1 ? 1 : 0]); wal('D', 'wall_dungeon', 'Dungeon wall', brickF(RAMP.cave.map((c, i) => RAMP.stone[Math.max(0, i - 1)]), 12, 6, 123, 1), flat(RAMP.cave, 0)); wal('P', 'wall_house', 'House wall', (x, d) => d < 5 ? RAMP.wood[d === 4 ? 5 : 3] : d > 21 ? RAMP.wood[d === 22 ? 1 : 4] : RAMP.plas[d > 18 ? 1 : E2(x, d, 5) > 0.94 ? 2 : 3], flat(RAMP.wood, 0)); wal('G', 'wall_green', 'Green wallpaper', (x, d) => d < 7 ? RAMP.wood[d === 6 ? 5 : x % 8 === 0 ? 1 : 3] : d > 21 ? RAMP.wood[d === 22 ? 1 : 4] : d > 19 ? RAMP.teal[1] : (x % 12 === 6 && d % 6 === 2) ? RAMP.straw[5] : RAMP.teal[(x / 6 | 0) & 1 ? 3 : 2], flat(RAMP.wood, 0)); wal('L', 'wall_log', 'Log wall', (x, d) => { const v = d % 6; return RAMP.wood[v === 0 ? 1 : v === 5 ? 5 : v > 3 ? 4 : hash(x >> 3, d / 6 | 0, 6) > 0.8 ? 2 : 3]; }, flat(RAMP.wood, 1));
+wal('A', 'cliff', 'Grassy cliff', crag(RAMP.dirt, RAMP.grass), grassy(RAMP.grass, 1), { soft: true }); wal('Y', 'cliff_sand', 'Sandy cliff', crag(RAMP.sand), speck(RAMP.sand, 5, 6), { soft: true }); wal('N', 'cliff_snow', 'Snowy cliff', crag(RAMP.magic, RAMP.snow), (x, y) => TER.snow.px(x, y), { soft: true }); wal('V', 'cliff_ash', 'Volcanic cliff', crag(RAMP.ash), flat(RAMP.ash, 1), { soft: true }); wal('I', 'wall_ice', 'Ice wall', crag(RAMP.snow), flat(RAMP.snow, 2), { soft: true });
+wal('J', 'hedge', 'Hedge', (x, d) => { const q = hash(x >> 1, d >> 1, 151); return RAMP.leaf[clampi((q > 0.7 ? 4 : q < 0.3 ? 2 : 3) - (d < 5 ? 1 : 0) + (d > 20 ? 1 : 0), 1, 5)]; }, (x, y) => { const q = hash(x >> 1, y >> 1, 152); return RAMP.leaf[q > 0.7 ? 5 : q < 0.3 ? 3 : 4]; }, { soft: true });
+ter(' ', 'void', 'Wall', 'Blank', () => [14, 12, 28], { solid: true, pr: 21 });
 /* ───────── 아이템 아이콘 16×16 ───────── 1~5 주색(어두움→밝음), a~e 보조색, w 흰색, K 외곽 */
 const ITPL = {}; const T1 = (k, s) => { ITPL[k] = s.trim().split('/'); };
 T1('potion', '......cde...../......bcd...../.......ee...../......1235..../.....12345..../....1233445.../...12w3334455../...1w33334445../...1233333445../...1223333345../....12233344.../.....112223....');
@@ -2139,15 +3164,15 @@ T1('scroll', '..cdee....de../.cdeeeeeeede../.bcdeeeeeee.../..beeccccee.../...eee
 const DW = { sword: (u, v, R, Q) => u > 5.4 && u < 19 && Math.abs(v) < (u > 17 ? (19 - u) * 0.9 : 1.6) ? R[v < 0 ? 5 : 3] : u > 4 && u <= 5.4 && Math.abs(v) < 3.6 ? Q[v < 0 ? 5 : 3] : u > 0.5 && u <= 4 && Math.abs(v) < 1 ? Q[2] : null, great: (u, v, R, Q) => u > 5.4 && u < 20 && Math.abs(v) < (u > 17 ? (20 - u) * 0.9 : 2.5) ? (Math.abs(v) < 0.6 ? R[2] : R[v < 0 ? 5 : 4]) : u > 4 && u <= 5.4 && Math.abs(v) < 4.2 ? Q[v < 0 ? 5 : 3] : u > 0 && u <= 4 && Math.abs(v) < 1 ? Q[2] : null, dagger: (u, v, R, Q) => u > 7 && u < 15 && Math.abs(v) < (u > 12.5 ? (15 - u) * 0.8 : 1.6) ? R[v < 0 ? 5 : 3] : u > 5.6 && u <= 7 && Math.abs(v) < 2.8 ? Q[4] : u > 2 && u <= 5.6 && Math.abs(v) < 1 ? Q[2] : null, spear: (u, v, R, Q) => u > 14.5 && u < 20 && Math.abs(v) < (20 - u) * 0.55 ? R[v < 0 ? 5 : 3] : u > 0 && u <= 14.5 && Math.abs(v) < 0.95 ? Q[v < 0 ? 4 : 2] : null, axe: (u, v, R, Q) => v < -0.8 && v > -6.4 && u > 10.5 + Math.abs(v + 6) * 0.35 && u < 18.6 - Math.abs(v + 6) * 0.3 ? R[v < -5 ? 5 : v < -3 ? 4 : 3] : v > 0.8 && v < 2.8 && u > 13 && u < 16.4 ? R[3] : u > 0 && u < 18 && Math.abs(v) < 0.95 ? Q[v < 0 ? 4 : 2] : null, hammer: (u, v, R, Q) => u > 12.5 && u < 18 && Math.abs(v) < 5 ? R[u > 16.6 ? 5 : v < -3 ? 5 : v < 1 ? 4 : v < 3 ? 3 : 2] : u > 0 && u <= 12.5 && Math.abs(v) < 0.95 ? Q[v < 0 ? 4 : 2] : null, pick: (u, v, R, Q) => Math.abs(Math.hypot(u - 5, v) - 11.5) < 1.5 && u > 8 && Math.abs(v) < 8 ? R[v < -3 ? 5 : v < 3 ? 4 : 3] : u > 0 && u < 16 && Math.abs(v) < 0.95 ? Q[v < 0 ? 4 : 2] : null, staff: (u, v, R, Q) => Math.hypot(u - 16.4, v) < 2.7 ? R[u - v > 17 ? 5 : 4] : Math.hypot(u - 16.4, v) < 3.9 && u < 17.5 ? Q[4] : u > 0 && u < 14 && Math.abs(v) < 0.95 ? Q[v < 0 ? 4 : 2] : null, wand: (u, v, R, Q) => Math.abs(u - 15) + Math.abs(v) < 3.6 ? R[v < 0 ? 5 : 4] : u > 3 && u < 12.6 && Math.abs(v) < 0.95 ? Q[v < 0 ? 5 : 3] : null, bow: (u, v, R, Q) => Math.abs(Math.hypot(u - 10, v - 5) - 8.6) < 1.15 && v < 3 ? R[v < -2 ? 5 : u > 10 ? 4 : 3] : Math.abs(v - 2.4) < 0.5 && u > 2 && u < 18 ? Q[5] : null, rod: (u, v, R, Q) => u > 0 && u < 5 && Math.abs(v) < 1.2 ? Q[2] : u >= 5 && u < 20 && Math.abs(v) < 0.75 ? R[4] : u > 3 && u < 5.5 && v > 0 && v < 3.4 ? Q[4] : null };
 const IRAMP = { ...RAMP, steel: RAMP.iron, gold: RAMP.straw, bronze: RAMP.wood, white: RAMP.snow.slice(1), black: RAMP.ash.map((c, i) => RAMP.iron[Math.max(0, i - 1)]), emerald: RAMP.teal, purple: RAMP.violet, meat: RAMP.red };
 function drawIcon(t, A1, B1) { const p = new Px(16, 16), R = IRAMP[A1] || RAMP[A1], Q = IRAMP[B1 || 'wood'] || RAMP[B1]; if (DW[t]) { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const u = (x + (15 - y)) * 0.7071, v = (x - (15 - y)) * 0.7071, c = DW[t](u, v, R, Q); if (c) p.set(x, y, c); } } else { const r = ITPL[t], h = r.length, w = Math.max(...r.map(s => s.length)), ox = (16 - w) >> 1, oy = (16 - h) >> 1; r.forEach((s, j) => { for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '.') continue; const n = '12345'.indexOf(c), m = 'abcde'.indexOf(c); p.set(i + ox, j + oy, n >= 0 ? R[n + 1] || R[R.length - 1] : m >= 0 ? Q[m + 1] || Q[Q.length - 1] : c === 'w' ? RAMP.stone[6] : BLACK); } }); } p.outline(R[0], R[0]); return p.canvas(); }
-const ITEM = {}, icoCache = {}; const itemIcon = id => icoCache[id] || (icoCache[id] = drawIcon(...ITEM[id].icon)); const itm = (id, name, icon, o) => { ITEM[id] = { id, name, icon, price: 10, kind: 'etc', desc: '', ...o }; };
+const ITEM = {}, icoCache = {}; const itemIcon = id => icoCache[id] || (icoCache[id] = drawIcon(...ITEM[id].icon)); const itm = (id, name, icon, o) => { ITEM[id] = { id, name, icon, price: 10, kind: 'etc', desc: '', ...o }; lz(ITEM[id], 'name', 'desc'); };
 /* use: 쓰면 생기는 일 / slot: 장비 칸 / 나머지는 재료와 중요한 물건 */
 const U = (hp, mp) => ({ kind: 'use', use: { hp, mp } });
-[['potion', '회복 물약', 'potion', 'red', 'wood', { ...U(20), price: 12, desc: 'HP를 20 회복한다' }], ['potion_big', '큰 회복 물약', 'flask', 'red', 'wood', { ...U(60), price: 40, desc: 'HP를 60 회복한다' }], ['ether', '마나 물약', 'potion', 'blue', 'wood', { ...U(0, 15), price: 18, desc: 'MP를 15 회복한다' }], ['ether_big', '큰 마나 물약', 'flask', 'blue', 'wood', { ...U(0, 40), price: 55, desc: 'MP를 40 회복한다' }], ['elixir', '엘릭서', 'flask', 'gold', 'wood', { ...U(999, 999), price: 300, desc: 'HP와 MP를 모두 채운다' }], ['antidote', '해독제', 'bottle', 'teal', 'wood', { ...U(8), price: 10, desc: '쌉쌀하지만 속이 편해진다' }], ['wine', '포도주', 'bottle', 'purple', 'wood', { ...U(5, 5), price: 20, desc: '어른만 마실 수 있다' }], ['apple', '사과', 'apple', 'red', 'leaf', { ...U(6), price: 3, desc: '아삭하다. HP 6 회복' }], ['apple_green', '풋사과', 'apple', 'leaf', 'teal', { ...U(5), price: 3, desc: '새콤하다. HP 5 회복' }], ['apple_gold', '황금 사과', 'apple', 'gold', 'leaf', { ...U(100), price: 200, desc: '반짝인다. HP 100 회복' }], ['bread', '빵', 'bread', 'straw', 'wood', { ...U(12), price: 6, desc: 'HP 12 회복' }], ['cheese', '치즈', 'cheese', 'straw', 'red', { ...U(14), price: 9, desc: 'HP 14 회복' }], ['meat', '고기', 'meat', 'red', 'stone', { ...U(25), price: 14, desc: 'HP 25 회복' }], ['fish', '물고기', 'fish', 'blue', 'wood', { ...U(15), price: 8, desc: 'HP 15 회복' }], ['fish_red', '붉은 물고기', 'fish', 'red', 'wood', { ...U(22), price: 16, desc: 'HP 22 회복' }], ['egg', '달걀', 'egg', 'plas', 'straw', { ...U(7), price: 4, desc: 'HP 7 회복' }], ['cake', '딸기 케이크', 'cake', 'red', 'plas', { ...U(40, 10), price: 45, desc: '특별한 날의 맛' }], ['soup', '호박 수프', 'soup', 'straw', 'wood', { ...U(30), price: 18, desc: '따뜻하다. HP 30 회복' }],
-['mushroom', '갓버섯', 'shroom', 'red', 'plas', { price: 5, desc: '요리와 약에 쓴다' }], ['mushroom_blue', '파란 버섯', 'shroom', 'blue', 'plas', { price: 9, desc: '밤에 살짝 빛난다' }], ['herb', '약초', 'herb', 'leaf', 'wood', { ...U(8), price: 5, desc: 'HP 8 회복. 약의 재료' }], ['carrot', '당근', 'carrot', 'red', 'leaf', { ...U(5), price: 3, desc: 'HP 5 회복' }],
-['sword_wood', '나무 검', 'sword', 'wood', 'wood', { kind: 'equip', slot: 'weapon', atk: 2, price: 15, desc: '연습용 검' }], ['sword', '철검', 'sword', 'steel', 'gold', { kind: 'equip', slot: 'weapon', atk: 5, price: 80, desc: '믿음직한 검' }], ['sword_gold', '황금 검', 'sword', 'gold', 'red', { kind: 'equip', slot: 'weapon', atk: 9, price: 260, desc: '번쩍이는 검' }], ['sword_ice', '서리 검', 'sword', 'blue', 'white', { kind: 'equip', slot: 'weapon', atk: 13, price: 520, desc: '칼날이 차갑다' }], ['sword_fire', '불꽃 검', 'great', 'red', 'gold', { kind: 'equip', slot: 'weapon', atk: 17, price: 800, desc: '뜨거운 대검' }], ['greatsword', '대검', 'great', 'steel', 'red', { kind: 'equip', slot: 'weapon', atk: 11, price: 380, desc: '묵직하다' }], ['dagger', '단검', 'dagger', 'steel', 'wood', { kind: 'equip', slot: 'weapon', atk: 3, price: 35, desc: '가볍고 빠르다' }], ['spear', '창', 'spear', 'steel', 'wood', { kind: 'equip', slot: 'weapon', atk: 7, price: 140, desc: '길다' }], ['axe', '도끼', 'axe', 'steel', 'wood', { kind: 'equip', slot: 'weapon', atk: 8, price: 170, desc: '나무도 벤다' }], ['hammer', '망치', 'hammer', 'stone', 'wood', { kind: 'equip', slot: 'weapon', atk: 9, price: 210, desc: '단단한 적에게' }], ['bow', '활', 'bow', 'wood', 'white', { kind: 'equip', slot: 'weapon', atk: 6, price: 120, desc: '숲지기의 활' }], ['staff', '나무 지팡이', 'staff', 'teal', 'wood', { kind: 'equip', slot: 'weapon', atk: 3, mat: 4, price: 110, desc: '마법이 강해진다' }], ['staff_fire', '불꽃 지팡이', 'staff', 'red', 'wood', { kind: 'equip', slot: 'weapon', atk: 4, mat: 9, price: 380, desc: '마법이 크게 강해진다' }], ['wand', '별 지팡이', 'wand', 'gold', 'purple', { kind: 'equip', slot: 'weapon', atk: 2, mat: 7, price: 260, desc: '작지만 강하다' }],
-['shield', '나무 방패', 'shield_r', 'wood', 'steel', { kind: 'equip', slot: 'shield', def: 1, price: 40, desc: '기본 방패' }], ['shield_iron', '철 방패', 'shield_k', 'blue', 'steel', { kind: 'equip', slot: 'shield', def: 3, price: 160, desc: '튼튼하다' }], ['shield_gold', '왕국 방패', 'shield_k', 'red', 'gold', { kind: 'equip', slot: 'shield', def: 6, price: 480, desc: '문장이 새겨져 있다' }], ['helm', '투구', 'helm', 'steel', 'gold', { kind: 'equip', slot: 'head', def: 2, price: 110, desc: '머리를 지킨다' }], ['crown', '왕관', 'crown', 'gold', 'red', { kind: 'equip', slot: 'head', def: 5, price: 900, desc: '무겁고 빛난다' }], ['armor', '가죽 갑옷', 'armor', 'wood', 'steel', { kind: 'equip', slot: 'body', def: 2, price: 90, desc: '움직이기 편하다' }], ['armor_iron', '철 갑옷', 'armor', 'steel', 'gold', { kind: 'equip', slot: 'body', def: 5, price: 320, desc: '단단하다' }], ['robe', '마법사 옷', 'robe', 'purple', 'gold', { kind: 'equip', slot: 'body', def: 2, mat: 3, price: 220, desc: '마력이 깃든 옷' }], ['cape', '붉은 망토', 'cape', 'red', 'gold', { kind: 'equip', slot: 'acc', def: 1, price: 120, desc: '바람에 휘날린다' }], ['boots', '장화', 'boots', 'wood', 'steel', { kind: 'equip', slot: 'acc', spd: 10, price: 130, desc: '걸음이 빨라진다' }], ['glove', '장갑', 'glove', 'wood', 'steel', { kind: 'equip', slot: 'acc', atk: 2, price: 100, desc: '힘이 들어간다' }], ['ring', '루비 반지', 'ring', 'gold', 'red', { kind: 'equip', slot: 'acc', atk: 3, price: 300, desc: '공격이 강해진다' }], ['ring_blue', '사파이어 반지', 'ring', 'steel', 'blue', { kind: 'equip', slot: 'acc', mat: 4, price: 300, desc: '마법이 강해진다' }], ['amulet', '목걸이', 'amulet', 'gold', 'teal', { kind: 'equip', slot: 'acc', def: 2, price: 200, desc: '몸을 지켜 준다' }],
-['key', '열쇠', 'key', 'gold', null, { kind: 'key', price: 0, desc: '무언가를 여는 열쇠' }], ['key_iron', '철 열쇠', 'key', 'steel', null, { kind: 'key', price: 0, desc: '낡은 열쇠' }], ['key_red', '붉은 열쇠', 'key', 'red', null, { kind: 'key', price: 0, desc: '따뜻한 열쇠' }], ['letter', '편지', 'letter', 'red', 'plas', { kind: 'key', price: 0, desc: '봉인된 편지' }], ['map', '지도', 'map', 'red', 'straw', { kind: 'key', price: 0, desc: '이 근처의 지도' }], ['scroll', '두루마리', 'scroll', 'red', 'straw', { kind: 'key', price: 30, desc: '오래된 글이 적혀 있다' }], ['book_red', '붉은 책', 'book', 'red', 'plas', { kind: 'key', price: 40, desc: '이야기책' }], ['book_blue', '푸른 책', 'book', 'blue', 'plas', { kind: 'key', price: 40, desc: '마법 입문서' }], ['lantern', '등불', 'lantern', 'steel', 'gold', { kind: 'key', price: 60, desc: '어둠을 밝힌다' }], ['oil', '등잔', 'lamp_oil', 'gold', null, { kind: 'key', price: 80, desc: '문지르면 따뜻하다' }], ['bell', '종', 'bell', 'gold', 'wood', { kind: 'key', price: 50, desc: '맑은 소리가 난다' }], ['flute', '피리', 'flute', 'wood', 'steel', { kind: 'key', price: 50, desc: '바람 소리가 난다' }], ['hourglass', '모래시계', 'hourglass', 'white', 'straw', { kind: 'key', price: 90, desc: '시간이 흐른다' }], ['orb', '예언 구슬', 'orb', 'purple', 'wood', { kind: 'key', price: 150, desc: '무언가 비친다' }], ['heart', '생명의 조각', 'heart', 'red', null, { kind: 'use', use: { maxhp: 10, hp: 999 }, price: 500, desc: '최대 HP가 10 늘어난다' }], ['star', '별 조각', 'star', 'gold', null, { kind: 'use', use: { maxmp: 5, mp: 999 }, price: 500, desc: '최대 MP가 5 늘어난다' }], ['bomb', '폭탄', 'bomb', 'black', 'gold', { kind: 'use', use: { bomb: 30 }, price: 25, desc: '주변 적에게 30 피해' }],
-['coin', '옛 금화', 'coin', 'gold', null, { price: 50, desc: '비싸게 팔린다' }], ['bag', '주머니', 'bag', 'wood', 'gold', { price: 20, desc: '묵직하다' }], ['ruby', '루비', 'gem', 'red', null, { price: 120, desc: '붉은 보석' }], ['sapphire', '사파이어', 'gem', 'blue', null, { price: 120, desc: '푸른 보석' }], ['emerald', '에메랄드', 'gem', 'emerald', null, { price: 140, desc: '초록 보석' }], ['amethyst', '자수정', 'gem', 'purple', null, { price: 100, desc: '보라 보석' }], ['diamond', '다이아몬드', 'gem', 'white', null, { price: 300, desc: '가장 단단한 보석' }], ['ore', '철광석', 'ore', 'steel', 'wood', { price: 12, desc: '제련하면 철이 된다' }], ['ore_gold', '금광석', 'ore', 'gold', 'stone', { price: 40, desc: '제련하면 금이 된다' }], ['ingot', '철괴', 'ingot', 'steel', null, { price: 30, desc: '무기의 재료' }], ['ingot_gold', '금괴', 'ingot', 'gold', null, { price: 120, desc: '눈부시다' }], ['wood', '장작', 'logs', 'straw', 'wood', { price: 4, desc: '잘 마른 나무' }], ['feather', '깃털', 'feather', 'white', 'wood', { price: 6, desc: '가볍다' }], ['feather_red', '불새 깃털', 'feather', 'red', 'gold', { price: 90, desc: '따뜻하다' }], ['bone', '뼈', 'bone', 'plas', null, { price: 4, desc: '누군가의 뼈' }], ['fang', '송곳니', 'fang', 'stone', null, { price: 8, desc: '날카롭다' }], ['shell', '등껍질', 'shell', 'blue', 'steel', { price: 12, desc: '단단하다' }], ['jelly', '젤리', 'jelly', 'teal', null, { price: 3, desc: '말랑하다' }], ['silk', '거미 실타래', 'silk', 'white', 'wood', { price: 14, desc: '아주 질기다' }], ['leaf', '세계수 잎', 'leaf', 'leaf', 'wood', { price: 60, desc: '은은한 향이 난다' }], ['dragon_scale', '용의 비늘', 'scale', 'red', null, { price: 400, desc: '불에 타지 않는다' }], ['pickaxe', '곡괭이', 'pick', 'steel', 'wood', { kind: 'key', price: 60, desc: '돌을 깬다' }], ['rod', '낚싯대', 'rod', 'wood', 'red', { kind: 'key', price: 50, desc: '물가에서 쓴다' }]
+[['potion', 'Potion', 'potion', 'red', 'wood', { ...U(20), price: 12, desc: 'Restores 20 HP' }], ['potion_big', 'Large Potion', 'flask', 'red', 'wood', { ...U(60), price: 40, desc: 'Restores 60 HP' }], ['ether', 'Ether', 'potion', 'blue', 'wood', { ...U(0, 15), price: 18, desc: 'Restores 15 MP' }], ['ether_big', 'Large Ether', 'flask', 'blue', 'wood', { ...U(0, 40), price: 55, desc: 'Restores 40 MP' }], ['elixir', 'Elixir', 'flask', 'gold', 'wood', { ...U(999, 999), price: 300, desc: 'Fully restores HP and MP' }], ['antidote', 'Antidote', 'bottle', 'teal', 'wood', { ...U(8), price: 10, desc: 'Bitter, but it settles the stomach' }], ['wine', 'Wine', 'bottle', 'purple', 'wood', { ...U(5, 5), price: 20, desc: 'For grown-ups only' }], ['apple', 'Apple', 'apple', 'red', 'leaf', { ...U(6), price: 3, desc: 'Crisp. Restores 6 HP' }], ['apple_green', 'Green Apple', 'apple', 'leaf', 'teal', { ...U(5), price: 3, desc: 'Tart. Restores 5 HP' }], ['apple_gold', 'Golden Apple', 'apple', 'gold', 'leaf', { ...U(100), price: 200, desc: 'It gleams. Restores 100 HP' }], ['bread', 'Bread', 'bread', 'straw', 'wood', { ...U(12), price: 6, desc: 'Restores 12 HP' }], ['cheese', 'Cheese', 'cheese', 'straw', 'red', { ...U(14), price: 9, desc: 'Restores 14 HP' }], ['meat', 'Meat', 'meat', 'red', 'stone', { ...U(25), price: 14, desc: 'Restores 25 HP' }], ['fish', 'Fish', 'fish', 'blue', 'wood', { ...U(15), price: 8, desc: 'Restores 15 HP' }], ['fish_red', 'Red Fish', 'fish', 'red', 'wood', { ...U(22), price: 16, desc: 'Restores 22 HP' }], ['egg', 'Egg', 'egg', 'plas', 'straw', { ...U(7), price: 4, desc: 'Restores 7 HP' }], ['cake', 'Strawberry Cake', 'cake', 'red', 'plas', { ...U(40, 10), price: 45, desc: 'Tastes like a special day' }], ['soup', 'Pumpkin Soup', 'soup', 'straw', 'wood', { ...U(30), price: 18, desc: 'Warm. Restores 30 HP' }],
+['mushroom', 'Cap Shroom', 'shroom', 'red', 'plas', { price: 5, desc: 'Used in cooking and medicine' }], ['mushroom_blue', 'Blue Mushroom', 'shroom', 'blue', 'plas', { price: 9, desc: 'Glows faintly at night' }], ['herb', 'Herb', 'herb', 'leaf', 'wood', { ...U(8), price: 5, desc: 'Restores 8 HP. A medicine ingredient' }], ['carrot', 'Carrot', 'carrot', 'red', 'leaf', { ...U(5), price: 3, desc: 'Restores 5 HP' }],
+['sword_wood', 'Wooden Sword', 'sword', 'wood', 'wood', { kind: 'equip', slot: 'weapon', atk: 2, price: 15, desc: 'For practice' }], ['sword', 'Iron Sword', 'sword', 'steel', 'gold', { kind: 'equip', slot: 'weapon', atk: 5, price: 80, desc: 'A trusty sword' }], ['sword_gold', 'Golden Sword', 'sword', 'gold', 'red', { kind: 'equip', slot: 'weapon', atk: 9, price: 260, desc: 'A shiny sword' }], ['sword_ice', 'Frost Sword', 'sword', 'blue', 'white', { kind: 'equip', slot: 'weapon', atk: 13, price: 520, desc: 'The blade is cold' }], ['sword_fire', 'Flame Sword', 'great', 'red', 'gold', { kind: 'equip', slot: 'weapon', atk: 17, price: 800, desc: 'A burning greatsword' }], ['greatsword', 'Greatsword', 'great', 'steel', 'red', { kind: 'equip', slot: 'weapon', atk: 11, price: 380, desc: 'Heavy' }], ['dagger', 'Dagger', 'dagger', 'steel', 'wood', { kind: 'equip', slot: 'weapon', atk: 3, price: 35, desc: 'Light and quick' }], ['spear', 'Spear', 'spear', 'steel', 'wood', { kind: 'equip', slot: 'weapon', atk: 7, price: 140, desc: 'Long reach' }], ['axe', 'Axe', 'axe', 'steel', 'wood', { kind: 'equip', slot: 'weapon', atk: 8, price: 170, desc: 'Cuts trees too' }], ['hammer', 'Hammer', 'hammer', 'stone', 'wood', { kind: 'equip', slot: 'weapon', atk: 9, price: 210, desc: 'For tough enemies' }], ['bow', 'Bow', 'bow', 'wood', 'white', { kind: 'equip', slot: 'weapon', atk: 6, price: 120, desc: 'A ranger\'s bow' }], ['staff', 'Wooden Staff', 'staff', 'teal', 'wood', { kind: 'equip', slot: 'weapon', atk: 3, mat: 4, price: 110, desc: 'Strengthens magic' }], ['staff_fire', 'Flame Staff', 'staff', 'red', 'wood', { kind: 'equip', slot: 'weapon', atk: 4, mat: 9, price: 380, desc: 'Greatly strengthens magic' }], ['wand', 'Star Wand', 'wand', 'gold', 'purple', { kind: 'equip', slot: 'weapon', atk: 2, mat: 7, price: 260, desc: 'Small but strong' }],
+['shield', 'Wooden Shield', 'shield_r', 'wood', 'steel', { kind: 'equip', slot: 'shield', def: 1, price: 40, desc: 'A basic shield' }], ['shield_iron', 'Iron Shield', 'shield_k', 'blue', 'steel', { kind: 'equip', slot: 'shield', def: 3, price: 160, desc: 'Sturdy' }], ['shield_gold', 'Royal Shield', 'shield_k', 'red', 'gold', { kind: 'equip', slot: 'shield', def: 6, price: 480, desc: 'Engraved with a crest' }], ['helm', 'Helmet', 'helm', 'steel', 'gold', { kind: 'equip', slot: 'head', def: 2, price: 110, desc: 'Protects your head' }], ['crown', 'Crown', 'crown', 'gold', 'red', { kind: 'equip', slot: 'head', def: 5, price: 900, desc: 'Heavy and bright' }], ['armor', 'Leather Armor', 'armor', 'wood', 'steel', { kind: 'equip', slot: 'body', def: 2, price: 90, desc: 'Easy to move in' }], ['armor_iron', 'Iron Armor', 'armor', 'steel', 'gold', { kind: 'equip', slot: 'body', def: 5, price: 320, desc: 'Solid' }], ['robe', 'Mage Robe', 'robe', 'purple', 'gold', { kind: 'equip', slot: 'body', def: 2, mat: 3, price: 220, desc: 'Woven with magic' }], ['cape', 'Red Cape', 'cape', 'red', 'gold', { kind: 'equip', slot: 'acc', def: 1, price: 120, desc: 'Flutters in the wind' }], ['boots', 'Boots', 'boots', 'wood', 'steel', { kind: 'equip', slot: 'acc', spd: 10, price: 130, desc: 'Quickens your step' }], ['glove', 'Gloves', 'glove', 'wood', 'steel', { kind: 'equip', slot: 'acc', atk: 2, price: 100, desc: 'Firms up your grip' }], ['ring', 'Ruby Ring', 'ring', 'gold', 'red', { kind: 'equip', slot: 'acc', atk: 3, price: 300, desc: 'Strengthens attacks' }], ['ring_blue', 'Sapphire Ring', 'ring', 'steel', 'blue', { kind: 'equip', slot: 'acc', mat: 4, price: 300, desc: 'Strengthens magic' }], ['amulet', 'Necklace', 'amulet', 'gold', 'teal', { kind: 'equip', slot: 'acc', def: 2, price: 200, desc: 'Keeps you safe' }],
+['key', 'Key', 'key', 'gold', null, { kind: 'key', price: 0, desc: 'It opens something' }], ['key_iron', 'Iron Key', 'key', 'steel', null, { kind: 'key', price: 0, desc: 'An old key' }], ['key_red', 'Red Key', 'key', 'red', null, { kind: 'key', price: 0, desc: 'Warm to the touch' }], ['letter', 'Letter', 'letter', 'red', 'plas', { kind: 'key', price: 0, desc: 'A sealed letter' }], ['map', 'Area Map', 'map', 'red', 'straw', { kind: 'key', price: 0, desc: 'A map of the area' }], ['scroll', 'Scroll', 'scroll', 'red', 'straw', { kind: 'key', price: 30, desc: 'Covered in old writing' }], ['book_red', 'Red Book', 'book', 'red', 'plas', { kind: 'key', price: 40, desc: 'A storybook' }], ['book_blue', 'Blue Book', 'book', 'blue', 'plas', { kind: 'key', price: 40, desc: 'Magic for beginners' }], ['lantern', 'Lantern', 'lantern', 'steel', 'gold', { kind: 'key', price: 60, desc: 'Lights up the dark' }], ['oil', 'Oil Lamp', 'lamp_oil', 'gold', null, { kind: 'key', price: 80, desc: 'Warm when rubbed' }], ['bell', 'Bell', 'bell', 'gold', 'wood', { kind: 'key', price: 50, desc: 'Rings clearly' }], ['flute', 'Flute', 'flute', 'wood', 'steel', { kind: 'key', price: 50, desc: 'Sounds like the wind' }], ['hourglass', 'Hourglass', 'hourglass', 'white', 'straw', { kind: 'key', price: 90, desc: 'Time flows on' }], ['orb', 'Crystal Ball', 'orb', 'purple', 'wood', { kind: 'key', price: 150, desc: 'Something shimmers inside' }], ['heart', 'Life Shard', 'heart', 'red', null, { kind: 'use', use: { maxhp: 10, hp: 999 }, price: 500, desc: 'Raises max HP by 10' }], ['star', 'Star Shard', 'star', 'gold', null, { kind: 'use', use: { maxmp: 5, mp: 999 }, price: 500, desc: 'Raises max MP by 5' }], ['bomb', 'Bomb', 'bomb', 'black', 'gold', { kind: 'use', use: { bomb: 30 }, price: 25, desc: 'Deals 30 damage to nearby enemies' }],
+['coin', 'Old Coin', 'coin', 'gold', null, { price: 50, desc: 'Sells for a lot' }], ['bag', 'Pouch', 'bag', 'wood', 'gold', { price: 20, desc: 'Heavy' }], ['ruby', 'Ruby', 'gem', 'red', null, { price: 120, desc: 'A red gem' }], ['sapphire', 'Sapphire', 'gem', 'blue', null, { price: 120, desc: 'A blue gem' }], ['emerald', 'Emerald', 'gem', 'emerald', null, { price: 140, desc: 'A green gem' }], ['amethyst', 'Amethyst', 'gem', 'purple', null, { price: 100, desc: 'A purple gem' }], ['diamond', 'Diamond', 'gem', 'white', null, { price: 300, desc: 'The hardest gem' }], ['ore', 'Iron Ore', 'ore', 'steel', 'wood', { price: 12, desc: 'Smelts into iron' }], ['ore_gold', 'Gold Ore', 'ore', 'gold', 'stone', { price: 40, desc: 'Smelts into gold' }], ['ingot', 'Iron Ingot', 'ingot', 'steel', null, { price: 30, desc: 'For making weapons' }], ['ingot_gold', 'Gold Ingot', 'ingot', 'gold', null, { price: 120, desc: 'Dazzling' }], ['wood', 'Firewood', 'logs', 'straw', 'wood', { price: 4, desc: 'Well dried' }], ['feather', 'Feather', 'feather', 'white', 'wood', { price: 6, desc: 'Weighs nothing' }], ['feather_red', 'Phoenix Feather', 'feather', 'red', 'gold', { price: 90, desc: 'Pleasantly warm' }], ['bone', 'Bone', 'bone', 'plas', null, { price: 4, desc: 'Somebody\'s bone' }], ['fang', 'Fang', 'fang', 'stone', null, { price: 8, desc: 'Sharp' }], ['shell', 'Shell', 'shell', 'blue', 'steel', { price: 12, desc: 'Solid' }], ['jelly', 'Jelly', 'jelly', 'teal', null, { price: 3, desc: 'Squishy' }], ['silk', 'Spider Silk', 'silk', 'white', 'wood', { price: 14, desc: 'Very tough' }], ['leaf', 'World Tree Leaf', 'leaf', 'leaf', 'wood', { price: 60, desc: 'Faintly fragrant' }], ['dragon_scale', 'Dragon Scale', 'scale', 'red', null, { price: 400, desc: 'Fireproof' }], ['pickaxe', 'Pickaxe', 'pick', 'steel', 'wood', { kind: 'key', price: 60, desc: 'Breaks rocks' }], ['rod', 'Fishing Rod', 'rod', 'wood', 'red', { kind: 'key', price: 50, desc: 'For the waterside' }]
 ].forEach(([id, n, t, a, b, o]) => itm(id, n, [t, a, b], o));
 
 /* ───────── 이펙트: 48×48, 8프레임 ───────── */
@@ -2158,16 +3183,16 @@ const boom = (R, seed) => (p, t) => { const r = 6 + 17 * Math.pow(t, 0.55); for 
 const pillarFx = R => (p, t) => { const w = 11 * Math.sin(Math.min(1, t * 1.15 + 0.1) * 3.1); for (let y = 0; y < 44; y++) for (let x = -w; x <= w; x++) { const n = vnoise((x + 24) / 3, y / 7 + t * 9, 7); if (Math.abs(x) > w * (0.55 + n * 0.5)) continue; p.set(24 + x, y, R[Math.abs(x) < w * 0.3 ? 5 : Math.abs(x) < w * 0.6 ? 4 : 3]); } for (let i = 0; i < 10; i++) p.rect(8 + hash(i, 1, 5) * 32, 42 - ((t * 30 + i * 9) % 40), 1, 3, R[5]); };
 const spark = (R, n, up) => (p, t) => { for (let i = 0; i < n; i++) { const a = hash(i, 1, 9) * 6.28, r = (6 + hash(i, 2, 9) * 15) * (0.3 + t * 0.8), x = 24 + Math.cos(a) * r, y = 26 + Math.sin(a) * r * 0.7 - up * t, s = Math.sin(Math.min(1, t * 1.2 + hash(i, 3, 9) * 0.4) * 3.14); if (s < 0.1) continue; const L = s > 0.7 ? 2 : s > 0.35 ? 1 : 0; for (let k = -L; k <= L; k++) { p.set(x + k, y, R[Math.abs(k) === L && L ? 3 : 4]); p.set(x, y + k, R[Math.abs(k) === L && L ? 3 : 4]); } p.set(x, y, R[5]); } };
 RAMP.fire = ['#4a1c34', '#a02c3c', '#e0503a', '#ff8f3e', '#ffd25e', '#fff7c4'].map(hexRGB); RAMP.icy = ['#2a3f80', '#3f74b8', '#62aade', '#9ad8f2', '#d2f4fa', '#ffffff'].map(hexRGB); RAMP.volt = ['#4a3a90', '#7a5ad0', '#b48af0', '#f0e06a', '#fff6a8', '#ffffff'].map(hexRGB); RAMP.holy = ['#a8743a', '#dca548', '#f7d46a', '#ffeea0', '#fffbdc', '#ffffff'].map(hexRGB); RAMP.venom = ['#2a1a48', '#523080', '#8a4ab0', '#b07ad0', '#a8dc60', '#e4ffa0'].map(hexRGB); RAMP.smoke = ['#5a5470', '#7f7890', '#a49cb0', '#c8c0cc', '#e6e0e4', '#ffffff'].map(hexRGB); RAMP.shade = ['#120c28', '#241a48', '#3e2a70', '#6440a0', '#9a68d0', '#d8b0ff'].map(hexRGB); RAMP.life = ['#1f5a50', '#2f8a5a', '#58bc62', '#96e070', '#d4f898', '#ffffff'].map(hexRGB);
-fxd('slash', '베기', arcFx(RAMP.icy, -2.4, 0.9)); fxd('slash_fire', '불꽃 베기', arcFx(RAMP.fire, -2.4, 0.9)); fxd('slash_dark', '어둠 베기', arcFx(RAMP.shade, 0.6, 3.9)); fxd('claw', '할퀴기', (p, t) => { for (let k = 0; k < 3; k++) for (let i = 0; i < 26; i++) { const u = i / 26; if (u > t * 2 || u < t * 1.7 - 0.8) continue; const x = 33 - i * 0.75 + k * 7 - 8, y = 10 + i * 1.1, w = 2.4 * Math.sin(u * 3.14); for (let q = -w; q <= w; q++) p.set(x + q, y, RAMP.fire[Math.abs(q) < 0.8 ? 5 : 2]); } }); fxd('hit', '타격', (p, t) => { const r = 5 + t * 16; for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.2, l = (i & 1 ? 1 : 0.65); for (let q = r * 0.35 + t * 9; q < r * l * 1.25; q++) { const w = (1 - t) * 2.2 * (1 - q / (r * 1.4)); for (let k = -w; k <= w; k++) p.set(24 + Math.cos(a) * q - Math.sin(a) * k, 24 + Math.sin(a) * q + Math.cos(a) * k, RAMP.holy[Math.abs(k) < 0.7 ? 5 : 3]); } } if (t < 0.4) disc(p, 24, 24, 6 - t * 9, d => RAMP.holy[d < 0.6 ? 5 : 4]); });
-fxd('fire', '화염', boom(RAMP.fire, 1)); fxd('explosion', '폭발', (p, t) => { boom(RAMP.fire, 3)(p, t); if (t > 0.3) for (let i = 0; i < 7; i++) { const a = i * 0.9, r = 9 + t * 15; disc(p, 24 + Math.cos(a) * r, 25 + Math.sin(a) * r - t * 5, 5 * (1.1 - t), d => RAMP.smoke[d > 0.6 ? 1 : 3]); } }); fxd('fire_pillar', '불기둥', pillarFx(RAMP.fire)); fxd('ice', '얼음', (p, t) => { for (let i = 0; i < 7; i++) { const x = 9 + i * 5, h = (10 + hash(i, 1, 4) * 20) * Math.min(1, t * 3.2 - i * 0.12), s = t > 0.7 ? (t - 0.7) * 3.3 : 0; if (h < 2) continue; for (let y = 0; y < h; y++) { const w = 3.2 * (1 - y / h); for (let k = -w; k <= w; k++) if (hash(x + k | 0, y, 3) > s) p.set(x + k, 40 - y - (i % 3), RAMP.icy[k < -w * 0.2 ? 5 : k < w * 0.4 ? 3 : 1]); } } }); fxd('blizzard', '눈보라', (p, t) => { for (let i = 0; i < 46; i++) { const a = hash(i, 1, 3) * 6.28 + t * 5, r = 4 + hash(i, 2, 3) * 19, x = 24 + Math.cos(a) * r, y = 24 + Math.sin(a) * r * 0.75; if (Math.sin((t + 0.05) * 3) < hash(i, 3, 3) * 0.8) continue; p.rect(x, y, 2, 1, RAMP.icy[3 + i % 3]); p.set(x, y + 1, RAMP.icy[3]); } });
-fxd('lightning', '번개', (p, t) => { const f = t * 8 | 0; if (f > 5) return; for (let b = 0; b < 2; b++) { let x = 24 + (b ? 5 : 0); for (let y = 0; y < 42; y++) { if (y % 5 === 0) x += (hash(y, f + b * 9, 8) - 0.5) * 11; x = clampi(x, 8, 40); const w = b ? 0 : f < 3 ? 2 : 1; p.rect(x - w, y, w * 2 + 1, 1, RAMP.volt[b ? 2 : 3]); p.set(x, y, RAMP.volt[5]); } if (!b) disc(p, x, 41, 7 - f, d => RAMP.volt[d < 0.5 ? 5 : 3]); } }); fxd('heal', '치유', (p, t) => { spark(RAMP.life, 12, 14)(p, t); for (let i = 0; i < 5; i++) { const y = 40 - ((t * 26 + i * 11) % 34), x = 9 + i * 7; p.rect(x, y - 2, 2, 6, RAMP.life[4]); p.rect(x - 2, y, 6, 2, RAMP.life[4]); p.rect(x, y, 2, 2, RAMP.life[5]); } }); fxd('holy', '빛기둥', pillarFx(RAMP.holy)); fxd('dark', '어둠', (p, t) => { const r = 19 * Math.sin(Math.min(1, t + 0.12) * 3); for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const dx = x - 24, dy = y - 24, d = Math.hypot(dx, dy) / r, s = Math.sin(Math.atan2(dy, dx) * 3 + d * 6 - t * 14); if (d < 1 && s > d - 0.7) p.set(x, y, RAMP.shade[clampi(Math.round((1 - d) * 1.4 + s * 1.6 + 1), 0, 5)]); } }); fxd('poison', '독', (p, t) => { for (let i = 0; i < 9; i++) { const l = (t + hash(i, 1, 6)) % 1, x = 9 + hash(i, 2, 6) * 30, y = 40 - l * 30, r = 2 + 3.5 * Math.sin(l * 3.1); disc(p, x, y, r, (d, a, b) => d > 0.72 ? RAMP.venom[3] : a < 0 && b < 0 && d > 0.3 ? RAMP.venom[5] : RAMP.venom[2]); } }); fxd('water', '물보라', (p, t) => { for (let i = 0; i < 22; i++) { const a = -0.4 - hash(i, 1, 7) * 2.35, v = 16 + hash(i, 2, 7) * 18, x = 24 + Math.cos(a) * v * t * 1.1, y = 38 + Math.sin(a) * v * t * 1.9 + 34 * t * t; if (y > 42) continue; disc(p, x, y, 2.6 * (1.1 - t), d => RAMP.icy[d < 0.5 ? 5 : 3]); } for (let x = -20; x <= 20; x++) { const e = Math.abs(Math.abs(x) - t * 19); if (e < 3) p.set(24 + x, 41 - (e < 1 ? 1 : 0), RAMP.icy[4]); } }); fxd('wind', '바람', (p, t) => { for (let k = 0; k < 4; k++) for (let i = 0; i < 40; i++) { const a = i * 0.13 + t * 9 + k * 1.57, r = 5 + k * 4, x = 24 + Math.cos(a) * r, y = 38 - k * 8 - i * 0.12 + Math.sin(a) * r * 0.35; if (i / 40 < Math.sin(t * 3.1)) p.set(x, y, RAMP.life[i > 26 ? 5 : 4]); } });
-fxd('levelup', '레벨 업', (p, t) => { pillarFx(RAMP.holy)(p, t); spark(RAMP.holy, 14, 18)(p, t); }, { fps: 11 }); fxd('buff', '강화', (p, t) => { for (let k = 0; k < 3; k++) { const y = 40 - ((t + k / 3) % 1) * 32; for (let i = -7; i <= 7; i++) { p.rect(24 + i, y + Math.abs(i) * 0.7, 1, 3, RAMP.fire[3 + (k + i & 1)]); } } }); fxd('debuff', '약화', (p, t) => { for (let k = 0; k < 3; k++) { const y = 8 + ((t + k / 3) % 1) * 30; for (let i = -7; i <= 7; i++) p.rect(24 + i, y - Math.abs(i) * 0.7 + 5, 1, 3, RAMP.shade[3 + (k & 1)]); } }); fxd('poof', '연기 퐁', (p, t) => { for (let i = 0; i < 8; i++) { const a = i * 0.785, r = 5 + 13 * Math.sqrt(t); disc(p, 24 + Math.cos(a) * r, 26 + Math.sin(a) * r * 0.75 - t * 4, 7.5 * (1 - t * 0.9), (d, x, y) => RAMP.smoke[x + y < -d * 2 ? 5 : d > 0.7 ? 2 : 4]); } }, { light: false }); fxd('dust', '흙먼지', (p, t) => { for (let i = 0; i < 5; i++) disc(p, 13 + i * 5.5 + (i - 2) * t * 4, 40 - t * 5 - (i % 2) * 2, 4 * (1 - t), d => RAMP.dirt[d > 0.6 ? 4 : 5]); }, { light: false }); fxd('sparkle', '반짝임', spark(RAMP.holy, 9, 4)); fxd('teleport', '순간이동', (p, t) => { for (let y = 0; y < 44; y++) { const w = 9 * Math.sin(3.14 * t) * (0.6 + 0.4 * Math.sin(y * 0.8 + t * 20)); for (let x = -w; x <= w; x++) if (hash(x + 30 | 0, y >> 1, t * 8 | 0) > 0.35) p.set(24 + x, y, RAMP.shade[Math.abs(x) < 2 ? 5 : 4]); } }); fxd('ring', '충격파', (p, t) => { const r = 4 + t * 20; for (let a = 0; a < 6.28; a += 0.02) for (let w = 0; w < 3 * (1 - t) + 1; w++) p.set(24 + Math.cos(a) * (r - w), 30 + Math.sin(a) * (r - w) * 0.55, RAMP.holy[w < 1 ? 5 : 3]); }); fxd('leaves', '낙엽 회오리', (p, t) => { for (let i = 0; i < 16; i++) { const a = i * 0.9 + t * 7, r = 5 + (i % 5) * 4, x = 24 + Math.cos(a) * r, y = 25 + Math.sin(a) * r * 0.8; if (Math.sin(t * 3.1) < 0.12) continue; p.rect(x, y, 3, 2, RAMP.leaf[3 + i % 3]); p.set(x + 3, y + 1, RAMP.leaf[2]); } }, { light: false }); fxd('music', '음표', (p, t) => { for (let i = 0; i < 4; i++) { const l = (t + i * 0.25) % 1, x = 10 + i * 8 + Math.sin(l * 6 + i) * 3, y = 38 - l * 30, R = RAMP[['red', 'blue', 'teal', 'violet'][i]]; p.rect(x, y + 5, 4, 3, R[4]); p.rect(x + 3, y - 2, 1, 8, R[4]); p.rect(x + 4, y - 2, 2, 3, R[5]); } }); fxd('hearts', '하트', (p, t) => { for (let i = 0; i < 4; i++) { const l = (t + i * 0.25) % 1; p.art(8 + i * 8 + Math.sin(l * 5) * 2, 36 - l * 30, ['.a.a.', 'abaaa', 'aaaaa', '.aaa.', '..a..'], { a: RAMP.pink[2], b: RAMP.pink[5] }); } });
+fxd('slash', 'Sword slash', arcFx(RAMP.icy, -2.4, 0.9)); fxd('slash_fire', 'Flame slash', arcFx(RAMP.fire, -2.4, 0.9)); fxd('slash_dark', 'Shadow slash', arcFx(RAMP.shade, 0.6, 3.9)); fxd('claw', 'Claw', (p, t) => { for (let k = 0; k < 3; k++) for (let i = 0; i < 26; i++) { const u = i / 26; if (u > t * 2 || u < t * 1.7 - 0.8) continue; const x = 33 - i * 0.75 + k * 7 - 8, y = 10 + i * 1.1, w = 2.4 * Math.sin(u * 3.14); for (let q = -w; q <= w; q++) p.set(x + q, y, RAMP.fire[Math.abs(q) < 0.8 ? 5 : 2]); } }); fxd('hit', 'Impact', (p, t) => { const r = 5 + t * 16; for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.2, l = (i & 1 ? 1 : 0.65); for (let q = r * 0.35 + t * 9; q < r * l * 1.25; q++) { const w = (1 - t) * 2.2 * (1 - q / (r * 1.4)); for (let k = -w; k <= w; k++) p.set(24 + Math.cos(a) * q - Math.sin(a) * k, 24 + Math.sin(a) * q + Math.cos(a) * k, RAMP.holy[Math.abs(k) < 0.7 ? 5 : 3]); } } if (t < 0.4) disc(p, 24, 24, 6 - t * 9, d => RAMP.holy[d < 0.6 ? 5 : 4]); });
+fxd('fire', 'Blaze', boom(RAMP.fire, 1)); fxd('explosion', 'Explosion', (p, t) => { boom(RAMP.fire, 3)(p, t); if (t > 0.3) for (let i = 0; i < 7; i++) { const a = i * 0.9, r = 9 + t * 15; disc(p, 24 + Math.cos(a) * r, 25 + Math.sin(a) * r - t * 5, 5 * (1.1 - t), d => RAMP.smoke[d > 0.6 ? 1 : 3]); } }); fxd('fire_pillar', 'Fire pillar', pillarFx(RAMP.fire)); fxd('ice', 'Ice', (p, t) => { for (let i = 0; i < 7; i++) { const x = 9 + i * 5, h = (10 + hash(i, 1, 4) * 20) * Math.min(1, t * 3.2 - i * 0.12), s = t > 0.7 ? (t - 0.7) * 3.3 : 0; if (h < 2) continue; for (let y = 0; y < h; y++) { const w = 3.2 * (1 - y / h); for (let k = -w; k <= w; k++) if (hash(x + k | 0, y, 3) > s) p.set(x + k, 40 - y - (i % 3), RAMP.icy[k < -w * 0.2 ? 5 : k < w * 0.4 ? 3 : 1]); } } }); fxd('blizzard', 'Blizzard', (p, t) => { for (let i = 0; i < 46; i++) { const a = hash(i, 1, 3) * 6.28 + t * 5, r = 4 + hash(i, 2, 3) * 19, x = 24 + Math.cos(a) * r, y = 24 + Math.sin(a) * r * 0.75; if (Math.sin((t + 0.05) * 3) < hash(i, 3, 3) * 0.8) continue; p.rect(x, y, 2, 1, RAMP.icy[3 + i % 3]); p.set(x, y + 1, RAMP.icy[3]); } });
+fxd('lightning', 'Lightning', (p, t) => { const f = t * 8 | 0; if (f > 5) return; for (let b = 0; b < 2; b++) { let x = 24 + (b ? 5 : 0); for (let y = 0; y < 42; y++) { if (y % 5 === 0) x += (hash(y, f + b * 9, 8) - 0.5) * 11; x = clampi(x, 8, 40); const w = b ? 0 : f < 3 ? 2 : 1; p.rect(x - w, y, w * 2 + 1, 1, RAMP.volt[b ? 2 : 3]); p.set(x, y, RAMP.volt[5]); } if (!b) disc(p, x, 41, 7 - f, d => RAMP.volt[d < 0.5 ? 5 : 3]); } }); fxd('heal', 'Heal', (p, t) => { spark(RAMP.life, 12, 14)(p, t); for (let i = 0; i < 5; i++) { const y = 40 - ((t * 26 + i * 11) % 34), x = 9 + i * 7; p.rect(x, y - 2, 2, 6, RAMP.life[4]); p.rect(x - 2, y, 6, 2, RAMP.life[4]); p.rect(x, y, 2, 2, RAMP.life[5]); } }); fxd('holy', 'Light pillar', pillarFx(RAMP.holy)); fxd('dark', 'Darkness', (p, t) => { const r = 19 * Math.sin(Math.min(1, t + 0.12) * 3); for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const dx = x - 24, dy = y - 24, d = Math.hypot(dx, dy) / r, s = Math.sin(Math.atan2(dy, dx) * 3 + d * 6 - t * 14); if (d < 1 && s > d - 0.7) p.set(x, y, RAMP.shade[clampi(Math.round((1 - d) * 1.4 + s * 1.6 + 1), 0, 5)]); } }); fxd('poison', 'Poison', (p, t) => { for (let i = 0; i < 9; i++) { const l = (t + hash(i, 1, 6)) % 1, x = 9 + hash(i, 2, 6) * 30, y = 40 - l * 30, r = 2 + 3.5 * Math.sin(l * 3.1); disc(p, x, y, r, (d, a, b) => d > 0.72 ? RAMP.venom[3] : a < 0 && b < 0 && d > 0.3 ? RAMP.venom[5] : RAMP.venom[2]); } }); fxd('water', 'Splash', (p, t) => { for (let i = 0; i < 22; i++) { const a = -0.4 - hash(i, 1, 7) * 2.35, v = 16 + hash(i, 2, 7) * 18, x = 24 + Math.cos(a) * v * t * 1.1, y = 38 + Math.sin(a) * v * t * 1.9 + 34 * t * t; if (y > 42) continue; disc(p, x, y, 2.6 * (1.1 - t), d => RAMP.icy[d < 0.5 ? 5 : 3]); } for (let x = -20; x <= 20; x++) { const e = Math.abs(Math.abs(x) - t * 19); if (e < 3) p.set(24 + x, 41 - (e < 1 ? 1 : 0), RAMP.icy[4]); } }); fxd('wind', 'Wind', (p, t) => { for (let k = 0; k < 4; k++) for (let i = 0; i < 40; i++) { const a = i * 0.13 + t * 9 + k * 1.57, r = 5 + k * 4, x = 24 + Math.cos(a) * r, y = 38 - k * 8 - i * 0.12 + Math.sin(a) * r * 0.35; if (i / 40 < Math.sin(t * 3.1)) p.set(x, y, RAMP.life[i > 26 ? 5 : 4]); } });
+fxd('levelup', 'Level up', (p, t) => { pillarFx(RAMP.holy)(p, t); spark(RAMP.holy, 14, 18)(p, t); }, { fps: 11 }); fxd('buff', 'Power up', (p, t) => { for (let k = 0; k < 3; k++) { const y = 40 - ((t + k / 3) % 1) * 32; for (let i = -7; i <= 7; i++) { p.rect(24 + i, y + Math.abs(i) * 0.7, 1, 3, RAMP.fire[3 + (k + i & 1)]); } } }); fxd('debuff', 'Weaken', (p, t) => { for (let k = 0; k < 3; k++) { const y = 8 + ((t + k / 3) % 1) * 30; for (let i = -7; i <= 7; i++) p.rect(24 + i, y - Math.abs(i) * 0.7 + 5, 1, 3, RAMP.shade[3 + (k & 1)]); } }); fxd('poof', 'Puff of smoke', (p, t) => { for (let i = 0; i < 8; i++) { const a = i * 0.785, r = 5 + 13 * Math.sqrt(t); disc(p, 24 + Math.cos(a) * r, 26 + Math.sin(a) * r * 0.75 - t * 4, 7.5 * (1 - t * 0.9), (d, x, y) => RAMP.smoke[x + y < -d * 2 ? 5 : d > 0.7 ? 2 : 4]); } }, { light: false }); fxd('dust', 'Dust', (p, t) => { for (let i = 0; i < 5; i++) disc(p, 13 + i * 5.5 + (i - 2) * t * 4, 40 - t * 5 - (i % 2) * 2, 4 * (1 - t), d => RAMP.dirt[d > 0.6 ? 4 : 5]); }, { light: false }); fxd('sparkle', 'Sparkle', spark(RAMP.holy, 9, 4)); fxd('teleport', 'Teleport', (p, t) => { for (let y = 0; y < 44; y++) { const w = 9 * Math.sin(3.14 * t) * (0.6 + 0.4 * Math.sin(y * 0.8 + t * 20)); for (let x = -w; x <= w; x++) if (hash(x + 30 | 0, y >> 1, t * 8 | 0) > 0.35) p.set(24 + x, y, RAMP.shade[Math.abs(x) < 2 ? 5 : 4]); } }); fxd('ring', 'Shockwave', (p, t) => { const r = 4 + t * 20; for (let a = 0; a < 6.28; a += 0.02) for (let w = 0; w < 3 * (1 - t) + 1; w++) p.set(24 + Math.cos(a) * (r - w), 30 + Math.sin(a) * (r - w) * 0.55, RAMP.holy[w < 1 ? 5 : 3]); }); fxd('leaves', 'Leaf whirl', (p, t) => { for (let i = 0; i < 16; i++) { const a = i * 0.9 + t * 7, r = 5 + (i % 5) * 4, x = 24 + Math.cos(a) * r, y = 25 + Math.sin(a) * r * 0.8; if (Math.sin(t * 3.1) < 0.12) continue; p.rect(x, y, 3, 2, RAMP.leaf[3 + i % 3]); p.set(x + 3, y + 1, RAMP.leaf[2]); } }, { light: false }); fxd('music', 'Music note', (p, t) => { for (let i = 0; i < 4; i++) { const l = (t + i * 0.25) % 1, x = 10 + i * 8 + Math.sin(l * 6 + i) * 3, y = 38 - l * 30, R = RAMP[['red', 'blue', 'teal', 'violet'][i]]; p.rect(x, y + 5, 4, 3, R[4]); p.rect(x + 3, y - 2, 1, 8, R[4]); p.rect(x + 4, y - 2, 2, 3, R[5]); } }); fxd('hearts', 'Heart', (p, t) => { for (let i = 0; i < 4; i++) { const l = (t + i * 0.25) % 1; p.art(8 + i * 8 + Math.sin(l * 5) * 2, 36 - l * 30, ['.a.a.', 'abaaa', 'aaaaa', '.aaa.', '..a..'], { a: RAMP.pink[2], b: RAMP.pink[5] }); } });
 function fxSheet(id) { if (fxCache[id]) return fxCache[id]; const c = mk(48 * FN, 48), g = cx(c); for (let f = 0; f < FN; f++) { const p = new Px(48, 48); FXD[id].fn(p, (f + 0.5) / FN); g.drawImage(p.canvas(), f * 48, 0); } return fxCache[id] = c; }
 /* 투사체 12×12 두 프레임 */
 const SHOT = {}, shotCache = {}; for (const [k, r] of [['fire', 'fire'], ['ice', 'icy'], ['spore', 'venom'], ['web', 'smoke'], ['rock', 'stone'], ['leaf', 'life'], ['bolt', 'volt'], ['poison', 'venom']]) SHOT[k] = r;
 function shotCanvas(k) { if (shotCache[k]) return shotCache[k]; const R = RAMP[SHOT[k]], c = mk(24, 12), g = cx(c); for (let f = 0; f < 2; f++) { const p = new Px(12, 12); disc(p, 6, 6, 4.4, (d, x, y) => d > 0.85 && (x + y + f) & 1 ? null : R[d < 0.35 ? 5 : d < 0.65 ? 4 : 3]); p.set(f ? 1 : 10, f ? 9 : 2, R[4]); g.drawImage(p.canvas(), f * 12, 0); } return shotCache[k] = c; }
 /* 감정 표현 */
-const EMO = {}; { const base = ['..iiiiiiiiii..', '.iiiiiiiiiiii.', 'iiiiiiiiiiiiii', 'iiiiiiiiiiiiii', 'iiiiiiiiiiiiii', 'iiiiiiiiiiiiii', 'iiiiiiiiiiiiii', 'iiiiiiiiiiiiii', '.iiiiiiiiiiii.', '..iiiiiiiiii..', '....iii.......', '.....i........'], G = { '!': ['놀람', ['rr', 'rr', 'rr', '..', 'rr'], 6, 2], '?': ['궁금', ['.bb.', 'b..b', '..b.', '..b.', '....', '..b.'], 5, 2], '...': ['침묵', ['ss.ss.ss', 'ss.ss.ss'], 3, 5], '♥': ['사랑', ['.r.r.', 'rRrrr', 'rrrrr', '.rrr.', '..r..'], 5, 3], '♪': ['노래', ['..bbb', '..b.b', '..b.b', 'bbb.b', 'bb.bb'], 4, 2], 'zzz': ['졸림', ['bbb....', '..b....', '.b.bbb.', 'bbb..b.', '....b..', '...bbb.'], 4, 2], '💧': ['당황', ['..B..', '..B..', '.BcB.', 'BcBBB', '.BBB.'], 5, 2], '💢': ['화남', ['r...r', '.r.r.', '.....', '.r.r.', 'r...r'], 5, 3], '💡': ['깨달음', ['.yyy.', 'yiyyy', 'yyyyz', '.yyz.', '.ggg.', '..g..'], 5, 2], '★': ['반짝', ['..y..', '.yyy.', 'yyyyy', '.yyy.', '.y.y.'], 5, 3], '$': ['돈', ['.YYY.', 'Y.Y..', '.YYY.', '..Y.Y', '.YYY.'], 5, 2] }; for (const k in G) EMO[k] = { name: G[k][0], make: () => { const p = new Px(16, 14); p.art(1, 1, base, KEY); p.art(1 + G[k][2], 1 + G[k][3], G[k][1], KEY); return p.outline(RAMP.wood[0]).canvas(); } }; }
+const EMO = {}; { const base = ['..iiiiiiiiii..', '.iiiiiiiiiiii.', 'iiiiiiiiiiiiii', 'iiiiiiiiiiiiii', 'iiiiiiiiiiiiii', 'iiiiiiiiiiiiii', 'iiiiiiiiiiiiii', 'iiiiiiiiiiiiii', '.iiiiiiiiiiii.', '..iiiiiiiiii..', '....iii.......', '.....i........'], G = { '!': ['Surprised', ['rr', 'rr', 'rr', '..', 'rr'], 6, 2], '?': ['Curious', ['.bb.', 'b..b', '..b.', '..b.', '....', '..b.'], 5, 2], '...': ['Silent', ['ss.ss.ss', 'ss.ss.ss'], 3, 5], '♥': ['Love', ['.r.r.', 'rRrrr', 'rrrrr', '.rrr.', '..r..'], 5, 3], '♪': ['Singing', ['..bbb', '..b.b', '..b.b', 'bbb.b', 'bb.bb'], 4, 2], 'zzz': ['Sleepy', ['bbb....', '..b....', '.b.bbb.', 'bbb..b.', '....b..', '...bbb.'], 4, 2], '💧': ['Flustered', ['..B..', '..B..', '.BcB.', 'BcBBB', '.BBB.'], 5, 2], '💢': ['Angry', ['r...r', '.r.r.', '.....', '.r.r.', 'r...r'], 5, 3], '💡': ['Idea', ['.yyy.', 'yiyyy', 'yyyyz', '.yyz.', '.ggg.', '..g..'], 5, 2], '★': ['Twinkle', ['..y..', '.yyy.', 'yyyyy', '.yyy.', '.y.y.'], 5, 3], '$': ['Money', ['.YYY.', 'Y.Y..', '.YYY.', '..Y.Y', '.YYY.'], 5, 2] }; for (const k in G) EMO[k] = { name: G[k][0], make: () => { const p = new Px(16, 14); p.art(1, 1, base, KEY); p.art(1 + G[k][2], 1 + G[k][3], G[k][1], KEY); return p.outline(RAMP.wood[0]).canvas(); } }; }
 const emoCache = {}, emoCanvas = k => emoCache[k] || (emoCache[k] = EMO[k].make());
 /* 피해 숫자 */
 const DIG = ['aaa a.a a.a a.a aaa', '.a. aa. .a. .a. aaa', 'aaa ..a aaa a.. aaa', 'aaa ..a .aa ..a aaa', 'a.a a.a aaa ..a ..a', 'aaa a.. aaa ..a aaa', 'aaa a.. aaa a.a aaa', 'aaa ..a ..a .a. .a.', 'aaa a.a aaa a.a aaa', 'aaa a.a aaa ..a aaa', '... .a. aaa .a. ...'].map(s => s.split(' ')); const digCache = {};
@@ -2247,20 +3272,20 @@ const silOf = o => { if (o.sil) return o.sil; const c = mk(o.w, o.h), g = cx(c);
 /* ───────── 자동 맵 생성기 ───────── */
 const many = (k, a, b) => Array.from({ length: b - a + 1 }, (_, i) => k + (a + i));
 const THEME = {
-  meadow: { name: '초원', base: '.', alt: 'd', path: 'p', liq: '~', trees: ['tree1', 'tree2', 'tree3', 'tree4', 'blossom1'], small: ['bush1', 'bush2', 'bush3', 'rock1', 'flowers', 'tall_grass', 'log'], dens: 0.1, weather: 'petal', music: 'field', mons: ['slime', 'mush'] },
-  forest: { name: '숲', base: ',', alt: '.', path: 'd', liq: '~', trees: ['tree1', 'tree3', 'pine1', 'pine2', 'pine3', 'tree2'], small: ['bush1', 'bush4', 'stump', 'log', 'shroom_red', 'tall_grass', 'rock2', 'reeds'], dens: 0.2, music: 'forest', mons: ['mush', 'boar', 'spider'] },
-  autumn: { name: '가을 숲', base: 'u', alt: '"', path: 'd', liq: '~', trees: many('tree_autumn', 1, 4), small: ['bush_autumn', 'stump', 'log', 'rock1', 'rock2', 'haystack'], dens: 0.16, weather: 'leaf', music: 'field', mons: ['boar', 'wolf'] },
-  snow: { name: '설원', base: 'n', alt: 'i', path: 'k', liq: '~', trees: many('pine_snow', 1, 3), small: ['bush_snow', 'rock_ice', 'rock2', 'crystal_blue', 'stump'], dens: 0.13, weather: 'snow', music: 'snow', mons: ['boar_snow', 'imp_ice', 'wolf'] },
-  desert: { name: '사막', base: 's', alt: 'k', path: 'S', liq: '~', trees: ['palm1', 'palm2', 'cactus1', 'cactus2'], small: ['rock_sand', 'bones', 'cactus2', 'pot_straw', 'rock_sand'], dens: 0.08, music: 'desert', mons: ['beetle', 'skeleton', 'spider_gold'] },
-  swamp: { name: '늪지', base: 'g', alt: ',', path: 'd', liq: '%', trees: ['dead_tree1', 'dead_tree2', 'tree3'], small: ['reeds', 'shroom_blue', 'stump', 'bones', 'tall_grass'], dens: 0.15, liqAmt: 0.6, weather: 'fog', music: 'dark', mons: ['plant_poison', 'slime_blue', 'ghost'] },
-  volcano: { name: '화산', base: 'a', alt: 'v', path: 'k', liq: '^', trees: ['dead_tree1', 'rock_dark', 'rock_dark'], small: ['rock_dark', 'bones', 'crystal_pink'], dens: 0.09, liqAmt: 0.6, weather: 'ash', music: 'dark', mons: ['slime_red', 'beetle_red', 'imp'] },
-  magic: { name: '별빛 들판', base: 'm', alt: '.', path: 't', liq: '~', trees: ['blossom1', 'blossom2', 'blossom3'], small: ['crystal_violet', 'crystal_blue', 'shroom_blue', 'flowers'], dens: 0.1, weather: 'spark', music: 'forest', mons: ['ghost', 'slime_gold'] },
-  cave: { name: '동굴', kind: 'cave', floor: 'e', wall: '#', alt: 'k', liq: '~', small: ['rock1', 'rock2', 'crystal_blue', 'crystal_violet', 'bones', 'shroom_blue'], lightObj: 'torch', light: 'cave', music: 'cave', mons: ['bat', 'skeleton', 'slime_blue'] },
-  lava_cave: { name: '용암 동굴', kind: 'cave', floor: 'a', wall: 'V', alt: 'v', liq: '^', small: ['rock_dark', 'bones', 'crystal_pink'], lightObj: 'brazier', light: 'cave', music: 'dark', mons: ['bat_red', 'imp', 'beetle_red'] },
-  ice_cave: { name: '얼음 동굴', kind: 'cave', floor: 'n', wall: 'I', alt: 'i', liq: '~', small: ['rock_ice', 'crystal_blue', 'bones'], lightObj: 'brazier', light: 'cave', music: 'snow', mons: ['imp_ice', 'ghost', 'bat'] },
-  dungeon: { name: '던전', kind: 'rooms', floor: 'o', wall: 'D', alt: 'O', small: ['pot_red', 'pot_blue', 'barrel', 'bones', 'pillar_broken', 'coffin', 'crate'], lightObj: 'torch', light: 'cave', music: 'cave', mons: ['skeleton', 'ghost_dark', 'bat'] },
-  castle: { name: '성', kind: 'rooms', floor: 'M', wall: 'C', alt: 'r', small: ['pillar', 'pot_blue', 'bookshelf', 'flag_red', 'plant_pot', 'dresser'], lightObj: 'torch', light: 'indoor', music: 'castle', mons: ['goblin', 'skeleton_gold'] },
-  house: { name: '집 안', kind: 'house', floor: 'w', wall: 'P', light: 'indoor', music: 'home' }
+  meadow: { name: 'Meadow', base: '.', alt: 'd', path: 'p', liq: '~', trees: ['tree1', 'tree2', 'tree3', 'tree4', 'blossom1'], small: ['bush1', 'bush2', 'bush3', 'rock1', 'flowers', 'tall_grass', 'log'], dens: 0.1, weather: 'petal', music: 'field', mons: ['slime', 'mush'] },
+  forest: { name: 'Forest', base: ',', alt: '.', path: 'd', liq: '~', trees: ['tree1', 'tree3', 'pine1', 'pine2', 'pine3', 'tree2'], small: ['bush1', 'bush4', 'stump', 'log', 'shroom_red', 'tall_grass', 'rock2', 'reeds'], dens: 0.2, music: 'forest', mons: ['mush', 'boar', 'spider'] },
+  autumn: { name: 'Autumn forest', base: 'u', alt: '"', path: 'd', liq: '~', trees: many('tree_autumn', 1, 4), small: ['bush_autumn', 'stump', 'log', 'rock1', 'rock2', 'haystack'], dens: 0.16, weather: 'leaf', music: 'field', mons: ['boar', 'wolf'] },
+  snow: { name: 'Snowlands', base: 'n', alt: 'i', path: 'k', liq: '~', trees: many('pine_snow', 1, 3), small: ['bush_snow', 'rock_ice', 'rock2', 'crystal_blue', 'stump'], dens: 0.13, weather: 'snow', music: 'snow', mons: ['boar_snow', 'imp_ice', 'wolf'] },
+  desert: { name: 'Desert', base: 's', alt: 'k', path: 'S', liq: '~', trees: ['palm1', 'palm2', 'cactus1', 'cactus2'], small: ['rock_sand', 'bones', 'cactus2', 'pot_straw', 'rock_sand'], dens: 0.08, music: 'desert', mons: ['beetle', 'skeleton', 'spider_gold'] },
+  swamp: { name: 'Swampland', base: 'g', alt: ',', path: 'd', liq: '%', trees: ['dead_tree1', 'dead_tree2', 'tree3'], small: ['reeds', 'shroom_blue', 'stump', 'bones', 'tall_grass'], dens: 0.15, liqAmt: 0.6, weather: 'fog', music: 'dark', mons: ['plant_poison', 'slime_blue', 'ghost'] },
+  volcano: { name: 'Volcano', base: 'a', alt: 'v', path: 'k', liq: '^', trees: ['dead_tree1', 'rock_dark', 'rock_dark'], small: ['rock_dark', 'bones', 'crystal_pink'], dens: 0.09, liqAmt: 0.6, weather: 'ash', music: 'dark', mons: ['slime_red', 'beetle_red', 'imp'] },
+  magic: { name: 'Starlit field', base: 'm', alt: '.', path: 't', liq: '~', trees: ['blossom1', 'blossom2', 'blossom3'], small: ['crystal_violet', 'crystal_blue', 'shroom_blue', 'flowers'], dens: 0.1, weather: 'spark', music: 'forest', mons: ['ghost', 'slime_gold'] },
+  cave: { name: 'Cave', kind: 'cave', floor: 'e', wall: '#', alt: 'k', liq: '~', small: ['rock1', 'rock2', 'crystal_blue', 'crystal_violet', 'bones', 'shroom_blue'], lightObj: 'torch', light: 'cave', music: 'cave', mons: ['bat', 'skeleton', 'slime_blue'] },
+  lava_cave: { name: 'Lava cave', kind: 'cave', floor: 'a', wall: 'V', alt: 'v', liq: '^', small: ['rock_dark', 'bones', 'crystal_pink'], lightObj: 'brazier', light: 'cave', music: 'dark', mons: ['bat_red', 'imp', 'beetle_red'] },
+  ice_cave: { name: 'Ice cave', kind: 'cave', floor: 'n', wall: 'I', alt: 'i', liq: '~', small: ['rock_ice', 'crystal_blue', 'bones'], lightObj: 'brazier', light: 'cave', music: 'snow', mons: ['imp_ice', 'ghost', 'bat'] },
+  dungeon: { name: 'Dungeon', kind: 'rooms', floor: 'o', wall: 'D', alt: 'O', small: ['pot_red', 'pot_blue', 'barrel', 'bones', 'pillar_broken', 'coffin', 'crate'], lightObj: 'torch', light: 'cave', music: 'cave', mons: ['skeleton', 'ghost_dark', 'bat'] },
+  castle: { name: 'Castle', kind: 'rooms', floor: 'M', wall: 'C', alt: 'r', small: ['pillar', 'pot_blue', 'bookshelf', 'flag_red', 'plant_pot', 'dresser'], lightObj: 'torch', light: 'indoor', music: 'castle', mons: ['goblin', 'skeleton_gold'] },
+  house: { name: 'House', kind: 'house', floor: 'w', wall: 'P', light: 'indoor', music: 'home' }
 };
 function autoMap(theme, w = 28, h = 34, seed = 1) {
   const T = THEME[theme]; let k = 0; const R = () => hash(k++, seed, 777), pick = a => a[R() * a.length | 0], G = Array.from({ length: h }, () => Array(w).fill(T.base || T.wall)), O = [], used = []; const far = (x, y, d) => used.every(u => Math.hypot(u[0] - x, u[1] - y) >= Math.max(d, u[2])), put1 = (id, x, y, d) => { O.push([id, +x.toFixed(2), +y.toFixed(2)]); used.push([x, y, d]); }; let entry, exit;
@@ -2283,7 +3308,7 @@ function autoMap(theme, w = 28, h = 34, seed = 1) {
 const U16 = l => l.map(([k, x, y]) => [k, x / 16, y / 16]);
 const MAPS = {
   village: {
-    name: '등불 마을', size: [30, 40], base: '.', weather: 'petal', music: 'town',
+    name: 'Lantern Village', size: [30, 40], base: '.', weather: 'petal', music: 'town',
     features: [{ type: 'path', ter: 'cobble', w: 2.1, pts: [[15, 11.3], [15, 28]] }, { type: 'path', ter: 'cobble', w: 1.8, pts: [[15, 31.7], [15, 40]] }, { type: 'path', ter: 'cobble', w: 1.4, pts: [[4.1, 10.8], [4.5, 16.4], [11.9, 18]] }, { type: 'path', ter: 'cobble', w: 1.4, pts: [[24.5, 10], [23.7, 12.4], [19.4, 16.6]] }, { type: 'path', ter: 'cobble', w: 1.4, pts: [[24.1, 20.5], [18.7, 19.5]] }, { type: 'path', ter: 'cobble', w: 1.2, pts: [[15, 35], [20.6, 35.4]] }, { type: 'disc', ter: 'plaza', x: 15, y: 18.5, rx: 5.75, ry: 4.75 }, { type: 'rect', ter: 'farm', x: 2.6, y: 19.2, w: 5.2, h: 4 }, { type: 'stream', ter: 'water', y: 28.2, h: 2.9 }, { type: 'rect', ter: 'bridge', x: 13.9, y: 27.6, w: 2.25, h: 4.6 }],
     objects: [...U16([['cottage_blue', 66, 170], ['gable_red', 392, 158], ['cottage_thatch', 398, 326], ['shop', 240, 176], ['fountain', 240, 311],
       ...[[176, 246], [304, 246], [168, 350], [312, 350], [212, 440], [268, 524], [106, 196], [346, 194], [352, 372], [206, 584]].map(p => ['lamp', ...p]),
@@ -2323,21 +3348,21 @@ const HM = (n, f) => Array.from({ length: n }, (_, i) => f(i + 1)); const cap = 
 const formant = (f, F) => HM(cap(f, 40), h => { let a = 0; for (const [c, w, g] of F) a += g * Math.exp(-(((h * f - c) / w) ** 2)); return a / Math.pow(h, 0.35) + (h === 1 ? 0.25 : 0); });
 /* 이름: [만드는 법, 음 간격(반음), 음량, 울림, 지속 악기 여부, 놓을 때 길이] */
 const INST = {
-  piano: { n: '피아노', step: 4, vol: 0.55, rev: 0.28, rel: 0.35, make: f => { const P = [], B = 0.00035, k = Math.pow(220 / f, 0.45); for (let h = 1; h < cap(f, 13); h++) { const r = h * Math.sqrt(1 + B * h * h), a = Math.pow(h, -1.15) * (h % 7 === 0 ? 0.3 : 1), d = 2.1 * k / (1 + h * 0.34); P.push([r, a * 0.6, d, 0.12 * h], [r, a * 0.4, d * 1.8, -0.17 * h]); } return partials(f, Math.min(3.4, 2.6 * k + 0.8), P, 0.35).map(o => { for (let i = 0; i < o.length; i++) o[i] *= 0.5; return o; }); } },
-  epiano: { n: '전기 피아노', step: 4, vol: 0.5, rev: 0.3, rel: 0.3, make: f => { const n = SR * 2.6 | 0, o = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / SR, e = Math.exp(-t * 1.5); o[i] = Math.sin(6.2832 * f * t + 1.5 * Math.exp(-t * 3) * Math.sin(6.2832 * f * t)) * e * 0.7 + Math.sin(6.2832 * f * 14 * t) * Math.exp(-t * 22) * (f < 900 ? 0.05 : 0); if (i < 80) o[i] *= i / 80; } return [o]; } },
-  harp: { n: '하프', step: 3, vol: 0.62, rev: 0.45, rel: 0.9, make: f => string(f, 2.8, f > 500 ? 0.9985 : 0.997, 0.42, 1.2) },
-  guitar: { n: '기타', step: 3, vol: 0.6, rev: 0.25, rel: 0.25, make: f => string(f, 2.4, 0.9955, 0.62, 2.6) },
-  oud: { n: '우드', step: 3, vol: 0.62, rev: 0.28, rel: 0.2, make: f => string(f, 1.5, 0.988, 0.8, 3.2) },
-  celesta: { n: '첼레스타', step: 4, vol: 0.36, rev: 0.5, rel: 0.8, make: f => partials(f, 2.6, [[1, .8, .75], [2.003, .16, .5], [3.98, .22, .28], [6.7, .06, .1]], 0.08) },
-  bell: { n: '종', step: 5, vol: 0.3, rev: 0.65, rel: 1.4, make: f => partials(f, 3.8, [[0.5, .25, 1.6], [1, .6, 1.3], [1.19, .28, .9], [1.51, .2, .8], [2.01, .35, .7], [2.74, .16, .4], [4.1, .1, .2]], 0.05) },
-  flute: { n: '플루트', step: 4, vol: 0.42, rev: 0.42, rel: 0.14, hold: 1, make: f => { const o = ensemble(f, 4, table([1, .42, .16, .07, .03, .015]), 1, 0, [5.1, 0.0052], 0.06, 91); let a = 0, b = 0; rs = 313; const w = Math.min(0.6, f / SR * 5); for (let i = 0; i < o[0].length; i++) { const x = rnd(); a += (x - a) * w; b += (a - b) * w; const n = (a - b) * (0.16 + 0.5 * Math.exp(-i / 1400)); o[0][i] = o[0][i] * 1.3 + n; o[1][i] = o[1][i] * 1.3 + n; } return o; } },
-  ocarina: { n: '오카리나', step: 4, vol: 0.44, rev: 0.45, rel: 0.12, hold: 1, make: f => ensemble(f, 4, table([1, .08, .12, .02, .03]), 1, 0, [4.7, 0.006], 0.045, 17) },
-  violin: { n: '바이올린', step: 4, vol: 0.34, rev: 0.42, rel: 0.2, hold: 1, make: f => ensemble(f, 4, table(HM(cap(f, 26), h => Math.pow(h, -1.05) * (1 + 0.9 * Math.exp(-(((h * f - 1100) / 500) ** 2)) + 0.8 * Math.exp(-(((h * f - 2800) / 700) ** 2))))), 2, 5, [5.6, 0.0062], 0.09, 29) },
-  strings: { n: '현악 합주', step: 5, vol: 0.34, rev: 0.5, rel: 0.5, hold: 1, make: f => ensemble(f, 4.6, table(HM(cap(f, 18), h => Math.pow(h, -1.35) * (1 + 0.5 * Math.exp(-(((h * f - 900) / 600) ** 2))))), 6, 11, [5.1, 0.0035], 0.22, 53) },
-  cello: { n: '첼로', step: 5, vol: 0.42, rev: 0.4, rel: 0.25, hold: 1, make: f => ensemble(f, 4.4, table(HM(cap(f, 24), h => Math.pow(h, -1.15) * (1 + 1.1 * Math.exp(-(((h * f - 420) / 230) ** 2)) + 0.6 * Math.exp(-(((h * f - 1500) / 500) ** 2))))), 2, 4, [5.0, 0.0055], 0.11, 61) },
-  brass: { n: '금관', step: 4, vol: 0.34, rev: 0.45, rel: 0.16, hold: 1, make: f => ensemble(f, 3.6, table(HM(cap(f, 7), h => Math.pow(h, -1.7))), 3, 7, [5, 0.0028], 0.045, 71, [table(HM(cap(f, 20), h => Math.pow(h, -0.85) * (1 + Math.exp(-(((h * f - 1200) / 700) ** 2))))), 0.09]) },
-  choir: { n: '합창', step: 5, vol: 0.34, rev: 0.65, rel: 0.6, hold: 1, make: f => ensemble(f, 4.6, table(formant(f, [[620, 190, 1], [1080, 230, .55], [2650, 420, .2]])), 6, 14, [5.0, 0.005], 0.3, 83) },
-  bass: { n: '콘트라베이스', step: 4, vol: 0.8, rev: 0.12, rel: 0.12, make: f => { const o = string(f, 2.2, 0.9945, 0.3, 2.2)[0], w = 6.2832 * f / SR; for (let i = 0; i < o.length; i++) o[i] = o[i] * 0.45 + Math.sin(w * i) * Math.exp(-i / SR * 1.7) * 0.6 * Math.min(1, i / 160); return [o]; } }
+  piano: { n: 'Piano', step: 4, vol: 0.55, rev: 0.28, rel: 0.35, make: f => { const P = [], B = 0.00035, k = Math.pow(220 / f, 0.45); for (let h = 1; h < cap(f, 13); h++) { const r = h * Math.sqrt(1 + B * h * h), a = Math.pow(h, -1.15) * (h % 7 === 0 ? 0.3 : 1), d = 2.1 * k / (1 + h * 0.34); P.push([r, a * 0.6, d, 0.12 * h], [r, a * 0.4, d * 1.8, -0.17 * h]); } return partials(f, Math.min(3.4, 2.6 * k + 0.8), P, 0.35).map(o => { for (let i = 0; i < o.length; i++) o[i] *= 0.5; return o; }); } },
+  epiano: { n: 'Electric piano', step: 4, vol: 0.5, rev: 0.3, rel: 0.3, make: f => { const n = SR * 2.6 | 0, o = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / SR, e = Math.exp(-t * 1.5); o[i] = Math.sin(6.2832 * f * t + 1.5 * Math.exp(-t * 3) * Math.sin(6.2832 * f * t)) * e * 0.7 + Math.sin(6.2832 * f * 14 * t) * Math.exp(-t * 22) * (f < 900 ? 0.05 : 0); if (i < 80) o[i] *= i / 80; } return [o]; } },
+  harp: { n: 'Harp', step: 3, vol: 0.62, rev: 0.45, rel: 0.9, make: f => string(f, 2.8, f > 500 ? 0.9985 : 0.997, 0.42, 1.2) },
+  guitar: { n: 'Guitar', step: 3, vol: 0.6, rev: 0.25, rel: 0.25, make: f => string(f, 2.4, 0.9955, 0.62, 2.6) },
+  oud: { n: 'Oud', step: 3, vol: 0.62, rev: 0.28, rel: 0.2, make: f => string(f, 1.5, 0.988, 0.8, 3.2) },
+  celesta: { n: 'Celesta', step: 4, vol: 0.36, rev: 0.5, rel: 0.8, make: f => partials(f, 2.6, [[1, .8, .75], [2.003, .16, .5], [3.98, .22, .28], [6.7, .06, .1]], 0.08) },
+  bell: { n: 'Bell', step: 5, vol: 0.3, rev: 0.65, rel: 1.4, make: f => partials(f, 3.8, [[0.5, .25, 1.6], [1, .6, 1.3], [1.19, .28, .9], [1.51, .2, .8], [2.01, .35, .7], [2.74, .16, .4], [4.1, .1, .2]], 0.05) },
+  flute: { n: 'Concert flute', step: 4, vol: 0.42, rev: 0.42, rel: 0.14, hold: 1, make: f => { const o = ensemble(f, 4, table([1, .42, .16, .07, .03, .015]), 1, 0, [5.1, 0.0052], 0.06, 91); let a = 0, b = 0; rs = 313; const w = Math.min(0.6, f / SR * 5); for (let i = 0; i < o[0].length; i++) { const x = rnd(); a += (x - a) * w; b += (a - b) * w; const n = (a - b) * (0.16 + 0.5 * Math.exp(-i / 1400)); o[0][i] = o[0][i] * 1.3 + n; o[1][i] = o[1][i] * 1.3 + n; } return o; } },
+  ocarina: { n: 'Ocarina', step: 4, vol: 0.44, rev: 0.45, rel: 0.12, hold: 1, make: f => ensemble(f, 4, table([1, .08, .12, .02, .03]), 1, 0, [4.7, 0.006], 0.045, 17) },
+  violin: { n: 'Violin', step: 4, vol: 0.34, rev: 0.42, rel: 0.2, hold: 1, make: f => ensemble(f, 4, table(HM(cap(f, 26), h => Math.pow(h, -1.05) * (1 + 0.9 * Math.exp(-(((h * f - 1100) / 500) ** 2)) + 0.8 * Math.exp(-(((h * f - 2800) / 700) ** 2))))), 2, 5, [5.6, 0.0062], 0.09, 29) },
+  strings: { n: 'Strings', step: 5, vol: 0.34, rev: 0.5, rel: 0.5, hold: 1, make: f => ensemble(f, 4.6, table(HM(cap(f, 18), h => Math.pow(h, -1.35) * (1 + 0.5 * Math.exp(-(((h * f - 900) / 600) ** 2))))), 6, 11, [5.1, 0.0035], 0.22, 53) },
+  cello: { n: 'Cello', step: 5, vol: 0.42, rev: 0.4, rel: 0.25, hold: 1, make: f => ensemble(f, 4.4, table(HM(cap(f, 24), h => Math.pow(h, -1.15) * (1 + 1.1 * Math.exp(-(((h * f - 420) / 230) ** 2)) + 0.6 * Math.exp(-(((h * f - 1500) / 500) ** 2))))), 2, 4, [5.0, 0.0055], 0.11, 61) },
+  brass: { n: 'Brass', step: 4, vol: 0.34, rev: 0.45, rel: 0.16, hold: 1, make: f => ensemble(f, 3.6, table(HM(cap(f, 7), h => Math.pow(h, -1.7))), 3, 7, [5, 0.0028], 0.045, 71, [table(HM(cap(f, 20), h => Math.pow(h, -0.85) * (1 + Math.exp(-(((h * f - 1200) / 700) ** 2))))), 0.09]) },
+  choir: { n: 'Choir', step: 5, vol: 0.34, rev: 0.65, rel: 0.6, hold: 1, make: f => ensemble(f, 4.6, table(formant(f, [[620, 190, 1], [1080, 230, .55], [2650, 420, .2]])), 6, 14, [5.0, 0.005], 0.3, 83) },
+  bass: { n: 'Double bass', step: 4, vol: 0.8, rev: 0.12, rel: 0.12, make: f => { const o = string(f, 2.2, 0.9945, 0.3, 2.2)[0], w = 6.2832 * f / SR; for (let i = 0; i < o.length; i++) o[i] = o[i] * 0.45 + Math.sin(w * i) * Math.exp(-i / SR * 1.7) * 0.6 * Math.min(1, i / 160); return [o]; } }
 };
 /* 타악기 */
 const burst = (sec, fn) => { const n = SR * sec | 0, o = new Float32Array(n); rs = 1234; for (let i = 0; i < n; i++) o[i] = fn(i / SR, i); for (let i = 0; i < 400; i++) o[n - 1 - i] *= i / 400; return [o]; }; const hp = c => { let l = 0; return x => { l += (x - l) * c; return x - l; }; }, lpf = c => { let l = 0; return x => l += (x - l) * c; }; const boomv = (f0, f1, d, s) => t => Math.sin(6.2832 * (f1 * t + (f0 - f1) * s * (1 - Math.exp(-t / s)))) * Math.exp(-t / d);
@@ -2355,22 +3380,22 @@ function playDrum(o, bus, k, at, vel, rate = 1, pan = 0) { const buf = smp[k] ||
    코드: 마디마다 음계 번호. M을 붙이면 장화음 */
 const SC = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10], hij: [0, 1, 4, 5, 7, 8, 10] };
 const BGM = {
-  town: { name: '등불 마을', bpm: 98, root: 62, sc: 'maj', A: ['1 5 6 3 4 1 2 5', "5-3-1-35 5---4-32 3-1-6,-13 5---3--- 6-6-1'-65 5-3---12 4-4-6-54 2-----5,-"], B: ['4 5 3 6 2 5 1 1', "1'---7-6- 7---5-5- 5-4-3-5- 1'---6--- 6-6-5-4- 5-4-3-2- 1---3-2- 1-------"], lead: ['flute', 'violin'], arp: ['guitar', 'pick'], pad: 'strings', bass: 'half', drum: 'soft' },
-  town_night: { from: 'town', name: '등불 마을의 밤', bpm: 76, lead: ['celesta', 'ocarina'], arp: ['harp', 'slow'], pad: 'choir', bass: 'long', drum: null },
-  field: { name: '들길', bpm: 126, root: 60, sc: 'maj', A: ['1 1 4 1 6 4 2 5', "1--35--- 3--23--- 4--56-5- 5---3--- 6--71'--- 6-5-4--- 4--32-4- 5-------"], B: ['6 4 1 5 6 4 5 1', "1'---7-6- 6---5-4- 5-3-5-1'- 7-----5- 1'---2'-1'- 6-4-6-1'- 7-5-6-7- 1'-------"], lead: ['ocarina', 'brass'], arp: ['guitar', 'strum'], pad: 'strings', bass: 'walk', drum: 'march' },
-  forest: { name: '깊은 숲', bpm: 80, root: 57, sc: 'dor', A: ['1 4 1 4 3 7 4 1', "5---3-4- 4---6--- 5-4-3-1- 1---4--- 3---5-7- 2'---7--- 6-5-4-6- 5-------"], B: ['3 4 1 7 3 4 5 1', "7---5-3- 6---4--- 5---3-1- 2-4-7--- 5-7-3'--- 1'---6--- 5-4-2--- 1-------"], lead: ['flute', 'cello'], arp: ['harp', 'roll'], pad: 'strings', bass: 'long', drum: 'shake' },
-  cave: { name: '물방울 동굴', bpm: 64, root: 52, sc: 'min', A: ['1 6 1 6 4 6 5 5', "5-----3- 3-----1- 5-----7- 6------- 4-----1'- 3'---1'--- 2'------- 7-------"], B: ['4 1 6 5 4 3 5 1', "1'---6--- 5---3--- 1---3-6- 5------- 6---4--- 3---5-7- 7---2'--- 1'-------"], lead: ['bell', 'celesta'], oct: 1, arp: ['harp', 'drip'], pad: 'choir', bass: 'long', drum: null },
-  dark: { name: '그늘', bpm: 74, root: 50, sc: 'min', A: ['1 1 6 6 4 4 5M 5M', "1---3--- 2-3-1--- 6---5-3- 1------- 4---6--- 5-4-1--- 5---4-2- 7#,-------"], B: ['6 7 1 1 4 1 5M 1', "3-6-1'--- 2'---7--- 3'---2'-1'- 5------- 4-6-1'--- 5---3--- 7#---2'--- 1'-------"], lead: ['cello', 'violin'], arp: ['strings', 'pulse'], pad: 'choir', bass: 'low', drum: 'timp' },
-  snow: { name: '눈꽃', bpm: 104, root: 65, sc: 'maj', bar: 6, A: ['1 3 4 1 2 5 1 5', "5---3- 7---5- 6---1'- 5----- 4-5-6- 7---5- 3---2- 2-----"], B: ['6 3 4 1 4 3 2 1', "1'---3'- 7---5- 6-7-1'- 5----- 6---4- 5---3- 4---2- 1-----"], lead: ['celesta', 'violin'], arp: ['harp', 'waltz'], pad: 'strings', bass: 'waltz', drum: 'sleigh' },
-  desert: { name: '모래바람', bpm: 104, root: 57, sc: 'hij', A: ['1 1 2 1 1 7 2 1', "1-2-3-43 2-3-1--- 4-5-6-54 3-4-5--- 5-6-5-43 2-4-7-6- 6-5-4-2- 1-------"], B: ['4 1 4 1 2 2 7 1', "1'---6-4- 5---3--- 6-5-4-6- 5------- 2'-1'-6--- 4-6-5-4- 2---4-2- 1-------"], lead: ['oud', 'flute'], arp: ['oud', 'drone'], pad: 'strings', bass: 'half', drum: 'hand' },
-  castle: { name: '왕의 홀', bpm: 90, root: 60, sc: 'maj', A: ['1 4 5 1 6 2 5 1', "1-.15--- 6---4-6- 5-.52'--- 3'-2'-1'--- 1'-.1'6--- 4-5-6-4- 5---7--- 1'-------"], B: ['4 5 3 6 4 5 1 5', "6-.61'--- 7-.75--- 5---3-5- 6---1'--- 6-5-4-6- 5-6-7-2'- 1'------- 5-------"], lead: ['brass', 'violin'], arp: ['strings', 'pulse'], pad: 'strings', bass: 'half', drum: 'royal' },
-  home: { name: '따뜻한 집', bpm: 92, root: 64, sc: 'maj', bar: 6, A: ['1 6 4 5 1 6 2 5', "3---5- 3---1- 4-5-6- 5----- 3-4-5- 1'---6- 4---2- 5-----"], B: ['4 1 2 5 4 1 5 1', "6---1'- 5---3- 4---6- 5---2- 6-7-1'- 5---3- 2---7,- 1-----"], lead: ['piano', 'flute'], arp: ['guitar', 'waltz'], pad: 'strings', bass: 'waltz', drum: null },
-  battle: { name: '격돌', bpm: 152, root: 50, sc: 'min', A: ['1 1 6 7 1 1 4 5M', "1-1-3-5- 5-4-3-1- 6-6-1'-6- 7---2'--- 3'-2'-1'-5- 5-3-4-5- 6-4-6-1'- 7#---5---"], B: ['6 7 1 3 6 7 5M 5M', "1'---3'--- 2'---7--- 1'-5-1'-3'- 5---7--- 6-1'-3'--- 4'---2'--- 7#-5-7#-2'- 5-------"], lead: ['brass', 'violin'], arp: ['strings', 'drive'], pad: 'strings', bass: 'drive', drum: 'battle' },
-  boss: { name: '거대한 그림자', bpm: 144, root: 48, sc: 'min', A: ['1 1 7 7 6 6 5M 5M', "1-5-1'-5- 3'---2'-1'- 2'-7-4-7- 7---2'--- 1'-6-3-6- 3'---1'--- 7#-5-2-5- 7#---2'---"], B: ['4 1 4 1 6 7 5M 1', "4'---1'-6- 5-3'-1'-5- 6-1'-4'--- 3'-2'-1'--- 3'---1'--- 4'---2'--- 5'-4'-2'-7#- 1'-------"], lead: ['brass', 'choir'], arp: ['strings', 'drive'], pad: 'choir', bass: 'drive', drum: 'boss' },
-  sad: { name: '이별', bpm: 66, root: 57, sc: 'min', A: ['1 5 6 3 4 1 4 5M', "5---3-2- 2---7,--- 1-2-3-6- 5------- 4-5-6-4- 5---3--- 6-5-4-3- 2-------"], B: ['6 3 4 1 6 3 5M 1', "1'---7-6- 7---5--- 6-5-4-6- 5------- 3'---2'-1'- 7---5--- 5-4-2-7#,- 1-------"], lead: ['piano', 'cello'], arp: ['piano', 'slow'], pad: 'strings', bass: 'long', drum: null },
-  victory: { name: '승리', bpm: 124, root: 60, sc: 'maj', A: ['1 4 5 1 6 4 5 1', "1-1-3-5- 6---1'--- 7-6-5-7- 1'---5--- 6-1'-3'--- 1'-6-4-6- 5-6-7-2'- 1'-------"], B: ['4 5 1 6 2 5 1 1', "6-6-1'--- 7-5-2'--- 3'---1'-5- 6---1'--- 4-6-2'--- 7---5--- 1'------- 1'-------"], lead: ['brass', 'violin'], arp: ['strings', 'pulse'], pad: 'strings', bass: 'walk', drum: 'royal' },
-  festival: { name: '축제의 밤', bpm: 134, root: 62, sc: 'maj', A: ['1 5 1 4 1 5 5 1', "5-5-3-5- 2-5-7--- 1'-1'-5-3- 4-6-1'--- 5-6-5-3- 2-3-4-2- 5-4-2-7,- 1-------"], B: ['4 1 5 1 4 1 2 5', "6-1'-6-4- 5---3--- 7-6-5-2- 3---5--- 1'-1'-6-4- 5-3-1--- 4-4-6-2- 5-------"], lead: ['violin', 'flute'], arp: ['guitar', 'strum'], pad: 'strings', bass: 'walk', drum: 'dance' },
-  mystery: { name: '별의 비밀', bpm: 72, root: 59, sc: 'dor', A: ['1 4 3 7 1 4 5 1', "1---5--- 4-6-1'--- 7---5-3- 2-------  3---1'--- 6---4--- 2---5-7- 1'-------"], B: ['3 7 4 1 3 4 7 1', "5---7-3'- 2'------- 1'---6-4- 5------- 7---3'--- 1'---6--- 7---2'--- 1'-------"], lead: ['epiano', 'choir'], arp: ['celesta', 'roll'], pad: 'choir', bass: 'long', drum: null }
+  town: { name: 'Lantern Village', bpm: 98, root: 62, sc: 'maj', A: ['1 5 6 3 4 1 2 5', "5-3-1-35 5---4-32 3-1-6,-13 5---3--- 6-6-1'-65 5-3---12 4-4-6-54 2-----5,-"], B: ['4 5 3 6 2 5 1 1', "1'---7-6- 7---5-5- 5-4-3-5- 1'---6--- 6-6-5-4- 5-4-3-2- 1---3-2- 1-------"], lead: ['flute', 'violin'], arp: ['guitar', 'pick'], pad: 'strings', bass: 'half', drum: 'soft' },
+  town_night: { from: 'town', name: 'Night in Lantern Village', bpm: 76, lead: ['celesta', 'ocarina'], arp: ['harp', 'slow'], pad: 'choir', bass: 'long', drum: null },
+  field: { name: 'Country road', bpm: 126, root: 60, sc: 'maj', A: ['1 1 4 1 6 4 2 5', "1--35--- 3--23--- 4--56-5- 5---3--- 6--71'--- 6-5-4--- 4--32-4- 5-------"], B: ['6 4 1 5 6 4 5 1', "1'---7-6- 6---5-4- 5-3-5-1'- 7-----5- 1'---2'-1'- 6-4-6-1'- 7-5-6-7- 1'-------"], lead: ['ocarina', 'brass'], arp: ['guitar', 'strum'], pad: 'strings', bass: 'walk', drum: 'march' },
+  forest: { name: 'Deep forest', bpm: 80, root: 57, sc: 'dor', A: ['1 4 1 4 3 7 4 1', "5---3-4- 4---6--- 5-4-3-1- 1---4--- 3---5-7- 2'---7--- 6-5-4-6- 5-------"], B: ['3 4 1 7 3 4 5 1', "7---5-3- 6---4--- 5---3-1- 2-4-7--- 5-7-3'--- 1'---6--- 5-4-2--- 1-------"], lead: ['flute', 'cello'], arp: ['harp', 'roll'], pad: 'strings', bass: 'long', drum: 'shake' },
+  cave: { name: 'Dripping cave', bpm: 64, root: 52, sc: 'min', A: ['1 6 1 6 4 6 5 5', "5-----3- 3-----1- 5-----7- 6------- 4-----1'- 3'---1'--- 2'------- 7-------"], B: ['4 1 6 5 4 3 5 1', "1'---6--- 5---3--- 1---3-6- 5------- 6---4--- 3---5-7- 7---2'--- 1'-------"], lead: ['bell', 'celesta'], oct: 1, arp: ['harp', 'drip'], pad: 'choir', bass: 'long', drum: null },
+  dark: { name: 'Shade', bpm: 74, root: 50, sc: 'min', A: ['1 1 6 6 4 4 5M 5M', "1---3--- 2-3-1--- 6---5-3- 1------- 4---6--- 5-4-1--- 5---4-2- 7#,-------"], B: ['6 7 1 1 4 1 5M 1', "3-6-1'--- 2'---7--- 3'---2'-1'- 5------- 4-6-1'--- 5---3--- 7#---2'--- 1'-------"], lead: ['cello', 'violin'], arp: ['strings', 'pulse'], pad: 'choir', bass: 'low', drum: 'timp' },
+  snow: { name: 'Snowflakes', bpm: 104, root: 65, sc: 'maj', bar: 6, A: ['1 3 4 1 2 5 1 5', "5---3- 7---5- 6---1'- 5----- 4-5-6- 7---5- 3---2- 2-----"], B: ['6 3 4 1 4 3 2 1', "1'---3'- 7---5- 6-7-1'- 5----- 6---4- 5---3- 4---2- 1-----"], lead: ['celesta', 'violin'], arp: ['harp', 'waltz'], pad: 'strings', bass: 'waltz', drum: 'sleigh' },
+  desert: { name: 'Sandstorm', bpm: 104, root: 57, sc: 'hij', A: ['1 1 2 1 1 7 2 1', "1-2-3-43 2-3-1--- 4-5-6-54 3-4-5--- 5-6-5-43 2-4-7-6- 6-5-4-2- 1-------"], B: ['4 1 4 1 2 2 7 1', "1'---6-4- 5---3--- 6-5-4-6- 5------- 2'-1'-6--- 4-6-5-4- 2---4-2- 1-------"], lead: ['oud', 'flute'], arp: ['oud', 'drone'], pad: 'strings', bass: 'half', drum: 'hand' },
+  castle: { name: 'Royal hall', bpm: 90, root: 60, sc: 'maj', A: ['1 4 5 1 6 2 5 1', "1-.15--- 6---4-6- 5-.52'--- 3'-2'-1'--- 1'-.1'6--- 4-5-6-4- 5---7--- 1'-------"], B: ['4 5 3 6 4 5 1 5', "6-.61'--- 7-.75--- 5---3-5- 6---1'--- 6-5-4-6- 5-6-7-2'- 1'------- 5-------"], lead: ['brass', 'violin'], arp: ['strings', 'pulse'], pad: 'strings', bass: 'half', drum: 'royal' },
+  home: { name: 'Warm home', bpm: 92, root: 64, sc: 'maj', bar: 6, A: ['1 6 4 5 1 6 2 5', "3---5- 3---1- 4-5-6- 5----- 3-4-5- 1'---6- 4---2- 5-----"], B: ['4 1 2 5 4 1 5 1', "6---1'- 5---3- 4---6- 5---2- 6-7-1'- 5---3- 2---7,- 1-----"], lead: ['piano', 'flute'], arp: ['guitar', 'waltz'], pad: 'strings', bass: 'waltz', drum: null },
+  battle: { name: 'Clash', bpm: 152, root: 50, sc: 'min', A: ['1 1 6 7 1 1 4 5M', "1-1-3-5- 5-4-3-1- 6-6-1'-6- 7---2'--- 3'-2'-1'-5- 5-3-4-5- 6-4-6-1'- 7#---5---"], B: ['6 7 1 3 6 7 5M 5M', "1'---3'--- 2'---7--- 1'-5-1'-3'- 5---7--- 6-1'-3'--- 4'---2'--- 7#-5-7#-2'- 5-------"], lead: ['brass', 'violin'], arp: ['strings', 'drive'], pad: 'strings', bass: 'drive', drum: 'battle' },
+  boss: { name: 'Giant shadow', bpm: 144, root: 48, sc: 'min', A: ['1 1 7 7 6 6 5M 5M', "1-5-1'-5- 3'---2'-1'- 2'-7-4-7- 7---2'--- 1'-6-3-6- 3'---1'--- 7#-5-2-5- 7#---2'---"], B: ['4 1 4 1 6 7 5M 1', "4'---1'-6- 5-3'-1'-5- 6-1'-4'--- 3'-2'-1'--- 3'---1'--- 4'---2'--- 5'-4'-2'-7#- 1'-------"], lead: ['brass', 'choir'], arp: ['strings', 'drive'], pad: 'choir', bass: 'drive', drum: 'boss' },
+  sad: { name: 'Farewell', bpm: 66, root: 57, sc: 'min', A: ['1 5 6 3 4 1 4 5M', "5---3-2- 2---7,--- 1-2-3-6- 5------- 4-5-6-4- 5---3--- 6-5-4-3- 2-------"], B: ['6 3 4 1 6 3 5M 1', "1'---7-6- 7---5--- 6-5-4-6- 5------- 3'---2'-1'- 7---5--- 5-4-2-7#,- 1-------"], lead: ['piano', 'cello'], arp: ['piano', 'slow'], pad: 'strings', bass: 'long', drum: null },
+  victory: { name: 'Victory', bpm: 124, root: 60, sc: 'maj', A: ['1 4 5 1 6 4 5 1', "1-1-3-5- 6---1'--- 7-6-5-7- 1'---5--- 6-1'-3'--- 1'-6-4-6- 5-6-7-2'- 1'-------"], B: ['4 5 1 6 2 5 1 1', "6-6-1'--- 7-5-2'--- 3'---1'-5- 6---1'--- 4-6-2'--- 7---5--- 1'------- 1'-------"], lead: ['brass', 'violin'], arp: ['strings', 'pulse'], pad: 'strings', bass: 'walk', drum: 'royal' },
+  festival: { name: 'Festival night', bpm: 134, root: 62, sc: 'maj', A: ['1 5 1 4 1 5 5 1', "5-5-3-5- 2-5-7--- 1'-1'-5-3- 4-6-1'--- 5-6-5-3- 2-3-4-2- 5-4-2-7,- 1-------"], B: ['4 1 5 1 4 1 2 5', "6-1'-6-4- 5---3--- 7-6-5-2- 3---5--- 1'-1'-6-4- 5-3-1--- 4-4-6-2- 5-------"], lead: ['violin', 'flute'], arp: ['guitar', 'strum'], pad: 'strings', bass: 'walk', drum: 'dance' },
+  mystery: { name: 'Secret of the stars', bpm: 72, root: 59, sc: 'dor', A: ['1 4 3 7 1 4 5 1', "1---5--- 4-6-1'--- 7---5-3- 2-------  3---1'--- 6---4--- 2---5-7- 1'-------"], B: ['3 7 4 1 3 4 7 1', "5---7-3'- 2'------- 1'---6-4- 5------- 7---3'--- 1'---6--- 7---2'--- 1'-------"], lead: ['epiano', 'choir'], arp: ['celesta', 'roll'], pad: 'choir', bass: 'long', drum: null }
 };
 /* 반주 모양: [8분음표 자리, 화음에서 몇 번째 음, 세기] */
 const ARP = { pick: [[0, 0, 1], [1, 2, .6], [2, 3, .75], [3, 2, .55], [4, 1, .85], [5, 2, .55], [6, 4, .75], [7, 2, .55]], roll: [[0, 0, 1], [1, 1, .7], [2, 2, .75], [3, 3, .8], [4, 4, .9], [5, 5, .7], [6, 4, .6], [7, 2, .55]], slow: [[0, 0, .9], [2, 2, .7], [4, 3, .8], [6, 4, .6]], strum: [[0, 'c', 1], [2, 'c', .55], [3, 'u', .5], [5, 'u', .55], [6, 'c', .75], [7, 'u', .4]], waltz: [[0, 0, .9], [2, 'c', .6], [4, 'c', .5]], pulse: [[0, 'c', .8], [2, 'c', .55], [4, 'c', .7], [6, 'c', .55]], drive: [[0, 0, 1], [1, 0, .6], [2, 2, .75], [3, 0, .6], [4, 3, .9], [5, 0, .6], [6, 2, .75], [7, 1, .7]], drip: [[1, 4, .7], [4, 5, .5], [6, 3, .55]], drone: [[0, 0, .9], [3, 2, .5], [4, 0, .7], [6, 2, .55], [7, 3, .45]] };
@@ -2408,11 +3433,11 @@ function noise(d, v, f, at = 0, o = {}) { if (!live()) return; const s = ac.crea
 const N1 = (I, m, at, d, v, p) => { if (live()) { getSmp(ac, I + ':' + zoneOf(I, m)); playNote(AU, sbus(), I, m, ac.currentTime + at, d, v, p); } }, D1x = (k, v, r = 1, at = 0) => { if (live()) { getSmp(ac, k); playDrum(AU, sbus(), k, ac.currentTime + at, v, r); } }, run1 = (I, ms, gap, d, v) => ms.forEach((m, i) => N1(I, m, i * gap, d, v * (0.8 + 0.2 * i / ms.length), (i / ms.length - 0.5) * 0.5));
 const R2 = (a = 0.06) => 1 + (Math.random() - 0.5) * a * 2;
 const SFX = {
-  select: ['선택', () => { D1x('block', .7, 1.25); }], ok: ['확인', () => { D1x('block', .3, 1.1); N1('celesta', 84, 0, .1, .45); N1('celesta', 88, .06, .2, .5); }], cancel: ['취소', () => { D1x('block', .3, .7); N1('epiano', 60, 0, .1, .3); }],
-  swing: ['휘두르기', () => { noise(.2, 1, 700 * R2(), 0, { to: 3200, q: 1.4, atk: .05, wet: .12 }); noise(.12, .16, 5200, .05, { type: 'highpass' }); }], hit: ['타격', () => { D1x('tom', .75, 1.25 * R2()); noise(.09, .9, 1900, 0, { q: .6 }); noise(.2, .3, 420, .01, { type: 'lowpass' }); tone(2300 * R2(), .09, 'triangle', .035); }], hurt: ['피해', () => { D1x('dum', .9, .8); noise(.16, .5, 900, 0, { to: 260 }); N1('cello', 45, 0, .16, .7); }], kill: ['처치', () => { D1x('kick', .8, 1.1); noise(.5, .55, 1500, 0, { to: 180, q: .5, wet: .5 }); N1('harp', 72, .05, .3, .5); N1('harp', 65, .11, .4, .5); }],
-  coin: ['동전', () => { tone(2489, .3, 'sine', .13, 0, 0, .5); tone(3322, .45, 'sine', .15, 0, .07, .5); tone(6640, .12, 'sine', .015, 0, .07); }], item: ['획득', () => { run1('harp', [67, 71, 74, 79, 83, 86], .06, .5, .75); N1('celesta', 91, .36, .8, .6); N1('strings', 67, .02, .9, .5); }], heal: ['회복', () => { run1('harp', [62, 66, 69, 74, 78, 81], .07, .7, .6); N1('choir', 74, .05, .9, .55); noise(.8, .05, 6000, 0, { atk: .3, wet: .6 }); }], level: ['레벨 업', () => { for (const [m, t, d] of [[60, 0, .14], [64, .14, .14], [67, .28, .14], [72, .42, .9]]) { N1('brass', m, t, d, .75); N1('brass', m - 5, t, d, .45); } run1('harp', [72, 76, 79, 84, 88, 91], .05, .6, .5); N1('strings', 64, .42, 1, .6); D1x('timpani', .7, 1.2, .42); D1x('cymbal', .5, 1, .42); }], quest: ['퀘스트', () => { N1('strings', 60, 0, 1.3, .6); N1('strings', 67, 0, 1.3, .5); for (const [m, t] of [[67, 0], [72, .16], [76, .32], [79, .48]]) N1('piano', m, t, .8, .7); N1('bell', 84, .5, 1, .5); }],
-  door: ['문', () => { noise(.35, .28, 260, 0, { q: 7, to: 420, atk: .1 }); D1x('dum', .7, .7, .3); D1x('block', .3, .5, .3); }], chest: ['상자', () => { noise(.25, .2, 320, 0, { q: 6, to: 620, atk: .06 }); D1x('dum', .6, .9, .2); run1('celesta', [79, 83, 86, 91], .08, .6, .5); noise(.7, .05, 7000, .2, { atk: .2, wet: .6 }); }], fire: ['화염', () => { noise(.75, .75, 380, 0, { to: 1500, q: .4, atk: .06, wet: .35 }); noise(.5, .16, 3600, .05, { atk: .12 }); D1x('kick', .5, .8); for (let i = 0; i < 5; i++) noise(.02, .25, 2500 + i * 500, .12 + Math.random() * .4); }], ice: ['얼음', () => { run1('celesta', [96, 91, 98, 88, 95], .035, .5, .55); noise(.35, .28, 6500, 0, { type: 'highpass', wet: .5 }); for (let i = 0; i < 4; i++) tone(2600 + Math.random() * 2600, .14, 'sine', .035, 0, i * .04, .6); }], thunder: ['번개', () => { noise(.06, 1, 4200, 0, { q: .3 }); noise(1.6, .9, 190, .03, { to: 60, type: 'lowpass', wet: .7 }); D1x('timpani', .9, .7, .03); noise(.25, .4, 2200, .08, { q: .4 }); }], boom: ['폭발', () => { D1x('kick', .75, .6); D1x('timpani', .6, .6); noise(1.1, .8, 900, 0, { to: 70, type: 'lowpass', wet: .5 }); noise(.3, .3, 3000); }],
-  jump: ['뛰기', () => { tone(240, .16, 'triangle', .1, 520, 0, .1); noise(.1, .12, 900); }], alert: ['경고', () => { N1('violin', 81, 0, .09, .7); N1('violin', 88, .1, .22, .8); D1x('tak', .5); }], save: ['저장', () => { run1('bell', [72, 79, 84], .16, .9, .6); N1('choir', 67, 0, 1.2, .5); }], warp: ['이동', () => { noise(1, .3, 400, 0, { to: 5000, q: 3, atk: .4, wet: .7 }); run1('harp', [60, 64, 67, 71, 74, 78, 81, 86], .055, .5, .55); N1('choir', 72, .1, .9, .6); }], step: ['발소리', () => footstep('grass')], page: ['책장', () => noise(.16, .6, 2800, 0, { to: 1200, atk: .04, wet: .1 })], drink: ['마시기', () => { for (let i = 0; i < 3; i++) tone(300 + i * 40, .08, 'sine', .3, 520, i * .13, .1); }], rock: ['바위', () => { D1x('tom', .9, .6); noise(.4, .7, 300, 0, { type: 'lowpass', to: 90 }); }], splash: ['물', () => { noise(.4, .45, 1400, 0, { to: 500, atk: .02, wet: .4 }); for (let i = 0; i < 4; i++) tone(500 + Math.random() * 700, .07, 'sine', .05, 1300, .08 + i * .05); }]
+  select: ['Select', () => { D1x('block', .7, 1.25); }], ok: ['Confirm', () => { D1x('block', .3, 1.1); N1('celesta', 84, 0, .1, .45); N1('celesta', 88, .06, .2, .5); }], cancel: ['Cancel', () => { D1x('block', .3, .7); N1('epiano', 60, 0, .1, .3); }],
+  swing: ['Swing', () => { noise(.2, 1, 700 * R2(), 0, { to: 3200, q: 1.4, atk: .05, wet: .12 }); noise(.12, .16, 5200, .05, { type: 'highpass' }); }], hit: ['Impact', () => { D1x('tom', .75, 1.25 * R2()); noise(.09, .9, 1900, 0, { q: .6 }); noise(.2, .3, 420, .01, { type: 'lowpass' }); tone(2300 * R2(), .09, 'triangle', .035); }], hurt: ['Damage', () => { D1x('dum', .9, .8); noise(.16, .5, 900, 0, { to: 260 }); N1('cello', 45, 0, .16, .7); }], kill: ['Defeat', () => { D1x('kick', .8, 1.1); noise(.5, .55, 1500, 0, { to: 180, q: .5, wet: .5 }); N1('harp', 72, .05, .3, .5); N1('harp', 65, .11, .4, .5); }],
+  coin: ['Coin', () => { tone(2489, .3, 'sine', .13, 0, 0, .5); tone(3322, .45, 'sine', .15, 0, .07, .5); tone(6640, .12, 'sine', .015, 0, .07); }], item: ['Obtain', () => { run1('harp', [67, 71, 74, 79, 83, 86], .06, .5, .75); N1('celesta', 91, .36, .8, .6); N1('strings', 67, .02, .9, .5); }], heal: ['Recover', () => { run1('harp', [62, 66, 69, 74, 78, 81], .07, .7, .6); N1('choir', 74, .05, .9, .55); noise(.8, .05, 6000, 0, { atk: .3, wet: .6 }); }], level: ['Level up', () => { for (const [m, t, d] of [[60, 0, .14], [64, .14, .14], [67, .28, .14], [72, .42, .9]]) { N1('brass', m, t, d, .75); N1('brass', m - 5, t, d, .45); } run1('harp', [72, 76, 79, 84, 88, 91], .05, .6, .5); N1('strings', 64, .42, 1, .6); D1x('timpani', .7, 1.2, .42); D1x('cymbal', .5, 1, .42); }], quest: ['Quest chime', () => { N1('strings', 60, 0, 1.3, .6); N1('strings', 67, 0, 1.3, .5); for (const [m, t] of [[67, 0], [72, .16], [76, .32], [79, .48]]) N1('piano', m, t, .8, .7); N1('bell', 84, .5, 1, .5); }],
+  door: ['Door', () => { noise(.35, .28, 260, 0, { q: 7, to: 420, atk: .1 }); D1x('dum', .7, .7, .3); D1x('block', .3, .5, .3); }], chest: ['Chest', () => { noise(.25, .2, 320, 0, { q: 6, to: 620, atk: .06 }); D1x('dum', .6, .9, .2); run1('celesta', [79, 83, 86, 91], .08, .6, .5); noise(.7, .05, 7000, .2, { atk: .2, wet: .6 }); }], fire: ['Blaze', () => { noise(.75, .75, 380, 0, { to: 1500, q: .4, atk: .06, wet: .35 }); noise(.5, .16, 3600, .05, { atk: .12 }); D1x('kick', .5, .8); for (let i = 0; i < 5; i++) noise(.02, .25, 2500 + i * 500, .12 + Math.random() * .4); }], ice: ['Ice', () => { run1('celesta', [96, 91, 98, 88, 95], .035, .5, .55); noise(.35, .28, 6500, 0, { type: 'highpass', wet: .5 }); for (let i = 0; i < 4; i++) tone(2600 + Math.random() * 2600, .14, 'sine', .035, 0, i * .04, .6); }], thunder: ['Lightning', () => { noise(.06, 1, 4200, 0, { q: .3 }); noise(1.6, .9, 190, .03, { to: 60, type: 'lowpass', wet: .7 }); D1x('timpani', .9, .7, .03); noise(.25, .4, 2200, .08, { q: .4 }); }], boom: ['Explosion', () => { D1x('kick', .75, .6); D1x('timpani', .6, .6); noise(1.1, .8, 900, 0, { to: 70, type: 'lowpass', wet: .5 }); noise(.3, .3, 3000); }],
+  jump: ['Jump', () => { tone(240, .16, 'triangle', .1, 520, 0, .1); noise(.1, .12, 900); }], alert: ['Alert', () => { N1('violin', 81, 0, .09, .7); N1('violin', 88, .1, .22, .8); D1x('tak', .5); }], save: ['Save', () => { run1('bell', [72, 79, 84], .16, .9, .6); N1('choir', 67, 0, 1.2, .5); }], warp: ['Move', () => { noise(1, .3, 400, 0, { to: 5000, q: 3, atk: .4, wet: .7 }); run1('harp', [60, 64, 67, 71, 74, 78, 81, 86], .055, .5, .55); N1('choir', 72, .1, .9, .6); }], step: ['Footstep', () => footstep('grass')], page: ['Bookshelf', () => noise(.16, .6, 2800, 0, { to: 1200, atk: .04, wet: .1 })], drink: ['Drink', () => { for (let i = 0; i < 3; i++) tone(300 + i * 40, .08, 'sine', .3, 520, i * .13, .1); }], rock: ['Rumble', () => { D1x('tom', .9, .6); noise(.4, .7, 300, 0, { type: 'lowpass', to: 90 }); }], splash: ['Water', () => { noise(.4, .45, 1400, 0, { to: 500, atk: .02, wet: .4 }); for (let i = 0; i < 4; i++) tone(500 + Math.random() * 700, .07, 'sine', .05, 1300, .08 + i * .05); }]
 };
 const sfx = k => { if (sndOn && live() && SFX[k]) SFX[k][1](); };
 const FOOT = { grass: [1500, .09, .11], stone: [900, .05, .16], wood: [340, .07, .3], sand: [2600, .1, .08], snow: [3300, .12, .1], water: [1100, .16, .16] };
@@ -2456,7 +3481,7 @@ const KF = [[0, 76, 86, 150, 70, 90, 210, .10, 1, .5, .3, .16, .5, 0, 0], [4.6, 
 const FIXED = { indoor: [0, 232, 208, 190, 255, 190, 130, .14, .5, .25, .22, .2, .3, 0, 0], cave: [0, 78, 80, 128, 90, 80, 200, .10, 1, .3, .2, .3, .5, 0, 0], dark: [0, 44, 46, 84, 90, 80, 200, .08, 1, .3, .2, .3, .55, 0, 0] };
 const env = new Float32Array(15); let mulCol = '', softCol = '', envKey = '';
 function setEnv() { const lt = M.def.light || 'outdoor', F0 = FIXED[lt], w = G.weather || M.def.weather, key = F0 ? lt : (hourQ() + '|' + w); if (key === envKey) return; envKey = key; if (F0) for (let i = 0; i < 15; i++) env[i] = F0[i]; else { let i = 0; while (KF[i + 1][0] < G.hour) i++; const a = KF[i], b = KF[i + 1], t = (G.hour - a[0]) / (b[0] - a[0]); for (let k = 0; k < 15; k++) env[k] = a[k] + (b[k] - a[k]) * t; if (w === 'rain' || w === 'fog' || w === 'ash') { env[1] *= w === 'fog' ? .88 : .74; env[2] *= w === 'ash' ? .7 : .82; env[3] *= w === 'ash' ? .72 : .92; env[13] = 0; env[14] = 0; env[11] *= .4; env[8] = Math.max(env[8], .35); } } mulCol = `rgb(${env[1] | 0},${env[2] | 0},${env[3] | 0})`; softCol = `rgb(${env[4] | 0},${env[5] | 0},${env[6] | 0})`; }
-const hourQ = () => Math.round(G.hour * 40), hourName = h => h < 4.8 || h >= 19.6 ? '밤' : h < 7 ? '새벽' : h < 16.6 ? '낮' : '노을';
+const hourQ = () => Math.round(G.hour * 40), hourName = h => h < 4.8 || h >= 19.6 ? tr('Night') : h < 7 ? tr('Dawn') : h < 16.6 ? tr('Day') : tr('Sunset');
 const wrap = (v, m) => ((v % m) + m) % m;
 /* 입자 */
 const NP = 60, px = new Float32Array(NP), py = new Float32Array(NP), pv = new Float32Array(NP), pp = new Float32Array(NP); for (let i = 0; i < NP; i++) { px[i] = hash(i, 1, 5) * 260; py[i] = hash(i, 2, 5) * 460; pv[i] = 0.6 + hash(i, 3, 5) * 0.8; pp[i] = hash(i, 4, 5) * 7; }
@@ -2548,10 +3573,10 @@ function render(dt) {
 /* ───────── 개발자 설정 SYS ─────────
    STORY.system 으로 덮어쓴다. 장비 칸, 능력치, 메뉴, HUD, 색, 계산식, 움직임 세기를 모두 바꿀 수 있다 */
 const sysBase = () => ({
-  stats: { maxhp: { name: '최대 HP', base: 30, grow: 6, hide: true }, maxmp: { name: '최대 MP', base: 12, grow: 2, hide: true }, atk: { name: '공격', base: 3, grow: 1.5 }, mat: { name: '마법', base: 3, grow: 1.5 }, def: { name: '방어', base: 0, grow: 0.5 }, spd: { name: '속도', base: 0, grow: 0 }, crit: { name: '치명타', base: 8, grow: 0, unit: '%' } },
-  slots: { weapon: '무기', shield: '방패', head: '머리', body: '몸', acc: '장신구' },
+  stats: { maxhp: { name: 'Max HP', base: 30, grow: 6, hide: true }, maxmp: { name: 'Max MP', base: 12, grow: 2, hide: true }, atk: { name: 'Attack', base: 3, grow: 1.5 }, mat: { name: 'Magic', base: 3, grow: 1.5 }, def: { name: 'Defense', base: 0, grow: 0.5 }, spd: { name: 'Speed', base: 0, grow: 0 }, crit: { name: 'Critical', base: 8, grow: 0, unit: '%' } },
+  slots: { weapon: 'Weapon', shield: 'Shield', head: 'Head', body: 'Body', acc: 'Accessory' },
   menu: ['bag', 'stat', 'quest', 'save', 'net'],                // { id, name, draw(box, g) } 를 넣으면 새 탭
-  text: { bag: '가방', stat: '능력', quest: '퀘스트', save: '저장', net: '함께', hp: 'HP', mp: 'MP', gold: '골드', level: 'Lv', attack: '베기', talk: '대화', next: '다음' },
+  text: { bag: 'Bag', stat: 'Stats', quest: 'Quests', save: 'Save', net: 'Co-op', hp: 'HP', mp: 'MP', gold: 'Gold', level: 'Lv', attack: 'Slash', talk: 'Talk', next: 'Next' },
   bag: { view: 'grid', filter: true }, equip: { view: 'doll' }, shop: { view: 'list', sellRate: 0.5 }, // 상점: list|grid, 되파는 값의 비율
   hud: { level: true, mp: true, gold: true, quest: true, extra: null }, // extra: g => ['글자', …]
   theme: { panel: '#1b3b41', deep: '#0f262c', bg: '#12292f', ink: '#fff3d8', dim: '#b5cdc6', hot: '#ff8f66', on: '#2b1a26', hp: '#e0503a', mp: '#4fa3d8', radius: 14, frame: 'line', skin: 'wood', image: null },
@@ -2561,8 +3586,8 @@ const sysBase = () => ({
   net: { modes: null, url: '' },                                 // 함께하기: null이면 실행 환경이 주는 방식 모두, []면 끔
   motion: 1                                                      // 애니메이션 과장 정도 0~1.5
 });
-let SYS = sysBase(); const KIND = { all: '전체', use: '소모품', equip: '장비', etc: '재료', key: '중요' };
-function setSystem(o = {}) { const b = sysBase(); for (const k in o) { if (k === 'slots' || k === 'menu') b[k] = o[k]; else if (k === 'stats') for (const s in o.stats) { if (o.stats[s] === null) delete b.stats[s]; else b.stats[s] = { ...(b.stats[s] || { name: s, base: 0, grow: 0 }), ...o.stats[s] }; } else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) b[k] = { ...b[k], ...o[k] }; else b[k] = o[k]; } const sk = SKINS[b.theme.skin]; if (sk) b.theme = { ...b.theme, ...sk.theme, ...(o.theme || {}) }; SYS = b; applyTheme(); }
+let SYS = sysBase(); const KIND = { all: 'All', use: 'Consumables', equip: 'Gear', etc: 'Materials', key: 'Key items' };
+function setSystem(o = {}) { const b = sysBase(); for (const k in o) { if (k === 'slots' || k === 'menu') b[k] = o[k]; else if (k === 'stats') for (const s in o.stats) { if (o.stats[s] === null) delete b.stats[s]; else b.stats[s] = { ...(b.stats[s] || { name: s, base: 0, grow: 0 }), ...o.stats[s] }; } else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) b[k] = { ...b[k], ...o[k] }; else b[k] = o[k]; } const sk = SKINS[b.theme.skin]; if (sk) b.theme = { ...b.theme, ...sk.theme, ...(o.theme || {}) }; b.text = lz({ ...b.text }, ...Object.keys(b.text)); b.slots = lz({ ...b.slots }, ...Object.keys(b.slots)); for (const k in b.stats) lz(b.stats[k], 'name', 'unit'); SYS = b; applyTheme(); }
 function applyTheme() { const s = $('play').style, t = SYS.theme; for (const k of ['panel', 'deep', 'bg', 'ink', 'dim', 'hot', 'on', 'hp', 'mp']) s.setProperty('--' + k, t[k]); s.setProperty('--r', t.radius + 'px'); s.setProperty('--fr', { line: '2px solid var(--ink)', plain: '0 solid transparent', bold: '4px double var(--hot)' }[t.frame] || '0 solid transparent'); if (t.font) s.fontFamily = t.font; applySkin(); }
 const statKeys = () => Object.keys(SYS.stats), bonusText = it => statKeys().filter(k => it[k]).map(k => `${SYS.stats[k].name} ${it[k] > 0 ? '+' : ''}${it[k]}${SYS.stats[k].unit || ''}`).join(', ');
 const calcDamage = (atk, def, o = {}) => RULE.damage(atk, def, o);
@@ -2635,14 +3660,14 @@ function makeAI(E, rnd = Math.random) {
 if (typeof module !== 'undefined') module.exports.makeAI = makeAI;
 /* ───────── 엔진: 규칙 ───────── */
 let G = null; const ev = { depth: 0, busy: 0, fade: 0, fadeCol: '#0e0c1c', tasks: [] }, inp = { x: 0, y: 0 }, keys = new Set(); let S0 = null, playing = false, paused = false, testMode = false;
-const SKILL = { fire: { name: '화염구', mp: 4, pow: 1.5, fx: 'fire', shot: 'fire', icon: ['staff', 'red'], desc: '앞으로 불덩이를 쏜다' }, ice: { name: '얼음 가시', mp: 5, pow: 1.3, fx: 'ice', area: 54, icon: ['wand', 'blue', 'white'], desc: '주변 적을 얼린다' }, bolt: { name: '낙뢰', mp: 8, pow: 2.4, fx: 'lightning', near: 3, icon: ['wand', 'gold', 'purple'], desc: '가까운 적 셋에게 떨어진다' }, heal: { name: '치유', mp: 5, heal: 1.8, fx: 'heal', icon: ['heart', 'emerald'], desc: 'HP를 회복한다' }, holy: { name: '빛기둥', mp: 12, pow: 3, fx: 'holy', area: 70, icon: ['star', 'gold'], desc: '넓은 범위에 빛을 내린다' }, wind: { name: '돌개바람', mp: 6, pow: 1.4, fx: 'leaves', area: 62, push: 200, icon: ['leaf', 'leaf', 'wood'], desc: '적을 밀쳐 낸다' } };
-const newState = () => { const h = S0.hero || {}; const st = {}; for (const k in SYS.stats) st[k] = h[k] !== undefined ? h[k] : (h.stats && h.stats[k] !== undefined) ? h.stats[k] : SYS.stats[k].base || 0; if (h.hp) st.maxhp = h.hp; if (h.mp) st.maxmp = h.mp; return { ...st, hp: st.maxhp, mp: st.maxmp, lv: 1, exp: 0, gold: h.gold || 0, items: { ...(h.items || {}) }, equip: { ...(h.equip || {}) }, skills: [...(h.skills || [])], skill: (h.skills || [])[0] || null, flags: {}, quests: {}, opened: {}, sprite: h.sprite || 'hero', name: h.name || CHARS[h.sprite || 'hero'].name, hour: S0.start.hour === undefined ? 12 : S0.start.hour, weather: null, map: S0.start.map, x: S0.start.at[0], y: S0.start.at[1], face: S0.start.face || 'down' }; };
+const SKILL = { fire: { name: 'Fireball', mp: 4, pow: 1.5, fx: 'fire', shot: 'fire', icon: ['staff', 'red'], desc: 'Throws a ball of fire ahead' }, ice: { name: 'Ice Spikes', mp: 5, pow: 1.3, fx: 'ice', area: 54, icon: ['wand', 'blue', 'white'], desc: 'Freezes nearby enemies' }, bolt: { name: 'Thunderbolt', mp: 8, pow: 2.4, fx: 'lightning', near: 3, icon: ['wand', 'gold', 'purple'], desc: 'Strikes the three nearest enemies' }, heal: { name: 'Heal', mp: 5, heal: 1.8, fx: 'heal', icon: ['heart', 'emerald'], desc: 'Restores HP' }, holy: { name: 'Light pillar', mp: 12, pow: 3, fx: 'holy', area: 70, icon: ['star', 'gold'], desc: 'Calls down light over a wide area' }, wind: { name: 'Whirlwind', mp: 6, pow: 1.4, fx: 'leaves', area: 62, push: 200, icon: ['leaf', 'leaf', 'wood'], desc: 'Pushes enemies away' } };
+const newState = () => { const h = S0.hero || {}; const st = {}; for (const k in SYS.stats) st[k] = h[k] !== undefined ? h[k] : (h.stats && h.stats[k] !== undefined) ? h.stats[k] : SYS.stats[k].base || 0; if (h.hp) st.maxhp = h.hp; if (h.mp) st.maxmp = h.mp; return { ...st, hp: st.maxhp, mp: st.maxmp, lv: 1, exp: 0, gold: h.gold || 0, items: { ...(h.items || {}) }, equip: { ...(h.equip || {}) }, skills: [...(h.skills || [])], skill: (h.skills || [])[0] || null, flags: {}, quests: {}, opened: {}, sprite: h.sprite || 'hero', name: tr(h.name) || CHARS[h.sprite || 'hero'].name, hour: S0.start.hour === undefined ? 12 : S0.start.hour, weather: null, map: S0.start.map, x: S0.start.at[0], y: S0.start.at[1], face: S0.start.face || 'down' }; };
 const RULE = makeRules({ get items() { return ITEM; }, get mons() { return MON; }, get sys() { return SYS; }, get skills() { return SKILL; } }), stat = k => RULE.stat(G, k), need = lv => RULE.need(lv), quiet = m => Object.assign(new Error(m), { quiet: true });
 const FACE = { down: 0, up: 1, right: 2, left: 3 }, FACEN = ['down', 'up', 'right', 'left'];
 const face = (a, dx, dy) => { const ax = Math.abs(dx), ay = Math.abs(dy); if (a.kind === 2) { if (ax + ay < 0.5) return; const side = a.row > 1 ? ax * 1.35 > ay : ax > ay * 1.35; a.row = side ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; } else a.row = ax > ay ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; };
 const baseActor = o => ({ kind: 1, x: 0, y: 0, sy: 0, row: 0, anim: 'idle', fr: 0, at: Math.random() * 2, vx: 0, vy: 0, z: 0, wait: 1, kx: 0, ky: 0.3, ka: 0.3, hp: 1, inv: 0, flash: 0, emoT: 0, emoD: 1, hidden: false, sheet: null, ...o });
-const mkNpc = n => { const a = baseActor({ id: n.id || n.sprite, def: n, name: n.name || CHARS[n.sprite].name, sheet: charSheet(n.sprite), x: n.at[0] * 16, y: n.at[1] * 16, row: FACE[n.face || 'down'] }); a.home = [a.x, a.y]; a.tx = a.x; a.ty = a.y; a.wait = 1 + Math.random() * 3; return a; };
-const mkMon = (type, x, y, o = {}) => { const D = MON[type]; if (!D) throw new Error('없는 몬스터: ' + type); const sh = monSheet(type); return baseActor({ kind: 2, w: sh.w, h: sh.h, mid: Math.random() * 1e9 | 0, solo: !!o.solo, si: o.si, id: type, mon: D, boss: !!D.boss, name: D.name, sheet: sh, x, y, hp: o.hp || D.stat.hp, max: o.hp || D.stat.hp, st: 'roam', cd: 1 + Math.random(), home: [x, y], range: (o.range || 5) * 16, tx: x, ty: y, src: o.src || null, fly: D.fly, tag: o.id || null, sight: (o.sight || (D.boss ? 9 : 5)) * 16 }); };
+const mkNpc = n => { const a = baseActor({ id: n.id || n.sprite, def: n, name: tr(n.name) || CHARS[n.sprite].name, sheet: charSheet(n.sprite), x: n.at[0] * 16, y: n.at[1] * 16, row: FACE[n.face || 'down'] }); a.home = [a.x, a.y]; a.tx = a.x; a.ty = a.y; a.wait = 1 + Math.random() * 3; return a; };
+const mkMon = (type, x, y, o = {}) => { const D = MON[type]; if (!D) throw new Error(tr('Unknown monster: ') + type); const sh = monSheet(type); return baseActor({ kind: 2, w: sh.w, h: sh.h, mid: Math.random() * 1e9 | 0, solo: !!o.solo, si: o.si, id: type, mon: D, boss: !!D.boss, name: D.name, sheet: sh, x, y, hp: o.hp || D.stat.hp, max: o.hp || D.stat.hp, st: 'roam', cd: 1 + Math.random(), home: [x, y], range: (o.range || 5) * 16, tx: x, ty: y, src: o.src || null, fly: D.fly, tag: o.id || null, sight: (o.sight || (D.boss ? 9 : 5)) * 16 }); };
 function setAnim(a, n) { if (a.anim !== n) { a.anim = n; a.at = 0; } }
 function pass(a, x, y) { if (a.fly) return x > 8 && y > 20 && x < M.W - 8 && y < M.H && !TID[M.ids[(y | 0) * M.W + (x | 0)]].wall; if (!M.free(x, y, a.boss ? 8 : 4)) return false; for (const s of dynSolid) if (Math.abs(x - s[0]) < s[2] / 2 + 4 && y > s[1] - s[3] - 1 && y - 4 < s[1]) return false; return true; }
 let dynSolid = []; const crowd = (a, x, y) => { for (const o of actors) if (o !== a && o.kind === 1 && !o.peer && !o.hidden && Math.abs(o.x - x) < 11 && Math.abs(o.y - y) < 8 && Math.hypot(o.x - x, o.y - y) < Math.hypot(o.x - a.x, o.y - a.y)) return true; return false; };
@@ -2652,48 +3677,55 @@ function tickAnim(a, dt) { const cnt = a.kind === 2 ? MCOL[a.anim][1] : ANIMS[a.
 
 /* ── 맵 들어가기 ── */
 const built = {}; let mapDef = null;
-const layoutOf = (id, d) => { const l = d.layout || id; if (typeof l !== 'string') return l; if (MAPS[l]) return MAPS[l]; throw new Error(`맵 '${id}'의 layout '${l}'을(를) 찾을 수 없어요`); };
+const mapName = id => { const d = S0.maps[id] || {}, l = d.layout && typeof d.layout === 'object' ? d.layout : MAPS[d.layout || id] || {}; return tr(d.name || l.name || id); };
+const layoutOf = (id, d) => { const l = d.layout || id; if (typeof l !== 'string') return l; if (MAPS[l]) return MAPS[l]; throw new Error(tr`Can't find layout '${l}' for map '${id}'`); };
 function dynObj(id, x, y, o = {}) { const D = OBJ[id], r = getObj(id), e = { kind: 0, id, o: r, name: o.id || null, x: Math.round(x - r.w / 2), y: Math.round(y) - r.h + 1, w: r.w, h: r.h, bx: Math.round(x), by: Math.round(y), sy: D.flat ? -1 : Math.round(y), sh: D.sh, tall: !!D.tall, foot: D.solid ? D.solid[0] : 10, a: 1, rate: r.rate || 7, dyn: true }; if (D.solid) dynSolid.push([x, y, D.solid[0], D.solid[1], e]); if (D.light) dynLamps.push({ x: e.bx, y: e.by, ly: e.by - D.light.y, r: D.light.r, k: D.light.k, hue: D.light.hue }); return e; }
 let dynLamps = [], evs = [];
 function swapObj(e, id) { const D = OBJ[id], r = getObj(id); e.id = id; e.o = r; e.w = r.w; e.h = r.h; e.x = Math.round(e.bx - r.w / 2); e.y = e.by - r.h + 1; dynSolid = dynSolid.filter(s => s[4] !== e); if (D.solid) dynSolid.push([e.bx, e.by, D.solid[0], D.solid[1], e]); }
 const ok = c => { try { return !c || c(g); } catch (e) { report(e); return false; } };
 function spawnMons() { (mapDef.monsters || []).forEach((m, si) => { if (ok(m.when) && !(m.once && G.flags['kill:' + G.map + ':' + (m.id || m.type)])) for (let i = 0; i < (m.count || 1); i++) { let x = m.at[0] * 16, y = m.at[1] * 16; const c = mkMon(m.type, x, y, { ...m, src: m, si }); for (let k = 0; k < 30 && (i || !pass(c, x, y)); k++) { const a = Math.random() * 6.28, r = Math.random() * (m.range || 4) * 16; const X = m.at[0] * 16 + Math.cos(a) * r, Y = m.at[1] * 16 + Math.sin(a) * r * 0.8; if (pass(c, X, Y)) { x = X; y = Y; break; } } c.x = c.tx = x; c.y = c.ty = y; c.home = [m.at[0] * 16, m.at[1] * 16]; addActor(c); } }); }
 function loadMap(id, at, fc) {
-  mapDef = S0.maps[id]; if (!mapDef) throw new Error('없는 맵: ' + id); const L = layoutOf(id, mapDef); if (!built[id] || built[id].def !== L) { built[id] = new GameMap(L); built[id].baseLamps = built[id].lamps; built[id].leafy = /^(grass|mud)/.test(TID[built[id].base].id); built[id].bright = /snow|sand|ice/.test(TID[built[id].base].id); built[id].defW = L; }
+  mapDef = S0.maps[id]; if (!mapDef) throw new Error(tr('Unknown map: ') + id); const L = layoutOf(id, mapDef); if (!built[id] || built[id].def !== L) { built[id] = new GameMap(L); built[id].baseLamps = built[id].lamps; built[id].leafy = /^(grass|mud)/.test(TID[built[id].base].id); built[id].bright = /snow|sand|ice/.test(TID[built[id].base].id); built[id].defW = L; }
   M = built[id]; G.map = id; if (at) { G.x = at[0]; G.y = at[1]; } if (fc) G.face = fc; G.weather = mapDef.weather || null; envKey = ''; dynSolid = []; dynLamps = []; evs = []; actors.length = 0; for (const s of shots) s.on = false; for (const s of fxs) s.on = false; for (const s of nums) s.on = false;
   hero = baseActor({ id: 'hero', name: G.name, sheet: charSheet(G.sprite), x: G.x * 16, y: G.y * 16, row: FACE[G.face], hp: 1 }); actors.push(hero); const dyn = [];
   for (const n of mapDef.npcs || []) if (ok(n.when)) actors.push(mkNpc(n));
   spawnMons();
-  (mapDef.chests || []).forEach((c, i) => { if (!ok(c.when)) return; const key = 'chest:' + id + ':' + (c.id || i), base = c.obj || 'chest', o = dynObj(base + (G.opened[key] ? '_open' : ''), c.at[0] * 16, c.at[1] * 16); dyn.push(o); evs.push({ x: o.bx, y: o.by, r: 24, on: 'action', label: '열기', skip: () => G.opened[key], run: async g => { if (c.need && !G.items[c.need]) { sfx('cancel'); await g.say(null, `잠겨 있다. ${ITEM[c.need].name}이(가) 필요하다.`); return; } const srv = NET.mode === 'server'; if (srv) await NET.req({ t: 'chest', key }); G.opened[key] = 1; swapObj(o, base + '_open'); sfx('chest'); playFx('sparkle', o.bx, o.by - 8); if (srv) { if (c.item) { sfx('item'); await ui.got(c.item, c.count || 1); } } else { if (c.gold) g.gold(c.gold); if (c.item) await g.give(c.item, c.count || 1); } if (c.run) await c.run(g); } }); });
-  for (const s of mapDef.signs || []) if (ok(s.when)) { if (s.obj) dyn.push(dynObj(s.obj, s.at[0] * 16, s.at[1] * 16)); evs.push({ x: s.at[0] * 16, y: s.at[1] * 16, r: 26, on: 'action', label: '읽기', run: g => g.say(null, s.text) }); }
+  (mapDef.chests || []).forEach((c, i) => { if (!ok(c.when)) return; const key = 'chest:' + id + ':' + (c.id || i), base = c.obj || 'chest', o = dynObj(base + (G.opened[key] ? '_open' : ''), c.at[0] * 16, c.at[1] * 16); dyn.push(o); evs.push({ x: o.bx, y: o.by, r: 24, on: 'action', label: tr('Open'), skip: () => G.opened[key], run: async g => { if (c.need && !G.items[c.need]) { sfx('cancel'); await g.say(null, tr`It's locked. You need: ${ITEM[c.need].name}.`); return; } const srv = NET.mode === 'server'; if (srv) await NET.req({ t: 'chest', key }); G.opened[key] = 1; swapObj(o, base + '_open'); sfx('chest'); playFx('sparkle', o.bx, o.by - 8); if (srv) { if (c.item) { sfx('item'); await ui.got(c.item, c.count || 1); } } else { if (c.gold) g.gold(c.gold); if (c.item) await g.give(c.item, c.count || 1); } if (c.run) await c.run(g); } }); });
+  for (const s of mapDef.signs || []) if (ok(s.when)) { if (s.obj) dyn.push(dynObj(s.obj, s.at[0] * 16, s.at[1] * 16)); evs.push({ x: s.at[0] * 16, y: s.at[1] * 16, r: 26, on: 'action', label: tr('Read'), run: g => g.say(null, s.text) }); }
   for (const e of mapDef.exits || []) if (ok(e.when)) evs.push({ rect: e.rect.map(v => v * 16), on: 'touch', exit: true, run: g => g.warp(e.to, e.at, e.face) });
-  (mapDef.events || []).forEach((e, i) => { const key = 'once:' + id + ':' + (e.id || i); let o = null; if (e.obj) { o = dynObj(e.obj, e.at[0] * 16, e.at[1] * 16, e); if (ok(e.when)) dyn.push(o); else { dynSolid = dynSolid.filter(s => s[4] !== o); } } evs.push({ x: e.at ? e.at[0] * 16 : 0, y: e.at ? e.at[1] * 16 : 0, r: (e.r || 1.6) * 16, rect: e.rect ? e.rect.map(v => v * 16) : null, on: e.on || (e.rect ? 'touch' : 'action'), label: e.label || '조사', o, skip: () => e.once && G.opened[key] || !ok(e.when), run: async g => { if (e.once) G.opened[key] = 1; try { await e.run(g, o); } catch (x) { if (x.quiet) delete G.opened[key]; throw x; } } }); });
+  (mapDef.events || []).forEach((e, i) => { const key = 'once:' + id + ':' + (e.id || i); let o = null; if (e.obj) { o = dynObj(e.obj, e.at[0] * 16, e.at[1] * 16, e); if (ok(e.when)) dyn.push(o); else { dynSolid = dynSolid.filter(s => s[4] !== o); } } evs.push({ x: e.at ? e.at[0] * 16 : 0, y: e.at ? e.at[1] * 16 : 0, r: (e.r || 1.6) * 16, rect: e.rect ? e.rect.map(v => v * 16) : null, on: e.on || (e.rect ? 'touch' : 'action'), label: e.label || tr('Inspect'), o, skip: () => e.once && G.opened[key] || !ok(e.when), run: async g => { if (e.once) G.opened[key] = 1; try { await e.run(g, o); } catch (x) { if (x.quiet) delete G.opened[key]; throw x; } } }); });
   for (const a of actors) if (a.kind === 1 && !(a.def && a.def.fixed) && !pass(a, a.x, a.y)) snap: for (let r = 4; r < 120; r += 4) for (let k = 0; k < 16; k++) { const X = a.x + Math.cos(k * 0.3927) * r, Y = a.y + Math.sin(k * 0.3927) * r; if (pass(a, X, Y)) { a.x = a.tx = X; a.y = a.ty = Y; a.home = [X, Y]; break snap; } } // 막힌 곳이면 가까운 빈 땅으로
-  M.lamps = M.baseLamps.concat(dynLamps); drawList = M.statics.concat(dyn, actors); drawList.sort((a, b) => a.sy - b.sy); for (const e of drawList) if (!e.kind) e.a = 1; cam.tgt = null; cam.ease = 0; for (const e of evs) e.inside = hits(e); playMusic(mapDef.music || L.music || null); NET.remap(); tell('map', { id }); ui.place(mapDef.name || L.name || ''); if (mapDef.onEnter) run(mapDef.onEnter);
+  M.lamps = M.baseLamps.concat(dynLamps); drawList = M.statics.concat(dyn, actors); drawList.sort((a, b) => a.sy - b.sy); for (const e of drawList) if (!e.kind) e.a = 1; cam.tgt = null; cam.ease = 0; for (const e of evs) e.inside = hits(e); playMusic(mapDef.music || L.music || null); NET.remap(); tell('map', { id }); ui.place(mapName(id)); if (mapDef.onEnter) run(mapDef.onEnter);
 }
 const hits = e => e.rect ? hero.x > e.rect[0] && hero.x < e.rect[0] + e.rect[2] && hero.y > e.rect[1] && hero.y <= e.rect[1] + e.rect[3] : Math.hypot(hero.x - e.x, hero.y - e.y) < e.r;
 const addActor = a => { actors.push(a); drawList.push(a); }; const delActor = a => { const i = actors.indexOf(a), j = drawList.indexOf(a); if (i >= 0) actors.splice(i, 1); if (j >= 0) drawList.splice(j, 1); };
 
+/* 퀘스트와 보상의 조건: 가져올 아이템(need)과 쓰러뜨릴 몬스터(kill). 서버와 같은 규칙 */
+const met = D => Object.entries(D.need || {}).every(([i, n]) => g.has(i, n)) && Object.entries(D.kill || {}).every(([k, n]) => g.kills(k) >= n);
+const questStep = (D, n) => trAll(D.steps)[n - 1] || tr(D.name);
+/* 언어가 바뀌면 이미 나와 있는 이름도 바꾼다 */
+function relabel() { if (!G || !S0) return; const h = (S0.hero || {}).name; if (isL10n(h) && Object.values(h).includes(G.name)) G.name = tr(h); for (const a of actors) { if (a === hero) a.name = G.name; else if (a.kind === 2) a.name = a.mon.name; else if (a.def && a.def.sprite) a.name = tr(a.def.name) || CHARS[a.def.sprite].name; } }
 /* ── 이벤트 실행: 스토리의 async 함수에 g를 넘긴다 ── */
 function report(e) { console.error(e); ui.error(String(e && e.message || e)); }
 async function run(fn, ...a) { const gen = ui.gen; ev.depth++; ev.busy++; inp.x = inp.y = 0; try { await fn(g, ...a); } catch (e) { if (!e.quiet) report(e); ui.closeAll(); } finally { if (gen === ui.gen) ev.depth = Math.max(0, ev.depth - 1); NET.story(); ev.busy = Math.max(0, ev.busy - 1); ev.fade = ev.busy ? ev.fade : 0; if (!ev.busy) { cam.tgt = null; if (cam.ease === 0) cam.ease = 1; for (const x of actors) x.scripted = false; } } }
 const task = f => new Promise(res => ev.tasks.push({ f, res })); function tickTasks(dt) { for (let i = ev.tasks.length - 1; i >= 0; i--) { const t = ev.tasks[i]; if (t.f(dt)) { ev.tasks.splice(i, 1); t.res(); } } }
-const who = w => { if (!w || w === 'hero') return hero; if (typeof w === 'object') return w; const a = actors.find(a => a.id === w || a.tag === w); if (!a) throw new Error(`이 맵에 '${w}'이(가) 없어요`); return a; };
+const who = w => { if (!w || w === 'hero') return hero; if (typeof w === 'object') return w; const a = actors.find(a => a.id === w || a.tag === w); if (!a) throw new Error(tr`There is no '${w}' on this map`); return a; };
 /* 서버 방식에서는 보상과 소지품을 서버만 바꿀 수 있다 */
-const srvNo = n => { if (NET.mode === 'server') throw new Error(`서버 방식에서는 ${n} 대신 STORY.online에 적고 g.grant를 쓰세요`); };
+const srvNo = n => { if (NET.mode === 'server') throw new Error(tr`On a server, list it in STORY.online and use g.grant instead of ${n}`); };
 const g = {
   ask: (text, opts, w) => ui.askWith(w, text, opts),
   get state() { return G; }, get hero() { return hero; }, get map() { return G.map; }, stat: k => stat(k), squash: (w, q = 0.5) => squash(who(w), q), slow: s => slowMo(s),
-  say(w, text) { const a = typeof w === 'string' ? actors.find(a => a.id === w && a.kind === 1) : w; const spr = w === 'hero' ? G.sprite : a && a.def ? a.def.sprite : typeof w === 'string' && CHARS[w] ? w : null, name = w === 'hero' ? G.name : a ? a.name : typeof w === 'string' ? (CHARS[w] ? CHARS[w].name : w) : ''; return ui.say(name, spr, [].concat(text)); },
-  async give(id, n = 1, quiet) { if (!ITEM[id]) throw new Error('없는 아이템: ' + id); srvNo('g.give'); G.items[id] = (G.items[id] || 0) + n; ui.hud(); if (quiet) { ui.toast(`${ITEM[id].name}${n > 1 ? ' ×' + n : ''}`, itemIcon(id)); sfx('coin'); } else { sfx('item'); await ui.got(id, n); } },
+  say(w, text) { const a = typeof w === 'string' ? actors.find(a => a.id === w && a.kind === 1) : w; const spr = w === 'hero' ? G.sprite : a && a.def ? a.def.sprite : typeof w === 'string' && CHARS[w] ? w : null, name = w === 'hero' ? G.name : a ? a.name : typeof w === 'string' ? (CHARS[w] ? CHARS[w].name : w) : ''; return ui.say(name, spr, trAll(text)); },
+  async give(id, n = 1, quiet) { if (!ITEM[id]) throw new Error(tr('Unknown item: ') + id); srvNo('g.give'); G.items[id] = (G.items[id] || 0) + n; ui.hud(); if (quiet) { ui.toast(`${ITEM[id].name}${n > 1 ? ' ×' + n : ''}`, itemIcon(id)); sfx('coin'); } else { sfx('item'); await ui.got(id, n); } },
   take(id, n = 1) { srvNo('g.take'); const r = RULE.take(G, id, n); ui.hud(); return r; }, has: (id, n = 1) => (G.items[id] || 0) >= n, count: id => G.items[id] || 0,
-  gold(n) { srvNo('g.gold'); if (n < 0 && G.gold + n < 0) return false; G.gold += n; if (n > 0) { sfx('coin'); ui.toast(`${n} 골드`, itemIcon('coin')); } ui.hud(); return true; },
+  gold(n) { srvNo('g.gold'); if (n < 0 && G.gold + n < 0) return false; G.gold += n; if (n > 0) { sfx('coin'); ui.toast(tr`${n} gold`, itemIcon('coin')); } ui.hud(); return true; },
   flag: k => G.flags[k], set(k, v = true) { G.flags[k] = v; }, add(k, n = 1) { return G.flags[k] = (G.flags[k] || 0) + n; },
   /* 퀘스트: quest(id) 단계 확인(0=없음) / quest(id, 단계) 진행 / questDone(id) 완료와 보상 */
-  quest(id, step) { const D = (S0.quests || {})[id]; if (!D) throw new Error('없는 퀘스트: ' + id); const q = G.quests[id]; if (step === undefined) return q ? (q.done ? 99 : q.step) : 0; if (!q) { G.quests[id] = { step, done: false }; sfx('quest'); ui.toast('새 퀘스트: ' + D.name); } else if (q.step !== step) { q.step = step; sfx('quest'); ui.toast('퀘스트 진행: ' + (D.steps[step - 1] || D.name)); } ui.hud(); return step; },
-  async questDone(id) { const D = S0.quests[id], q = G.quests[id] || (G.quests[id] = { step: 1 }); if (q.done) return true; const r = D.reward || {}; if (NET.mode === 'server') { NET.story(); await NET.req({ t: 'quest', id }); } else if (D.need && !Object.keys(D.need).every(i => g.has(i, D.need[i]))) return false; q.done = true; sfx('quest'); ui.toast('퀘스트 완료: ' + D.name); if (NET.mode === 'server') { for (const i in r.items || {}) { sfx('item'); await ui.got(i, r.items[i]); } } else { for (const i in D.need || {}) g.take(i, D.need[i]); if (r.gold) g.gold(r.gold); if (r.exp) gainExp(r.exp); for (const i in r.items || {}) await g.give(i, r.items[i]); } ui.hud(); SAVE.want = true; tell('quest', { id }); return true; },
+  quest(id, step) { const D = (S0.quests || {})[id]; if (!D) throw new Error(tr('Unknown quest: ') + id); const q = G.quests[id]; if (step === undefined) return q ? (q.done ? 99 : q.step) : 0; if (!q) { G.quests[id] = { step, done: false }; sfx('quest'); ui.toast(tr('New quest: ') + tr(D.name)); } else if (q.step !== step) { q.step = step; sfx('quest'); ui.toast(tr('Quest updated: ') + questStep(D, step)); } ui.hud(); return step; },
+  kills: k => G.flags['count:' + k] || 0,
+  async questDone(id) { const D = S0.quests[id], q = G.quests[id] || (G.quests[id] = { step: 1 }); if (q.done) return true; const r = D.reward || {}; if (NET.mode === 'server') { NET.story(); await NET.req({ t: 'quest', id }); } else if (!met(D)) return false; q.done = true; sfx('quest'); ui.toast(tr('Quest complete: ') + tr(D.name)); if (NET.mode === 'server') { for (const i in r.items || {}) { sfx('item'); await ui.got(i, r.items[i]); } } else { for (const i in D.need || {}) g.take(i, D.need[i]); if (r.gold) g.gold(r.gold); if (r.exp) gainExp(r.exp); for (const i in r.items || {}) await g.give(i, r.items[i]); } ui.hud(); SAVE.want = true; tell('quest', { id }); return true; },
   /* 보상: STORY.online.grants에 적어 둔 것을 준다. 혼자, 협동, 서버 방식에서 모두 똑같이 동작한다 */
-  async grant(id) { const D = ((S0.online || {}).grants || {})[id]; if (!D) throw new Error('없는 보상: ' + id); if (NET.mode === 'server') { await NET.req({ t: 'grant', id }); if (D.skill) ui.toast('새 기술: ' + SKILL[D.skill].name, drawIcon(...SKILL[D.skill].icon)); for (const i in D.items || {}) { sfx('item'); await ui.got(i, D.items[i]); } return true; } if (D.once !== false && G.opened['grant:' + id] || D.need && !Object.keys(D.need).every(i => g.has(i, D.need[i]))) return false; G.opened['grant:' + id] = 1; for (const i in D.need || {}) g.take(i, D.need[i]); if (D.gold) g.gold(D.gold); if (D.exp) gainExp(D.exp); if (D.skill) g.learn(D.skill); for (const i in D.items || {}) await g.give(i, D.items[i]); return true; },
+  async grant(id) { const D = ((S0.online || {}).grants || {})[id]; if (!D) throw new Error(tr('Unknown grant: ') + id); if (NET.mode === 'server') { await NET.req({ t: 'grant', id }); if (D.skill) ui.toast(tr('New skill: ') + SKILL[D.skill].name, drawIcon(...SKILL[D.skill].icon)); for (const i in D.items || {}) { sfx('item'); await ui.got(i, D.items[i]); } return true; } if (D.once !== false && G.opened['grant:' + id] || !met(D)) return false; G.opened['grant:' + id] = 1; for (const i in D.need || {}) g.take(i, D.need[i]); if (D.gold) g.gold(D.gold); if (D.exp) gainExp(D.exp); if (D.skill) g.learn(D.skill); for (const i in D.items || {}) await g.give(i, D.items[i]); return true; },
   wait: s => { let t = 0; return task(dt => (t += dt) >= s); },
   move(w, to, o = {}) { const a = who(w), tx = o.by ? a.x + to[0] * 16 : to[0] * 16, ty = o.by ? a.y + to[1] * 16 : to[1] * 16, sp = (o.speed || 4) * 16; a.scripted = true; let lim = 12; return task(dt => { const dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy); lim -= dt; if (d < sp * dt + 0.5 || lim < 0) { a.x = tx; a.y = ty; setAnim(a, 'idle'); a.scripted = false; if (o.face) a.row = FACE[o.face]; return true; } a.x += dx / d * sp * dt; a.y += dy / d * sp * dt; face(a, dx, dy); setAnim(a, 'walk'); return false; }); },
   face(w, d) { const a = who(w); if (FACE[d] !== undefined) a.row = FACE[d]; else { const b = who(d); face(a, b.x - a.x, b.y - a.y); } }, place(w, at, f) { const a = who(w); a.x = at[0] * 16; a.y = at[1] * 16; a.home = [a.x, a.y]; a.tx = a.x; a.ty = a.y; if (f) g.face(a, f); }, hide(w) { who(w).hidden = true; }, show(w) { who(w).hidden = false; },
@@ -2702,16 +3734,16 @@ const g = {
   fx(id, at) { if (Array.isArray(at)) playFx(id, at[0] * 16, at[1] * 16); else { const a = who(at); playFx(id, a.x, a.y - 14, a); } return g.wait(FN / FXD[id].fps * 0.8); }, sound: k => sfx(k), music: k => playMusic(k), shake(p = 3, s = 0.5) { cam.amp = p; cam.shake = s; return g.wait(s); },
   fade(on, s = 0.4, col = '#0e0c1c') { ev.fadeCol = col; const a = ev.fade, b = on ? 1 : 0; let t = 0; return task(dt => { t += dt / s; ev.fade = a + (b - a) * Math.min(1, t); return t >= 1; }); }, camera(at, s = 1) { cam.ease = 1; cam.tgt = at === null ? null : Array.isArray(at) ? { x: at[0] * 16, y: at[1] * 16 } : who(at); return g.wait(s); },
   async warp(map, at, f) { if (NET.mode === 'server') { const r = await NET.req({ t: 'warp', map }); at = [r.x / 16, r.y / 16]; } sfx('door'); await g.fade(true, 0.25); { let n = 0; await task(() => ++n > 1); } loadMap(map, at, f); ev.fade = 1; SAVE.want = true; await g.fade(false, 0.3); },
-  hour(h) { if (h === undefined) return G.hour; G.hour = h; envKey = ''; ui.time(); }, flow(v) { flow = v; ui.time(); }, weather(w) { G.weather = w || 'none'; envKey = ''; }, heal(hp = 9999, mp = 9999) { if (NET.mode === 'server') NET.req({ t: 'rest' }).catch(e => ui.toast(e.message)); else G.hp = Math.min(stat('maxhp'), G.hp + hp); if (NET.mode !== 'server') G.mp = Math.min(stat('maxmp'), G.mp + mp); sfx('heal'); playFx('heal', hero.x, hero.y - 14, hero); ui.hud(); }, hurt(n) { hurtHero(n, hero.x, hero.y + 8, true); }, exp: n => { srvNo('g.exp'); gainExp(n); }, learn(id) { srvNo('g.learn'); if (!G.skills.includes(id)) { G.skills.push(id); if (!G.skill) G.skill = id; sfx('level'); ui.toast('새 기술: ' + SKILL[id].name, drawIcon(...SKILL[id].icon)); ui.hud(); } }, sprite(id) { G.sprite = id; hero.sheet = charSheet(id); },
-  shop: (list, o) => ui.shop(list, o), save: slot => ui.save(slot), get online() { return NET.mode; }, get friends() { return [...NET.peers.values()].map(p => ({ name: p.n, lv: p.lv, map: p.m })); }, chat: s => NET.say(s),
+  hour(h) { if (h === undefined) return G.hour; G.hour = h; envKey = ''; ui.time(); }, flow(v) { flow = v; ui.time(); }, weather(w) { G.weather = w || 'none'; envKey = ''; }, heal(hp = 9999, mp = 9999) { if (NET.mode === 'server') NET.req({ t: 'rest' }).catch(e => ui.toast(e.message)); else G.hp = Math.min(stat('maxhp'), G.hp + hp); if (NET.mode !== 'server') G.mp = Math.min(stat('maxmp'), G.mp + mp); sfx('heal'); playFx('heal', hero.x, hero.y - 14, hero); ui.hud(); }, hurt(n) { hurtHero(n, hero.x, hero.y + 8, true); }, exp: n => { srvNo('g.exp'); gainExp(n); }, learn(id) { srvNo('g.learn'); if (!G.skills.includes(id)) { G.skills.push(id); if (!G.skill) G.skill = id; sfx('level'); ui.toast(tr('New skill: ') + SKILL[id].name, drawIcon(...SKILL[id].icon)); ui.hud(); } }, sprite(id) { G.sprite = id; hero.sheet = charSheet(id); },
+  shop: (list, o) => ui.shop(list, o), save: slot => ui.save(slot), get online() { return NET.mode; }, get friends() { return [...NET.peers.values()].map(p => ({ name: p.n, lv: p.lv, map: p.m })); }, chat: s => NET.say(s), get lang() { return LANG; }, t: x => tr(x), toast: x => ui.toast(tr(x)),
   /* 전투: battle([['slime',[x,y]],…]) 모두 쓰러뜨릴 때까지 기다린다. 이 동안 조작이 풀린다 */
-  async battle(list, o = {}) { const m0 = M, prev = mus.id, b = ev.busy; if (NET.mode === 'server') { if (!o.id) throw new Error('서버 방식의 전투는 STORY.online.battles에 적고 g.battle(목록, { id })로 부르세요'); const won = new Promise((res, rej) => NET.reqs.set('b:' + o.id, { res, rej })); won.catch(() => { }); try { await NET.req({ t: 'battle', id: o.id }); } catch (e) { NET.reqs.delete('b:' + o.id); throw e; } if (o.music !== false) playMusic(o.music || 'battle'); ev.busy = 0; try { await won; } finally { ev.busy += b; ui.boss(null); } playMusic(prev); return true; }
-    const L = list.map(([t, at, q]) => { const m = mkMon(t, at[0] * 16, at[1] * 16, { range: 12, sight: 14, ...(q || {}), solo: true }); addActor(m); playFx('poof', m.x, m.y - 12); return m; }); if (o.music !== false) playMusic(o.music || 'battle'); ev.busy = 0; ui.boss(L.find(m => m.boss) || null); let lost = false; await task(() => { if (M !== m0 || !actors.includes(hero)) { lost = true; return true; } return L.every(m => m.dead); }); ev.busy += b; ui.boss(null); if (lost) throw quiet('전투에서 물러났다'); playMusic(prev); return true; },
+  async battle(list, o = {}) { const m0 = M, prev = mus.id, b = ev.busy; if (NET.mode === 'server') { if (!o.id) throw new Error(tr('On a server, list the battle in STORY.online.battles and call g.battle(list, { id })')); const won = new Promise((res, rej) => NET.reqs.set('b:' + o.id, { res, rej })); won.catch(() => { }); try { await NET.req({ t: 'battle', id: o.id }); } catch (e) { NET.reqs.delete('b:' + o.id); throw e; } if (o.music !== false) playMusic(o.music || 'battle'); ev.busy = 0; try { await won; } finally { ev.busy += b; ui.boss(null); } playMusic(prev); return true; }
+    const L = list.map(([t, at, q]) => { const m = mkMon(t, at[0] * 16, at[1] * 16, { range: 12, sight: 14, ...(q || {}), solo: true }); addActor(m); playFx('poof', m.x, m.y - 12); return m; }); if (o.music !== false) playMusic(o.music || 'battle'); ev.busy = 0; ui.boss(L.find(m => m.boss) || null); let lost = false; await task(() => { if (M !== m0 || !actors.includes(hero)) { lost = true; return true; } return L.every(m => m.dead); }); ev.busy += b; ui.boss(null); if (lost) throw quiet(tr('You left the battle')); playMusic(prev); return true; },
   objSwap(o, id) { swapObj(o, id); }, objRemove(o) { dynSolid = dynSolid.filter(s => s[4] !== o); const j = drawList.indexOf(o); if (j >= 0) drawList.splice(j, 1); }, title: t => ui.title(t), end: t => { tell('end', { lv: G.lv, sec: Math.round(G.sec || 0) }); return ui.ending(t); }, event: (n, d) => tell(n, d)
 };
 
 /* ── 전투 ── */
-function gainExp(n) { const up = RULE.addExp(G, n); if (up) { if (SYS.formula.levelUp) SYS.formula.levelUp(G, g); sfx('level'); playFx('levelup', hero.x, hero.y - 14, hero); squash(hero, -0.7); ui.toast(`레벨 ${G.lv}이 됐어요`); tell('level', { lv: G.lv }); } ui.hud(); }
+function gainExp(n) { const up = RULE.addExp(G, n); if (up) { if (SYS.formula.levelUp) SYS.formula.levelUp(G, g); sfx('level'); playFx('levelup', hero.x, hero.y - 14, hero); squash(hero, -0.7); ui.toast(tr`You reached level ${G.lv}`); tell('level', { lv: G.lv }); } ui.hud(); }
 /* 맞은 모습 → 실제로 깎기 → 쓰러지는 모습 → 전리품. 함께할 때는 이 넷이 서로 다른 기기에서 일어난다 */
 function showHit(m, dmg, kx, ky, crit, mine = true) { m.flash = 0.16; popNum(dmg, m.x, m.y - m.sheet.h * 0.7, crit ? '#ffd766' : '#fff3d8', crit); squash(m, m.boss ? 0.16 : crit ? 0.75 : 0.5); if (!m.boss) setAnim(m, 'hit'); if (mine) { hitStop(m.hp <= 0 ? 0.1 : crit ? 0.12 : 0.055); const q = Math.hypot(kx, ky) || 1; cam.kick = crit ? 0.16 : 0.09; cam.kx = kx / q; cam.ky = ky / q; if (m.boss) { cam.amp = 1; cam.shake = 0.08; } sfx('hit'); } }
 function applyHit(m, dmg, kx, ky, push, crit, mine) { m.hp -= dmg; showHit(m, dmg, kx, ky, crit, mine); if (crit) push *= 1.4; const d = Math.hypot(kx, ky) || 1; if (!m.boss) { m.vx = kx / d * push; m.vy = ky / d * push; m.st = 'hurt'; m.cd = 0.25; } if (m.hp <= 0) killMon(m); }
@@ -2722,14 +3754,14 @@ function killMon(m) { fallMon(m); if (NET.share(m)) NET.ev('d', m.mid); if (m.sr
 const respawn = [], dropSheets = {}; function dropSheet(id) { if (dropSheets[id]) return dropSheets[id]; const o = id === 'gold' ? itemIcon('coin') : itemIcon(id), c = mk(12, 12), h = cx(c); h.imageSmoothingEnabled = false; h.drawImage(o, 0, 0, 16, 16, 0, 0, 12, 12); const s = { c: o, w: 16, h: 16, n: 1 }; s.sil = silOf(s); return dropSheets[id] = s; }
 function drop(id, n, x, y) { if (NET.mode === 'server') return; const a = baseActor({ kind: 3, id, n, sheet: dropSheet(id), x, y, vx: (Math.random() - 0.5) * 70, vy: (Math.random() - 0.5) * 50, z: 1, vz: 90, life: 25 }); a.sx = a.syy = 0; addActor(a); }
 function heroHit(dmg, fx0, fy) { popNum(dmg, hero.x, hero.y - 26, '#ff7a66'); squash(hero, 0.55); hitStop(0.07); sfx('hurt'); hero.inv = 0.9; hero.flash = 0.12; const dx = hero.x - fx0, dy = hero.y - fy, d = Math.hypot(dx, dy) || 1; hero.vx = dx / d * 90; hero.vy = dy / d * 90; hero.at = 0; if (hero.sheet.n > 6) hero.anim = 'hit'; hero.kb = 0.22; cam.amp = 2; cam.shake = 0.15; }
-function hurtHero(dmg, fx0, fy, force) { if (NET.mode === 'server' || NET.on && document.hidden || hero.inv > 0 && !force || G.hp <= 0 || ev.busy && !force) return; dmg = RULE.hitPlayer(G, dmg); G.hp = Math.max(0, G.hp - dmg); heroHit(dmg, fx0, fy); ui.hud(); if (G.hp <= 0) tell('down', { map: G.map }); if (G.hp <= 0) run(S0.onDown || (async g => { playMusic('sad'); await g.fade(true, 0.9, '#2a0f1c'); await g.say(null, '눈앞이 캄캄해졌다…'); G.hp = stat('maxhp'); G.mp = stat('maxmp'); G.gold = Math.floor(G.gold * 0.8); const s = S0.start; loadMap(G.flags.home ? G.flags.home[0] : s.map, G.flags.home ? G.flags.home[1] : s.at, 'down'); ev.fade = 1; await g.fade(false, 0.6); })); }
+function hurtHero(dmg, fx0, fy, force) { if (NET.mode === 'server' || NET.on && document.hidden || hero.inv > 0 && !force || G.hp <= 0 || ev.busy && !force) return; dmg = RULE.hitPlayer(G, dmg); G.hp = Math.max(0, G.hp - dmg); heroHit(dmg, fx0, fy); ui.hud(); if (G.hp <= 0) tell('down', { map: G.map }); if (G.hp <= 0) run(S0.onDown || (async g => { playMusic('sad'); await g.fade(true, 0.9, '#2a0f1c'); await g.say(null, tr('Everything goes dark…')); G.hp = stat('maxhp'); G.mp = stat('maxmp'); G.gold = Math.floor(G.gold * 0.8); const s = S0.start; loadMap(G.flags.home ? G.flags.home[0] : s.map, G.flags.home ? G.flags.home[1] : s.at, 'down'); ev.fade = 1; await g.fade(false, 0.6); })); }
 function shoot(k, x, y, vx, vy, dmg, mine, look) { let s = shots[0]; for (const q of shots) if (!q.on) { s = q; break; } s.on = true; s.k = k; s.x = x; s.y = y; s.vx = vx; s.vy = vy; s.dmg = dmg; s.mine = !!mine; s.t = 0; s.look = !!look; s.c = shotCanvas(k); }
 const HITFX = { fire: 'fire', ice: 'ice', spore: 'poison', poison: 'poison', web: 'poof', rock: 'dust', leaf: 'leaves', bolt: 'lightning' };
-async function useItem(id) { const it = ITEM[id]; if (!it.use || !G.items[id]) return false; let r; if (NET.mode === 'server') { try { r = (await NET.req({ t: 'use', id })).r; } catch (e) { ui.toast(e.message); return false; } } else r = RULE.use(G, id); if (!r) return false; if (r.full) { sfx('cancel'); ui.toast('지금은 필요 없어요'); return false; } if (r.bomb) { playFx('explosion', hero.x, hero.y - 12); NET.ev('f', 'explosion', Math.round(hero.x), Math.round(hero.y - 12)); sfx('boom'); cam.amp = 3; cam.shake = 0.3; for (const m of actors.slice()) if (m.kind === 2 && Math.hypot(m.x - hero.x, m.y - hero.y) < 64) hurtMon(m, r.bomb, m.x - hero.x, m.y - hero.y); } else { playFx('heal', hero.x, hero.y - 14, hero); sfx('heal'); sfx('drink'); squash(hero, -0.3); if (r.hp) popNum('+' + r.hp, hero.x, hero.y - 26, '#a8f07a'); } if (it.onUse) run(it.onUse); ui.hud(); return true; }
-function castSkill() { wake(); const s = SKILL[G.skill]; if (!s || ev.busy || paused || G.hp <= 0 || hero.anim === 'attack' || hero.anim === 'hit') return; if (G.mp < s.mp) { sfx('cancel'); return ui.toast('MP가 부족해요'); } const srv = NET.mode === 'server'; if (srv) NET.cmd({ t: 'skill', k: G.skill }); G.mp -= s.mp; ui.hud(); const p = (stat('mat') + 2) * (s.pow || 1); hero.cast = 0.25; sfx({ fire: 'fire', ice: 'ice', lightning: 'thunder', heal: 'heal', holy: 'warp', leaves: 'swing' }[s.fx] || 'fire'); if (srv) return; const mons = actors.filter(m => m.kind === 2 && !m.dead); if (!s.shot) NET.ev('f', s.fx, Math.round(hero.x), Math.round(hero.y - 14));
+async function useItem(id) { const it = ITEM[id]; if (!it.use || !G.items[id]) return false; let r; if (NET.mode === 'server') { try { r = (await NET.req({ t: 'use', id })).r; } catch (e) { ui.toast(e.message); return false; } } else r = RULE.use(G, id); if (!r) return false; if (r.full) { sfx('cancel'); ui.toast(tr('You don\'t need that right now')); return false; } if (r.bomb) { playFx('explosion', hero.x, hero.y - 12); NET.ev('f', 'explosion', Math.round(hero.x), Math.round(hero.y - 12)); sfx('boom'); cam.amp = 3; cam.shake = 0.3; for (const m of actors.slice()) if (m.kind === 2 && Math.hypot(m.x - hero.x, m.y - hero.y) < 64) hurtMon(m, r.bomb, m.x - hero.x, m.y - hero.y); } else { playFx('heal', hero.x, hero.y - 14, hero); sfx('heal'); sfx('drink'); squash(hero, -0.3); if (r.hp) popNum('+' + r.hp, hero.x, hero.y - 26, '#a8f07a'); } if (it.onUse) run(it.onUse); ui.hud(); return true; }
+function castSkill() { wake(); const s = SKILL[G.skill]; if (!s || ev.busy || paused || G.hp <= 0 || hero.anim === 'attack' || hero.anim === 'hit') return; if (G.mp < s.mp) { sfx('cancel'); return ui.toast(tr('Not enough MP')); } const srv = NET.mode === 'server'; if (srv) NET.cmd({ t: 'skill', k: G.skill }); G.mp -= s.mp; ui.hud(); const p = (stat('mat') + 2) * (s.pow || 1); hero.cast = 0.25; sfx({ fire: 'fire', ice: 'ice', lightning: 'thunder', heal: 'heal', holy: 'warp', leaves: 'swing' }[s.fx] || 'fire'); if (srv) return; const mons = actors.filter(m => m.kind === 2 && !m.dead); if (!s.shot) NET.ev('f', s.fx, Math.round(hero.x), Math.round(hero.y - 14));
   if (s.heal) { const v = Math.round((stat('mat') + 4) * s.heal); G.hp = Math.min(stat('maxhp'), G.hp + v); popNum('+' + v, hero.x, hero.y - 26, '#a8f07a'); playFx('heal', hero.x, hero.y - 14, hero); ui.hud(); } else if (s.shot) { const d = [[0, 1], [0, -1], [1, 0], [-1, 0]][hero.row]; let vx = d[0], vy = d[1], b = 120; for (const m of mons) { const dx = m.x - hero.x, dy = m.y - m.sheet.h * 0.3 - (hero.y - 12), q = Math.hypot(dx, dy); if (q < b && (dx * d[0] + dy * d[1]) / q > 0.6) { b = q; vx = dx / q; vy = dy / q; } } shoot(s.shot, hero.x + d[0] * 10, hero.y - 12 + d[1] * 8, vx * 170, vy * 170, p, true); NET.ev('k', s.shot, Math.round(hero.x + d[0] * 10), Math.round(hero.y - 12 + d[1] * 8), Math.round(vx * 170), Math.round(vy * 170)); } else { let L = mons.map(m => [Math.hypot(m.x - hero.x, m.y - hero.y), m]).filter(q => q[0] < (s.area || 110)).sort((a, b) => a[0] - b[0]); if (s.near) L = L.slice(0, s.near); if (!L.length) playFx(s.fx, hero.x + [0, 0, 26, -26][hero.row], hero.y - 12 + [20, -20, 0, 0][hero.row]); for (const [, m] of L) { playFx(s.fx, m.x, m.y - 14); if (L.length < 5) NET.ev('f', s.fx, Math.round(m.x), Math.round(m.y - 14)); hurtMon(m, p, m.x - hero.x, m.y - hero.y, s.push || 80); } } }
 /* 다가가서 누를 수 있는 것 찾기 */
-function target() { let b = 30, r = null; for (const a of actors) if (a.kind === 1 && a !== hero && !a.hidden && a.def && a.def.talk) { const d = Math.hypot(a.x - hero.x, a.y - hero.y); if (d < b) { b = d; r = { a, label: '대화' }; } } if (r) return r; for (const e of evs) if (e.on === 'action' && hits(e) && !e.skip?.()) { const d = Math.hypot(e.x - hero.x, e.y - hero.y); if (!r || d < b) { b = d; r = { e, label: e.label }; } } return r; }
+function target() { let b = 30, r = null; for (const a of actors) if (a.kind === 1 && a !== hero && !a.hidden && a.def && a.def.talk) { const d = Math.hypot(a.x - hero.x, a.y - hero.y); if (d < b) { b = d; r = { a, label: tr('Talk') }; } } if (r) return r; for (const e of evs) if (e.on === 'action' && hits(e) && !e.skip?.()) { const d = Math.hypot(e.x - hero.x, e.y - hero.y); if (!r || d < b) { b = d; r = { e, label: e.label }; } } return r; }
 function talkTo(a) { face(a, hero.x - a.x, hero.y - a.y); face(hero, a.x - hero.x, a.y - hero.y); setAnim(a, 'idle'); setAnim(hero, 'idle'); a.scripted = true; sfx('select'); run(a.def.talk, a).then(() => { a.scripted = false; a.wait = 1.5; }); }
 function action() { wake(); if (ui.press()) return; if (ev.busy || paused || G.hp <= 0) return; const t = target(); if (t) return t.a ? talkTo(t.a) : (setAnim(hero, 'idle'), run(t.e.run)); if (hero.anim !== 'attack' && hero.anim !== 'hit') { if (hero.sheet.n > 6) setAnim(hero, 'attack'); else { hero.cast = 0.3; playFx('slash', hero.x + [0, 0, 16, -16][hero.row], hero.y - 12 + [12, -14, 0, 0][hero.row]); } hero.struck = false; hero.at = 0; squash(hero, 0.35); sfx('swing'); if (hero.sheet.n <= 6) strike(); } }
 function strike() { hero.struck = true; const d = [[0, 1], [0, -1], [1, 0], [-1, 0]][hero.row]; squash(hero, -0.5); ghost(hero); move(hero, d[0] * 3, d[1] * 3); playFx('dust', hero.x - d[0] * 6, hero.y - 2); if (NET.mode === 'server') NET.cmd({ t: 'atk', r: hero.row }); else for (const m of actors.slice()) if (m.kind === 2 && !m.dead) { const dx = m.x - hero.x, dy = m.y - hero.y, q = Math.hypot(dx, dy), R = m.boss ? 46 : 31; if (q < R && (q < 13 || (dx * d[0] + dy * d[1]) / q > 0.25)) { const cr = Math.random() * 100 < stat('crit'); playFx('hit', m.x, m.y - m.sheet.h * 0.4); hurtMon(m, (stat('atk') + 1) * (cr ? 1.8 : 1), dx, dy, 130, cr); } } for (const e of drawList) if (!e.kind && (e.id === 'dummy' || /^(pot_|barrel|crate$)/.test(e.id)) && Math.hypot(e.bx - hero.x - d[0] * 12, e.by - hero.y - d[1] * 10) < 18) { sfx('hit'); e.jig = 0.25; playFx('hit', e.bx, e.by - 14); if (e.dyn !== undefined && /^pot_/.test(e.id)) { playFx('poof', e.bx, e.by - 8); drop('gold', 1 + (Math.random() * 4 | 0), e.bx, e.by); g.objRemove(e); } } }
@@ -2756,10 +3788,10 @@ function update(dt) {
   curT = ev.busy ? null : target(); ui.tick(dt, curT);
 }
 /* ── 프레임 감시 ── */
-let last = 0, fAcc = 0, fN = 0, fps = 60, low = 0, grace = 3; const DROP = [['dof', '피사계 심도'], ['bloom', '블룸'], ['water', '물 반사']];
-function watch(ms) { if (ms > 1000) { fAcc = fN = 0; low = 0; return; } fAcc += ms; fN++; if (fAcc < 500) return; fps = fN * 1000 / fAcc; ui.fps(fps); const s = fAcc / 1000; fAcc = fN = 0; if (grace > 0) { grace -= s; return; } low = fps < 29.5 && mode < 2 ? low + s : 0; if (low >= 2) { low = 0; const d = DROP.find(d => FX[d[0]]); if (d) { FX[d[0]] = 0; ui.syncFx(); ui.toast(`30fps 아래로 떨어져 ${d[1]} 효과를 껐어요`); grace = 1; } } }
+let last = 0, fAcc = 0, fN = 0, fps = 60, low = 0, grace = 3; const DROP = [['dof', 'Depth of field'], ['bloom', 'Bloom'], ['water', 'Water reflections']];
+function watch(ms) { if (ms > 1000) { fAcc = fN = 0; low = 0; return; } fAcc += ms; fN++; if (fAcc < 500) return; fps = fN * 1000 / fAcc; ui.fps(fps); const s = fAcc / 1000; fAcc = fN = 0; if (grace > 0) { grace -= s; return; } low = fps < 29.5 && mode < 2 ? low + s : 0; if (low >= 2) { low = 0; const d = DROP.find(d => FX[d[0]]); if (d) { FX[d[0]] = 0; ui.syncFx(); ui.toast(tr`Below 30 fps, so ${tr(d[1])} was turned off`); grace = 1; } } }
 function loop(t) { requestAnimationFrame(loop); const ms = Math.max(0, t - last); last = t; const dt = Math.min(ms, 60) / 1000; if (window.onKitFrame) window.onKitFrame(Math.min(ms, 100) / 1000); if (!playing) return; watch(ms); if (!paused || NET.on) update(dt); render(paused && !NET.on ? 0 : dt); ui.tags(dt); }
-function startGame(story, saved) { if (NET.on && (NET.mode === 'server' || story !== S0)) { NET.back = null; NET.leave(true); } S0 = story; setSystem(story.system); for (const k in story.music || {}) BGM[k] = { name: k, ...story.music[k] }; for (const id in story.items || {}) itm(id, story.items[id].name, story.items[id].icon, story.items[id]); for (const id in story.chars || {}) { const c = story.chars[id]; recolor(c.base, id, c.name || id, c.role || '', c); } G = saved ? { ...newState(), ...saved } : newState(); ui.abort(); ui.sk = null; ev.busy = 0; ev.depth = 0; ev.fade = 0; ev.tasks.length = 0; respawn.length = 0; loadMap(G.map, [G.x, G.y], G.face); playing = true; paused = false; SAVE.want = false; SAVE.last = performance.now(); SAVE.reset(); last = performance.now(); grace = 2; ui.hud(); tell('start', { id: story.id || story.title, fresh: !saved }); if (!saved && story.onStart) run(story.onStart); }
+function startGame(story, saved) { if (NET.on && (NET.mode === 'server' || story !== S0)) { NET.back = null; NET.leave(true); } S0 = story; setSystem(story.system); for (const k in story.music || {}) BGM[k] = { name: k, ...story.music[k] }; for (const id in story.items || {}) itm(id, story.items[id].name, story.items[id].icon, story.items[id]); for (const id in story.chars || {}) { const c = story.chars[id]; recolor(c.base, id, c.name || id, c.role || '', c); } G = saved ? { ...newState(), ...saved } : newState(); langData(); ui.abort(); ui.sk = null; ev.busy = 0; ev.depth = 0; ev.fade = 0; ev.tasks.length = 0; respawn.length = 0; loadMap(G.map, [G.x, G.y], G.face); playing = true; paused = false; SAVE.want = false; SAVE.last = performance.now(); SAVE.reset(); last = performance.now(); grace = 2; ui.hud(); tell('start', { id: story.id || story.title, fresh: !saved }); if (!saved && story.onStart) run(story.onStart); }
 const packState = () => { const s = { ...G, x: hero.x / 16, y: hero.y / 16, face: FACEN[hero.row] }; return JSON.parse(JSON.stringify(s)); };
 /* ───────── 저장 ─────────
    STORY.system.save = {
@@ -2776,29 +3808,29 @@ const STORES = {
   /* 'lantern-kit'은 이 키트의 옛 이름. 그때 저장한 기록도 읽고, 새로 저장할 때 옮긴다 */
   browser: { load: k => localStorage.getItem('dot-rpg-kit:' + k) || localStorage.getItem('lantern-kit:' + k), save(k, v) { localStorage.setItem('dot-rpg-kit:' + k, v); localStorage.removeItem('lantern-kit:' + k); }, remove(k) { for (const p of ['dot-rpg-kit:', 'lantern-kit:']) localStorage.removeItem(p + k); } },
   cloud: { // 아티팩트의 개인 저장 공간: 같은 계정이면 다른 기기에서도 이어진다
-    async at() { if (!this.p) this.p = (async () => { if (!window.claude || !claude.use) throw new Error('여기서는 클라우드 저장을 쓸 수 없어요'); const lim = p => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('클라우드가 응답하지 않아요')), 10000))]), db = await lim(claude.use('db')), user = await lim(claude.use('user')), id = user && await user.id(); if (!db || !id) throw new Error('로그인한 화면에서만 클라우드 저장을 쓸 수 있어요'); return { db, id }; })().catch(e => { this.p = null; throw e; }); return this.p; },
+    async at() { if (!this.p) this.p = (async () => { if (!window.claude || !claude.use) throw new Error(tr('Cloud saving isn\'t available here')); const lim = p => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error(tr('The cloud isn\'t responding'))), 10000))]), db = await lim(claude.use('db')), user = await lim(claude.use('user')), id = user && await user.id(); if (!db || !id) throw new Error(tr('Sign in to use cloud saving')); return { db, id }; })().catch(e => { this.p = null; throw e; }); return this.p; },
     path: (id, k) => `data/users/${id}/${k.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
-    async load(k) { const { db, id } = await this.at(), s = await db.doc(this.path(id, k)).get(); if (!s.exists && s.metadata && s.metadata.fromCache) throw new Error('클라우드에 연결되지 않았어요'); return s.exists ? s.data().v : null; }, async save(k, v) { const { db, id } = await this.at(); await db.doc(this.path(id, k)).set({ v }); }, async remove(k) { const { db, id } = await this.at(); await db.doc(this.path(id, k)).delete(); }
+    async load(k) { const { db, id } = await this.at(), s = await db.doc(this.path(id, k)).get(); if (!s.exists && s.metadata && s.metadata.fromCache) throw new Error(tr('Couldn\'t reach the cloud')); return s.exists ? s.data().v : null; }, async save(k, v) { const { db, id } = await this.at(); await db.doc(this.path(id, k)).set({ v }); }, async remove(k) { const { db, id } = await this.at(); await db.doc(this.path(id, k)).delete(); }
   }
 };
 const b64 = { enc: s => { const u = new TextEncoder().encode(s); let o = ''; for (const c of u) o += String.fromCharCode(c); return btoa(o); }, dec: s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s+/g, '')), c => c.charCodeAt(0))) };
 const SAVE = {
   cfg: () => SYS.save, store: () => typeof SYS.save.store === 'object' ? SYS.save.store : SYS.save.store === 'auto' ? PF.storage : STORES[SYS.save.store] || PF.storage, key: s => `${S0.id || S0.title || 'game'}:${s}`, last: 0, slot: 1,
   mode() { const c = SYS.save; return c.mode === 'auto' && c.auto === false && !c.every ? 'manual' : c.mode; }, live: () => !testMode && NET.mode !== 'server' && (SAVE.mode() === 'live' || NET.mode === 'peer'),
-  slots() { const m = SAVE.mode(); return m === 'none' ? (NET.mode === 'peer' ? ['live'] : []) : m === 'live' ? ['live'] : ['live', ...(m === 'auto' ? ['auto'] : []), ...Array.from({ length: SYS.save.slots }, (_, i) => i + 1)]; }, label: s => s === 'live' ? (SAVE.mode() === 'live' ? '실시간 저장' : '함께하기 기록') : s === 'auto' ? '자동 저장' : `${s}번 칸`,
-  wrap: () => ({ v: SYS.save.version || 1, t: Date.now(), name: G.name, lv: G.lv, map: (S0.maps[G.map] || {}).name || (MAPS[G.map] || {}).name || G.map, sec: Math.round(G.sec || 0), g: SYS.save.pack ? SYS.save.pack(packState()) : packState() }),
-  open(text) { if (!text) return null; let o = JSON.parse(text); if (!o.g) o = { v: 0, t: 0, name: o.name, lv: o.lv, map: (S0.maps[o.map] || {}).name || (MAPS[o.map] || {}).name || o.map, sec: 0, g: o }; const v = SYS.save.version || 1; if (o.v !== v && SYS.save.migrate) o.g = SYS.save.migrate(o.g, o.v); if (!S0.maps[o.g.map]) { o.g.map = S0.start.map; [o.g.x, o.g.y] = S0.start.at; } return o; },
+  slots() { const m = SAVE.mode(); return m === 'none' ? (NET.mode === 'peer' ? ['live'] : []) : m === 'live' ? ['live'] : ['live', ...(m === 'auto' ? ['auto'] : []), ...Array.from({ length: SYS.save.slots }, (_, i) => i + 1)]; }, label: s => s === 'live' ? (SAVE.mode() === 'live' ? tr('Live save') : tr('Co-op save')) : s === 'auto' ? tr('Autosave') : tr`Slot ${s}`,
+  wrap: () => ({ v: SYS.save.version || 1, t: Date.now(), name: G.name, lv: G.lv, map: G.map, sec: Math.round(G.sec || 0), g: SYS.save.pack ? SYS.save.pack(packState()) : packState() }),
+  open(text) { if (!text) return null; let o = JSON.parse(text); if (!o.g) o = { v: 0, t: 0, name: o.name, lv: o.lv, map: o.map, sec: 0, g: o }; const v = SYS.save.version || 1; if (o.v !== v && SYS.save.migrate) o.g = SYS.save.migrate(o.g, o.v); if (!S0.maps[o.g.map]) { o.g.map = S0.start.map; [o.g.x, o.g.y] = S0.start.at; } return o; },
   async read(s) { try { let t = await SAVE.store().load(SAVE.key(s)); if (!t && s === 1 && SAVE.store() === STORES.browser) t = localStorage.getItem('lantern-kit:' + (S0.id || S0.title || 'game')); return SAVE.open(t); } catch (e) { console.warn(e); SAVE.failed = String(e.message || e); return null; } },
   async list() { return Promise.all(SAVE.slots().map(async s => ({ slot: s, d: await SAVE.read(s) }))); }, failed: '', async newest() { SAVE.failed = ''; let b = null; for (const { d, slot } of await SAVE.list()) if (d && (!b || d.t > b.t)) { b = d; b.slot = slot; } return b; },
-  allowed() { if (testMode) return '시험 플레이는 저장하지 않아요'; if (NET.mode === 'server') return '서버가 알아서 저장하고 있어요'; if (SAVE.live()) return '하는 대로 저장되고 있어요'; if (ev.depth) return '지금 벌어진 일이 끝나면 저장할 수 있어요'; const r = SYS.save.allow ? SYS.save.allow(g) : true; return r === true ? true : r || '여기서는 저장할 수 없어요'; },
-  async write(s, quiet, force) { const a = testMode || NET.mode === 'server' || !force && s !== 'auto' ? SAVE.allowed() : true; if (a !== true) { if (!quiet) ui.toast(a); return false; } try { await SAVE.store().save(SAVE.key(s), JSON.stringify(SAVE.wrap())); tell('save', { slot: s }); if (!quiet) { sfx('save'); ui.toast(`${SAVE.label(s)}에 저장했어요`); } return true; } catch (e) { if (!quiet) ui.toast('저장하지 못했어요: ' + (e.message || e)); return false; } },
-  async load(s) { if (NET.on) { ui.toast('함께하는 동안에는 불러올 수 없어요'); return false; } const d = await SAVE.read(s); if (!d) return false; SAVE.slot = s === 'auto' ? SAVE.slot : s; startGame(S0, d.g); return true; }, async remove(s) { try { await SAVE.store().remove(SAVE.key(s)); if (s === 1 && SAVE.store() === STORES.browser) localStorage.removeItem('lantern-kit:' + (S0.id || S0.title || 'game')); } catch (e) { ui.toast('지우지 못했어요'); } },
+  allowed() { if (testMode) return tr('Test play isn\'t saved'); if (NET.mode === 'server') return tr('The server saves for you'); if (SAVE.live()) return tr('Saving as you play'); if (ev.depth) return tr('You can save once this scene ends'); const r = SYS.save.allow ? SYS.save.allow(g) : true; return r === true ? true : tr(r) || tr('You can\'t save here'); },
+  async write(s, quiet, force) { const a = testMode || NET.mode === 'server' || !force && s !== 'auto' ? SAVE.allowed() : true; if (a !== true) { if (!quiet) ui.toast(a); return false; } try { await SAVE.store().save(SAVE.key(s), JSON.stringify(SAVE.wrap())); tell('save', { slot: s }); if (!quiet) { sfx('save'); ui.toast(tr`Saved to ${SAVE.label(s)}`); } return true; } catch (e) { if (!quiet) ui.toast(tr('Couldn\'t save: ') + (e.message || e)); return false; } },
+  async load(s) { if (NET.on) { ui.toast(tr('You can\'t load while playing together')); return false; } const d = await SAVE.read(s); if (!d) return false; SAVE.slot = s === 'auto' ? SAVE.slot : s; startGame(S0, d.g); return true; }, async remove(s) { try { await SAVE.store().remove(SAVE.key(s)); if (s === 1 && SAVE.store() === STORES.browser) localStorage.removeItem('lantern-kit:' + (S0.id || S0.title || 'game')); } catch (e) { ui.toast(tr('Couldn\'t delete it')); } },
   auto(why) { if (SAVE.mode() !== 'auto' || SAVE.live() || !SYS.save.auto && why !== 'time' || testMode || !G || NET.mode === 'server') return; const n = performance.now(); if (n - SAVE.last < 4000) return; SAVE.last = n; SAVE.write('auto', true); },
   /* 실시간 저장: 물건·골드·퀘스트가 바뀌면 바로, 걸어 다니기만 하면 liveSec마다. 한 번에 하나씩 보내고 실패하면 간격을 늘려 다시 */
   lv: { key: '', all: '', t: 0, chk: 0, busy: false, err: 0, at: 0 }, reset() { Object.assign(SAVE.lv, { key: '', all: '', t: performance.now(), chk: 0, err: 0 }); }, sig() { const s = packState(); delete s.sec; delete s.hour; const all = JSON.stringify(s); for (const k of ['x', 'y', 'face', 'hp', 'mp']) delete s[k]; return [JSON.stringify(s), all]; },
-  async flush(force) { const L = SAVE.lv; if (!G || !hero || !SAVE.live() || ev.depth || G.hp <= 0) return false; const [key, all] = SAVE.sig(); if (all === L.all && !L.err) return true; if (L.busy) { L.again = true; return false; } L.busy = true; L.t = performance.now(); try { await SAVE.store().save(SAVE.key('live'), JSON.stringify(SAVE.wrap())); if (L.err) ui.toast('다시 저장되고 있어요'); L.key = key; L.all = all; L.err = 0; L.at = Date.now(); } catch (e) { if (!L.err++) ui.toast('저장이 안 되고 있어요. 연결을 확인해 주세요'); } L.busy = false; if (L.again) { L.again = false; if (force) return SAVE.flush(); L.chk = 9; } return !L.err; },
+  async flush(force) { const L = SAVE.lv; if (!G || !hero || !SAVE.live() || ev.depth || G.hp <= 0) return false; const [key, all] = SAVE.sig(); if (all === L.all && !L.err) return true; if (L.busy) { L.again = true; return false; } L.busy = true; L.t = performance.now(); try { await SAVE.store().save(SAVE.key('live'), JSON.stringify(SAVE.wrap())); if (L.err) ui.toast(tr('Saving again')); L.key = key; L.all = all; L.err = 0; L.at = Date.now(); } catch (e) { if (!L.err++) ui.toast(tr('Saving isn\'t working. Check your connection')); } L.busy = false; if (L.again) { L.again = false; if (force) return SAVE.flush(); L.chk = 9; } return !L.err; },
   want: false, tick(dt) { G.sec = (G.sec || 0) + dt; if (SAVE.live()) { SAVE.want = false; const L = SAVE.lv; L.chk += dt; if (L.chk < 0.5 || ev.depth || L.busy) return; L.chk = 0; const n = performance.now() - L.t; if (L.err) { if (n > Math.min(30000, 1000 * 2 ** L.err)) SAVE.flush(); return; } if (SAVE.sig()[0] !== L.key || n > 1000 * (SYS.save.liveSec || (SAVE.store() === STORES.browser ? 2 : 5))) SAVE.flush(); return; } if (SAVE.want && !ev.depth) { SAVE.want = false; SAVE.auto('move'); } if (SYS.save.every && performance.now() - SAVE.last > SYS.save.every * 60000 && !ev.depth) SAVE.auto('time'); },
-  code: () => 'LK1.' + b64.enc(JSON.stringify(SAVE.wrap())), fromCode(t) { t = t.trim(); if (!t.startsWith('LK1.')) throw new Error('저장 코드가 아니에요'); return SAVE.open(b64.dec(t.slice(4))); }
+  code: () => 'LK1.' + b64.enc(JSON.stringify(SAVE.wrap())), fromCode(t) { t = t.trim(); if (!t.startsWith('LK1.')) throw new Error(tr('That isn\'t a save code')); return SAVE.open(b64.dec(t.slice(4))); }
 };
 addEventListener('visibilitychange', () => { if (document.hidden && playing) SAVE.flush(); }); addEventListener('pagehide', () => { if (playing) SAVE.flush(); });
 /* ───────── 함께하기 ─────────
@@ -2807,15 +3839,15 @@ addEventListener('visibilitychange', () => { if (document.hidden && playing) SAV
    실제로 무엇으로 주고받을지는 실행 환경(59-platform.js)이 정한다. 느린 통로에서는 NET.lag에 맞춰 여유를 둔다 */
 const NET = { lag: 0.09, coop: true, mode: null, kind: '', on: false, id: null, tr: null, host: false, peers: new Map(), ring: [], seq: 0, acc: 0, el: 0, noClaim: 0, name: '', mute: new Set(), log: [], mid: 1, back: null, reqs: new Map(), rid: 1, sayT: 0, hurtT: new Map() };
 const nstr = (s, n) => String(s === undefined || s === null ? '' : s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').slice(0, n), nnum = (v, a, b) => Math.max(a, Math.min(b, +v || 0)), ANIMN = ['idle', 'walk', 'attack', 'hit'];
-NET.lost = () => { if (NET.on) { ui.toast('연결이 끊겼어요'); NET.leave(true); } };
+NET.lost = () => { if (NET.on) { ui.toast(tr('Disconnected')); NET.leave(true); } };
 /* join(방식 이름, 보일 이름, { room, url }). 방식은 실행 환경의 multi에서 온다 */
-NET.join = async (kind, name, o = {}) => { const D = multiOf()[kind]; if (!D) throw new Error('여기서는 쓸 수 없는 방식이에요'); if (D.kind === 'server') return NET.connect(D.ask ? D.link(o.url) : D, name); if (NET.on) NET.leave(true); NET.name = nstr(name, 12) || G.name; let early = null; const tr = await D.open(L => { if (NET.tr) NET.onPeers(L); else early = L; }, { game: String(S0.id || S0.title || 'game'), room: nstr(o.room, 24), name: NET.name, lost: NET.lost }), every = Math.max(60, tr.every || 90); Object.assign(NET, { tr, id: tr.id, kind, mode: 'peer', on: true, host: false, noClaim: 0, lag: every / 1000, coop: tr.coop !== false, seq: Date.now() % 1e9, ring: [] }); NET.send(); if (early) NET.onPeers(early); NET.remap(); ui.toast('함께하기를 시작했어요'); ui.netBar(); };
-NET.leave = quiet => { const m = NET.mode; if (m === 'peer') SAVE.flush(true); if (NET.tr) try { NET.tr.close(); } catch (e) { } for (const a of actors.slice()) if (a.peer) delActor(a); NET.tr = null; NET.on = false; NET.mode = null; NET.host = false; NET.peers.clear(); for (const r of NET.reqs.values()) r.rej(quiet('연결이 끊겼어요')); NET.reqs.clear(); NET.lag = 0.09; NET.coop = true; if (m === 'server' && NET.back) { const b = NET.back; NET.back = null; startGame(S0, b); } else if (m === 'peer') { let had = false; for (const a of actors) if (a.pup) { had = true; NET.adopt(a); } if (!had && !actors.some(a => a.kind === 2 && !a.solo)) spawnMons(); } ui.netBar(); if (!quiet) ui.toast('혼자 하기로 돌아왔어요'); };
+NET.join = async (kind, name, o = {}) => { const D = multiOf()[kind]; if (!D) throw new Error(tr('That isn\'t available here')); if (D.kind === 'server') return NET.connect(D.ask ? D.link(o.url) : D, name); if (NET.on) NET.leave(true); NET.name = nstr(name, 12) || G.name; let early = null; const ch = await D.open(L => { if (NET.tr) NET.onPeers(L); else early = L; }, { game: String(S0.id || S0.title || 'game'), room: nstr(o.room, 24), name: NET.name, lost: NET.lost }), every = Math.max(60, ch.every || 90); Object.assign(NET, { tr: ch, id: ch.id, kind, mode: 'peer', on: true, host: false, noClaim: 0, lag: every / 1000, coop: ch.coop !== false, seq: Date.now() % 1e9, ring: [] }); NET.send(); if (early) NET.onPeers(early); NET.remap(); ui.toast(tr('Playing together')); ui.netBar(); };
+NET.leave = quiet => { const m = NET.mode; if (m === 'peer') SAVE.flush(true); if (NET.tr) try { NET.tr.close(); } catch (e) { } for (const a of actors.slice()) if (a.peer) delActor(a); NET.tr = null; NET.on = false; NET.mode = null; NET.host = false; NET.peers.clear(); for (const r of NET.reqs.values()) r.rej(quiet(tr('Disconnected'))); NET.reqs.clear(); NET.lag = 0.09; NET.coop = true; if (m === 'server' && NET.back) { const b = NET.back; NET.back = null; startGame(S0, b); } else if (m === 'peer') { let had = false; for (const a of actors) if (a.pup) { had = true; NET.adopt(a); } if (!had && !actors.some(a => a.kind === 2 && !a.solo)) spawnMons(); } ui.netBar(); if (!quiet) ui.toast(tr('Back to playing alone')); };
 /* ── 상태 나누기 ── */
 NET.ev = (...a) => { if (!NET.on || NET.mode !== 'peer') return; NET.ring.push({ t: performance.now(), e: [++NET.seq, ...a] }); if (NET.ring.length > 16 + NET.lag * 30) NET.ring.shift(); };
 NET.share = m => NET.mode === 'peer' && NET.coop && !m.solo; NET.sync = () => NET.mode === 'server' || NET.mode === 'peer' && NET.coop;
 NET.send = () => { const n = performance.now(); NET.ring = NET.ring.filter(r => n - r.t < 1600 + NET.lag * 5000); const st = { n: NET.name, s: G.sprite, m: G.map, x: Math.round(hero.x), y: Math.round(hero.y), r: hero.row, a: ANIMN.indexOf(hero.anim), hp: Math.ceil(G.hp), mx: stat('maxhp'), lv: G.lv, h: NET.host ? 1 : 0, z: ev.busy || document.hidden ? 1 : 0, e: NET.ring.map(r => r.e) }; if (NET.host) st.M = actors.filter(a => a.kind === 2 && !a.solo && !a.dead && !a.pup).slice(0, 24).map(a => [a.mid, a.id, Math.round(a.x), Math.round(a.y), a.row, ANIMN.indexOf(a.anim), Math.ceil(a.hp), a.max, a.si]); NET.tr.send(st); };
-NET.onPeers = L => { const seen = new Set(); for (const { id, st } of L) { if (!st || !st.m || NET.mute.has(id)) continue; seen.add(id); let p = NET.peers.get(id); const fresh = !p; if (!p) NET.peers.set(id, p = { id, seq: 0 }); p.n = nstr(st.n, 12) || '누군가'; p.s = Object.prototype.hasOwnProperty.call(CHARS, st.s) ? st.s : 'hero'; p.m = nstr(st.m, 40); p.x = nnum(st.x, 0, 4000); p.y = nnum(st.y, 0, 4000); p.r = nnum(st.r, 0, 3) | 0; p.a = ANIMN[nnum(st.a, 0, 3) | 0]; p.hp = nnum(st.hp, 0, 1e6); p.mx = nnum(st.mx, 1, 1e6); p.lv = nnum(st.lv, 1, 999) | 0; p.h = !!st.h; p.z = !!st.z; const ev1 = Array.isArray(st.e) ? st.e.slice(-48) : []; if (fresh) { p.seq = ev1.reduce((a, e) => Math.max(a, +e[0] || 0), 0); if (NET.on) NET.note(`${p.n} 님이 들어왔어요`); } else for (const e of ev1) if (Array.isArray(e) && +e[0] > p.seq) { p.seq = +e[0]; if (p.m === G.map) try { NET.handle(p, e); } catch (x) { console.warn(x); } else if (e[1] === 'c') NET.hear(p, e[2]); } if (NET.coop && p.h && p.m === G.map && !NET.host && Array.isArray(st.M)) NET.mons(st.M.slice(0, 32), p.id); } for (const [id, p] of NET.peers) if (!seen.has(id)) { NET.peers.delete(id); NET.note(`${p.n} 님이 나갔어요`); } ui.netBar(); };
+NET.onPeers = L => { const seen = new Set(); for (const { id, st } of L) { if (!st || !st.m || NET.mute.has(id)) continue; seen.add(id); let p = NET.peers.get(id); const fresh = !p; if (!p) NET.peers.set(id, p = { id, seq: 0 }); p.n = nstr(st.n, 12) || tr('Someone'); p.s = Object.prototype.hasOwnProperty.call(CHARS, st.s) ? st.s : 'hero'; p.m = nstr(st.m, 40); p.x = nnum(st.x, 0, 4000); p.y = nnum(st.y, 0, 4000); p.r = nnum(st.r, 0, 3) | 0; p.a = ANIMN[nnum(st.a, 0, 3) | 0]; p.hp = nnum(st.hp, 0, 1e6); p.mx = nnum(st.mx, 1, 1e6); p.lv = nnum(st.lv, 1, 999) | 0; p.h = !!st.h; p.z = !!st.z; const ev1 = Array.isArray(st.e) ? st.e.slice(-48) : []; if (fresh) { p.seq = ev1.reduce((a, e) => Math.max(a, +e[0] || 0), 0); if (NET.on) NET.note(tr`${p.n} joined`); } else for (const e of ev1) if (Array.isArray(e) && +e[0] > p.seq) { p.seq = +e[0]; if (p.m === G.map) try { NET.handle(p, e); } catch (x) { console.warn(x); } else if (e[1] === 'c') NET.hear(p, e[2]); } if (NET.coop && p.h && p.m === G.map && !NET.host && Array.isArray(st.M)) NET.mons(st.M.slice(0, 32), p.id); } for (const [id, p] of NET.peers) if (!seen.has(id)) { NET.peers.delete(id); NET.note(tr`${p.n} left`); } ui.netBar(); };
 /* 몬스터 목록 맞추기 (방장이나 서버가 보낸 것) */
 NET.mons = (L, from) => { const have = new Map(); for (const a of actors) if (a.pup) have.set(a.mid, a); for (const a of actors.slice()) if (a.kind === 2 && !a.pup && !a.solo && !a.dead) delActor(a); for (const q of L) { const [mid, type, x, y, r, an, hp, max, si] = q; if (!Object.prototype.hasOwnProperty.call(MON, type)) continue; let a = have.get(mid); if (!a) { a = mkMon(type, nnum(x, 0, 4000), nnum(y, 0, 4000), {}); a.pup = true; a.mid = mid; a.px = a.x; a.py = a.y; addActor(a); if (NET.kind !== 'server' || NET.el > 1) playFx('poof', a.x, a.y - 12); if (a.boss && NET.mode === 'server') ui.boss(a); } have.delete(mid); if (a.dead) continue; a.px = nnum(x, 0, 4000); a.py = nnum(y, 0, 4000); a.row = nnum(r, 0, 3) | 0; a.pan = ANIMN[nnum(an, 0, 3) | 0]; a.max = nnum(max, 1, 1e6); if (!(a.predT > performance.now())) a.hp = nnum(hp, 0, 1e6); a.si = si; if (a.pan === 'hit' && a.anim !== 'hit') { setAnim(a, 'hit'); a.flash = 0.12; } } for (const a of have.values()) if (!a.dead) { delActor(a); if (ui.bossOf() === a) ui.boss(null); } }; 
 NET.adopt = a => { a.pup = false; a.home = [a.x, a.y]; a.tx = a.x; a.ty = a.y; a.st = 'roam'; a.cd = 0.5; const s = mapDef.monsters && mapDef.monsters[a.si]; if (s) { a.src = s; a.home = [s.at[0] * 16, s.at[1] * 16]; a.range = (s.range || 5) * 16; } };
@@ -2826,7 +3858,7 @@ NET.handle = (p, e) => { const [, t, a, b, c, d, f, h] = e; if (t === 'c') retur
   if (t === 'u' && a === NET.id && p.h) return hurtHero(nnum(b, 1, 400), nnum(c, 0, 4000), nnum(d, 0, 4000)); if (t === 'k' && SHOT[a]) return shoot(a, nnum(b, 0, 4000), nnum(c, 0, 4000), nnum(d, -300, 300), nnum(f, -300, 300), 0, false, true); if (t === 's' && p.h && SHOT[a]) shoot(a, nnum(b, 0, 4000), nnum(c, 0, 4000), nnum(d, -300, 300), nnum(f, -300, 300), nnum(h, 0, 400)); if (t === 'f' && FXD[a]) playFx(a, nnum(b, 0, 4000), nnum(c, 0, 4000)); };
 NET.hear = (p, text) => { const s = nstr(text, 60); if (!s) return; NET.log.push({ n: p.n, id: p.id, s }); if (NET.log.length > 40) NET.log.shift(); const q = actors.find(x => x.pid === p.id); if (q) { q.say = s; q.sayT = 4.5; } ui.chatLog(); sfx('select'); };
 NET.note = s => { NET.log.push({ n: '', s }); if (NET.log.length > 40) NET.log.shift(); ui.chatLog(); };
-NET.say = text => { const s = nstr(text, 60).trim(), n = performance.now(); if (!s || !NET.on) return; if (n - NET.sayT < 700) return ui.toast('조금 천천히 보내 주세요'); NET.sayT = n; if (NET.mode === 'server') NET.cmd({ t: 'chat', s }); else NET.ev('c', s); hero.say = s; hero.sayT = 4.5; NET.log.push({ n: NET.name, s, me: 1 }); ui.chatLog(); }; NET.emo = k => { hero.emo = k; hero.emoT = hero.emoD = 1.4; if (NET.mode === 'server') NET.cmd({ t: 'emo', k }); else NET.ev('e', k); };
+NET.say = text => { const s = nstr(text, 60).trim(), n = performance.now(); if (!s || !NET.on) return; if (n - NET.sayT < 700) return ui.toast(tr('Please slow down a little')); NET.sayT = n; if (NET.mode === 'server') NET.cmd({ t: 'chat', s }); else NET.ev('c', s); hero.say = s; hero.sayT = 4.5; NET.log.push({ n: NET.name, s, me: 1 }); ui.chatLog(); }; NET.emo = k => { hero.emo = k; hero.emoT = hero.emoD = 1.4; if (NET.mode === 'server') NET.cmd({ t: 'emo', k }); else NET.ev('e', k); };
 /* ── 매 프레임 ── */
 NET.tick = dt => { if (!NET.on) return; NET.acc += dt; NET.el += dt; if (NET.acc > (NET.mode === 'peer' ? NET.lag : 0.09)) { NET.acc = 0; if (NET.mode === 'peer') NET.send(); else if (NET.tr.live) NET.cmd({ t: 'mv', m: G.map, x: Math.round(hero.x), y: Math.round(hero.y), r: hero.row, a: ANIMN.indexOf(hero.anim) }); }
   if (NET.mode === 'peer' && NET.coop && NET.el > 0.3) { NET.noClaim += NET.el; NET.el = 0; const others = [...NET.peers.values()].filter(p => p.m === G.map), claim = others.filter(p => p.h); if (claim.length) { NET.noClaim = 0; if (NET.host && claim.some(p => p.id < NET.id)) NET.setHost(false); } else if (!NET.host && (!others.length ? NET.noClaim > 0.5 + NET.lag * 2 : NET.noClaim > 0.9 + NET.lag * 4 && others.every(p => p.id > NET.id))) NET.setHost(true); }
@@ -2840,18 +3872,18 @@ NET.near = () => [...NET.peers.values()].filter(p => p.m === G.map).length;
 
 /* ── 서버 방식 ── */
 NET.cmd = o => { if (NET.tr && NET.tr.live) NET.tr.send(o); };
-NET.req = o => new Promise((res, rej) => { if (!NET.tr || !NET.tr.live) return rej(new Error('서버에 연결되어 있지 않아요')); const id = NET.rid++; NET.reqs.set(id, { res, rej }); NET.cmd({ ...o, rid: id }); setTimeout(() => { if (NET.reqs.delete(id)) rej(new Error('서버가 응답하지 않아요')); }, 6000); });
+NET.req = o => new Promise((res, rej) => { if (!NET.tr || !NET.tr.live) return rej(new Error(tr('Not connected to the server'))); const id = NET.rid++; NET.reqs.set(id, { res, rej }); NET.cmd({ ...o, rid: id }); setTimeout(() => { if (NET.reqs.delete(id)) rej(new Error(tr('The server isn\'t responding'))); }, 6000); });
 /* 서버 방식. 주소(글자)나 LINK를 받는다 */
 NET.connect = async (link, name) => {
   if (typeof link === 'string') link = LINK.socket(link); if (NET.on) NET.leave(true); const slot = 'token:' + link.key, back = packState(); let tk = null, done = false; try { tk = PF.token ? await PF.token(link.key) : await PF.storage.load(slot); } catch (e) { }
-  let ok1, no1, L = null, tr = null; const got = new Promise((a, b) => { ok1 = a; no1 = b; }); got.catch(() => { });
-  const receive = m => { if (!done) { if (m.t === 'no') { done = true; return no1(new Error(m.m)); } if (m.t !== 'hi') return; done = true; if (!PF.token && m.token) Promise.resolve(PF.storage.save(slot, m.token)).catch(() => { }); tr = { live: true, send: x => L.send(x), close() { tr.live = false; L.close(); } }; Object.assign(NET, { tr, id: m.id, mode: 'server', kind: 'server', on: true, host: false, coop: true, name: m.me.name, back }); ui.abort(); ev.busy = 0; ev.depth = 0; ev.tasks.length = 0; G = { ...newState(), ...m.me, hour: G.hour }; loadMap(G.map, [m.me.x, m.me.y], G.face); ui.hud(); ui.netBar(); ui.toast('서버에 들어왔어요'); return ok1(); } if (tr && NET.tr === tr) NET.onServer(m); };
-  const closed = () => { if (!done) { done = true; no1(new Error('서버가 연결을 끊었어요')); } else if (tr && NET.tr === tr) { tr.live = false; ui.toast('서버 연결이 끊겼어요'); NET.leave(true); } };
-  L = await lim(link.open({ receive, closed }), 12000, '서버가 응답하지 않아요'); L.send({ t: 'join', token: tk, name: nstr(name, 12) || G.name, sprite: G.sprite, game: S0.id || S0.title }); try { await lim(got, 9000, '서버가 응답하지 않아요'); } catch (e) { done = true; L.close(); throw e; }
+  let ok1, no1, L = null, ch = null; const got = new Promise((a, b) => { ok1 = a; no1 = b; }); got.catch(() => { });
+  const receive = m => { if (!done) { if (m.t === 'no') { done = true; return no1(new Error(tr(m.m))); } if (m.t !== 'hi') return; done = true; if (!PF.token && m.token) Promise.resolve(PF.storage.save(slot, m.token)).catch(() => { }); ch = { live: true, send: x => L.send(x), close() { ch.live = false; L.close(); } }; Object.assign(NET, { tr: ch, id: m.id, mode: 'server', kind: 'server', on: true, host: false, coop: true, name: m.me.name, back }); ui.abort(); ev.busy = 0; ev.depth = 0; ev.tasks.length = 0; G = { ...newState(), ...m.me, hour: G.hour }; loadMap(G.map, [m.me.x, m.me.y], G.face); ui.hud(); ui.netBar(); ui.toast(tr('Joined the server')); return ok1(); } if (ch && NET.tr === ch) NET.onServer(m); };
+  const closed = () => { if (!done) { done = true; no1(new Error(tr('The server closed the connection'))); } else if (ch && NET.tr === ch) { ch.live = false; ui.toast(tr('Lost connection to the server')); NET.leave(true); } };
+  L = await lim(link.open({ receive, closed }), 12000, tr('The server isn\'t responding')); L.send({ t: 'join', token: tk, name: nstr(name, 12) || G.name, sprite: G.sprite, game: S0.id || S0.title }); try { await lim(got, 9000, tr('The server isn\'t responding')); } catch (e) { done = true; L.close(); throw e; }
 };
-NET.onServer = m => { if (m.t === 'snap') { if (m.map !== G.map) return; NET.onPeers(m.p.filter(q => q[0] !== NET.id).map(([id, n, s, x, y, r, a, hp, mx, lv]) => ({ id, st: { n, s, m: G.map, x, y, r, a, hp, mx, lv, h: 0, e: [] } }))); NET.mons(m.m); for (const e of m.e || []) NET.sev(e); } else if (m.t === 'me') { const q = { ...m.g }; for (const k in q) G[k] = q[k]; if (G.hp > 0 && hero.downed) hero.downed = false; ui.hud(); } else if (m.t === 'pos') { hero.x = m.x; hero.y = m.y; } else if (m.t === 're') { const r = NET.reqs.get(m.rid); if (r) { NET.reqs.delete(m.rid); m.ok ? r.res(m) : r.rej(new Error(m.m || '할 수 없어요')); } } else if (m.t === 'map') { for (const [k, r] of NET.reqs) if (String(k).startsWith('b:')) { NET.reqs.delete(k); r.rej(quiet('전투에서 물러났다')); } loadMap(m.map, [m.x, m.y], m.face); } else if (m.t === 'chat') { const p = NET.peers.get(m.id) || { id: m.id, n: nstr(m.n, 12) }; if (!NET.mute.has(m.id)) NET.hear(p, m.s); } else if (m.t === 'note') ui.toast(nstr(m.m, 80)); };
+NET.onServer = m => { if (m.t === 'snap') { if (m.map !== G.map) return; NET.onPeers(m.p.filter(q => q[0] !== NET.id).map(([id, n, s, x, y, r, a, hp, mx, lv]) => ({ id, st: { n, s, m: G.map, x, y, r, a, hp, mx, lv, h: 0, e: [] } }))); NET.mons(m.m); for (const e of m.e || []) NET.sev(e); } else if (m.t === 'me') { const q = { ...m.g }; for (const k in q) G[k] = q[k]; if (G.hp > 0 && hero.downed) hero.downed = false; ui.hud(); } else if (m.t === 'pos') { hero.x = m.x; hero.y = m.y; } else if (m.t === 're') { const r = NET.reqs.get(m.rid); if (r) { NET.reqs.delete(m.rid); m.ok ? r.res(m) : r.rej(new Error(tr(m.m) || tr('You can\'t do that'))); } } else if (m.t === 'map') { for (const [k, r] of NET.reqs) if (String(k).startsWith('b:')) { NET.reqs.delete(k); r.rej(quiet(tr('You left the battle'))); } loadMap(m.map, [m.x, m.y], m.face); } else if (m.t === 'chat') { const p = NET.peers.get(m.id) || { id: m.id, n: nstr(m.n, 12) }; if (!NET.mute.has(m.id)) NET.hear(p, m.s); } else if (m.t === 'note') ui.toast(nstr(tr(m.m), 80)); };
 /* 서버가 알려 준 일을 화면에 보여 준다 */
-NET.sev = e => { const [t, a, b, c, d, f, h] = e, mon = id => actors.find(x => x.mid === id && x.pup); if (t === 'hit') { const m = mon(a); if (m) showHit(m, b, c, d, !!f, h === NET.id); } else if (t === 'die') { const m = mon(a); if (m) fallMon(m); } else if (t === 'shot' && SHOT[a]) { shoot(a, b, c, d, f, 0, false, h !== undefined); } else if (t === 'fx' && FXD[a]) playFx(a, b, c); else if (t === 'emo') { const q = actors.find(x => x.pid === a); if (q && EMO[b]) { q.emo = b; q.emoT = q.emoD = 1.4; } } else if (t === 'hurt') { if (a === NET.id) heroHit(b, c, d); else { const q = actors.find(x => x.pid === a); if (q) { popNum(b, q.x, q.y - 26, '#ff7a66'); squash(q, 0.4); } } } else if (t === 'got' && a === NET.id) { for (const [id, n] of b) { if (id === 'gold') { popNum('+' + n, hero.x, hero.y - 26, '#ffd766'); sfx('coin'); } else if (ITEM[id]) ui.toast(`${ITEM[id].name}${n > 1 ? ' ×' + n : ''}`, itemIcon(id)); } if (S0.onKill && d) S0.onKill(g, d); } else if (t === 'lv' ) { const q = a === NET.id ? hero : actors.find(x => x.pid === a); if (q) { playFx('levelup', q.x, q.y - 14, q); squash(q, -0.7); } if (a === NET.id) { sfx('level'); ui.toast(`레벨 ${b}이 됐어요`); } } else if (t === 'down' && a === NET.id) { ui.toast('쓰러졌어요. 안전한 곳에서 다시 일어납니다'); } else if (t === 'bdone') { const r = NET.reqs.get('b:' + a); if (r) { NET.reqs.delete('b:' + a); r.res(); } } };
+NET.sev = e => { const [t, a, b, c, d, f, h] = e, mon = id => actors.find(x => x.mid === id && x.pup); if (t === 'hit') { const m = mon(a); if (m) showHit(m, b, c, d, !!f, h === NET.id); } else if (t === 'die') { const m = mon(a); if (m) fallMon(m); } else if (t === 'shot' && SHOT[a]) { shoot(a, b, c, d, f, 0, false, h !== undefined); } else if (t === 'fx' && FXD[a]) playFx(a, b, c); else if (t === 'emo') { const q = actors.find(x => x.pid === a); if (q && EMO[b]) { q.emo = b; q.emoT = q.emoD = 1.4; } } else if (t === 'hurt') { if (a === NET.id) heroHit(b, c, d); else { const q = actors.find(x => x.pid === a); if (q) { popNum(b, q.x, q.y - 26, '#ff7a66'); squash(q, 0.4); } } } else if (t === 'got' && a === NET.id) { for (const [id, n] of b) { if (id === 'gold') { popNum('+' + n, hero.x, hero.y - 26, '#ffd766'); sfx('coin'); } else if (ITEM[id]) ui.toast(`${ITEM[id].name}${n > 1 ? ' ×' + n : ''}`, itemIcon(id)); } if (d) { g.add('count:' + d); if (S0.onKill) S0.onKill(g, d); } } else if (t === 'lv' ) { const q = a === NET.id ? hero : actors.find(x => x.pid === a); if (q) { playFx('levelup', q.x, q.y - 14, q); squash(q, -0.7); } if (a === NET.id) { sfx('level'); ui.toast(tr`You reached level ${b}`); } } else if (t === 'down' && a === NET.id) { ui.toast(tr('You were defeated. You\'ll wake up somewhere safe')); } else if (t === 'bdone') { const r = NET.reqs.get('b:' + a); if (r) { NET.reqs.delete('b:' + a); r.res(); } } };
 NET.storyT = 0; NET.story = () => { if (NET.mode !== 'server') return; clearTimeout(NET.storyT); NET.storyT = setTimeout(() => NET.cmd({ t: 'story', flags: G.flags, quests: G.quests, opened: G.opened, skill: G.skill, sprite: G.sprite }), 500); };
 /* 서버가 쓸 월드 파일: 벽, 몬스터, 상자, 출구, 보상을 이야기에서 뽑는다 */
 function bakeWorld(story = S0) { const maps = {}, js = o => JSON.parse(JSON.stringify(o)); for (const id in story.maps) { const D = story.maps[id], L = layoutOf(id, D), m = built[id] && built[id].def === L ? built[id] : new GameMap(L), w = m.W >> 2, h = m.H >> 2, bits = new Uint8Array(Math.ceil(w * h / 8)); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m.free(x * 4 + 2, y * 4 + 3)) { const i = y * w + x; bits[i >> 3] |= 1 << (i & 7); } const wall = new Uint8Array(bits.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = Math.min(m.H - 1, y * 4 + 2) * m.W + x * 4 + 2, i = y * w + x; if (m.solidO[k] || TID[m.ids[k]].wall) wall[i >> 3] |= 1 << (i & 7); } const enc = u => { let s = ''; for (const b of u) s += String.fromCharCode(b); return btoa(s); }; maps[id] = { name: D.name || L.name || id, w, h, free: enc(bits), wall: enc(wall), mons: (D.monsters || []).filter(q => !q.when).map(({ type, at, count, range, respawn, once, hp, sight, id }) => js({ type, at, count, range, respawn, once, hp, sight, id })), exits: (D.exits || []).map(({ rect, to, at }) => js({ rect, to, at })), chests: (D.chests || []).map((c, i) => js({ key: 'chest:' + id + ':' + (c.id || i), at: c.at, item: c.item, count: c.count, gold: c.gold, need: c.need })), rest: (D.events || []).filter(e => e.obj === 'save_crystal').map(e => e.at) }; } const q = {}; for (const k in story.quests || {}) q[k] = js({ name: story.quests[k].name, reward: story.quests[k].reward, need: story.quests[k].need, kill: story.quests[k].kill }); const sys = js({ stats: SYS.stats, slots: SYS.slots, shop: { sellRate: SYS.shop.sellRate } }); for (const k of ['damage', 'exp', 'levelUp']) if (SYS.formula[k]) sys.custom = [...(sys.custom || []), k]; const mons = {}; for (const k in MON) mons[k] = js({ stat: MON[k].stat, ai: MON[k].ai, drops: MON[k].drops, boss: !!MON[k].boss, fly: !!MON[k].fly, w: monSheet(k).w, h: monSheet(k).h }); const skills = {}; for (const k in SKILL) { const { mp, pow, heal, shot, area, near, push, fx } = SKILL[k]; skills[k] = js({ mp, pow, heal, shot, area, near, push, fx }); } return { id: story.id || story.title, title: story.title, start: js(story.start), hero: js(story.hero || {}), maps, items: js(ITEM), mons, skills, sys, quests: q, online: js(story.online || {}) }; }
@@ -2868,18 +3900,18 @@ const bevel = (R, d, side, g = 0) => { const L = side === 0 ? [4, 3, 2] : side =
 const plate = (R, x, y) => { // 모서리 쇠붙이: ㄱ자 판과 못
   if (x + y < 2) return 0; const inn = x < 8 && y < 8 && (x < 6 || y < 6) && !(x === 7 && y > 4 || y === 7 && x > 4) && !(x > 5 && y > 5); if (!inn) return null; const o = x === 0 || y === 0 || x + y === 2 || x === 7 || y === 7 || (x === 5 && y > 5) || (y === 5 && x > 5) || (x === 5 && y === 5); if (o) return R[0]; if (x === 3 && y === 3) return R[5]; if (x === 4 && y === 3 || x === 3 && y === 4 || x === 4 && y === 4) return R[1]; return y === 1 || x === 1 ? R[4] : x + y > 7 ? R[2] : R[3]; };
 const SKINS = {
-  wood: { name: '나무와 놋쇠', theme: {},
+  wood: { name: 'Wood and brass', theme: {},
     edge(d, t, side) { if (d === 0 || d === 4) return INKC; const g = hash(t >> 2, d, side) < 0.22 ? 1 : 0, knot = t % 16 > 9 && t % 16 < 12 && d === 2; return bevel(RAMP.wood, d, side, knot ? 2 : g); }, corner: (x, y) => plate(GOLDR, x, y),
     tile(p, C) { for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) p.set(x, y, skMix(C, ((x + y) % 4 === 0 ? 0.045 : (x - y + 64) % 4 === 0 ? -0.07 : 0) + (hash(x >> 2, y, 5) < 0.06 ? 0.03 : 0))); } },
-  parchment: { name: '양피지 두루마리', theme: { panel: '#ecdcb4', deep: '#d6bf8c', bg: '#f1e4c2', ink: '#3b2630', dim: '#73564c', hot: '#b8434e', on: '#fff6e0' },
+  parchment: { name: 'Parchment scroll', theme: { panel: '#ecdcb4', deep: '#d6bf8c', bg: '#f1e4c2', ink: '#3b2630', dim: '#73564c', hot: '#b8434e', on: '#fff6e0' },
     edge(d, t, side) { const cut = hash(t >> 1, side, 9); if (d === 0) return cut < 0.3 ? 0 : [92, 58, 44]; if (d === 1) return cut < 0.3 ? [92, 58, 44] : [176, 132, 84]; if (d === 2) return [206, 168, 112]; if (d === 3) return [226, 198, 146]; return [150, 98, 66]; },
     corner(x, y) { if (x + y < 3) return 0; if (x + y === 3) return [92, 58, 44]; const q = Math.hypot(x - 5, y - 5); if (q < 1) return [184, 67, 78]; if (q < 2.3) return [122, 42, 52]; return null; },
     tile(p, C) { for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const n = hash(x >> 3, y >> 3, 3) * 0.5 + hash(x >> 2, y >> 1, 4) * 0.5; p.set(x, y, skMix(C, n < 0.2 ? -0.045 : n > 0.84 ? 0.2 : hash(x, y, 8) < 0.03 ? -0.08 : 0)); } } },
-  stone: { name: '이끼 낀 석조', theme: { panel: '#33344a', deep: '#212236', bg: '#2a2b40', ink: '#fbf5de', dim: '#b9bac6', hot: '#8fc25a', on: '#1b2a24' },
+  stone: { name: 'Mossy stone', theme: { panel: '#33344a', deep: '#212236', bg: '#2a2b40', ink: '#fbf5de', dim: '#b9bac6', hot: '#8fc25a', on: '#1b2a24' },
     edge(d, t, side) { if (d === 0 || d === 4) return INKC; const j = t % 8 === (side > 1 ? 3 : 0); if (j) return RAMP.stone[0]; if (side === 0 && d === 1 && hash(t, 3, 3) < 0.45) return RAMP.leaf[hash(t, 4, 3) < 0.5 ? 4 : 3]; return bevel(RAMP.stone.slice(0, 6), d, side, hash(t, d, side) < 0.15 ? 1 : 0); },
     corner(x, y) { if (x + y < 1) return 0; if (x > 7 || y > 7) return null; if (x === 0 || y === 0 || x === 7 || y === 7) return INKC; const h = hash(x, y, 21); if (y < 3 && h < 0.55) return RAMP.leaf[3 + (h < 0.25)]; return RAMP.stone[y === 1 || x === 1 ? 5 : y === 6 || x === 6 ? 2 : h < 0.15 ? 3 : 4]; },
     tile(p, C) { for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const h = hash(x, y, 6); p.set(x, y, skMix(C, h < 0.05 ? -0.12 : h > 0.96 ? 0.06 : 0)); } for (const [x, y] of [[5, 7], [6, 8], [6, 9], [7, 10], [22, 24], [21, 25], [21, 26]]) p.set(x, y, skMix(C, -0.22)); } },
-  tome: { name: '금박 마법서', theme: { panel: '#35265a', deep: '#211640', bg: '#2a1d4a', ink: '#fff6e0', dim: '#c6b6e6', hot: '#f2c14e', on: '#2b1a26' },
+  tome: { name: 'Gilded tome', theme: { panel: '#35265a', deep: '#211640', bg: '#2a1d4a', ink: '#fff6e0', dim: '#c6b6e6', hot: '#f2c14e', on: '#2b1a26' },
     edge(d, t, side) { const V = ['#1a1030', '#3a2264', '#54328a', '#7448ac'].map(hexRGB); if (d === 0 || d === 4) return V[0]; if (d === 2) return GOLDR[t % 8 === 4 ? 5 : side === 1 ? 2 : 3]; return V[d === 1 ? (side === 0 ? 3 : 2) : 1]; },
     corner(x, y) { if (x + y < 2) return 0; const q = Math.abs(x - 4) + Math.abs(y - 4); if (q === 0) return [150, 240, 255]; if (q === 1) return [70, 150, 220]; if (q === 2) return GOLDR[y < 4 ? 5 : 3]; if (q === 3) return GOLDR[0]; if (x === 8 && y > 5 && y < 8 || y === 8 && x > 5 && x < 8) return GOLDR[3]; return null; },
     tile(p, C) { for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) p.set(x, y, C); for (const [X, Y] of [[8, 8], [24, 24]]) { p.set(X, Y, skMix(C, 0.22)); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.set(X + i, Y + j, skMix(C, 0.09)); } for (const [X, Y] of [[24, 8], [8, 24]]) p.set(X, Y, skMix(C, 0.1)); } }
@@ -2901,7 +3933,7 @@ function applySkin() {
   if (!$('play')) return; const t = SYS.theme, S = SKINS[t.skin], on = !!S; for (const id of ['play', 'dprev']) if ($(id)) $(id).classList.toggle('skin', on); if (!on) { skKey = ''; return; }
   /* 창의 도트 한 칸을 게임 화면의 도트 한 칸과 같게 맞춘다 */
   const dpr = devicePixelRatio || 1, u = Math.max(1, SCL), key = [t.skin, u, dpr, t.panel, t.deep, t.bg, t.hot, t.image && t.image.src].join(); const s = $('play').style; s.setProperty('--r', '0px'); if (key === skKey) return; skKey = key; const px = u / dpr, c = k => hexRGB(t[k]), R = t.skin === 'stone' ? RAMP.stone.slice(0, 6) : t.skin === 'wood' ? RAMP.wood : t.skin === 'parchment' ? ['#5c3a2c', '#96623f', '#b08454', '#cea870', '#e2c692', '#fff3d0'].map(hexRGB) : GOLDR, set = (k, v) => s.setProperty('--' + k, v), put = (k, p) => set('i-' + k, skURL(p, u));
-  let f = { ...FR, p: skFrame(S) }; if (t.image) { const I = skImg[t.image.src]; if (I && I.naturalWidth) f = { c: t.image.slice || 9, e: t.image.edge || 5, p: Object.assign(I, { w: I.naturalWidth, h: I.naturalHeight }) }; else if (!I) { const q = skImg[t.image.src] = new Image(); q.onload = () => { skKey = ''; applySkin(); }; q.onerror = () => report(new Error('창틀 그림을 찾을 수 없어요: ' + t.image.src)); q.src = t.image.src; } }
+  let f = { ...FR, p: skFrame(S) }; if (t.image) { const I = skImg[t.image.src]; if (I && I.naturalWidth) f = { c: t.image.slice || 9, e: t.image.edge || 5, p: Object.assign(I, { w: I.naturalWidth, h: I.naturalHeight }) }; else if (!I) { const q = skImg[t.image.src] = new Image(); q.onload = () => { skKey = ''; applySkin(); }; q.onerror = () => report(new Error(tr('Can\'t find the frame image: ') + t.image.src)); q.src = t.image.src; } }
   set('u', px + 'px'); set('fs', f.c * u); set('fc', f.c * px + 'px'); set('fw', f.e * px + 'px'); set('bs', 4 * u); set('bc', 4 * px + 'px'); set('ts', 32 * px + 'px'); put('frame', f.p); const tile = k => { const p = new Px(32, 32); S.tile(p, c(k)); return p; }; put('panel', tile('panel')); put('bg', tile('bg'));
   const calm1 = skMix(c('panel'), c('panel')[0] + c('panel')[1] + c('panel')[2] > 420 ? -0.12 : 0.13); put('btn', skButton(calm1)); put('btnp', skButton(calm1, true)); put('hot', skButton(c('hot'))); put('hotp', skButton(c('hot'), true)); put('slot', skSlot(c('deep'))); put('pick', skSlot(c('deep'), c('hot'))); put('plate', skPlate(c('bg'), R)); put('tab', skTab(c('deep'))); put('tabh', skTab(c('hot'), true)); put('tube', skTube(R));
   put('act', skDisc(38, c('bg'), R, 2)); put('acth', skDisc(38, c('hot'), R, 2)); put('actp', skDisc(38, skMix(c('bg'), -0.2), R, 2, true)); put('skill', skDisc(26, c('bg'), R, 1)); put('nub', skDisc(24, R[3], R, 1)); put('pad', skPad(c('bg'), hexRGB(t.ink), R)); for (const [k, v] of [['btn', calm1], ['hot', c('hot')], ['slot', c('deep')], ['plate', c('bg')]]) set('c-' + k, `rgb(${v})`);
@@ -2928,39 +3960,42 @@ function applySkin() {
      서로 나누기  { name, open(받기, 정보) → { id, send(내 상태), close(), every, coop } }
      서버가 판정  { name, kind: 'server', key, open({ receive, closed }) → { send(메시지), close() } } */
 const lim = (p, ms, m) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error(m)), ms))]), rid8 = p => p + Math.random().toString(36).slice(2, 10), hasClaude = () => !!(window.claude && claude.use);
-async function postJSON(url, body, ms = 9000) { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: (body = JSON.stringify(body)), keepalive: body.length < 20000, signal: c.signal }); if (!r.ok) throw new Error('서버가 거절했어요 (' + r.status + ')'); return await r.json(); } catch (e) { throw e.name === 'AbortError' || e instanceof TypeError ? new Error('서버에 닿지 못했어요') : e; } finally { clearTimeout(t); } }
+async function postJSON(url, body, ms = 9000) { if (typeof url === 'function') return (await lim(url(body), ms, tr('The server isn\'t responding'))) || {}; const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: (body = JSON.stringify(body)), keepalive: body.length < 20000, signal: c.signal }); if (!r.ok) throw new Error(tr('The server refused (') + r.status + ')'); return await r.json(); } catch (e) { throw e.name === 'AbortError' || e instanceof TypeError ? new Error(tr('Couldn\'t reach the server')) : e; } finally { clearTimeout(t); } }
 /* 서로에게 그대로 전하기만 하면 되는 통로(탭, 중계 소켓)를 사람 목록으로 바꾼다 */
 function mesh(id, post, cb) { const L = new Map(); let my = {}, shut = false; const emit = () => cb([...L].map(([id, v]) => ({ id, st: v.st }))), iv = setInterval(() => { const n = Date.now(); let c = false; for (const [k, v] of L) if (n - v.t > 4000) { L.delete(k); c = true; } if (c) emit(); }, 1000); return { hello() { post({ id, st: my, hello: 1 }); }, hear(m) { if (shut || !m || typeof m.id !== 'string' || m.id === id) return; if (m.bye) L.delete(m.id); else { L.set(m.id, { st: m.st, t: Date.now() }); if (m.hello) post({ id, st: my }); } emit(); }, link: end => ({ id, send(st) { if (shut) return; my = JSON.parse(JSON.stringify(st)); post({ id, st: my }); }, close() { if (shut) return; shut = true; clearInterval(iv); try { post({ id, bye: 1 }); } catch (e) { } end(); } }) }; }
 
 /* ── 서로 나누기 ── */
 const CHANNEL = {
   /* 같은 기기의 다른 탭. 시험용 */
-  tab: (o = {}) => ({ name: '같은 기기의 다른 탭과 시험하기', off: () => typeof BroadcastChannel === 'undefined', async open(cb, info) { const ch = new BroadcastChannel('dot-rpg-kit:' + info.game + ':' + (info.room || '')), m = mesh(rid8('t'), x => ch.postMessage(x), cb); ch.onmessage = e => m.hear(e.data); m.hello(); return m.link(() => ch.close()); }, ...o }),
+  tab: (o = {}) => ({ name: 'Test with another tab on this device', off: () => typeof BroadcastChannel === 'undefined', async open(cb, info) { const ch = new BroadcastChannel('dot-rpg-kit:' + info.game + ':' + (info.room || '')), m = mesh(rid8('t'), x => ch.postMessage(x), cb); ch.onmessage = e => m.hear(e.data); m.hello(); return m.link(() => ch.close()); }, ...o }),
   /* 자기 백엔드에 주기적으로 묻기. 화면에서 WebSocket을 못 쓰는 곳(피클 미니앱 등)에 맞다 */
-  http: (url, o = {}) => ({ name: '친구와 함께하기', async open(cb, info) { let id = rid8('h'), st = {}, shut = false, bad = 0; const every = o.every || 500, turn = async () => { const r = await postJSON(url, { game: info.game, room: info.room || '', id, st }); bad = 0; if (typeof r.id === 'string') id = tr.id = r.id; if (!shut) cb((r.peers || []).filter(p => p && p.id !== id)); }, loop = async () => { if (shut) return; try { await turn(); } catch (e) { if (++bad > 5) { shut = true; return info.lost(); } } if (!shut) setTimeout(loop, every); }, tr = { id, every, coop: o.coop, send(s) { st = s; }, close() { shut = true; postJSON(url, { game: info.game, room: info.room || '', id, bye: true }).catch(() => { }); } }; await turn(); setTimeout(loop, every); return tr; }, ...o }),
+  http: (url, o = {}) => ({ name: 'Play with friends', async open(cb, info) { let id = rid8('h'), st = {}, shut = false, bad = 0; const every = o.every || 500, turn = async () => { const r = await postJSON(url, { game: info.game, room: info.room || '', id, st }); bad = 0; if (typeof r.id === 'string') id = me1.id = r.id; if (!shut) cb((r.peers || []).filter(p => p && p.id !== id)); }, loop = async () => { if (shut) return; try { await turn(); } catch (e) { if (++bad > 5) { shut = true; return info.lost(); } } if (!shut) setTimeout(loop, every); }, me1 = { id, every, coop: o.coop, send(s) { st = s; }, close() { shut = true; postJSON(url, { game: info.game, room: info.room || '', id, bye: true }).catch(() => { }); } }; await turn(); setTimeout(loop, every); return me1; }, ...o }),
   /* 받은 것을 같은 방 사람에게 그대로 돌려주는 중계 소켓 */
-  socket: (url, o = {}) => ({ name: '친구와 함께하기', open(cb, info) { return new Promise((res, rej) => { let ws, up = false; try { ws = new WebSocket(url); } catch (e) { return rej(new Error('서버 주소를 확인해 주세요')); } const m = mesh(rid8('s'), x => { if (ws.readyState === 1) ws.send(JSON.stringify({ ...x, game: info.game, room: info.room || '' })); }, cb), L = m.link(() => ws.close()); ws.onopen = () => { up = true; m.hello(); res({ ...L, every: o.every, coop: o.coop }); }; ws.onmessage = e => { try { m.hear(JSON.parse(e.data)); } catch (x) { } }; ws.onerror = () => { if (!up) rej(new Error('서버에 연결하지 못했어요')); }; ws.onclose = () => { if (up) info.lost(); }; }); }, ...o }),
+  socket: (url, o = {}) => ({ name: 'Play with friends', open(cb, info) { return new Promise((res, rej) => { let ws, up = false; try { ws = new WebSocket(url); } catch (e) { return rej(new Error(tr('Check the server address'))); } const m = mesh(rid8('s'), x => { if (ws.readyState === 1) ws.send(JSON.stringify({ ...x, game: info.game, room: info.room || '' })); }, cb), L = m.link(() => ws.close()); ws.onopen = () => { up = true; m.hello(); res({ ...L, every: o.every, coop: o.coop }); }; ws.onmessage = e => { try { m.hear(JSON.parse(e.data)); } catch (x) { } }; ws.onerror = () => { if (!up) rej(new Error(tr('Couldn\'t connect to the server'))); }; ws.onclose = () => { if (up) info.lost(); }; }); }, ...o }),
   /* claude.ai 아티팩트의 실시간 방 */
-  room: (o = {}) => ({ name: '이 아티팩트를 연 사람들과 함께하기', off: () => !hasClaude(), async open(cb, info) { if (!hasClaude()) throw new Error('claude.ai에 올린 아티팩트에서만 쓸 수 있어요'); const r = await lim(claude.use('room'), 12000, '실시간 방이 응답하지 않아요'); if (!r) throw new Error('이 화면에서는 실시간 방에 들어갈 수 없어요. 로그인했는지 확인해 주세요'); let id = null, okId; const ready = new Promise(s => { okId = s; }), sent = new Set(), off = r.onPeers(c => { const me = c.peers.find(p => p.sameTab); if (me && !id) { id = me.peer; okId(); } cb(c.peers.filter(p => !p.sameTab && p.kind === 'viewer').map(p => ({ id: p.peer, st: p.presence }))); }, () => info.lost()); await lim(ready, 12000, '방에 들어가지 못했어요'); return { id, send(st) { const p = { ...st }; for (const k of sent) if (!(k in p)) p[k] = null; for (const k in st) sent.add(k); for (const k in p) if (p[k] === null) sent.delete(k); r.presence(p).catch(() => { }); }, close() { off(); const p = {}; for (const k of sent) p[k] = null; r.presence(p).catch(() => { }); } }; }, ...o })
+  room: (o = {}) => ({ name: 'Play with people viewing this artifact', off: () => !hasClaude(), async open(cb, info) { if (!hasClaude()) throw new Error(tr('Only works in an artifact on claude.ai')); const r = await lim(claude.use('room'), 12000, tr('The live room isn\'t responding')); if (!r) throw new Error(tr('Can\'t join the live room here. Make sure you\'re signed in')); let id = null, okId; const ready = new Promise(s => { okId = s; }), sent = new Set(), off = r.onPeers(c => { const me = c.peers.find(p => p.sameTab); if (me && !id) { id = me.peer; okId(); } cb(c.peers.filter(p => !p.sameTab && p.kind === 'viewer').map(p => ({ id: p.peer, st: p.presence }))); }, () => info.lost()); await lim(ready, 12000, tr('Couldn\'t join the room')); return { id, send(st) { const p = { ...st }; for (const k of sent) if (!(k in p)) p[k] = null; for (const k in st) sent.add(k); for (const k in p) if (p[k] === null) sent.delete(k); r.presence(p).catch(() => { }); }, close() { off(); const p = {}; for (const k of sent) p[k] = null; r.presence(p).catch(() => { }); } }; }, ...o })
 };
 /* ── 서버가 판정 ── */
 const LINK = {
-  socket: (url, o = {}) => ({ name: '게임 서버', kind: 'server', key: url, open: h => new Promise((res, rej) => { let ws, up = false; try { ws = new WebSocket(url); } catch (e) { return rej(new Error('서버 주소를 확인해 주세요')); } ws.onopen = () => { up = true; res({ send: m => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); }, close: () => ws.close() }); }; ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } h.receive(m); }; ws.onerror = () => { if (!up) rej(new Error('서버에 연결하지 못했어요' + (hasClaude() ? '. 아티팩트 안에서는 외부 서버에 연결할 수 없어요' : ''))); }; ws.onclose = () => { if (up) h.closed(); }; }), ...o }),
-  http: (url, o = {}) => ({ name: '게임 서버', kind: 'server', key: url, async open(h) { const sid = rid8('l'); let out = [], shut = false, bad = 0, wake1 = null; const loop = async () => { while (!shut) { const msgs = out; out = []; try { const r = await postJSON(url, { sid, msgs }); bad = 0; if (!shut) for (const m of r.msgs || []) h.receive(m); } catch (e) { out = msgs.concat(out).slice(-60); if (++bad > 5) { shut = true; h.closed(); } } await new Promise(s => { wake1 = s; setTimeout(s, o.every || 250); }); } }; loop(); return { send(m) { if (m.t === 'mv') out = out.filter(x => x.t !== 'mv'); out.push(m); if (m.t !== 'mv' && wake1) wake1(); }, close() { shut = true; postJSON(url, { sid, bye: true }).catch(() => { }); } }; }, ...o })
+  socket: (url, o = {}) => ({ name: 'Game server', kind: 'server', key: url, open: h => new Promise((res, rej) => { let ws, up = false; try { ws = new WebSocket(url); } catch (e) { return rej(new Error(tr('Check the server address'))); } ws.onopen = () => { up = true; res({ send: m => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); }, close: () => ws.close() }); }; ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } h.receive(m); }; ws.onerror = () => { if (!up) rej(new Error(tr('Couldn\'t connect to the server') + (hasClaude() ? tr('. Artifacts can\'t connect to outside servers') : ''))); }; ws.onclose = () => { if (up) h.closed(); }; }), ...o }),
+  http: (url, o = {}) => ({ name: 'Game server', kind: 'server', key: url, async open(h) { const sid = rid8('l'); let out = [], shut = false, bad = 0, wake1 = null; const loop = async () => { while (!shut) { const msgs = out; out = []; try { const r = await postJSON(url, { sid, msgs }); bad = 0; if (!shut) for (const m of r.msgs || []) h.receive(m); } catch (e) { out = msgs.concat(out).slice(-60); if (++bad > 5) { shut = true; h.closed(); } } await new Promise(s => { wake1 = s; setTimeout(s, o.every || 250); }); } }; loop(); return { send(m) { if (m.t === 'mv') out = out.filter(x => x.t !== 'mv'); out.push(m); if (m.t !== 'mv' && wake1) wake1(); }, close() { shut = true; postJSON(url, { sid, bye: true }).catch(() => { }); } }; }, ...o })
 };
 /* 주소를 화면에서 적는 게임 서버. 웹소켓 주소를 바꿀 수 있게 열어 둔다 */
-const askServer = () => ({ name: '게임 서버', kind: 'server', ask: true, off: () => hasClaude(), link: url => LINK.socket(url) });
+const askServer = () => ({ name: 'Game server', kind: 'server', ask: true, off: () => hasClaude(), link: url => LINK.socket(url) });
 STORES.http = (url = 'api/save') => ({ async load(key) { const r = await postJSON(url, { op: 'load', key }); return typeof r.v === 'string' ? r.v : null; }, async save(key, v) { await postJSON(url, { op: 'save', key, v }); }, async remove(key) { await postJSON(url, { op: 'remove', key }); } });
-const copyBrowser = async s => { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(s); throw new Error('복사할 수 없어요'); }, dlBrowser = async (name, blob) => { const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 8000); };
+const copyBrowser = async s => { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(s); throw new Error(tr('Can\'t copy here')); }, dlBrowser = async (name, blob) => { const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 8000); };
 const none = () => null, HOSTS = {
-  local: () => ({ name: '내 기기', storage: STORES.browser, cloud: null, user: none, token: null, multi: { tab: CHANNEL.tab(), server: askServer() }, copy: copyBrowser, download: dlBrowser, ready: none, event: none }),
+  local: () => ({ name: 'This device', storage: STORES.browser, cloud: null, user: none, token: null, multi: { tab: CHANNEL.tab(), server: askServer() }, copy: copyBrowser, download: dlBrowser, ready: none, event: none }),
   /* 화면만으로 돌아간다. 백엔드를 붙이면 storage와 multi만 더하면 된다 */
-  pickle: () => ({ name: '피클 미니앱', multi: {} }),
-  artifact: () => ({ name: 'claude.ai 아티팩트', cloud: STORES.cloud, multi: { room: CHANNEL.room(), tab: CHANNEL.tab() }, async download(name, blob) { const d = await claude.use('downloads'); return d ? d.save({ filename: name, data: blob }) : dlBrowser(name, blob); } })
+  pickle: () => ({ name: 'Pickle mini-app', multi: {} }),
+  /* Meta Muse의 스페이스. 화면만으로 돌아가고 저장은 그 스페이스의 브라우저 저장 공간에 남는다 */
+  muse: () => ({ name: 'Muse space', multi: {} }),
+  artifact: () => ({ name: 'claude.ai artifact', cloud: STORES.cloud, multi: { room: CHANNEL.room(), tab: CHANNEL.tab() }, async download(name, blob) { const d = await claude.use('downloads'); return d ? d.save({ filename: name, data: blob }) : dlBrowser(name, blob); } })
 };
 let PF = null;
-const HELP = { store: STORES, channel: CHANNEL, link: LINK, hosts: HOSTS };
-function setPlatform(p) { if (typeof p === 'function') p = p(HELP); let o = {}; if (p && typeof p === 'object') { o = p; p = p.base; } if (!p || p === 'auto') p = hasClaude() ? 'artifact' : 'local'; if (!HOSTS[p]) throw new Error('없는 실행 환경: ' + p); PF = { ...HOSTS.local(), ...HOSTS[p](), ...o, id: p }; if (typeof PF.storage === 'string') PF.storage = STORES[PF.storage]; return PF; }
+/* call: 주소 대신 함수를 받는 이름. 뮤즈의 액션처럼 fetch가 아닌 길로 백엔드를 부를 때 쓴다. 주고받는 모양은 http와 같다 */
+const HELP = { store: { ...STORES, call: STORES.http }, channel: { ...CHANNEL, call: CHANNEL.http }, link: { ...LINK, call: (fn, o = {}) => LINK.http(fn, { key: 'game', ...o }) }, hosts: HOSTS };
+function setPlatform(p) { if (typeof p === 'function') p = p(HELP); let o = {}; if (p && typeof p === 'object') { o = p; p = p.base; } if (!p || p === 'auto') p = hasClaude() ? 'artifact' : 'local'; if (!HOSTS[p]) throw new Error(tr('Unknown platform: ') + p); PF = { ...HOSTS.local(), ...HOSTS[p](), ...o, id: p }; if (typeof PF.storage === 'string') PF.storage = STORES[PF.storage]; return PF; }
 /* 쓸 수 있는 통신 방식. STORY.system.net.modes로 더 줄일 수 있다 */
 const multiOf = () => { const m = SYS.net.modes, r = {}; for (const [k, d] of Object.entries(PF.multi || {})) if (d && (!m || m.includes(k)) && !(d.off && d.off())) r[k] = d; return r; };
 const tell = (name, data) => { try { const r = PF.event(name, data || {}); if (r && r.catch) r.catch(() => { }); } catch (e) { console.warn(e); } };
@@ -2973,86 +4008,88 @@ const tagEl = new Map();
 const ui = {
   /* 대화 */
   say(name, spr, lines, choices) { return new Promise(res => { Object.assign(dlg, { on: true, lines, i: 0, n: 0, t: 0, res, choices: choices || null }); $('dname').textContent = name || ''; $('dname').hidden = !name; $('dtext').textContent = ''; $('dnext').hidden = true; $('choices').hidden = true; dlg.pitch = spr ? 300 + hash(spr.length, spr.charCodeAt(0), spr.charCodeAt(1) || 0) * 560 : 460; $('dface').hidden = !spr; if (spr) { const s = charSheet(spr), q = $('dface').getContext('2d'); let top = 0; { const c = mk(24, 32), h = cx(c); h.drawImage(s.c, 0, 0, 24, 32, 0, 0, 24, 32); const d = h.getImageData(0, 0, 24, 32).data; while (top < 9 && !d.slice(top * 96, top * 96 + 96).some((v, i) => i % 4 === 3 && v)) top++; } q.imageSmoothingEnabled = false; q.clearRect(0, 0, 24, 24); q.drawImage(s.c, 0, top, 24, 24, 0, 0, 24, 24); } $('dlg').hidden = false; $('pad').classList.add('off'); }); },
-  askWith(w, text, opts) { const a = typeof w === 'string' ? actors.find(a => a.id === w && a.kind === 1) : w; const spr = w === 'hero' ? G.sprite : a && a.def ? a.def.sprite : typeof w === 'string' && CHARS[w] ? w : null; return ui.say(w === 'hero' ? G.name : a ? a.name : typeof w === 'string' ? (CHARS[w] ? CHARS[w].name : w) : '', spr, [].concat(text), opts); },
+  askWith(w, text, opts) { const a = typeof w === 'string' ? actors.find(a => a.id === w && a.kind === 1) : w; const spr = w === 'hero' ? G.sprite : a && a.def ? a.def.sprite : typeof w === 'string' && CHARS[w] ? w : null; return ui.say(w === 'hero' ? G.name : a ? a.name : typeof w === 'string' ? (CHARS[w] ? CHARS[w].name : w) : '', spr, trAll(text), opts); },
   step() { const s = dlg.lines[dlg.i]; if (dlg.n < s.length) { dlg.n = s.length; $('dtext').textContent = s; ui.lineEnd(); return; } if (dlg.i + 1 < dlg.lines.length) { dlg.i++; dlg.n = 0; dlg.t = 0; $('dtext').textContent = ''; $('dnext').hidden = true; sfx('select'); } else if (!dlg.choices) ui.closeDlg(); },
-  lineEnd() { if (dlg.choices && dlg.i === dlg.lines.length - 1) { const c = $('choices'); c.replaceChildren(...dlg.choices.map((t, i) => { const b = el('button', '', t); b.onclick = e => { e.stopPropagation(); sfx('ok'); ui.closeDlg(i); }; return b; })); c.hidden = false; } else $('dnext').hidden = false; },
+  lineEnd() { if (dlg.choices && dlg.i === dlg.lines.length - 1) { const c = $('choices'); c.replaceChildren(...dlg.choices.map((t, i) => { const b = el('button', '', tr(t)); b.onclick = e => { e.stopPropagation(); sfx('ok'); ui.closeDlg(i); }; return b; })); c.hidden = false; } else $('dnext').hidden = false; },
   closeDlg(v) { const r = dlg.res; dlg.on = false; dlg.res = null; $('dlg').hidden = true; $('choices').hidden = true; $('pad').classList.remove('off'); if (r) r(v); },
   tickDlg(dt) { const s = dlg.lines[dlg.i]; if (!dlg.on || dlg.n >= s.length) return; dlg.t += dt; const n = Math.min(s.length, dlg.t * 30 | 0); if (n !== dlg.n) { dlg.n = n; $('dtext').textContent = s.slice(0, n); if (sndOn && n % 2 && !/[\s.…,?!]/.test(s[n - 1])) blip(dlg.pitch * 0.42 * (1 + (s.charCodeAt(n - 1) % 5) * 0.05)); if (n >= s.length) ui.lineEnd(); } },
   press() { if (dlg.on) { ui.step(); return true; } if (ui.gotRes) { ui.closeGot(); return true; } if (ui.titleRes) return true; return false; },
   got(id, n) { return new Promise(res => { ui.gotRes = res; $('goti').replaceChildren(icoEl(id, 4)); $('gotn').textContent = ITEM[id].name + (n > 1 ? ' ×' + n : ''); $('gotd').textContent = ITEM[id].desc || ''; $('got').hidden = false; }); }, closeGot() { const r = ui.gotRes; ui.gotRes = null; $('got').hidden = true; if (r) r(); },
-  title(t) { return new Promise(res => { ui.titleRes = true; const gen = ui.gen; $('ttl').textContent = t; $('ttl').hidden = false; $('ttl').classList.add('on'); setTimeout(() => { if (gen !== ui.gen) return; $('ttl').classList.remove('on'); setTimeout(() => { if (gen !== ui.gen) return; $('ttl').hidden = true; ui.titleRes = null; res(); }, 500); }, 2200); }); },
-  ending(t) { return new Promise(res => { $('endt').textContent = t || '끝'; $('end').hidden = false; $('endb').onclick = () => { $('end').hidden = true; res(); }; }); },
+  title(t) { return new Promise(res => { ui.titleRes = true; const gen = ui.gen; $('ttl').textContent = tr(t); $('ttl').hidden = false; $('ttl').classList.add('on'); setTimeout(() => { if (gen !== ui.gen) return; $('ttl').classList.remove('on'); setTimeout(() => { if (gen !== ui.gen) return; $('ttl').hidden = true; ui.titleRes = null; res(); }, 500); }, 2200); }); },
+  ending(t) { return new Promise(res => { $('endt').textContent = tr(t) || tr('The End'); $('end').hidden = false; $('endb').onclick = () => { $('end').hidden = true; res(); }; }); },
   toastT: 0, toast(s, ico) { const e = $('toast'); e.replaceChildren(...(ico ? [copyCv(ico, 0, 0, 16, 16, 1.5, 'px')] : []), document.createTextNode(s)); e.classList.add('on'); clearTimeout(ui.toastT); ui.toastT = setTimeout(() => e.classList.remove('on'), 2400); }, error(s) { ui.toast('⚠ ' + s); $('err').textContent = s; $('err').hidden = false; },
+  /* 지원하는 언어가 둘 이상일 때만 설정에 나온다 */
+  langs() { const L = appLangs || storyLangs(S0), box = $('langs'); box.replaceChildren(); if (L.length < 2) return; const s = el('div', 'seg'); for (const k of L) { const b = el('button', '', LANGS[k] || k); b.lang = k; b.setAttribute('aria-pressed', k === LANG); b.onclick = () => { sfx('ok'); setLang(k, true); ui.langs(); }; s.append(b); } box.append(el('h3', '', '언어 · Language'), s); },
   gen: 0, abort() { ui.gen++; dlg.on = false; dlg.res = null; ui.gotRes = null; ui.titleRes = null; ui.boss(null); for (const k of ['dlg', 'choices', 'got', 'ttl', 'end', 'shopp', 'bagp', 'setp', 'chatp']) $(k).hidden = true; $('pad').classList.remove('off'); },
   closeAll() { if (dlg.on) ui.closeDlg(); if (ui.gotRes) ui.closeGot(); $('shopp').hidden = true; paused = false; },
   place(n) { const e = $('place'); if (!n) return; e.textContent = n; e.classList.add('on'); clearTimeout(ui.pt); ui.pt = setTimeout(() => e.classList.remove('on'), 2200); },
-  hud() { if (!G) return; const a = stat('maxhp'), b = stat('maxmp'); $('hpb').style.width = 100 * G.hp / a + '%'; $('mpb').style.width = 100 * G.mp / b + '%'; $('hpt').textContent = `${Math.ceil(G.hp)}/${a}`; const hd = SYS.hud; $('lvt').textContent = SYS.text.level + ' ' + G.lv; $('lvt').hidden = !hd.level; $('mpbar').hidden = !hd.mp; $('gold').hidden = !hd.gold; ui.roll(G.gold); $('hextra').replaceChildren(...(hd.extra ? [].concat(hd.extra(g)).map(t => el('span', '', t)) : [])); const s = $('skill'); s.hidden = !G.skill; if (G.skill && ui.sk !== G.skill) { ui.sk = G.skill; $('skilli').replaceChildren(copyCv(drawIcon(...SKILL[G.skill].icon), 0, 0, 16, 16, 2, 'px')); } $('skillm').textContent = G.skill ? SKILL[G.skill].mp : ''; const q = Object.keys(G.quests).filter(k => !G.quests[k].done).pop(); $('qnow').hidden = !q || !SYS.hud.quest; if (q) $('qnow').textContent = (S0.quests[q].steps[G.quests[q].step - 1] || S0.quests[q].name); },
+  hud() { if (!G) return; const a = stat('maxhp'), b = stat('maxmp'); $('hpb').style.width = 100 * G.hp / a + '%'; $('mpb').style.width = 100 * G.mp / b + '%'; $('hpt').textContent = `${Math.ceil(G.hp)}/${a}`; const hd = SYS.hud; $('lvt').textContent = SYS.text.level + ' ' + G.lv; $('lvt').hidden = !hd.level; $('mpbar').hidden = !hd.mp; $('gold').hidden = !hd.gold; ui.roll(G.gold); $('hextra').replaceChildren(...(hd.extra ? [].concat(hd.extra(g)).map(t => el('span', '', tr(t))) : [])); const s = $('skill'); s.hidden = !G.skill; if (G.skill && ui.sk !== G.skill) { ui.sk = G.skill; $('skilli').replaceChildren(copyCv(drawIcon(...SKILL[G.skill].icon), 0, 0, 16, 16, 2, 'px')); } $('skillm').textContent = G.skill ? SKILL[G.skill].mp : ''; const q = Object.keys(G.quests).filter(k => !G.quests[k].done).pop(); $('qnow').hidden = !q || !SYS.hud.quest; if (q) $('qnow').textContent = questStep(S0.quests[q], G.quests[q].step); },
   /* 골드가 굴러가며 바뀐다 */
   goldN: null, goldT: 0, roll(v) { const e = $('gdt'), a = ui.goldN; clearInterval(ui.goldT); ui.goldN = v; if (a === null || a === v || calm) { e.textContent = v; return; } let i = 0; ui.goldT = setInterval(() => { i++; e.textContent = i >= 12 ? v : Math.round(a + (v - a) * (1 - (1 - i / 12) ** 2)); if (i >= 12) clearInterval(ui.goldT); }, 30); },
-  bossM: null, bossOf: () => ui.bossM, boss(m) { ui.bossM = m; $('boss').hidden = !m; if (m) { $('bossn').textContent = m.name; ui.bossHp(m); } }, bossHp(m) { const v = Math.max(0, Math.round(100 * m.hp / m.max)); if (ui.bv !== v) { ui.bv = v; $('bossb').style.width = v + '%'; } },
-  lab: '', tick(dt, t) { ui.tickDlg(dt); const l = dlg.on || ui.gotRes ? SYS.text.next : t ? (t.a ? SYS.text.talk : t.label) : SYS.text.attack; if (l !== ui.lab) { ui.lab = l; $('actL').textContent = l; $('act').classList.toggle('talk', l !== SYS.text.attack); } if (!$('setp').hidden) ui.time(); }, fps(v) { if (!$('fps').hidden) $('fps').textContent = Math.round(v) + ' fps'; },
+  bossM: null, bossOf: () => ui.bossM, boss(m) { ui.bossM = m; $('boss').hidden = !m; if (m) { $('bossn').textContent = m.mon ? m.mon.name : m.name; ui.bossHp(m); } }, bossHp(m) { const v = Math.max(0, Math.round(100 * m.hp / m.max)); if (ui.bv !== v) { ui.bv = v; $('bossb').style.width = v + '%'; } },
+  lab: '', tick(dt, t) { ui.tickDlg(dt); const l = dlg.on || ui.gotRes ? SYS.text.next : t ? (t.a ? SYS.text.talk : tr(t.label)) : SYS.text.attack; if (l !== ui.lab) { ui.lab = l; $('actL').textContent = l; $('act').classList.toggle('talk', l !== SYS.text.attack); } if (!$('setp').hidden) ui.time(); }, fps(v) { if (!$('fps').hidden) $('fps').textContent = Math.round(v) + ' fps'; },
   /* 상점 */
   /* shop(['potion', { id: 'sword', price: 60 }], { who: 'yeoul', name, line }) */
   shop(list, o = {}) {
-    const goods = list.map(x => typeof x === 'string' ? { id: x } : x), priceOf = {}; for (const x of goods) { if (!ITEM[x.id]) throw new Error('없는 아이템: ' + x.id); priceOf[x.id] = x.price > 0 ? x.price : ITEM[x.id].price; }
+    const goods = list.map(x => typeof x === 'string' ? { id: x } : x), priceOf = {}; for (const x of goods) { if (!ITEM[x.id]) throw new Error(tr('Unknown item: ') + x.id); priceOf[x.id] = x.price > 0 ? x.price : ITEM[x.id].price; }
     let npc = null, nd = 80; for (const a of actors) if (a.kind === 1 && a.def && a.def.sprite && !a.hidden) { if (o.who === a.id) { npc = a; break; } const d = Math.hypot(a.x - hero.x, a.y - hero.y); if (!o.who && d < nd) { nd = d; npc = a; } }
     let sell = false, kind = 'all', sel = null, n = 1, wait = false; const $q = id => $('shop' + id), on = id => Object.values(G.equip).includes(id), have = id => G.items[id] || 0, cost = id => sell ? RULE.sellPrice(id) : priceOf[id], most = id => sell ? Math.min(99, have(id) - (on(id) ? 1 : 0)) : Math.min(99, Math.floor(G.gold / priceOf[id]));
-    const trade = async (id, k, selling) => { if (NET.mode === 'server') await NET.req({ t: selling ? 'sell' : 'buy', id, n: k }); else if (!(selling ? RULE.sell(G, id, k) : RULE.buy(G, id, k, priceOf[id]))) throw new Error(selling ? '팔 수 없어요' : '골드가 부족해요'); ui.hud(); };
+    const trade = async (id, k, selling) => { if (NET.mode === 'server') await NET.req({ t: selling ? 'sell' : 'buy', id, n: k }); else if (!(selling ? RULE.sell(G, id, k) : RULE.buy(G, id, k, priceOf[id]))) throw new Error(selling ? tr('You can\'t sell that') : tr('Not enough gold')); ui.hud(); };
     return new Promise(res => {
       const close = () => { $('shopp').hidden = true; paused = false; last = performance.now(); sfx('cancel'); res(); }; ui.shopClose = close; paused = true; sfx('page'); $q('x').onclick = close;
       if (SYS.screens.shop) { $('shopp').classList.add('own'); $q('l').replaceChildren(); $('shopp').hidden = false; try { SYS.screens.shop($q('l'), g, { list: goods.map(x => ({ id: x.id, price: priceOf[x.id] })), buy: (id, k = 1) => trade(id, k, false), sell: (id, k = 1) => trade(id, k, true), sellPrice: RULE.sellPrice, close }); } catch (e) { report(e); } return; }
-      $('shopp').classList.remove('own'); const face = $q('f'); face.hidden = !npc; if (npc) { const c = face.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 24, 24); c.drawImage(npc.sheet.c, 0, 5, 24, 24, 0, 0, 24, 24); } $q('n').textContent = o.name || (npc ? npc.name : '상점');
-      const say = s => { $q('s').textContent = s; }; say(o.line || '천천히 둘러보세요.');
+      $('shopp').classList.remove('own'); const face = $q('f'); face.hidden = !npc; if (npc) { const c = face.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 24, 24); c.drawImage(npc.sheet.c, 0, 5, 24, 24, 0, 0, 24, 24); } $q('n').textContent = tr(o.name) || (npc ? npc.name : tr('Shop'));
+      const say = s => { $q('s').textContent = s; }; say(tr(o.line) || tr('Take your time.'));
       /* 지금 낀 장비와 비교 */
       const diff = id => { const it = ITEM[id]; if (!it.slot || !SYS.slots[it.slot]) return []; const cur = ITEM[G.equip[it.slot]] || {}; return statKeys().map(k => [k, cur[k] || 0, it[k] || 0]).filter(x => x[1] || x[2]); };
-      const mark = id => { const s = el('small', 'diff'); if (on(id)) { s.append(el('span', '', '착용 중')); return s; } for (const [k, a, b] of diff(id)) if (a !== b) s.append(el('span', b > a ? 'up' : 'dn', `${SYS.stats[k].name} ${a} → ${b}${SYS.stats[k].unit || ''}`)); return s; };
-      const coin = v => { const s = el('i', 'coin'); s.append(icoEl('coin', 1), el('span', '', v.toLocaleString('ko-KR'))); return s; };
+      const mark = id => { const s = el('small', 'diff'); if (on(id)) { s.append(el('span', '', tr('Equipped'))); return s; } for (const [k, a, b] of diff(id)) if (a !== b) s.append(el('span', b > a ? 'up' : 'dn', `${SYS.stats[k].name} ${a} → ${b}${SYS.stats[k].unit || ''}`)); return s; };
+      const coin = v => { const s = el('i', 'coin'); s.append(icoEl('coin', 1), el('span', '', v.toLocaleString(LANG))); return s; };
       const ids = () => (sell ? Object.keys(G.items).filter(i => have(i) && ITEM[i] && RULE.sellPrice(i)) : goods.map(x => x.id));
-      const gold = () => { $q('g').textContent = G.gold.toLocaleString('ko-KR'); };
-      const bar = () => { const B = $q('b'); B.replaceChildren(); if (!sel) { B.append(el('p', 'empty', sell ? '팔 물건이 없어요' : '물건을 골라 보세요')); return; } const it = ITEM[sel], m = most(sel), c = cost(sel); n = Math.max(1, Math.min(n, m || 1));
+      const gold = () => { $q('g').textContent = G.gold.toLocaleString(LANG); };
+      const bar = () => { const B = $q('b'); B.replaceChildren(); if (!sel) { B.append(el('p', 'empty', sell ? tr('Nothing to sell') : tr('Pick something'))); return; } const it = ITEM[sel], m = most(sel), c = cost(sel); n = Math.max(1, Math.min(n, m || 1));
         if (SYS.shop.view === 'grid') { const top = el('div', 'stop'), s = mark(sel); if (it.desc) s.append(document.createTextNode(it.desc)); top.append(el('b', '', it.name), s); B.append(top); } // 칸 모양은 목록에 글자가 없어서 여기에만 적는다
         const row = el('div', 'sbuy'), st = el('div', 'step'), num = el('output', '', n), go = el('button', 'do'), mk1 = (s, lab, f) => { const b = el('button', '', s); b.setAttribute('aria-label', lab); let tm = 0; const stop = () => { clearTimeout(tm); tm = 0; }; b.onpointerdown = e => { e.preventDefault(); f(); let w = 380; const rep = () => { f(); w = Math.max(45, w * 0.72); tm = setTimeout(rep, w); }; tm = setTimeout(rep, w); }; b.onpointerup = b.onpointerleave = b.onpointercancel = stop; b.onclick = e => { if (e.detail === 0) f(); }; return b; };
-        const set = v => { const w = Math.max(1, Math.min(v, most(sel) || 1)); if (w !== n) sfx('select'); n = w; num.textContent = n; go.replaceChildren(document.createTextNode(sell ? '팔기' : '사기'), coin(c * n)); }; st.append(mk1('−', '하나 줄이기', () => set(n - 1)), num, mk1('+', '하나 늘리기', () => set(n + 1))); if (!it.slot || sell) st.append(mk1('최대', '최대로', () => set(99))); set(n);
-        const why = m > 0 ? '' : sell ? '착용 중이라 팔 수 없어요' : `${(c - G.gold).toLocaleString('ko-KR')} 골드가 모자라요`; go.disabled = !m || wait; go.onclick = async () => { if (wait || !m) return; const id = sel, k = n; wait = true; go.disabled = true; try { await trade(id, k, sell); sfx('coin'); say(sell ? `${ITEM[id].name} ${k}개, ${(c * k).toLocaleString('ko-KR')} 골드에 살게요.` : `${ITEM[id].name} ${k}개, 여기 있어요!`); n = 1; } catch (e) { sfx('cancel'); say(e.message); } wait = false; if (!$('shopp').hidden) { draw(true); $q('gp').classList.remove('bump'); void $q('gp').offsetWidth; $q('gp').classList.add('bump'); } };
-        if (m > 0) row.append(st); else row.append(el('p', 'why', why)); if (!sell && it.slot && SYS.slots[it.slot] && have(sel) && !on(sel)) { const w = el('button', 'wear', '착용하기'); w.onclick = async () => { const id = sel; if (await ui.wear(id)) { say('잘 어울려요!'); draw(true); } }; row.append(w); } row.append(go); B.append(row); };
-      const draw = keep => { gold(); for (const b of $q('t').children) b.setAttribute('aria-pressed', (b.dataset.v === 's') === sell); let L = ids(); const ks = Object.keys(KIND).filter(k => k !== 'all' && L.some(i => (ITEM[i].kind || 'etc') === k)); if (kind !== 'all' && !ks.includes(kind)) kind = 'all'; $q('k').hidden = ks.length < 2; $q('k').replaceChildren(...['all', ...ks].map(k => { const b = el('button', '', KIND[k]); b.setAttribute('aria-pressed', k === kind); b.onclick = () => { sfx('select'); kind = k; sel = null; draw(); }; return b; })); if (kind !== 'all') L = L.filter(i => (ITEM[i].kind || 'etc') === kind); if (!L.includes(sel)) { sel = L[0] || null; n = 1; }
+        const set = v => { const w = Math.max(1, Math.min(v, most(sel) || 1)); if (w !== n) sfx('select'); n = w; num.textContent = n; go.replaceChildren(document.createTextNode(sell ? tr('Sell') : tr('Buy')), coin(c * n)); }; st.append(mk1('−', tr('One less'), () => set(n - 1)), num, mk1('+', tr('One more'), () => set(n + 1))); if (!it.slot || sell) st.append(mk1(tr('Max'), tr('As many as possible'), () => set(99))); set(n);
+        const why = m > 0 ? '' : sell ? tr('It\'s equipped, so you can\'t sell it') : tr`You need ${(c - G.gold).toLocaleString(LANG)} more gold`; go.disabled = !m || wait; go.onclick = async () => { if (wait || !m) return; const id = sel, k = n; wait = true; go.disabled = true; try { await trade(id, k, sell); sfx('coin'); say(sell ? tr`I'll take ${k} × ${ITEM[id].name} for ${(c * k).toLocaleString(LANG)} gold.` : tr`Here you go: ${k} × ${ITEM[id].name}!`); n = 1; } catch (e) { sfx('cancel'); say(e.message); } wait = false; if (!$('shopp').hidden) { draw(true); $q('gp').classList.remove('bump'); void $q('gp').offsetWidth; $q('gp').classList.add('bump'); } };
+        if (m > 0) row.append(st); else row.append(el('p', 'why', why)); if (!sell && it.slot && SYS.slots[it.slot] && have(sel) && !on(sel)) { const w = el('button', 'wear', tr('Wear')); w.onclick = async () => { const id = sel; if (await ui.wear(id)) { say(tr('That suits you!')); draw(true); } }; row.append(w); } row.append(go); B.append(row); };
+      const draw = keep => { gold(); for (const b of $q('t').children) b.setAttribute('aria-pressed', (b.dataset.v === 's') === sell); let L = ids(); const ks = Object.keys(KIND).filter(k => k !== 'all' && L.some(i => (ITEM[i].kind || 'etc') === k)); if (kind !== 'all' && !ks.includes(kind)) kind = 'all'; $q('k').hidden = ks.length < 2; $q('k').replaceChildren(...['all', ...ks].map(k => { const b = el('button', '', tr(KIND[k])); b.setAttribute('aria-pressed', k === kind); b.onclick = () => { sfx('select'); kind = k; sel = null; draw(); }; return b; })); if (kind !== 'all') L = L.filter(i => (ITEM[i].kind || 'etc') === kind); if (!L.includes(sel)) { sel = L[0] || null; n = 1; }
         const box = $q('l'), y = box.scrollTop, grid = SYS.shop.view === 'grid', out = grid ? el('div', 'grid') : box, pick = (b, id) => { b.setAttribute('aria-pressed', id === sel); b.onclick = () => { sfx('select'); if (sel !== id) n = 1; sel = id; for (const x of out.children) if (x.dataset.id) x.setAttribute('aria-pressed', x.dataset.id === id); bar(); }; b.dataset.id = id; }; box.replaceChildren(); if (grid) box.append(out);
-        for (const id of L) { const it = ITEM[id], poor = !sell && G.gold < priceOf[id]; if (grid) { const b = el('button', 'cell sc' + (poor ? ' poor' : '')); b.setAttribute('aria-label', it.name); b.append(icoEl(id, 2), coin(cost(id))); if (have(id)) b.append(el('small', '', have(id))); if (on(id)) b.append(el('em', '', 'E')); pick(b, id); out.append(b); continue; } const b = el('button', 'irow srow1' + (poor ? ' poor' : '')), m = el('span', 'grow'), t1 = el('b', '', it.name); if (have(id)) t1.append(el('u', '', sell ? `×${have(id)}` : `${have(id)}개 있음`)); const mk = mark(id); if (it.desc) mk.append(document.createTextNode(it.desc)); m.append(t1, mk); b.append(icoEl(id), m, coin(cost(id))); pick(b, id); out.append(b); } if (keep) box.scrollTop = y; else box.scrollTop = 0; bar(); };
-      for (const b of $q('t').children) b.onclick = () => { sell = b.dataset.v === 's'; kind = 'all'; sel = null; sfx('page'); draw(); say(sell ? '무엇을 파시겠어요?' : o.line || '천천히 둘러보세요.'); }; $('shopp').hidden = false; draw();
+        for (const id of L) { const it = ITEM[id], poor = !sell && G.gold < priceOf[id]; if (grid) { const b = el('button', 'cell sc' + (poor ? ' poor' : '')); b.setAttribute('aria-label', it.name); b.append(icoEl(id, 2), coin(cost(id))); if (have(id)) b.append(el('small', '', have(id))); if (on(id)) b.append(el('em', '', 'E')); pick(b, id); out.append(b); continue; } const b = el('button', 'irow srow1' + (poor ? ' poor' : '')), m = el('span', 'grow'), t1 = el('b', '', it.name); if (have(id)) t1.append(el('u', '', sell ? `×${have(id)}` : tr`${have(id)} owned`)); const mk = mark(id); if (it.desc) mk.append(document.createTextNode(it.desc)); m.append(t1, mk); b.append(icoEl(id), m, coin(cost(id))); pick(b, id); out.append(b); } if (keep) box.scrollTop = y; else box.scrollTop = 0; bar(); };
+      for (const b of $q('t').children) b.onclick = () => { sell = b.dataset.v === 's'; kind = 'all'; sel = null; sfx('page'); draw(); say(sell ? tr('What are you selling?') : tr(o.line) || tr('Take your time.')); }; $('shopp').hidden = false; draw();
     });
   }, shopClose: null,
   async wear(id) { if (NET.mode === 'server') try { await NET.req({ t: 'equip', id }); } catch (e) { ui.toast(e.message); return false; } else RULE.equip(G, id); squash(hero, -0.3); sfx('ok'); ui.hud(); return true; },
   /* 가방 메뉴: SYS.menu 순서대로 탭을 만들고, SYS.screens에 같은 이름이 있으면 그 화면을 대신 그린다 */
-  menu(tab) { if (ev.busy || !playing) return; paused = true; if ($('bagp').hidden) sfx('page'); ui.mt = tab || ui.mt; ui.drawTabs($('bagt'), t => { sfx('page'); ui.sel = null; ui.menu(t); }); ui.drawMenu($('bagl'), ui.mt); $('bagp').hidden = false; },
-  tabsOf: () => SYS.menu.filter(t => t !== 'save' || SAVE.mode() !== 'none').filter(t => t !== 'net' || NET.on || Object.keys(multiOf()).length).map(t => typeof t === 'string' ? { id: t, name: SYS.text[t] || t } : t), mt: 'bag', sel: null, bf: 'all',
+  menu(tab) { if (ev.busy || !playing) return; paused = true; if ($('bagp').hidden) sfx('page'); ui.mt = tab || ui.mt; ui.drawTabs($('bagt'), t => { sfx('page'); ui.sel = null; ui.menu(t); }); ui.drawMenu($('bagl'), ui.mt); $('bagp').hidden = false; const c = $('bagt').querySelector('[aria-pressed=true]'), d = c.getBoundingClientRect().right - $('bagt').getBoundingClientRect().right; if (d > 0) $('bagt').scrollLeft += d; },
+  tabsOf: () => SYS.menu.filter(t => t !== 'save' || SAVE.mode() !== 'none').filter(t => t !== 'net' || NET.on || Object.keys(multiOf()).length).map(t => typeof t === 'string' ? { id: t, name: SYS.text[t] || t } : { ...t, name: tr(t.name) }), mt: 'bag', sel: null, bf: 'all',
   drawTabs(box, on) { const L = ui.tabsOf(); if (!L.some(t => t.id === ui.mt)) ui.mt = L[0].id; box.replaceChildren(...L.map(t => { const b = el('button', '', t.name); b.setAttribute('aria-pressed', t.id === ui.mt); b.onclick = () => on(t.id); return b; })); },
-  drawMenu(box, id) { box.replaceChildren(); const t = ui.tabsOf().find(t => t.id === id), f = SYS.screens[id] || t && t.draw || ui['m_' + id]; try { if (f) f(box, g); else box.append(el('p', 'empty', '빈 화면이에요')); } catch (e) { report(e); } }, redraw() { if (ui.preview) ui.preview(); else ui.menu(); },
+  drawMenu(box, id) { box.replaceChildren(); const t = ui.tabsOf().find(t => t.id === id), f = SYS.screens[id] || t && t.draw || ui['m_' + id]; try { if (f) f(box, g); else box.append(el('p', 'empty', tr('This screen is empty'))); } catch (e) { report(e); } }, redraw() { if (ui.preview) ui.preview(); else ui.menu(); },
   async act(id) { const it = ITEM[id]; if (it.kind === 'use') await useItem(id); else if (it.slot && !await ui.wear(id)) return; ui.hud(); ui.redraw(); },
-  verb(it) { return it.kind === 'use' ? '사용' : it.slot && SYS.slots[it.slot] ? (G.equip[it.slot] === it.id ? '해제' : '장비') : ''; },
+  verb(it) { return it.kind === 'use' ? tr('Use') : it.slot && SYS.slots[it.slot] ? (G.equip[it.slot] === it.id ? tr('Take off') : tr('Equip')) : ''; },
   row(id, right, on) { const it = ITEM[id], b = el('button', 'irow'), m = el('span', 'grow'); b.append(icoEl(id)); m.append(el('b', '', it.name + (G.items[id] > 1 ? ' ×' + G.items[id] : '')), el('small', '', bonusText(it) || it.desc)); b.append(m, el('i', '', right)); b.onclick = on; return b; },
-  m_bag(L) { let ids = Object.keys(G.items).filter(i => G.items[i] > 0 && ITEM[i]); if (SYS.bag.filter) { const f = el('div', 'hs filt'); for (const k in KIND) { const b = el('button', '', KIND[k]); b.setAttribute('aria-pressed', ui.bf === k); b.onclick = () => { ui.bf = k; ui.sel = null; ui.redraw(); }; f.append(b); } L.append(f); if (ui.bf !== 'all') ids = ids.filter(i => (ITEM[i].kind || 'etc') === ui.bf); } if (!ids.length) return L.append(el('p', 'empty', '비어 있어요')); if (SYS.bag.view === 'list') return ids.forEach(id => L.append(ui.row(id, ui.verb(ITEM[id]), () => ui.act(id)))); if (!ids.includes(ui.sel)) ui.sel = ids[0]; const gr = el('div', 'grid'); for (const id of ids) { const b = el('button', 'cell'); b.append(icoEl(id, 2.5)); if (G.items[id] > 1) b.append(el('small', '', G.items[id])); if (Object.values(G.equip).includes(id)) b.append(el('em', '', 'E')); b.setAttribute('aria-pressed', ui.sel === id); b.setAttribute('aria-label', ITEM[id].name); b.onclick = () => { sfx('select'); ui.sel = id; ui.redraw(); }; gr.append(b); } while (gr.children.length % 5) gr.append(el('span', 'cell off')); const it = ITEM[ui.sel], d = el('div', 'detail'), m = el('span', 'grow'), v = ui.verb(it); m.append(el('b', '', it.name), el('small', '', it.desc), el('small', 'bonus', bonusText(it))); d.append(icoEl(ui.sel, 3), m); if (v) { const b = el('button', 'do', v); b.onclick = () => ui.act(ui.sel); d.append(b); } L.append(d, gr); },
+  m_bag(L) { let ids = Object.keys(G.items).filter(i => G.items[i] > 0 && ITEM[i]); if (SYS.bag.filter) { const f = el('div', 'hs filt'); for (const k in KIND) { const b = el('button', '', tr(KIND[k])); b.setAttribute('aria-pressed', ui.bf === k); b.onclick = () => { ui.bf = k; ui.sel = null; ui.redraw(); }; f.append(b); } L.append(f); if (ui.bf !== 'all') ids = ids.filter(i => (ITEM[i].kind || 'etc') === ui.bf); } if (!ids.length) return L.append(el('p', 'empty', tr('Nothing here'))); if (SYS.bag.view === 'list') return ids.forEach(id => L.append(ui.row(id, ui.verb(ITEM[id]), () => ui.act(id)))); if (!ids.includes(ui.sel)) ui.sel = ids[0]; const gr = el('div', 'grid'); for (const id of ids) { const b = el('button', 'cell'); b.append(icoEl(id, 2.5)); if (G.items[id] > 1) b.append(el('small', '', G.items[id])); if (Object.values(G.equip).includes(id)) b.append(el('em', '', 'E')); b.setAttribute('aria-pressed', ui.sel === id); b.setAttribute('aria-label', ITEM[id].name); b.onclick = () => { sfx('select'); ui.sel = id; ui.redraw(); }; gr.append(b); } while (gr.children.length % 5) gr.append(el('span', 'cell off')); const it = ITEM[ui.sel], d = el('div', 'detail'), m = el('span', 'grow'), v = ui.verb(it); m.append(el('b', '', it.name), el('small', '', it.desc), el('small', 'bonus', bonusText(it))); d.append(icoEl(ui.sel, 3), m); if (v) { const b = el('button', 'do', v); b.onclick = () => ui.act(ui.sel); d.append(b); } L.append(d, gr); },
   statRows(box) { for (const [n, v] of [[SYS.text.hp, `${Math.ceil(G.hp)} / ${stat('maxhp')}`], [SYS.text.mp, `${Math.floor(G.mp)} / ${stat('maxmp')}`], ...statKeys().filter(k => !SYS.stats[k].hide).map(k => [SYS.stats[k].name, Math.floor(stat(k)) + (SYS.stats[k].unit || ''), stat(k) - (G[k] || 0)])].map(x => x)) { const r = el('p', 'kv'); r.append(el('span', '', n), el('b', '', v)); box.append(r); } for (const r of box.querySelectorAll('.kv')) { const k = statKeys().find(k => SYS.stats[k].name === r.firstChild.textContent && !SYS.stats[k].hide), d = k ? stat(k) - (G[k] || 0) : 0; if (d) r.append(el('u', '', (d > 0 ? '+' : '') + d)); } },
-  m_stat(L) { const head = el('div', 'who'); head.append(el('b', 'big', G.name), el('span', '', `${SYS.text.level} ${G.lv}`), el('small', '', `다음 레벨까지 ${need(G.lv) - G.exp}`)); L.append(head); const body = copyCv(charSheet(G.sprite).c, 0, 0, 24, 32, 4, 'px'), slotB = k => { const id = G.equip[k], b = el('button', 'slot'); b.append(id && ITEM[id] ? icoEl(id, 2.25) : el('span', 'noico'), el('small', '', SYS.slots[k])); b.setAttribute('aria-pressed', ui.pick === k); b.onclick = () => { sfx('select'); ui.pick = ui.pick === k ? null : k; ui.redraw(); }; return b; }, ks = Object.keys(SYS.slots);
+  m_stat(L) { const head = el('div', 'who'); head.append(el('b', 'big', G.name), el('span', '', `${SYS.text.level} ${G.lv}`), el('small', '', tr`${need(G.lv) - G.exp} to next level`)); L.append(head); const body = copyCv(charSheet(G.sprite).c, 0, 0, 24, 32, 4, 'px'), slotB = k => { const id = G.equip[k], b = el('button', 'slot'); b.append(id && ITEM[id] ? icoEl(id, 2.25) : el('span', 'noico'), el('small', '', SYS.slots[k])); b.setAttribute('aria-pressed', ui.pick === k); b.onclick = () => { sfx('select'); ui.pick = ui.pick === k ? null : k; ui.redraw(); }; return b; }, ks = Object.keys(SYS.slots);
     if (SYS.equip.view === 'doll') { const d = el('div', 'doll'), a = el('div', 'col'), c = el('div', 'col'); ks.forEach((k, i) => (i % 2 ? c : a).append(slotB(k))); d.append(a, body, c); L.append(d); } else { const d = el('div', 'stats'); d.append(body); const q = el('div', 'grid4'); ks.forEach(k => q.append(slotB(k))); d.append(q); L.append(d); }
-    if (ui.pick && SYS.slots[ui.pick]) { const ids = Object.keys(G.items).filter(i => ITEM[i] && ITEM[i].slot === ui.pick), p = el('div', 'pick'); p.append(el('h3', '', SYS.slots[ui.pick] + ' 고르기')); if (!ids.length) p.append(el('p', 'empty', '가진 장비가 없어요')); const cur = ITEM[G.equip[ui.pick]] || {}; for (const id of ids) { const r = ui.row(id, G.equip[ui.pick] === id ? '해제' : '장비', () => ui.act(id)); if (cur.id !== id) { const df = statKeys().map(k => [k, (ITEM[id][k] || 0) - (cur[k] || 0)]).filter(x => x[1]); const s2 = el('small', 'diff'); df.forEach(([k, v]) => s2.append(el('span', v > 0 ? 'up' : 'dn', `${SYS.stats[k].name} ${v > 0 ? '▲' : '▼'}${Math.abs(v)} `))); r.children[1].append(s2); } p.append(r); } L.append(p); }
-    const st = el('div', 'kvs'); ui.statRows(st); L.append(st); if (G.skills.length) { L.append(el('h3', '', '기술 (누르면 버튼에 올라가요)')); for (const k of G.skills) { const s = SKILL[k], b = el('button', 'irow'), m = el('span', 'grow'); b.append(copyCv(drawIcon(...s.icon), 0, 0, 16, 16, 2, 'px')); m.append(el('b', '', s.name), el('small', '', s.desc)); b.append(m, el('i', '', G.skill === k ? '선택됨' : SYS.text.mp + ' ' + s.mp)); b.onclick = () => { G.skill = k; sfx('ok'); ui.hud(); ui.redraw(); }; L.append(b); } } }, pick: null,
-  m_quest(L) { const ks = Object.keys(G.quests).filter(k => S0.quests && S0.quests[k]); if (!ks.length) L.append(el('p', 'empty', '아직 받은 퀘스트가 없어요')); for (const k of ks.reverse()) { const D = S0.quests[k], q = G.quests[k], r = el('div', 'quest' + (q.done ? ' done' : '')); r.append(el('b', '', D.name + (q.done ? ' (완료)' : ''))); D.steps.forEach((s, i) => { if (i < q.step || q.done) r.append(el('small', i + 1 < q.step || q.done ? 'ok' : '', s)); }); L.append(r); } },
+    if (ui.pick && SYS.slots[ui.pick]) { const ids = Object.keys(G.items).filter(i => ITEM[i] && ITEM[i].slot === ui.pick), p = el('div', 'pick'); p.append(el('h3', '', SYS.slots[ui.pick] + tr(' options'))); if (!ids.length) p.append(el('p', 'empty', tr('You don\'t own any'))); const cur = ITEM[G.equip[ui.pick]] || {}; for (const id of ids) { const r = ui.row(id, G.equip[ui.pick] === id ? tr('Take off') : tr('Equip'), () => ui.act(id)); if (cur.id !== id) { const df = statKeys().map(k => [k, (ITEM[id][k] || 0) - (cur[k] || 0)]).filter(x => x[1]); const s2 = el('small', 'diff'); df.forEach(([k, v]) => s2.append(el('span', v > 0 ? 'up' : 'dn', `${SYS.stats[k].name} ${v > 0 ? '▲' : '▼'}${Math.abs(v)} `))); r.children[1].append(s2); } p.append(r); } L.append(p); }
+    const st = el('div', 'kvs'); ui.statRows(st); L.append(st); if (G.skills.length) { L.append(el('h3', '', tr('Skills (tap to put one on the button)'))); for (const k of G.skills) { const s = SKILL[k], b = el('button', 'irow'), m = el('span', 'grow'); b.append(copyCv(drawIcon(...s.icon), 0, 0, 16, 16, 2, 'px')); m.append(el('b', '', s.name), el('small', '', s.desc)); b.append(m, el('i', '', G.skill === k ? tr('Selected') : SYS.text.mp + ' ' + s.mp)); b.onclick = () => { G.skill = k; sfx('ok'); ui.hud(); ui.redraw(); }; L.append(b); } } }, pick: null,
+  m_quest(L) { const ks = Object.keys(G.quests).filter(k => S0.quests && S0.quests[k]); if (!ks.length) L.append(el('p', 'empty', tr('No quests yet'))); for (const k of ks.reverse()) { const D = S0.quests[k], q = G.quests[k], r = el('div', 'quest' + (q.done ? ' done' : '')); r.append(el('b', '', tr(D.name) + (q.done ? tr(' (done)') : ''))); trAll(D.steps).forEach((s, i) => { if (i < q.step || q.done) r.append(el('small', i + 1 < q.step || q.done ? 'ok' : '', s)); }); L.append(r); } },
   m_save(L) {
-    const note = s => L.append(el('p', 'empty', s)), wide = (s, f, box = L) => { const b = el('button', 'wide', s); b.onclick = f; box.append(b); return b; }, a = SAVE.allowed(), box = el('div'); if (NET.mode === 'server') return note('서버가 알아서 저장하고 있어요'); if (NET.mode === 'peer') { note('함께하는 동안에는 하는 대로 계속 저장돼요. 이전 기록은 혼자 하기로 돌아온 뒤에 불러올 수 있어요.'); return note(ui.liveText()); } if (SAVE.live()) { note('따로 저장하지 않아도 하는 대로 계속 저장돼요.'); note(ui.liveText()); } else if (a !== true) note(a); L.append(box); box.append(el('p', 'empty', '기록을 살펴보는 중…'));
-    SAVE.list().then(list => { box.replaceChildren(); for (const { slot, d } of list) { if (slot === 'live' && (!d || SAVE.live())) continue; const r = el('div', 'srow'), m = el('span', 'grow'); m.append(el('b', '', SAVE.label(slot)), el('small', '', d ? ui.saveText(d) : '비어 있음')); r.append(m); const mk1 = (s, f, c) => { const b = el('button', c || 'mini', s); b.onclick = f; r.append(b); return b; }; if (d) { mk1('불러오기', async () => { ui.closeMenu(); await SAVE.load(slot); }); } if (typeof slot === 'number' && a === true) { let sure = !d; const b = mk1(d ? '덮어쓰기' : '저장', async () => { if (!sure) { sure = true; b.textContent = '정말요?'; return; } await SAVE.write(slot); ui.redraw(); }, 'mini hot'); } if (d) { let sure = false; const b = mk1('지우기', async () => { if (!sure) { sure = true; b.textContent = '정말요?'; return; } await SAVE.remove(slot); ui.redraw(); }); } box.append(r); }
-      if (PF.cloud && SAVE.store() !== PF.cloud && !testMode) { box.append(el('h3', '', '다른 기기에서 이어 하기')); const c = el('div', 'seg'); const b1 = el('button', '', '클라우드에 올리기'), b2 = el('button', '', '클라우드에서 받기'); b1.onclick = async () => { b1.disabled = true; try { await PF.cloud.save(SAVE.key('cloud'), JSON.stringify(SAVE.wrap())); sfx('save'); ui.toast('클라우드에 올렸어요'); } catch (e) { ui.toast(e.message || '올리지 못했어요'); } b1.disabled = false; }; b2.onclick = async () => { b2.disabled = true; try { const d = SAVE.open(await PF.cloud.load(SAVE.key('cloud'))); if (!d) ui.toast('클라우드에 기록이 없어요'); else { ui.closeMenu(); startGame(S0, d.g); } } catch (e) { ui.toast(e.message || '받지 못했어요'); } b2.disabled = false; }; c.append(b1, b2); box.append(c); }
-      if (SYS.save.export && !testMode) { box.append(el('h3', '', '저장 코드로 옮기기')); const c = el('div', 'seg'), out = el('button', '', '코드 만들기'), inn = el('button', '', '코드로 불러오기'), ta = el('textarea', 'codebox'); ta.setAttribute('aria-label', '저장 코드'); ta.placeholder = '여기에 저장 코드를 붙여 넣으세요'; ta.rows = 3; out.onclick = async () => { ta.value = SAVE.code(); ta.select(); try { await PF.copy(ta.value); ui.toast('코드를 복사했어요'); } catch (e) { ui.toast('코드를 길게 눌러 복사하세요'); } }; inn.onclick = () => { try { const d = SAVE.fromCode(ta.value); ui.closeMenu(); startGame(S0, d.g); ui.toast('불러왔어요'); } catch (e) { ui.toast('올바른 저장 코드가 아니에요'); } }; c.append(out, inn); box.append(ta, c); }
-      let sure = false; const b = wide('처음부터 다시', () => { if (!sure) { sure = true; b.textContent = '한 번 더 누르면 처음부터 시작해요'; return; } ui.closeMenu(); startGame(S0); }, box); });
+    const note = s => L.append(el('p', 'empty', s)), wide = (s, f, box = L) => { const b = el('button', 'wide', s); b.onclick = f; box.append(b); return b; }, a = SAVE.allowed(), box = el('div'); if (NET.mode === 'server') return note(tr('The server saves for you')); if (NET.mode === 'peer') { note(tr('Your game is saved all the time while you play together. You can load older saves after you go back to playing alone.')); return note(ui.liveText()); } if (SAVE.live()) { note(tr('Your game is saved all the time. There\'s no need to save.')); note(ui.liveText()); } else if (a !== true) note(a); L.append(box); box.append(el('p', 'empty', tr('Looking for saves…')));
+    SAVE.list().then(list => { box.replaceChildren(); for (const { slot, d } of list) { if (slot === 'live' && (!d || SAVE.live())) continue; const r = el('div', 'srow'), m = el('span', 'grow'); m.append(el('b', '', SAVE.label(slot)), el('small', '', d ? ui.saveText(d) : tr('Empty'))); r.append(m); const mk1 = (s, f, c) => { const b = el('button', c || 'mini', s); b.onclick = f; r.append(b); return b; }; if (d) { mk1(tr('Load'), async () => { ui.closeMenu(); await SAVE.load(slot); }); } if (typeof slot === 'number' && a === true) { let sure = !d; const b = mk1(d ? tr('Overwrite') : tr('Save'), async () => { if (!sure) { sure = true; b.textContent = tr('Are you sure?'); return; } await SAVE.write(slot); ui.redraw(); }, 'mini hot'); } if (d) { let sure = false; const b = mk1(tr('Delete'), async () => { if (!sure) { sure = true; b.textContent = tr('Are you sure?'); return; } await SAVE.remove(slot); ui.redraw(); }); } box.append(r); }
+      if (PF.cloud && SAVE.store() !== PF.cloud && !testMode) { box.append(el('h3', '', tr('Continue on another device'))); const c = el('div', 'seg'); const b1 = el('button', '', tr('Upload to cloud')), b2 = el('button', '', tr('Download from cloud')); b1.onclick = async () => { b1.disabled = true; try { await PF.cloud.save(SAVE.key('cloud'), JSON.stringify(SAVE.wrap())); sfx('save'); ui.toast(tr('Uploaded to the cloud')); } catch (e) { ui.toast(e.message || tr('Couldn\'t upload')); } b1.disabled = false; }; b2.onclick = async () => { b2.disabled = true; try { const d = SAVE.open(await PF.cloud.load(SAVE.key('cloud'))); if (!d) ui.toast(tr('There\'s no save in the cloud')); else { ui.closeMenu(); startGame(S0, d.g); } } catch (e) { ui.toast(e.message || tr('Couldn\'t download')); } b2.disabled = false; }; c.append(b1, b2); box.append(c); }
+      if (SYS.save.export && !testMode) { box.append(el('h3', '', tr('Move with a save code'))); const c = el('div', 'seg'), out = el('button', '', tr('Make a code')), inn = el('button', '', tr('Load from code')), ta = el('textarea', 'codebox'); ta.setAttribute('aria-label', tr('Save code')); ta.placeholder = tr('Paste a save code here'); ta.rows = 3; out.onclick = async () => { ta.value = SAVE.code(); ta.select(); try { await PF.copy(ta.value); ui.toast(tr('Code copied')); } catch (e) { ui.toast(tr('Press and hold the code to copy it')); } }; inn.onclick = () => { try { const d = SAVE.fromCode(ta.value); ui.closeMenu(); startGame(S0, d.g); ui.toast(tr('Loaded')); } catch (e) { ui.toast(tr('That save code isn\'t valid')); } }; c.append(out, inn); box.append(ta, c); }
+      let sure = false; const b = wide(tr('Start over'), () => { if (!sure) { sure = true; b.textContent = tr('Tap again to start over'); return; } ui.closeMenu(); startGame(S0); }, box); });
   },
-  liveText() { const L = SAVE.lv; if (L.err) return '저장이 안 되고 있어요. 연결되면 이어서 저장할게요.'; if (!L.at) return '곧 첫 저장을 해요'; const s = Math.round((Date.now() - L.at) / 1000); return '마지막 저장: ' + (s < 5 ? '방금' : s < 60 ? s + '초 전' : Math.round(s / 60) + '분 전'); },
-  saveText: d => `${SYS.text.level} ${d.lv}, ${d.map}${d.t ? ', ' + new Date(d.t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : ''}`,
+  liveText() { const L = SAVE.lv; if (L.err) return tr('Saving isn\'t working. It will continue once you\'re back online.'); if (!L.at) return tr('The first save is coming up'); const s = Math.round((Date.now() - L.at) / 1000); return tr('Last saved: ') + (s < 5 ? tr('just now') : s < 60 ? s + tr(' s ago') : Math.round(s / 60) + tr(' min ago')); },
+  saveText: d => `${SYS.text.level} ${d.lv}, ${mapName(d.g.map)}${d.t ? ', ' + new Date(d.t).toLocaleString(LANG, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : ''}`,
   /* g.save(): 칸이 하나면 바로, 여러 개면 고르게 한다 */
-  async save(slot) { if (testMode) return ui.toast('시험 플레이는 저장하지 않아요'), false; if (NET.mode === 'server') return ui.toast('서버가 알아서 저장하고 있어요'), true; if (SAVE.live()) { const d = ev.depth; ev.depth = 0; const ok1 = await SAVE.flush(); ev.depth = d; if (ok1) { sfx('save'); ui.toast('저장했어요'); } return ok1; } if (SAVE.mode() === 'none') return false; const n = SYS.save.slots; if (!slot) { if (n < 2) slot = 1; else { const L = (await SAVE.list()).filter(x => typeof x.slot === 'number').slice(0, 5), i = await ui.say('', null, ['어느 칸에 기록할까요?'], [...L.map(x => `${SAVE.label(x.slot)}: ${x.d ? ui.saveText(x.d) : '비어 있음'}`), '그만두기']); if (i === undefined || i >= L.length) return false; slot = L[i].slot; } } return SAVE.write(slot, false, true); },
+  async save(slot) { if (testMode) return ui.toast(tr('Test play isn\'t saved')), false; if (NET.mode === 'server') return ui.toast(tr('The server saves for you')), true; if (SAVE.live()) { const d = ev.depth; ev.depth = 0; const ok1 = await SAVE.flush(); ev.depth = d; if (ok1) { sfx('save'); ui.toast(tr('Saved')); } return ok1; } if (SAVE.mode() === 'none') return false; const n = SYS.save.slots; if (!slot) { if (n < 2) slot = 1; else { const L = (await SAVE.list()).filter(x => typeof x.slot === 'number').slice(0, 5), i = await ui.say('', null, [tr('Save to which slot?')], [...L.map(x => `${SAVE.label(x.slot)}: ${x.d ? ui.saveText(x.d) : tr('Empty')}`), tr('Never mind')]); if (i === undefined || i >= L.length) return false; slot = L[i].slot; } } return SAVE.write(slot, false, true); },
   /* 함께하기 */
   m_net(L) {
-    const note = s => L.append(el('p', 'note', s)); if (testMode) return note('시험 플레이에서는 쓸 수 없어요');
-    if (!NET.on) { note('같은 이야기를 연 사람과 한 세계에서 만납니다. 시작하면 이름, 캐릭터, 위치, 보낸 말이 함께 있는 사람에게 보여요.'); const nm = el('input', 'field'); nm.maxLength = 12; nm.value = NET.name || PF.me && nstr(PF.me.name, 12) || G.name; nm.setAttribute('aria-label', '보일 이름'); L.append(el('h3', '', '보일 이름'), nm); { const fs = el('div', 'hs faces'); for (const id in CHARS) { const s = charSheet(id); if (s.n <= 6) continue; const b = el('button'); b.append(copyCv(s.c, 0, 0, 24, 32, 1.75, 'px')); b.setAttribute('aria-label', CHARS[id].name); b.setAttribute('aria-pressed', id === G.sprite); b.onclick = () => { g.sprite(id); for (const x of fs.children) x.setAttribute('aria-pressed', x === b); sfx('select'); }; fs.append(b); } L.append(el('h3', '', '모습'), fs); } const go = async (b, f) => { const s = b.textContent; b.disabled = true; b.textContent = '들어가는 중…'; try { await f(); ui.closeMenu(); } catch (e) { ui.toast(e.message || '들어가지 못했어요'); b.disabled = false; b.textContent = s; } }, M1 = Object.entries(multiOf()); let any = M1.length > 0; let rm = null; if (M1.some(([, d]) => d.rooms)) { rm = el('input', 'field'); rm.maxLength = 24; rm.value = NET.room || ''; rm.placeholder = '친구와 같은 글자를 적으세요'; rm.setAttribute('aria-label', '방 이름'); L.append(el('h3', '', '방 이름'), rm); } for (const [k, d] of M1) { let u = null; if (d.ask) { L.append(el('h3', '', d.name)); u = el('input', 'field'); u.value = SYS.net.url || (location.protocol === 'http:' ? `ws://${location.host}` : location.protocol === 'https:' ? `wss://${location.host}` : 'ws://localhost:8080'); u.setAttribute('aria-label', '서버 주소'); u.inputMode = 'url'; L.append(u); } const b = el('button', 'wide', d.ask ? '서버에 들어가기' : d.name); b.onclick = () => { if (d.rooms && !rm.value.trim()) return ui.toast('방 이름을 적어 주세요'); NET.room = rm ? rm.value.trim() : ''; go(b, () => NET.join(k, nm.value, { room: NET.room, url: u && u.value.trim() })); }; L.append(b); if (d.hint) note(d.hint); } if (!any) note('이 게임에서는 함께하기가 꺼져 있어요.'); return; }
-    const P = [...NET.peers.values()], head = el('div', 'who'); head.append(el('b', 'big', NET.mode === 'server' ? '서버에 접속 중' : '함께하는 중'), el('small', '', P.length ? `나 말고 ${P.length}명` : '아직 혼자예요')); L.append(head); for (const p of P) { const r = el('div', 'srow'), m = el('span', 'grow'), b = el('button', 'mini', '안 보기'); m.append(el('b', '', p.n), el('small', '', `${SYS.text.level} ${p.lv}, ${(S0.maps[p.m] || {}).name || (MAPS[p.m] || {}).name || p.m}`)); b.onclick = () => { NET.mute.add(p.id); if (p.act) delActor(p.act); NET.peers.delete(p.id); ui.netBar(); ui.redraw(); }; r.append(copyCv(charSheet(p.s).c, 0, 0, 24, 32, 1.5, 'px'), m, b); L.append(r); } const b = el('button', 'wide', '혼자 하기로 돌아가기'); b.onclick = () => { ui.closeMenu(); NET.leave(); }; L.append(b);
+    const note = s => L.append(el('p', 'note', s)); if (testMode) return note(tr('Not available in test play'));
+    if (!NET.on) { note(tr('Meet others who have the same story open. Once you start, they can see your name, character, position and messages.')); const nm = el('input', 'field'); nm.maxLength = 12; nm.value = NET.name || PF.me && nstr(PF.me.name, 12) || G.name; nm.setAttribute('aria-label', tr('Your name')); L.append(el('h3', '', tr('Your name')), nm); { const fs = el('div', 'hs faces'); for (const id in CHARS) { const s = charSheet(id); if (s.n <= 6) continue; const b = el('button'); b.append(copyCv(s.c, 0, 0, 24, 32, 1.75, 'px')); b.setAttribute('aria-label', CHARS[id].name); b.setAttribute('aria-pressed', id === G.sprite); b.onclick = () => { g.sprite(id); for (const x of fs.children) x.setAttribute('aria-pressed', x === b); sfx('select'); }; fs.append(b); } L.append(el('h3', '', tr('Character')), fs); } const go = async (b, f) => { const s = b.textContent; b.disabled = true; b.textContent = tr('Joining…'); try { await f(); ui.closeMenu(); } catch (e) { ui.toast(e.message || tr('Couldn\'t join')); b.disabled = false; b.textContent = s; } }, M1 = Object.entries(multiOf()); let any = M1.length > 0; let rm = null; if (M1.some(([, d]) => d.rooms)) { rm = el('input', 'field'); rm.maxLength = 24; rm.value = NET.room || ''; rm.placeholder = tr('Type the same word as your friends'); rm.setAttribute('aria-label', tr('Room name')); L.append(el('h3', '', tr('Room name')), rm); } for (const [k, d] of M1) { let u = null; if (d.ask) { L.append(el('h3', '', tr(d.name))); u = el('input', 'field'); u.value = SYS.net.url || (location.protocol === 'http:' ? `ws://${location.host}` : location.protocol === 'https:' ? `wss://${location.host}` : 'ws://localhost:8080'); u.setAttribute('aria-label', tr('Server address')); u.inputMode = 'url'; L.append(u); } const b = el('button', 'wide', d.ask ? tr('Join server') : tr(d.name)); b.onclick = () => { if (d.rooms && !rm.value.trim()) return ui.toast(tr('Enter a room name')); NET.room = rm ? rm.value.trim() : ''; go(b, () => NET.join(k, nm.value, { room: NET.room, url: u && u.value.trim() })); }; L.append(b); if (d.hint) note(tr(d.hint)); } if (!any) note(tr('Co-op is turned off in this game.')); return; }
+    const P = [...NET.peers.values()], head = el('div', 'who'); head.append(el('b', 'big', NET.mode === 'server' ? tr('Connected to server') : tr('Playing together now')), el('small', '', P.length ? tr`${P.length} others` : tr('Just you so far'))); L.append(head); for (const p of P) { const r = el('div', 'srow'), m = el('span', 'grow'), b = el('button', 'mini', tr('Hide')); m.append(el('b', '', p.n), el('small', '', `${SYS.text.level} ${p.lv}, ${mapName(p.m)}`)); b.onclick = () => { NET.mute.add(p.id); if (p.act) delActor(p.act); NET.peers.delete(p.id); ui.netBar(); ui.redraw(); }; r.append(copyCv(charSheet(p.s).c, 0, 0, 24, 32, 1.5, 'px'), m, b); L.append(r); } const b = el('button', 'wide', tr('Go back to playing alone')); b.onclick = () => { ui.closeMenu(); NET.leave(); }; L.append(b);
   },
   netBar() { const b = $('chatb'); if (!b) return; b.hidden = !NET.on; if (!NET.on) $('chatp').hidden = true; const n = NET.near(); $('chatn').textContent = n; $('chatn').hidden = !n; if (!NET.on) { for (const t of tagEl.values()) t.remove(); tagEl.clear(); } },
   chatLog() { const L = $('chatl'); if ($('chatp').hidden) return; L.replaceChildren(...NET.log.slice(-30).map(m => { const p = el('p', m.n ? '' : 'sys'); if (m.n) p.append(el('b', m.me ? 'me' : '', m.n)); p.append(document.createTextNode(m.s)); return p; })); L.scrollTop = 1e6; },
@@ -3061,33 +4098,38 @@ const ui = {
   closeMenu() { $('bagp').hidden = true; paused = false; last = performance.now(); },
   syncFx() { for (const k in FX) if ($('fx-' + k)) $('fx-' + k).checked = !!FX[k]; }, time() { if (!G || !$('tlabel')) return; const m = Math.floor(G.hour * 60), s = `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')} ${hourName(G.hour)}`; if ($('tlabel').textContent !== s) { $('tlabel').textContent = s; $('time').value = G.hour; } $('flow').checked = flow; }
 };
-const FXN = [['grade', '시간대 색보정'], ['lights', '등불·창문 빛'], ['shadow', '기울어지는 그림자'], ['bloom', '블룸'], ['dof', '피사계 심도(DoF)'], ['water', '물결과 반사'], ['particles', '날씨·입자'], ['rays', '갓레이'], ['clouds', '구름 그림자'], ['leaves', '전경 나뭇잎'], ['vignette', '비네트']];
-const PLAY_HTML = `<canvas id="view" aria-label="게임 화면"></canvas><div id="tags" aria-hidden="true"></div><div id="hud"><div class="bars"><b id="lvt"></b><div class="bar hp"><i id="hpb"></i><span id="hpt"></span></div><div class="bar mp" id="mpbar"><i id="mpb"></i></div><div id="hextra"></div></div><span class="gold" id="gold"><span id="gdt"></span></span><button id="bag" aria-label="가방"></button><button id="gear" aria-label="설정"><svg width="22" height="22" viewBox="0 0 11 11" fill="currentColor" shape-rendering="crispEdges"><path d="M4 0h3v2h1V1h2v2H9v1h2v3H9v1h1v2H8V9H7v2H4V9H3v1H1V8h1V7H0V4h2V3H1V1h2v1h1zM4 4v3h3V4z" fill-rule="evenodd"/></svg></button></div><p id="qnow" hidden></p><div id="boss" hidden><b id="bossn"></b><div class="bar hp"><i id="bossb"></i></div></div><div id="fps" hidden></div><div id="split" hidden><span>원본</span><span>리마스터</span></div><div id="place"></div><button id="chatb" hidden>말하기<span id="chatn" hidden></span></button><button id="back" hidden>편집으로 돌아가기</button>
-<div id="pad" aria-label="이동 패드"><div id="nub"></div></div><button id="skill" hidden aria-label="기술"><span id="skilli"></span><small id="skillm"></small></button><button id="act"><span id="actL">베기</span></button>
-<div id="dlg" hidden><canvas id="dface" class="px" width="24" height="24"></canvas><div class="grow"><b id="dname"></b><p id="dtext"></p><div id="choices" hidden></div></div><i id="dnext" hidden></i></div><button id="got" hidden><span id="goti"></span><b id="gotn"></b><small id="gotd"></small></button><div id="ttl" hidden></div><div id="end" hidden><p id="endt"></p><button id="endb">계속하기</button></div>
-<div class="sheet" id="bagp" hidden><header><div class="seg" id="bagt"></div><button id="bagx" class="x">닫기</button></header><div id="bagl" class="list"></div></div>
-<div class="sheet" id="shopp" hidden><header><canvas id="shopf" class="px" width="24" height="24"></canvas><span class="grow"><b id="shopn"></b><small id="shops" aria-live="polite"></small></span><span class="gold" id="shopgp"><span id="shopg"></span></span><button id="shopx" class="x">나가기</button></header><div class="sbar"><div id="shopt"><button data-v="b">사기</button><button data-v="s">팔기</button></div><div class="hs" id="shopk"></div></div><div id="shopl" class="list"></div><div id="shopb"></div></div>
-<div class="sheet" id="chatp" hidden><header><b class="big">대화</b><button id="chatx" class="x">닫기</button></header><div id="chatl" class="list" role="log"></div><div class="hs" id="chate"></div><form id="chatf"><input id="chati" class="field" maxlength="60" autocomplete="off" enterkeyhint="send" aria-label="할 말" placeholder="할 말을 적으세요"><button class="do">보내기</button></form></div>
-<div class="sheet" id="setp" hidden><header><b class="big">설정</b><button id="setx" class="x">닫기</button></header><div class="list"><h3>비교</h3><div class="seg"><button data-m="2">원본 도트</button><button data-m="1">반반</button><button data-m="0">리마스터</button></div><h3>시간대 <span id="tlabel"></span></h3><input type="range" id="time" min="0" max="23.95" step="0.05" aria-label="시간대"><div class="seg"><button data-h="12">낮</button><button data-h="18.2">노을</button><button data-h="21.5">밤</button></div><label class="sw"><span>시간 흐르게 하기</span><input type="checkbox" id="flow"></label><h3>날씨</h3><div class="seg" id="wth"></div><h3>소리</h3><label class="vol"><span>배경음악</span><input type="range" id="v-music" min="0" max="1.2" step="0.05"></label><label class="vol"><span>효과음</span><input type="range" id="v-sfx" min="0" max="1.2" step="0.05"></label><label class="vol"><span>환경음</span><input type="range" id="v-amb" min="0" max="1.2" step="0.05"></label><h3>움직임 과장 <span id="motl"></span></h3><input type="range" id="mot" min="0" max="1.5" step="0.1" aria-label="움직임 과장 정도"><h3>효과</h3><div id="fxl"></div><label class="sw"><span>FPS 표시</span><input type="checkbox" id="sfps"></label></div></div>`;
+const FXN = [['grade', 'Time-of-day colors'], ['lights', 'Lantern and window light'], ['shadow', 'Slanted shadows'], ['bloom', 'Bloom'], ['dof', 'Depth of field (DoF)'], ['water', 'Ripples and reflections'], ['particles', 'Weather and particles'], ['rays', 'God rays'], ['clouds', 'Cloud shadows'], ['leaves', 'Foreground leaves'], ['vignette', 'Vignette']];
+const PLAY_HTML = `<canvas id="view" aria-label="Game screen"></canvas><div id="tags" aria-hidden="true"></div><div id="hud"><div class="bars"><b id="lvt"></b><div class="bar hp"><i id="hpb"></i><span id="hpt"></span></div><div class="bar mp" id="mpbar"><i id="mpb"></i></div><div id="hextra"></div></div><span class="gold" id="gold"><span id="gdt"></span></span><button id="bag" aria-label="Bag"></button><button id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 11 11" fill="currentColor" shape-rendering="crispEdges"><path d="M4 0h3v2h1V1h2v2H9v1h2v3H9v1h1v2H8V9H7v2H4V9H3v1H1V8h1V7H0V4h2V3H1V1h2v1h1zM4 4v3h3V4z" fill-rule="evenodd"/></svg></button></div><p id="qnow" hidden></p><div id="boss" hidden><b id="bossn"></b><div class="bar hp"><i id="bossb"></i></div></div><div id="fps" hidden></div><div id="split" hidden><span>Original</span><span>Remastered</span></div><div id="place"></div><button id="chatb" hidden>Chat<span id="chatn" hidden></span></button><button id="back" hidden>Back to editing</button>
+<div id="pad" aria-label="Movement pad"><div id="nub"></div></div><button id="skill" hidden aria-label="Skill"><span id="skilli"></span><small id="skillm"></small></button><button id="act"><span id="actL">Slash</span></button>
+<div id="dlg" hidden><canvas id="dface" class="px" width="24" height="24"></canvas><div class="grow"><b id="dname"></b><p id="dtext"></p><div id="choices" hidden></div></div><i id="dnext" hidden></i></div><button id="got" hidden><span id="goti"></span><b id="gotn"></b><small id="gotd"></small></button><div id="ttl" hidden></div><div id="end" hidden><p id="endt"></p><button id="endb">Keep playing</button></div>
+<div class="sheet" id="bagp" hidden><header><div class="seg" id="bagt"></div><button id="bagx" class="x">Close</button></header><div id="bagl" class="list"></div></div>
+<div class="sheet" id="shopp" hidden><header><canvas id="shopf" class="px" width="24" height="24"></canvas><span class="grow"><b id="shopn"></b><small id="shops" aria-live="polite"></small></span><span class="gold" id="shopgp"><span id="shopg"></span></span><button id="shopx" class="x">Leave</button></header><div class="sbar"><div id="shopt"><button data-v="b">Buy</button><button data-v="s">Sell</button></div><div class="hs" id="shopk"></div></div><div id="shopl" class="list"></div><div id="shopb"></div></div>
+<div class="sheet" id="chatp" hidden><header><b class="big">Conversation</b><button id="chatx" class="x">Close</button></header><div id="chatl" class="list" role="log"></div><div class="hs" id="chate"></div><form id="chatf"><input id="chati" class="field" maxlength="60" autocomplete="off" enterkeyhint="send" aria-label="Your message" placeholder="Type a message"><button class="do">Send</button></form></div>
+<div class="sheet" id="setp" hidden><header><b class="big">Settings</b><button id="setx" class="x">Close</button></header><div class="list"><div id="langs"></div><h3>Compare</h3><div class="seg"><button data-m="2">Raw pixels</button><button data-m="1">Half and half</button><button data-m="0">Remastered</button></div><h3>Time of day <span id="tlabel"></span></h3><input type="range" id="time" min="0" max="23.95" step="0.05" aria-label="Time of day"><div class="seg"><button data-h="12">Day</button><button data-h="18.2">Sunset</button><button data-h="21.5">Night</button></div><label class="sw"><span>Let time pass</span><input type="checkbox" id="flow"></label><h3>Weather</h3><div class="seg" id="wth"></div><h3>Sounds</h3><label class="vol"><span>Music</span><input type="range" id="v-music" min="0" max="1.2" step="0.05"></label><label class="vol"><span>Sound effects</span><input type="range" id="v-sfx" min="0" max="1.2" step="0.05"></label><label class="vol"><span>Ambience</span><input type="range" id="v-amb" min="0" max="1.2" step="0.05"></label><h3>Animation <span id="motl"></span></h3><input type="range" id="mot" min="0" max="1.5" step="0.1" aria-label="Animation strength"><h3>Visual effects</h3><div id="fxl"></div><label class="sw"><span>Show FPS</span><input type="checkbox" id="sfps"></label></div></div>`;
 function mountGame(root) {
   root.innerHTML = PLAY_HTML; view = $('view'); vg = view.getContext('2d'); $('bag').append(icoEl('bag', 1.75)); $('gold').prepend(icoEl('coin', 1)); $('shopgp').prepend(icoEl('coin', 1)); buildFore(); resize(); applyTheme(); const typing = () => document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'range' && root.contains(document.activeElement); addEventListener('resize', () => { if (!typing()) { resize(); applySkin(); } }); root.addEventListener('focusout', () => setTimeout(() => { if (!typing()) resize(); }, 350)); addEventListener('pointerdown', wake, true); addEventListener('touchend', wake, true);
   $('fxl').innerHTML = FXN.map(([k, n]) => `<label class="sw"><span>${n}</span><input type="checkbox" id="fx-${k}" checked></label>`).join(''); for (const [k] of FXN) $('fx-' + k).onchange = e => { FX[k] = e.target.checked ? 1 : 0; grace = 2; };
-  $('bag').onclick = () => { wake(); $('bagp').hidden ? ui.menu() : ui.closeMenu(); }; $('bagx').onclick = () => ui.closeMenu(); $('gear').onclick = () => { $('setp').hidden = !$('setp').hidden; ui.time(); ui.mo(); }; $('setx').onclick = () => { $('setp').hidden = true; }; $('chatb').onclick = () => { $('chatp').hidden = !$('chatp').hidden; ui.chatLog(); }; $('chatx').onclick = () => { $('chatp').hidden = true; }; $('chatf').onsubmit = e => { e.preventDefault(); const i = $('chati'); if (i.value.trim()) NET.say(i.value); i.value = ''; }; $('chate').append(...Object.keys(EMO).map(k => { const b = el('button'); b.setAttribute('aria-label', EMO[k].name); b.append(copyCv(emoCanvas(k), 0, 0, 16, 14, 2, 'px')); b.onclick = () => { NET.emo(k); $('chatp').hidden = true; }; return b; })); $('got').onclick = () => ui.closeGot(); $('dlg').onclick = () => { wake(); ui.step(); };
+  $('bag').onclick = () => { wake(); $('bagp').hidden ? ui.menu() : ui.closeMenu(); }; $('bagx').onclick = () => ui.closeMenu(); $('gear').onclick = () => { $('setp').hidden = !$('setp').hidden; ui.time(); ui.mo(); ui.langs(); }; $('setx').onclick = () => { $('setp').hidden = true; }; $('chatb').onclick = () => { $('chatp').hidden = !$('chatp').hidden; ui.chatLog(); }; $('chatx').onclick = () => { $('chatp').hidden = true; }; $('chatf').onsubmit = e => { e.preventDefault(); const i = $('chati'); if (i.value.trim()) NET.say(i.value); i.value = ''; }; $('chate').append(...Object.keys(EMO).map(k => { const b = el('button'); b.setAttribute('aria-label', EMO[k].name); b.append(copyCv(emoCanvas(k), 0, 0, 16, 14, 2, 'px')); b.onclick = () => { NET.emo(k); $('chatp').hidden = true; }; return b; })); $('got').onclick = () => ui.closeGot(); $('dlg').onclick = () => { wake(); ui.step(); };
   const setMode = m => { mode = m; root.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === m)); $('split').hidden = m !== 1; grace = 1; }; root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setMode(+b.dataset.m)); setMode(0);
-  $('time').oninput = e => { G.hour = +e.target.value; flow = false; envKey = ''; ui.time(); }; $('flow').onchange = e => { flow = e.target.checked; }; root.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { G.hour = +b.dataset.h; flow = false; envKey = ''; ui.time(); }); for (const k of ['music', 'sfx', 'amb']) { $('v-' + k).value = VOL[k]; $('v-' + k).oninput = e => { wake(); setVol(k, +e.target.value); if (k === 'sfx') sfx('ok'); }; } const mo = () => { $('mot').value = SYS.motion; $('motl').textContent = SYS.motion === 0 ? '끔' : Math.round(SYS.motion * 100) + '%'; }; ui.mo = mo; $('mot').oninput = e => { SYS.motion = +e.target.value; mo(); squash(hero, 0.7); }; $('sfps').onchange = e => { $('fps').hidden = !e.target.checked; };
-  for (const [k, n] of [[null, '맵 기본'], ['none', '맑음'], ['petal', '꽃잎'], ['leaf', '낙엽'], ['rain', '비'], ['snow', '눈'], ['fog', '안개'], ['ash', '재'], ['spark', '별가루']]) { const b = el('button', '', n); b.onclick = () => { G.weather = k; envKey = ''; }; $('wth').append(b); }
+  $('time').oninput = e => { G.hour = +e.target.value; flow = false; envKey = ''; ui.time(); }; $('flow').onchange = e => { flow = e.target.checked; }; root.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { G.hour = +b.dataset.h; flow = false; envKey = ''; ui.time(); }); for (const k of ['music', 'sfx', 'amb']) { $('v-' + k).value = VOL[k]; $('v-' + k).oninput = e => { wake(); setVol(k, +e.target.value); if (k === 'sfx') sfx('ok'); }; } const mo = () => { $('mot').value = SYS.motion; $('motl').textContent = SYS.motion === 0 ? tr('Off') : Math.round(SYS.motion * 100) + '%'; }; ui.mo = mo; $('mot').oninput = e => { SYS.motion = +e.target.value; mo(); squash(hero, 0.7); }; $('sfps').onchange = e => { $('fps').hidden = !e.target.checked; };
+  for (const [k, n] of [[null, tr('Map default')], ['none', tr('Clear')], ['petal', tr('Petals')], ['leaf', tr('Falling leaves')], ['rain', tr('Rain')], ['snow', tr('Snow')], ['fog', tr('Fog')], ['ash', tr('Ash')], ['spark', tr('Stardust')]]) { const b = el('button', '', n); b.onclick = () => { G.weather = k; envKey = ''; }; $('wth').append(b); }
   const pad = $('pad'), nub = $('nub'); let id = null; const set = e => { const r = pad.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / (R * 0.62), y = (e.clientY - r.top - R) / (R * 0.62); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } nub.style.transform = `translate(${x * R * 0.5}px,${y * R * 0.5}px)`; if (Math.abs(y) < 0.3 * Math.abs(x)) y = 0; if (Math.abs(x) < 0.3 * Math.abs(y)) x = 0; inp.x = x; inp.y = y; }, end = e => { if (e.pointerId !== id) return; id = null; inp.x = inp.y = 0; nub.style.transform = ''; };
   pad.addEventListener('pointerdown', e => { e.preventDefault(); wake(); id = e.pointerId; try { pad.setPointerCapture(id); } catch (_) { } set(e); }); pad.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(n, end); addEventListener('blur', () => { id = null; inp.x = inp.y = 0; nub.style.transform = ''; keys.clear(); });
   $('act').addEventListener('pointerdown', e => { e.preventDefault(); action(); }); $('act').addEventListener('click', e => { if (e.detail === 0) action(); }); $('skill').addEventListener('pointerdown', e => { e.preventDefault(); castSkill(); }); $('skill').addEventListener('click', e => { if (e.detail === 0) castSkill(); });
-  view.addEventListener('pointerdown', e => { wake(); $('setp').hidden = true; if (!$('chatp').hidden) { $('chati').blur(); $('chatp').hidden = true; return; } if (!$('bagp').hidden) return ui.closeMenu(); if (ui.press() || ev.busy) return; const r = view.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W + cam.x, y = (e.clientY - r.top) / r.height * H + cam.y; for (const a of actors) if (a.kind === 1 && a !== hero && !a.hidden && a.def && a.def.talk && Math.abs(x - a.x) < 15 && y > a.y - 38 && y < a.y + 7) { if (Math.hypot(a.x - hero.x, a.y - hero.y) < 40) talkTo(a); else ui.toast(`${a.name}에게 조금 더 가까이 가세요`); return; } });
+  view.addEventListener('pointerdown', e => { wake(); $('setp').hidden = true; if (!$('chatp').hidden) { $('chati').blur(); $('chatp').hidden = true; return; } if (!$('bagp').hidden) return ui.closeMenu(); if (ui.press() || ev.busy) return; const r = view.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W + cam.x, y = (e.clientY - r.top) / r.height * H + cam.y; for (const a of actors) if (a.kind === 1 && a !== hero && !a.hidden && a.def && a.def.talk && Math.abs(x - a.x) < 15 && y > a.y - 38 && y < a.y + 7) { if (Math.hypot(a.x - hero.x, a.y - hero.y) < 40) talkTo(a); else ui.toast(tr`Get a little closer to ${a.name}`); return; } });
   addEventListener('keydown', e => { if (!playing || /^(TEXTAREA|SELECT|INPUT)$/.test(e.target.tagName)) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (/^Arrow|^[wasd]$/.test(k)) { keys.add(k); e.preventDefault(); } else if (e.repeat) return; else if ((k === ' ' || k === 'Enter' || k === 'z') && e.target.tagName !== 'BUTTON') { e.preventDefault(); action(); } else if (k === 'x') castSkill(); else if (k === 'Escape' && !$('shopp').hidden) ui.shopClose(); else if (k === 'i' || k === 'Escape') $('bagp').hidden ? ui.menu() : ui.closeMenu(); }); addEventListener('keyup', e => keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key)); root.addEventListener('contextmenu', e => e.preventDefault());
   requestAnimationFrame(t => { last = t; loop(t); });
 }
 /* 묶음 그림(아틀라스)과 정보표 */
 function atlas(cat) { const list = []; const S1 = (id, c, w, h, o) => list.push({ id, c, w, h, o }); if (cat === 'chars') for (const id in CHARS) { const s = charSheet(id); S1(id, s.c, s.c.width, 128, { name: CHARS[id].name, frame: [24, 32], rows: ['down', 'up', 'right', 'left'], cols: s.n > 6 ? 'idle2 walk4 attack4 hit1' : 'idle2 walk4' }); } if (cat === 'monsters') for (const id in MON) { const s = monSheet(id); S1(id, s.c, s.c.width, s.c.height, { name: MON[id].name, frame: [s.w, s.h], rows: ['down', 'up', 'right', 'left'], cols: 'idle2 walk4 attack3 hit1', stat: MON[id].stat }); } if (cat === 'items') for (const id in ITEM) S1(id, itemIcon(id), 16, 16, { name: ITEM[id].name }); if (cat === 'effects') for (const id in FXD) S1(id, fxSheet(id), 384, 48, { name: FXD[id].name, frame: [48, 48], frames: 8, fps: FXD[id].fps }); if (cat === 'objects') for (const id in OBJ) { const o = getObj(id), n = o.frames ? o.frames.length : 1, c = mk(o.w * n, o.h), q = cx(c); for (let i = 0; i < n; i++) q.drawImage(o.frames ? o.frames[i] : o.c, i * o.w, 0); S1(id, c, o.w * n, o.h, { name: OBJ[id].name, frame: [o.w, o.h], frames: n, solid: OBJ[id].solid }); } if (cat === 'terrain') { for (const t of TID) { if (t.id === 'void') continue; const m = new GameMap({ size: [6, 6], base: t.liquid || t.id === 'grass' || t.wall ? (t.wall ? 'd' : t.liquid ? '.' : 'd') : '.', grid: t.wall ? ['', '.' + t.ch.repeat(4), ' '.replace(' ', '.') + t.ch.repeat(4), '.' + t.ch.repeat(4)] : ['', '.' + t.ch.repeat(4), '.' + t.ch.repeat(4), '.' + t.ch.repeat(4), '.' + t.ch.repeat(4)], flowers: 0 }), c = mk(96, 96), q = cx(c); if (m.liq) q.drawImage(m.liq, -16, 0); q.drawImage(m.ground, 0, 0); S1(t.id, c, 96, 96, { name: t.name, char: t.ch, tile: 16, solid: !!t.solid }); } } if (cat === 'extra') { for (const k in EMO) S1('emote ' + k, emoCanvas(k), 16, 14, { name: EMO[k].name }); for (const k in SHOT) S1('shot_' + k, shotCanvas(k), 24, 12, { frames: 2 }); }
   const maxW = Math.max(512, ...list.map(l => l.w)); let x = 0, y = 0, rh = 0; const pos = list.map(l => { if (x + l.w > maxW) { x = 0; y += rh; rh = 0; } const p = [x, y]; x += l.w; rh = Math.max(rh, l.h); return p; }), c = document.createElement('canvas'); c.width = maxW; c.height = y + rh; const q = c.getContext('2d'), J = {}; list.forEach((l, i) => { q.drawImage(l.c, pos[i][0], pos[i][1]); J[l.id] = { x: pos[i][0], y: pos[i][1], w: l.w, h: l.h, ...l.o }; }); return { canvas: c, json: { image: cat + '.png', sprites: J } }; }
-window.KIT = { who, el, icon: icoEl, get SYS() { return SYS; }, setSystem, INST, squash, CHARS, MON, OBJ, ITEM, TER, FXD, EMO, SKILL, FEEL, BGM, SFX, MAPS, THEME, RAMP, SKINS, GameMap, autoMap, start: startGame, mount: mountGame, atlas, g, defMon: (id, name, o) => defMon(id, name, o), defItem: itm, defObj: obj, ui, NET, SAVE, STORES, CHANNEL, LINK, HOSTS, setPlatform, get platform() { return PF; }, RULE, bakeWorld, saveWorld, actors: () => actors };
+/* 이름이 언어를 따라가게 한다. 이야기가 더한 것도 시작할 때 다시 훑는다 */
+function langData() { for (const [o, ...k] of [[ITEM, 'name', 'desc'], [CHARS, 'name', 'role'], [MON, 'name'], [OBJ, 'name'], [TER, 'name'], [FXD, 'name'], [EMO, 'name'], [BGM, 'name'], [SKILL, 'name', 'desc'], [THEME, 'name'], [INST, 'name']]) for (const id in o) if (o[id] && typeof o[id] === 'object' && !Array.isArray(o[id])) lz(o[id], ...k); }
+langData(); onLang.push(() => { relabel(); if (S0 && !appLangs) document.title = tr(S0.title) || document.title; if (!G || !playing && !ui.preview) return; ui.lab = ''; ui.hud(); ui.time(); if (!$('bagp').hidden) ui.menu(); });
+window.KIT = { who, el, icon: icoEl, get SYS() { return SYS; }, setSystem, INST, squash, CHARS, MON, OBJ, ITEM, TER, FXD, EMO, SKILL, FEEL, BGM, SFX, MAPS, THEME, RAMP, SKINS, GameMap, autoMap, start: startGame, mount: mountGame, addLanguage, setLang: l => setLang(l, true), get lang() { return LANG; }, t: tr, atlas, g, defMon: (id, name, o) => defMon(id, name, o), defItem: itm, defObj: obj, ui, NET, SAVE, STORES, CHANNEL, LINK, HOSTS, setPlatform, get platform() { return PF; }, RULE, bakeWorld, saveWorld, actors: () => actors };
 /* 모든 테마를 한 번씩 걸어 볼 수 있는 구경용 맵 */
-{ const tour = {}, maps = {}; Object.keys(THEME).forEach((t, i) => { if (t === 'house') return; let L = null; const get = () => L || (L = autoMap(t, 28, 32, 21 + i)); Object.defineProperty(tour, t, { get, enumerable: true }); maps['tour_' + t] = { name: THEME[t].name, get layout() { return get(); }, get monsters() { return THEME[t].mons.map((m, k) => ({ type: m, at: get().spots[k * 2 + 1] || get().entry, count: 2 })); }, get chests() { return [{ at: get().spots[0], item: ['potion', 'ether', 'apple_gold', 'ruby', 'elixir'][i % 5] }]; }, get events() { return [{ obj: 'portal', at: [get().entry[0] + (get().entry[0] > 15 ? -1.5 : 1.5), get().entry[1] - 1.2], label: '돌아가기', run: async g => { await g.fx('teleport', 'hero'); await g.warp('village', [18, 23], 'down'); } }]; } }; }); KIT.tour = tour; KIT.tourMaps = maps; }
-KIT.boot = async root => { const l = $('load'); try { setPlatform(window.PLATFORM); mountGame(root); try { PF.me = await PF.user(); } catch (e) { PF.me = null; } const s = window.STORY(KIT); document.title = s.title || document.title; S0 = s; setSystem(s.system); let n; for (;;) { n = await SAVE.newest(); if (!SAVE.failed || n || SAVE.mode() === 'none') break; const again = await new Promise(res => { const b1 = el('button', '', '다시 시도'), b2 = el('button', '', '새로 시작'), box = el('div', 'retry'); b1.onclick = () => res(true); b2.onclick = () => res(false); box.append(el('p', '', '저장한 기록을 불러오지 못했어요'), el('small', '', SAVE.failed), b1, b2); l.replaceChildren(box); }); l.textContent = '준비하는 중…'; if (!again) break; } startGame(s, n ? n.g : null); if (l) l.remove(); if (location.hash === '#world') saveWorld(); await PF.ready(KIT); } catch (e) { if (l) l.remove(); report(e); } };
+{ const tour = {}, maps = {}; Object.keys(THEME).forEach((t, i) => { if (t === 'house') return; let L = null; const get = () => L || (L = autoMap(t, 28, 32, 21 + i)); Object.defineProperty(tour, t, { get, enumerable: true }); maps['tour_' + t] = { name: THEME[t].name, get layout() { return get(); }, get monsters() { return THEME[t].mons.map((m, k) => ({ type: m, at: get().spots[k * 2 + 1] || get().entry, count: 2 })); }, get chests() { return [{ at: get().spots[0], item: ['potion', 'ether', 'apple_gold', 'ruby', 'elixir'][i % 5] }]; }, get events() { return [{ obj: 'portal', at: [get().entry[0] + (get().entry[0] > 15 ? -1.5 : 1.5), get().entry[1] - 1.2], label: tr('Go back'), run: async g => { await g.fx('teleport', 'hero'); await g.warp('village', [18, 23], 'down'); } }]; } }; }); KIT.tour = tour; KIT.tourMaps = maps; }
+/* 언어 고르기: 전에 고른 것 → 기기 언어 → 첫 번째. askLanguage면 처음 한 번 물어본다 */
+const pickLang = async (s, l) => { const L = storyLangs(s), k = firstLang(L); let kept = null; try { kept = localStorage.getItem('dot-rpg-kit-lang'); } catch (e) { } if (!s.askLanguage || L.length < 2 || L.includes(kept) || !l) return k; const c = await new Promise(res => { const box = el('div', 'retry'); for (const x of L) { const b = el('button', '', LANGS[x] || x); b.lang = x; b.onclick = () => res(x); box.append(b); } l.replaceChildren(box); }); try { localStorage.setItem('dot-rpg-kit-lang', c); } catch (e) { } return c; };
+KIT.boot = async root => { const l = $('load'); try { setPlatform(window.PLATFORM); mountGame(root); try { PF.me = await PF.user(); } catch (e) { PF.me = null; } const s = window.STORY(KIT); S0 = s; trDOM($('stage')); setLang(await pickLang(s, l)); document.title = tr(s.title) || document.title; setSystem(s.system); let n; for (;;) { n = await SAVE.newest(); if (!SAVE.failed || n || SAVE.mode() === 'none') break; const again = await new Promise(res => { const b1 = el('button', '', tr('Try again')), b2 = el('button', '', tr('Start a new game')), box = el('div', 'retry'); b1.onclick = () => res(true); b2.onclick = () => res(false); box.append(el('p', '', tr("Couldn't load your save")), el('small', '', SAVE.failed), b1, b2); l.replaceChildren(box); }); l.textContent = tr('Getting ready…'); if (!again) break; } startGame(s, n ? n.g : null); if (l) l.remove(); if (location.hash === '#world') saveWorld(); await PF.ready(KIT); } catch (e) { if (l) l.remove(); report(e); } };
 })();

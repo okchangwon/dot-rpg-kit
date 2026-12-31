@@ -3,7 +3,7 @@
 const CW = 24, CH = 32;
 const CHARS = {
   hero: {
-    name: '라온', role: '주인공 검사',
+    name: 'Raon', role: 'Hero, swordsman',
     pal: { a:'#f0a35e', b:'#c4623f', c:'#8a3a3f', d:'#3f1f33',      // 머리: 빛은 노랑, 그늘은 자주로
            s:'#ffe0bd', t:'#f0ae8c', u:'#c4776f',                    // 피부
            k:'#5fb8b0', l:'#2f7f8c', m:'#24566f', n:'#1b2f4a',       // 외투
@@ -13,7 +13,7 @@ const CHARS = {
     lit:  { a:'c',b:'c',c:'d',d:'d', s:'c',t:'c',u:'c', k:'m',l:'n',m:'n',n:'n', y:'p',z:'q',p:'q',q:'d', i:'m' }
   },
   mage: {
-    name: '세렌', role: '마법사',
+    name: 'Seren', role: 'Mage',
     pal: { a:'#f4f1ff', b:'#bdb4e6', c:'#7f74b8',
            s:'#ffe6d2', t:'#eeb3a4', u:'#b9778a',
            k:'#c86fb0', l:'#8b4397', m:'#5a2f7c', n:'#2f1c4c',
@@ -23,7 +23,7 @@ const CHARS = {
     lit:  { a:'c',b:'c',c:'n', s:'q',t:'q',u:'q', k:'m',l:'m',m:'n',n:'n', y:'z',z:'q',p:'q',q:'n', i:'j',j:'m' }
   },
   shop: {
-    name: '보리', role: '상점 주인',
+    name: 'Bori', role: 'Shopkeeper',
     pal: { a:'#c9b7a4', b:'#927a78', c:'#5f4a5c', d:'#33253c',
            s:'#ffd2a6', t:'#e39a78', u:'#b0635f',
            k:'#ef7f5a', l:'#bf4550', m:'#7f2c4b',
@@ -33,7 +33,7 @@ const CHARS = {
     lit:  { a:'c',b:'c',c:'d',d:'d', s:'c',t:'c',u:'c', k:'m',l:'m',m:'d', i:'x',j:'c',x:'c', p:'q',q:'d' }
   },
   kid: {
-    name: '토리', role: '마을 아이',
+    name: 'Tori', role: 'Village child',
     pal: { a:'#ffcf6e', b:'#ec8f43', c:'#ae5243', d:'#4f2538',
            s:'#ffe3c4', t:'#f3ae92', u:'#c07472',
            k:'#a9d66a', l:'#58a257', m:'#2f6b57', n:'#1d3d44',

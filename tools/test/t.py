@@ -4,7 +4,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)));os.makedirs('shot',exist_ok
 import sys
 from playwright.sync_api import sync_playwright
 def open_(p,dpr=2,w=360,h=760):
-    b=p.chromium.launch();c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,has_touch=True,is_mobile=True)
+    b=p.chromium.launch();c=b.new_context(locale='ko-KR',viewport={'width':w,'height':h},device_scale_factor=dpr,has_touch=True,is_mobile=True)
     pg=c.new_page();pg.on('pageerror',lambda e:print('ERR',e,(e.stack or '')[:500]));pg.on('console',lambda m:m.type in('error',) and print('CON',m.text[:500]))
     pg.goto('file://'+ROOT+'/kit.html');pg.wait_for_timeout(2500);return b,c,pg
 def sheet(names,out):

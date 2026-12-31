@@ -1,34 +1,28 @@
-/* 여기에 이야기를 씁니다. 아래는 그대로 실행되는 가장 작은 게임입니다.
-   더 긴 예시는 story-sample.js를 보세요 */
+/* Write your story here. This is the smallest complete game; story-sample.js is a longer one.
+   Any text can be a plain string, or { en: '…', ko: '…' } when languages lists more than one:
+   players then pick a language in Settings. Making the game in one language? Write languages: ['en'] and plain strings */
 window.STORY = K => {
- const field = K.autoMap('meadow', 28, 34, 3); // 테마, 가로, 세로, 번호(바꾸면 새 모양)
- return {
-  id: 'my-game', title: '나의 첫 게임',
-  start: { map: 'home', at: field.entry, face: 'up', hour: 10 },
-  hero: { sprite: 'rogue', name: '하린', hp: 30, mp: 12, atk: 4,
-          items: { sword: 1, potion: 3 }, equip: { weapon: 'sword' }, skills: ['wind'] },
-  quests: {
-    first: { name: '첫 부탁', steps: ['슬라임 젤리 2개 모으기', '이삭에게 돌아가기'],
-             reward: { gold: 50, exp: 15 } }
-  },
-  maps: {
-    home: {
-      name: '시작의 들판',
-      layout: field,
-      npcs: [
-        { id: 'isak', sprite: 'farmer', at: [field.entry[0], field.entry[1] - 3], talk: async g => {
-          if (g.quest('first') === 0) {
-            const a = await g.ask('슬라임 좀 쫓아 줄래?', ['그래', '싫어'], 'isak');
+  const field = K.autoMap('meadow', 28, 34, 3); // theme, width, height, shape number
+  return {
+    id: 'my-game', languages: ['en', 'ko'],
+    title: { en: 'My First Game', ko: '나의 첫 게임' },
+    start: { map: 'home', at: field.entry, face: 'up', hour: 10 },
+    hero: { sprite: 'rogue', name: { en: 'Harin', ko: '하린' }, hp: 30, mp: 12, atk: 4, items: { sword: 1, potion: 3 }, equip: { weapon: 'sword' }, skills: ['wind'] },
+    quests: {
+      first: { name: { en: 'A first favor', ko: '첫 부탁' }, steps: { en: ['Collect 2 slime jellies, then go back to Isak'], ko: ['슬라임 젤리 2개를 모아 이삭에게 돌아가기'] }, need: { jelly: 2 }, reward: { gold: 50, exp: 15 } }
+    },
+    maps: {
+      home: {
+        name: { en: 'Starting Meadow', ko: '시작의 들판' }, layout: field,
+        monsters: [{ type: 'slime', at: field.spots[1], count: 3, range: 5 }],
+        npcs: [{ id: 'isak', sprite: 'farmer', at: [field.entry[0], field.entry[1] - 3], talk: async g => {
+          if (!g.quest('first')) {
+            const a = await g.ask({ en: 'Could you chase off some slimes?', ko: '슬라임 좀 쫓아 줄래?' }, [{ en: 'Sure', ko: '그래' }, { en: 'No', ko: '싫어' }], 'isak');
             if (a === 0) g.quest('first', 1);
-          } else if (g.has('jelly', 2) && g.quest('first') < 99) {
-            g.take('jelly', 2);
-            await g.say('isak', '고마워!');
-            await g.questDone('first');
-          } else await g.say('isak', '젤리는 모았어?');
-        } }
-      ],
-      monsters: [{ type: 'slime', at: field.spots[1], count: 3, range: 5 }]
+          } else if (g.quest('first') < 99 && await g.questDone('first')) await g.say('isak', { en: 'Thank you!', ko: '고마워!' });
+          else await g.say('isak', { en: 'How are the jellies coming along?', ko: '젤리는 모았어?' });
+        } }]
+      }
     }
-  }
- };
+  };
 };

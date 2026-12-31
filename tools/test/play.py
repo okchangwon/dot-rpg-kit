@@ -24,8 +24,8 @@ with sync_playwright() as p:
     # 버섯 사냥: 실제 베기
     r=ev("""async()=>{const log=[];G.hp=999;G.maxhp=999;for(const m of actors.filter(a=>a.kind===2&&a.id==='mush')){let n=0;while(!m.dead&&n++<40){hero.x=m.x-16;hero.y=m.y;hero.row=2;hero.kb=0;if(hero.anim==='hit'){hero.anim='idle'}action();await new Promise(r=>setTimeout(r,260))}log.push([m.dead,n])}return log}""");print('kill',r)
     ev("()=>{G.items.mushroom=Math.max(3,G.items.mushroom||0);S0.onKill(g,'mush')}");print('after',ev("[G.lv,G.exp,G.gold,JSON.stringify(G.items),G.quests.soup.step]"))
-    ev("()=>{const e=evs.find(e=>e.label==='열기');hero.x=e.x;hero.y=e.y+14}");ev("action()");done();print('key',ev("G.items.key_iron"))
-    ev("()=>{const e=evs.find(e=>e.label==='문');hero.x=e.x;hero.y=e.y+12}");pg.wait_for_timeout(80);ev("action()");done();print('cave',ev("[G.map,G.quests.bell.step]"))
+    ev("()=>{const e=evs.find(e=>tr(e.label)==='열기');hero.x=e.x;hero.y=e.y+14}");ev("action()");done();print('key',ev("G.items.key_iron"))
+    ev("()=>{const e=evs.find(e=>tr(e.label)==='문');hero.x=e.x;hero.y=e.y+12}");pg.wait_for_timeout(80);ev("action()");done();print('cave',ev("[G.map,G.quests.bell.step]"))
     ev("()=>{const e=evs.find(e=>e.rect&&!e.exit);hero.x=e.rect[0]+e.rect[2]/2;hero.y=e.rect[1]+e.rect[3]-4;let k=0;while(!pass(hero,hero.x,hero.y)&&k++<80)hero.x+=(k%2?1:-1)*k*3}")
     for i in range(200):
         pg.wait_for_timeout(100)

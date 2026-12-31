@@ -305,18 +305,18 @@ const MPOSE = {
 };
 /* 이름, 그림, 색, 능력치, 행동. 스토리 쪽에서 KIT.monster()로 더 늘릴 수 있다 */
 const S = (hp, atk, def, spd, exp, gold) => ({ hp, atk, def, spd, exp, gold });
-[['slime', '풀 슬라임', 'slime', 'green', 'brown', S(10, 4, 0, 22, 4, 3), 'hop', [['jelly', .5]]], ['slime_blue', '물 슬라임', 'slime', 'blue', 'brown', S(14, 5, 1, 24, 6, 4), 'hop', [['jelly', .5], ['potion', .15]]], ['slime_red', '불 슬라임', 'slime', 'red', 'brown', S(20, 8, 1, 30, 10, 7), 'hop', [['ruby', .08]]], ['slime_gold', '황금 슬라임', 'slime', 'gold', 'brown', S(8, 3, 6, 52, 40, 60), 'flee', [['coin', 1]]],
-['bat', '동굴 박쥐', 'bat', 'purple', 'brown', S(8, 5, 0, 40, 5, 3), 'fly', [['fang', .3]]], ['bat_red', '흡혈 박쥐', 'bat', 'red', 'brown', S(16, 9, 1, 46, 12, 8), 'fly', [['fang', .5]]],
-['mush', '갓버섯', 'mush', 'red', 'gold', S(14, 5, 1, 14, 6, 4), 'shoot:spore', [['mushroom', .8]]], ['mush_blue', '파란 갓버섯', 'mush', 'blue', 'ice', S(20, 7, 2, 14, 10, 6), 'shoot:spore', [['mushroom_blue', .7]]],
-['ghost', '흰 유령', 'ghost', 'ice', 'brown', S(16, 7, 0, 26, 9, 5), 'fly', [['ether', .2]]], ['ghost_dark', '그늘 유령', 'ghost', 'dark', 'brown', S(26, 11, 1, 30, 18, 12), 'fly', [['ether', .3]]],
-['boar', '멧돼지', 'boar', 'brown', 'brown', S(26, 8, 2, 26, 12, 6), 'charge', [['meat', .7]]], ['boar_snow', '눈멧돼지', 'boar', 'ice', 'dark', S(34, 10, 3, 28, 18, 10), 'charge', [['meat', .8]]],
-['wolf', '회색 늑대', 'wolf', 'gray', 'brown', S(20, 9, 1, 44, 12, 5), 'chase', [['fang', .5]]], ['wolf_dark', '그림자 늑대', 'wolf', 'dark', 'brown', S(32, 13, 2, 50, 22, 12), 'chase', [['fang', .6]]],
-['skeleton', '해골 병사', 'skel', 'gray', 'brown', S(24, 9, 3, 24, 14, 10), 'chase', [['bone', .8]]], ['skeleton_gold', '황금 해골', 'skel', 'gold', 'brown', S(44, 14, 5, 28, 30, 40), 'chase', [['bone', .8], ['key', .1]]],
-['beetle', '투구벌레', 'beetle', 'blue', 'gray', S(18, 7, 6, 18, 11, 7), 'charge', [['shell', .5]]], ['beetle_red', '용암벌레', 'beetle', 'red', 'dark', S(30, 11, 8, 20, 20, 14), 'charge', [['shell', .6]]],
-['plant', '덥석풀', 'plant', 'pink', 'green', S(22, 9, 1, 0, 10, 6), 'root', [['herb', .8]]], ['plant_poison', '독 덥석풀', 'plant', 'purple', 'green', S(30, 12, 2, 0, 18, 9), 'root:poison', [['herb', .9]]],
-['goblin', '고블린', 'goblin', 'green', 'brown', S(22, 8, 2, 32, 12, 12), 'chase', [['bread', .3]]], ['goblin_red', '고블린 대장', 'goblin', 'red', 'gold', S(48, 13, 4, 36, 32, 40), 'chase', [['bread', .5], ['sapphire', .3]]],
-['spider', '숲거미', 'spider', 'dark', 'purple', S(16, 8, 1, 38, 10, 5), 'chase', [['silk', .6]]], ['spider_gold', '줄무늬 거미', 'spider', 'gold', 'brown', S(26, 11, 2, 42, 16, 9), 'shoot:web', [['silk', .8]]],
-['imp', '꼬마 악마', 'imp', 'red', 'gold', S(22, 10, 1, 30, 16, 12), 'shoot:fire', [['ruby', .15]]], ['imp_ice', '서리 악마', 'imp', 'ice', 'blue', S(26, 11, 2, 30, 18, 12), 'shoot:ice', [['sapphire', .15]]]
+[['slime', 'Green Slime', 'slime', 'green', 'brown', S(10, 4, 0, 22, 4, 3), 'hop', [['jelly', .5]]], ['slime_blue', 'Water Slime', 'slime', 'blue', 'brown', S(14, 5, 1, 24, 6, 4), 'hop', [['jelly', .5], ['potion', .15]]], ['slime_red', 'Fire Slime', 'slime', 'red', 'brown', S(20, 8, 1, 30, 10, 7), 'hop', [['ruby', .08]]], ['slime_gold', 'Golden Slime', 'slime', 'gold', 'brown', S(8, 3, 6, 52, 40, 60), 'flee', [['coin', 1]]],
+['bat', 'Cave Bat', 'bat', 'purple', 'brown', S(8, 5, 0, 40, 5, 3), 'fly', [['fang', .3]]], ['bat_red', 'Vampire Bat', 'bat', 'red', 'brown', S(16, 9, 1, 46, 12, 8), 'fly', [['fang', .5]]],
+['mush', 'Cap Shroom', 'mush', 'red', 'gold', S(14, 5, 1, 14, 6, 4), 'shoot:spore', [['mushroom', .8]]], ['mush_blue', 'Blue Cap Shroom', 'mush', 'blue', 'ice', S(20, 7, 2, 14, 10, 6), 'shoot:spore', [['mushroom_blue', .7]]],
+['ghost', 'White Ghost', 'ghost', 'ice', 'brown', S(16, 7, 0, 26, 9, 5), 'fly', [['ether', .2]]], ['ghost_dark', 'Shade Ghost', 'ghost', 'dark', 'brown', S(26, 11, 1, 30, 18, 12), 'fly', [['ether', .3]]],
+['boar', 'Boar', 'boar', 'brown', 'brown', S(26, 8, 2, 26, 12, 6), 'charge', [['meat', .7]]], ['boar_snow', 'Snow Boar', 'boar', 'ice', 'dark', S(34, 10, 3, 28, 18, 10), 'charge', [['meat', .8]]],
+['wolf', 'Gray Wolf', 'wolf', 'gray', 'brown', S(20, 9, 1, 44, 12, 5), 'chase', [['fang', .5]]], ['wolf_dark', 'Shadow Wolf', 'wolf', 'dark', 'brown', S(32, 13, 2, 50, 22, 12), 'chase', [['fang', .6]]],
+['skeleton', 'Skeleton', 'skel', 'gray', 'brown', S(24, 9, 3, 24, 14, 10), 'chase', [['bone', .8]]], ['skeleton_gold', 'Golden Skeleton', 'skel', 'gold', 'brown', S(44, 14, 5, 28, 30, 40), 'chase', [['bone', .8], ['key', .1]]],
+['beetle', 'Horned Beetle', 'beetle', 'blue', 'gray', S(18, 7, 6, 18, 11, 7), 'charge', [['shell', .5]]], ['beetle_red', 'Lava Beetle', 'beetle', 'red', 'dark', S(30, 11, 8, 20, 20, 14), 'charge', [['shell', .6]]],
+['plant', 'Snapper Plant', 'plant', 'pink', 'green', S(22, 9, 1, 0, 10, 6), 'root', [['herb', .8]]], ['plant_poison', 'Poison Snapper', 'plant', 'purple', 'green', S(30, 12, 2, 0, 18, 9), 'root:poison', [['herb', .9]]],
+['goblin', 'Goblin', 'goblin', 'green', 'brown', S(22, 8, 2, 32, 12, 12), 'chase', [['bread', .3]]], ['goblin_red', 'Goblin Chief', 'goblin', 'red', 'gold', S(48, 13, 4, 36, 32, 40), 'chase', [['bread', .5], ['sapphire', .3]]],
+['spider', 'Forest Spider', 'spider', 'dark', 'purple', S(16, 8, 1, 38, 10, 5), 'chase', [['silk', .6]]], ['spider_gold', 'Striped Spider', 'spider', 'gold', 'brown', S(26, 11, 2, 42, 16, 9), 'shoot:web', [['silk', .8]]],
+['imp', 'Imp', 'imp', 'red', 'gold', S(22, 10, 1, 30, 16, 12), 'shoot:fire', [['ruby', .15]]], ['imp_ice', 'Frost Imp', 'imp', 'ice', 'blue', S(26, 11, 2, 30, 18, 12), 'shoot:ice', [['sapphire', .15]]]
 ].forEach(([id, n, body, ramp, sub, stat, ai, drops]) => defMon(id, n, { body, ramp, sub, stat, ai, drops, fly: ai === 'fly' || body === 'imp' }));
 
 /* 큰 몬스터: 코드로 덩어리를 쌓아 그린다 (64×64) */
@@ -340,12 +340,12 @@ const BOSS = {
     for (let i = 0; i < 9; i++) { p.rect(41 + x - i, hy - 6 - (i >> 1), 2, 2, RAMP.straw[i > 5 ? 3 : 5]); } fan(29 + x, 26 + b, -1); p.outline(R[0], R[0]); }
 };
 function defBoss(id, name, body, R, G, stat, ai, drops) { MON[id] = { id, name, w: 64, h: 64, boss: true, body, R, G, stat, ai, drops, fly: false }; }
-defBoss('golem', '이끼 골렘', 'golem', RAMP.stone, RAMP.teal, S(120, 14, 5, 16, 80, 80), 'boss:rock', [['sapphire', 1]]);
-defBoss('golem_lava', '용암 골렘', 'golem', ['#1c1430', '#2f2342', '#4a3450', '#6b4a5c', '#8f6a6a', '#b89080'].map(hexRGB), RAMP.red, S(200, 20, 8, 18, 160, 150), 'boss:fire', [['ruby', 1]]);
-defBoss('ent', '가시숲 왕', 'ent', RAMP.leaf, RAMP.straw, S(150, 13, 3, 16, 100, 100), 'boss:leaf', [['emerald', 1]]);
-defBoss('ent_dead', '메마른 왕', 'ent', RAMP.pink, RAMP.red, S(220, 18, 4, 20, 180, 160), 'boss:leaf', [['ruby', 1]]);
-defBoss('dragon', '노을 비룡', 'dragon', RAMP.red, RAMP.straw, S(280, 22, 7, 24, 300, 300), 'boss:fire', [['dragon_scale', 1]]);
-defBoss('dragon_ice', '서리 비룡', 'dragon', RAMP.blue, ['#283a6a', '#5078ac', '#82b8d6', '#a8d4e6', '#c4e8f0', '#ffffff'].map(hexRGB), S(280, 22, 7, 24, 300, 300), 'boss:ice', [['dragon_scale', 1]]);
+defBoss('golem', 'Moss Golem', 'golem', RAMP.stone, RAMP.teal, S(120, 14, 5, 16, 80, 80), 'boss:rock', [['sapphire', 1]]);
+defBoss('golem_lava', 'Lava Golem', 'golem', ['#1c1430', '#2f2342', '#4a3450', '#6b4a5c', '#8f6a6a', '#b89080'].map(hexRGB), RAMP.red, S(200, 20, 8, 18, 160, 150), 'boss:fire', [['ruby', 1]]);
+defBoss('ent', 'Thornwood King', 'ent', RAMP.leaf, RAMP.straw, S(150, 13, 3, 16, 100, 100), 'boss:leaf', [['emerald', 1]]);
+defBoss('ent_dead', 'Withered King', 'ent', RAMP.pink, RAMP.red, S(220, 18, 4, 20, 180, 160), 'boss:leaf', [['ruby', 1]]);
+defBoss('dragon', 'Sunset Wyvern', 'dragon', RAMP.red, RAMP.straw, S(280, 22, 7, 24, 300, 300), 'boss:fire', [['dragon_scale', 1]]);
+defBoss('dragon_ice', 'Frost Wyvern', 'dragon', RAMP.blue, ['#283a6a', '#5078ac', '#82b8d6', '#a8d4e6', '#c4e8f0', '#ffffff'].map(hexRGB), S(280, 22, 7, 24, 300, 300), 'boss:ice', [['dragon_scale', 1]]);
 const monCache = {};
 let monSheet = function (id) {
   if (monCache[id]) return monCache[id]; const M = MON[id], seq = []; for (const a of ['idle', 'walk', 'attack', 'hit']) for (let f = 0; f < MCOL[a][1]; f++) seq.push([a, f]);

@@ -1,37 +1,39 @@
-# 에셋
+# Assets
 
-모든 그림은 `src/`의 코드가 그립니다. `assets/`에는 다른 엔진에서도 쓸 수 있게 뽑아 둔 PNG와 좌표 JSON이 있고, `kit.html`의 **에셋** 탭에서 하나씩 보며 코드를 복사할 수 있습니다.
+**English** · [한국어](ko/ASSETS.md)
 
-그림과 소리는 [CC0 1.0](../LICENSE-ASSETS)이라 출처를 적지 않고 다른 게임에도 쓸 수 있습니다.
+All art is drawn by the code in `src/`. `assets/` holds PNG files and JSON coordinates for use in other engines. In the **Assets** tab of `kit.html` you can look at each one and copy its code.
 
-## 규격
+Art and sound are [CC0 1.0](../LICENSE-ASSETS), so you can use them in other games without credit.
 
-| 분류 | 칸 크기 | 배열 |
+## Formats
+
+| Kind | Cell | Layout |
 |---|---|---|
-| 인물 | 24×32 | 열: 대기 2, 걷기 4, (전투 가능 인물) 공격 4, 피격 1 / 행: 앞, 뒤, 오른쪽, 왼쪽 |
-| 몬스터 | 32×32, 보스 64×64 | 열: 대기 2, 이동 4, 공격 3, 피격 1 / 행: 앞, 뒤, 오른쪽, 왼쪽 |
-| 아이템 | 16×16 | 한 장 |
-| 이펙트 | 48×48 | 가로 8프레임 |
-| 지형 | 16×16 타일 | 견본 6×6타일. 자동 연결은 엔진이 합니다 |
+| Characters | 24×32 | Columns: 2 idle, 4 walk, and for fighters 4 attack, 1 hurt / Rows: front, back, right, left |
+| Monsters | 32×32, bosses 64×64 | Columns: 2 idle, 4 move, 3 attack, 1 hurt / Rows: front, back, right, left |
+| Items | 16×16 | One picture |
+| Effects | 48×48 | 8 frames in a row |
+| Terrain | 16×16 tiles | A 6×6 tile sample. The engine joins edges by itself |
 
-## 더하기
+## Adding more
 
-**인물과 아이템**은 이야기 안에서 더합니다. `STORY.chars`는 있는 그림의 색을 바꾸고, `STORY.items`는 새 아이템을 만듭니다. [사용법](GUIDE.md#나만의-색과-아이템)을 보세요.
+**Characters and items** are added inside a story. See [New characters by recoloring](GUIDE.md#new-characters-by-recoloring) and [Making items](GUIDE.md#making-items).
 
-**몬스터**는 있는 모양에 색과 능력치를 바꿔 만듭니다.
+**Monsters** reuse an existing shape with new colors and stats.
 
 ```js
-K.defMon('slime_night', '밤 슬라임', {
+K.defMon('slime_night', 'Night Slime', {
   body: 'slime', ramp: 'dark', sub: 'brown',
   stat: { hp: 30, atk: 9, def: 1, spd: 26, exp: 14, gold: 9 },
   ai: 'hop', drops: [['jelly', 0.5]]
 });
 ```
 
-`ai`: `hop` `chase` `fly` `charge` `flee` `root` `shoot:탄이름` `boss:탄이름`
+`ai`: `hop` `chase` `fly` `charge` `flee` `root` `shoot:<shot>` `boss:<shot>`
 
-**창 스킨**은 `theme.image`에 9분할 PNG를 넣거나 `src/58-skin.js`에 새 스킨을 더합니다.
+**Window skins**: give `theme.image` a 9-slice PNG, or add a skin to `src/58-skin.js`.
 
-**음악**은 `STORY.music`에 멜로디와 코드로 적거나 `{ name, file: 'music/내곡.mp3' }`로 넣습니다. 파일은 `game/music/`에 둡니다. 맵 음악 이름 뒤에 `_night`를 붙인 곡이 있으면 밤에 자동으로 바뀝니다.
+**Music**: write melody and chords in `STORY.music`, or use a file with `{ name, file: 'music/my-song.mp3' }`. Files go in `game/music/`. If there is a track with the map's music name plus `_night`, it takes over at night.
 
-**메뉴 탭**은 `system.menu`에 `{ id, name, draw(box, g) }`를 더하고, 기본 화면을 바꾸려면 `system.screens`를 씁니다.
+**Menu tabs**: add `{ id, name, draw(box, g) }` to `system.menu`. To replace a built-in screen, use `system.screens`.

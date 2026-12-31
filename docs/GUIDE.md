@@ -1,266 +1,417 @@
-# 사용법
+# Guide
 
-<!-- tools/build.py가 src/shell.html의 사용법 탭으로 만듭니다. 직접 고치지 마세요 -->
+[한국어](ko/GUIDE.md)
 
-`kit.html`의 [사용법] 탭과 같은 내용입니다.
+<!-- Made by tools/build.py from src/shell.html. Do not edit -->
 
-- [만드는 순서](#만드는-순서)
-- [가장 작은 게임](#가장-작은-게임)
-- [이벤트에서 쓰는 명령](#이벤트에서-쓰는-명령)
-- [맵에 넣는 것](#맵에-넣는-것)
-- [장비 칸, 능력치, 메뉴 바꾸기](#장비-칸-능력치-메뉴-바꾸기)
-- [창 모양(스킨) 바꾸기](#창-모양스킨-바꾸기)
-- [배경음악 만들기](#배경음악-만들기)
-- [움직임 연출](#움직임-연출)
-- [나만의 색과 아이템](#나만의-색과-아이템)
-- [저장 방식 바꾸기](#저장-방식-바꾸기)
-- [어디서 돌릴지 정하기](#어디서-돌릴지-정하기)
-- [함께하기](#함께하기)
-- [서버에서 돌리는 게임](#서버에서-돌리는-게임)
-- [알아 둘 점](#알아-둘-점)
+The same text as the Guide tab in `kit.html`.
 
-## 만드는 순서
+- [How to make one](#how-to-make-one)
+- [The smallest game](#the-smallest-game)
+- [Drawing maps](#drawing-maps)
+- [Making items](#making-items)
+- [Making quests](#making-quests)
+- [Making events](#making-events)
+- [Languages](#languages)
+- [Commands for events](#commands-for-events)
+- [What goes on a map](#what-goes-on-a-map)
+- [Equipment slots, stats and menus](#equipment-slots-stats-and-menus)
+- [Window skins](#window-skins)
+- [Making music](#making-music)
+- [Animation](#animation)
+- [New characters by recoloring](#new-characters-by-recoloring)
+- [How saving works](#how-saving-works)
+- [Where the game runs](#where-the-game-runs)
+- [Playing together](#playing-together)
+- [Games that run on a server](#games-that-run-on-a-server)
+- [Good to know](#good-to-know)
 
-1. **맵** 탭에서 땅을 칠하고 나무와 집, 인물, 몬스터를 놓습니다.
-2. **걸어 보기**로 바로 돌아다니며 확인합니다.
-3. **코드**를 눌러 나온 글을 `STORY.maps` 안에 붙여 넣습니다.
-4. 인물의 `talk`에 대사를, `events`에 사건을 적습니다.
+## How to make one
 
-## 가장 작은 게임
+1. In the **Maps** tab, paint the ground and place trees, houses, characters and monsters.
+2. Tap **Walk it** to walk around right away.
+3. Tap **Code** and paste the result inside `STORY.maps`.
+4. Write dialogue in each character's `talk` and scenes in `events`.
+
+## The smallest game
 
 ```js
 window.STORY = K => {
- const field = K.autoMap('meadow', 28, 34, 3); // 테마, 가로, 세로, 번호(바꾸면 새 모양)
- return {
-  id: 'my-game', title: '나의 첫 게임',
-  start: { map: 'home', at: field.entry, face: 'up', hour: 10 },
-  hero: { sprite: 'rogue', name: '하린', hp: 30, mp: 12, atk: 4,
-          items: { sword: 1, potion: 3 }, equip: { weapon: 'sword' }, skills: ['wind'] },
-  quests: {
-    first: { name: '첫 부탁', steps: ['슬라임 젤리 2개 모으기', '이삭에게 돌아가기'],
-             reward: { gold: 50, exp: 15 } }
-  },
-  maps: {
-    home: {
-      name: '시작의 들판',
-      layout: field,
-      npcs: [
-        { id: 'isak', sprite: 'farmer', at: [field.entry[0], field.entry[1] - 3], talk: async g => {
-          if (g.quest('first') === 0) {
-            const a = await g.ask('슬라임 좀 쫓아 줄래?', ['그래', '싫어'], 'isak');
+  const field = K.autoMap('meadow', 28, 34, 3); // theme, width, height, shape number
+  return {
+    id: 'my-game', languages: ['en'],
+    title: 'My First Game',
+    start: { map: 'home', at: field.entry, face: 'up', hour: 10 },
+    hero: { sprite: 'rogue', name: 'Harin', hp: 30, mp: 12, atk: 4, items: { sword: 1, potion: 3 }, equip: { weapon: 'sword' }, skills: ['wind'] },
+    quests: {
+      first: { name: 'A first favor', steps: ['Collect 2 slime jellies, then go back to Isak'], need: { jelly: 2 }, reward: { gold: 50, exp: 15 } }
+    },
+    maps: {
+      home: {
+        name: 'Starting Meadow', layout: field,
+        monsters: [{ type: 'slime', at: field.spots[1], count: 3, range: 5 }],
+        npcs: [{ id: 'isak', sprite: 'farmer', at: [field.entry[0], field.entry[1] - 3], talk: async g => {
+          if (!g.quest('first')) {
+            const a = await g.ask('Could you chase off some slimes?', ['Sure', 'No'], 'isak');
             if (a === 0) g.quest('first', 1);
-          } else if (g.has('jelly', 2) && g.quest('first') < 99) {
-            g.take('jelly', 2);
-            await g.say('isak', '고마워!');
-            await g.questDone('first');
-          } else await g.say('isak', '젤리는 모았어?');
-        } }
-      ],
-      monsters: [{ type: 'slime', at: field.spots[1], count: 3, range: 5 }]
+          } else if (g.quest('first') < 99 && await g.questDone('first')) await g.say('isak', 'Thank you!');
+          else await g.say('isak', 'How are the jellies coming along?');
+        } }]
+      }
     }
-  }
- };
+  };
 }
 ```
 
-## 이벤트에서 쓰는 명령
+## Drawing maps
 
-`g`로 시작합니다. 끝날 때까지 기다리려면 앞에 `await`를 붙이세요. 대상은 인물의 `id`이고, 주인공은 `'hero'`입니다.
+Everything happens in the **Maps** tab. Your map is kept on this device while you work.
 
-| 쓰는 법 | 하는 일 |
+1. **New / settings**: pick a theme to generate a starting map, or start from blank ground. Size, brightness, weather and music are here too.
+2. **Paint**: choose ground, floors, water or walls below and draw with a finger. Edges join by themselves. **Brush** changes the size, and **Fill** fills a whole area.
+3. **Place**: tap to put down trees, buildings, props, characters and monsters. **Markers** holds the start position and treasure chests.
+4. **Erase** removes the thing you tap. **Undo** goes back up to 40 steps.
+5. **Move** scrolls the map. With any tool, two fingers scroll and pinch to zoom.
+6. **Walk it** puts the hero on the map so you can check paths and walls.
+7. **Code**: copy it, paste it inside `STORY.maps` and rename `my_map`.
+
+Positions are in tiles, counted from the top left: `[8, 5]` is 8 to the right and 5 down. The pasted code still needs three things that you write by hand: dialogue in `talk`, doors in `exits` and scenes in `events`. Chests start with a potion, so change `item` to what you want.
+
+To join two maps, give each one an exit that points at the other. Put the arrival spot a tile or two away from the exit, or the hero walks straight back.
+
+```js
+// in the village: a strip along the top edge leads to the hill
+exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], face: 'up' }]
+// on the hill: a strip along the bottom edge leads back
+exits: [{ rect: [13, 32, 3, 2], to: 'village', at: [14, 3], face: 'down' }]
+```
+
+## Making items
+
+Browse the 90 built-in items in the **Assets** tab and use their ids as they are. Add your own in `STORY.items`, or make them by eye in the **Look** tab. An icon is a shape and two colors.
+
+```js
+items: {
+  // used from the bag
+  honey_tea:  { name: 'Honey Tea', icon: ['potion', 'gold', 'wood'], kind: 'use', use: { hp: 40, mp: 10 }, price: 25, desc: 'Restores 40 HP and 10 MP' },
+  // worn. The numbers are added to your stats
+  moon_sword: { name: 'Moonlight Sword', icon: ['sword', 'white', 'purple'], kind: 'equip', slot: 'weapon', atk: 20, crit: 5, price: 900, desc: 'Glows at night' },
+  // a story item. It can't be sold
+  old_map:    { name: 'Old Map', icon: ['map', 'wood', 'red'], kind: 'key', price: 0, desc: 'One corner is torn' },
+  // anything else is a material
+  star_dust:  { name: 'Stardust', icon: ['gem', 'gold'], price: 40, desc: 'Warm to the touch' }
+}
+```
+
+| Code | What it does |
 |---|---|
-| `g.say('id', '대사')` | 대화창. 배열이면 여러 장, `null`이면 내레이션 |
-| `g.ask('질문', ['예','아니요'], 'id')` | 선택지. 고른 번호(0부터)를 돌려줌 |
-| `g.give('potion', 2)` `g.take` `g.has` `g.count` | 아이템 주기, 빼기, 확인, 개수 |
-| `g.gold(50)` `g.exp(20)` `g.learn('ice')` | 골드, 경험치, 기술 배우기 |
-| `g.quest('id')` `g.quest('id', 2)` `g.questDone('id')` | 단계 확인(없음 0, 완료 99), 단계 바꾸기, 완료와 보상 |
-| `g.set('이름', 값)` `g.flag('이름')` `g.add('이름')` | 이야기 기억. 저장에 포함됨 |
-| `g.move('id', [x, y])` `g.face` `g.jump` `g.emote('id', '!')` | 걷기, 바라보기, 뛰기, 말풍선 |
-| `g.camera([x, y])` `g.shake()` `g.fade(true)` `g.wait(1)` | 화면 연출. `g.camera(null)`이면 주인공으로 |
-| `g.fx('fire', 'id')` `g.sound('ok')` `g.music('battle')` | 이펙트, 효과음, 배경음악 |
-| `g.battle([['golem', [14, 6]]])` | 이벤트 전투. 모두 쓰러뜨리면 다음 줄로 |
-| `g.shop(['potion', { id: 'sword', price: 60 }], { line: '어서 와요!' })` | 상점 열기. 이 가게만의 값, 가게 이름(`name`), 인사말(`line`)을 정할 수 있음 |
-| `g.warp('맵', [x, y], 'down')` | 다른 맵으로 이동 |
-| `g.spawn({ id, sprite, at })` `g.remove('id')` | 인물 등장, 퇴장 |
-| `g.hour(20)` `g.weather('rain')` | 시간과 날씨 |
-| `g.title('제목')` `g.end('끝')` `g.save()` `g.heal()` `g.grant('id')` | 제목 화면, 엔딩, 저장, 회복, 정해 둔 보상 |
+| `kind` | `use` used once, `equip` worn, `key` story item. Leave it out for materials |
+| `use` | What it does: `hp` `mp` restore, `maxhp` `maxmp` raise the maximum for good, `bomb` damages nearby monsters |
+| `slot` | `weapon` `shield` `head` `body` `acc`, or a slot you added in `system.slots` |
+| `atk` `def` `mat` `spd` `crit` `maxhp` `maxmp` | Attack, defense, magic, speed, critical, and maximum HP and MP while worn. Stats you added in `system.stats` work too |
+| Icon shapes | `sword` `great` `dagger` `spear` `axe` `hammer` `staff` `wand` `bow` `shield_r` `helm` `armor` `robe` `boots` `ring` `amulet` `cape` `potion` `bottle` `bread` `fish` `herb` `key` `gem` `orb` `scroll` `book` `letter` `map` `bomb` `bell` `crown` and more in the Assets tab |
+| Icon colors | `red` `blue` `gold` `steel` `bronze` `white` `black` `purple` `emerald` `leaf` `pink` `wood` `stone` |
 
-## 맵에 넣는 것
+Ways to hand items out:
+
+```js
+chests: [{ at: [8, 9], item: 'old_map' }]                       // on a map
+await g.give('honey_tea', 2);                                    // in an event
+await g.shop(['honey_tea', { id: 'moon_sword', price: 700 }]);   // in a shop
+reward: { items: { star_dust: 3 } }                              // as a quest reward
+hero: { items: { honey_tea: 1 } }                                // from the beginning
+```
+
+## Making quests
+
+A quest is a list of steps in `STORY.quests` plus a character who talks differently at each step. The current step shows at the top of the screen.
+
+```js
+quests: {
+  wolves: {
+    name: 'Howls at Night',
+    steps: ['Defeat 3 wolves in the forest', 'Tell Isak the good news'],
+    kill: { wolf: 3 },          // monsters to defeat, counted from the start of the game
+    // need: { jelly: 2 },      // items to bring. They are taken when the quest is finished
+    reward: { gold: 120, exp: 40, items: { potion: 2 } }
+  }
+}
+```
+
+Then write the character. `g.quest()` gives the step: 0 before it starts, 1 and up while it runs, 99 when it is done.
+
+```js
+npcs: [{ id: 'isak', sprite: 'farmer', at: [12, 9], talk: async g => {
+  const step = g.quest('wolves');
+  if (step === 0) {                                               // not started
+    const a = await g.ask("Wolves keep me up at night. Can you help?", ['Leave it to me', 'Not now'], 'isak');
+    if (a === 0) g.quest('wolves', 1);
+  } else if (step === 99) await g.say('isak', 'I slept so well.');  // finished
+  else if (await g.questDone('wolves'))                           // conditions met: gives the reward
+    await g.say('isak', 'You did it! Take this.');
+  else await g.say('isak', `Still ${3 - g.kills('wolf')} to go.`);  // not yet
+} }]
+```
+
+To move to the next step the moment the third wolf falls, add this to `STORY`:
+
+```js
+onKill: (g, type) => {
+  if (type === 'wolf' && g.quest('wolves') === 1 && g.kills('wolf') >= 3) g.quest('wolves', 2);
+}
+```
+
+## Making events
+
+An event is a place, a condition and what happens. There are two kinds:
+
+| Code | What it does |
+|---|---|
+| `rect: [x, y, w, h]` | Starts when the hero steps into the area |
+| `at: [x, y]` with `obj: 'lever'` | Shows an object and starts when the player presses the button next to it. `label` is the word on the button |
+| `once: true` | Happens only once. Give it an `id` so saved games still match after you reorder events |
+| `when: g => …` | Exists only while this is true. Also works on characters, monsters, chests, signs and exits |
+
+A short scene, a one-time gift and a gate that opens with a lever:
+
+```js
+events: [
+  { id: 'ambush', rect: [10, 12, 6, 2], once: true, run: async g => {
+      await g.emote('hero', '!');
+      await g.say(null, 'Something moves in the grass.');
+      await g.battle([['wolf', [12, 10]], ['wolf', [15, 10]]]);   // waits until they are defeated
+      await g.say('hero', 'That was close.');
+  } },
+  { id: 'gift', at: [6, 8], obj: 'barrel', label: 'Look inside', once: true, run: async g => {
+      await g.give('potion', 2);
+  } },
+  { id: 'lever', at: [5, 5], obj: 'lever', label: 'Pull', when: g => !g.flag('gate'), run: async (g, obj) => {
+      g.objSwap(obj, 'lever_on');
+      g.shake(); g.sound('door'); g.set('gate');                  // remembered in saves
+      await g.say(null, 'A gate opens somewhere.');
+  } }
+],
+exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], when: g => g.flag('gate') }]
+```
+
+`when` is checked when the hero enters the map, and for events also at the moment they would start. If something should appear or vanish right away, use `g.spawn`, `g.remove` or `g.warp`.
+
+## Languages
+
+Pick the language your game is made in with `languages`. The menus, items and monsters follow along.
+
+```js
+languages: ['en'],          // English only: write plain strings
+languages: ['ko'],          // Korean only: write plain strings
+languages: ['en', 'ko'],    // both: players choose in Settings
+askLanguage: true,          // ask once on the very first start
+
+// With both, write any text as { en, ko }
+title: { en: 'My First Game', ko: '나의 첫 게임' },
+await g.say('isak', { en: 'Thank you!', ko: '고마워!' });
+await g.ask({ en: 'Will you help?', ko: '도와줄래?' }, [{ en: 'Yes', ko: '응' }, { en: 'No', ko: '아니' }]);
+
+// A short helper keeps it readable
+const _ = (en, ko) => ({ en, ko });
+await g.say('isak', _('Thank you!', '고마워!'));
+```
+
+With several languages, the game starts in the player's device language if it is on your list, or else in the first one. If you forget a translation, the English text is shown. Add another language with `K.addLanguage('ja', { Bag: 'かばん' }, '日本語')`. The left side is the English text in `src/09-lang-ko.js`.
+
+## Commands for events
+
+They all start with `g`. Put `await` in front to wait until one finishes. Targets are character `id`s, and the hero is `'hero'`.
+
+| Code | What it does |
+|---|---|
+| `g.say('id', 'line')` | Dialogue. Use an array for several pages, or `null` for narration |
+| `g.ask('question', ['Yes','No'], 'id')` | Choices. Returns the number picked, starting at 0 |
+| `g.give('potion', 2)` `g.take` `g.has` `g.count` | Give, remove, check and count items |
+| `g.gold(50)` `g.exp(20)` `g.learn('ice')` | Gold, experience, learning a skill |
+| `g.quest('id')` `g.quest('id', 2)` `g.questDone('id')` `g.kills('wolf')` | Check the step (0 for none, 99 when done), change it, finish and give the reward, count defeated monsters |
+| `g.set('name', value)` `g.flag('name')` `g.add('name')` | What the story remembers. Included in saves |
+| `g.move('id', [x, y])` `g.face` `g.jump` `g.emote('id', '!')` | Walk, turn, jump, emotes |
+| `g.camera([x, y])` `g.shake()` `g.fade(true)` `g.wait(1)` | Staging. `g.camera(null)` returns to the hero |
+| `g.fx('fire', 'id')` `g.sound('ok')` `g.music('battle')` | Effects, sounds, music |
+| `g.battle([['golem', [14, 6]]])` | A battle inside an event. The next line runs once everything is defeated |
+| `g.shop(['potion', { id: 'sword', price: 60 }], { line: 'Welcome!' })` | Open a shop. You can set a price for this shop only, a shop name (`name`) and a greeting (`line`) |
+| `g.warp('map', [x, y], 'down')` | Go to another map |
+| `g.spawn({ id, sprite, at })` `g.remove('id')` | Bring in or remove a character |
+| `g.hour(20)` `g.weather('rain')` | Time and weather |
+| `g.title('Title')` `g.end('The End')` `g.save()` `g.heal()` `g.grant('id')` | Title screen, ending, save, heal, a prepared reward |
+
+## What goes on a map
 
 ```js
 chests: [{ at: [8, 9], item: 'key' }, { at: [9, 4], gold: 80, need: 'key' }],
-signs:  [{ at: [12, 14], obj: 'sign', text: '북쪽: 설원' }],
+signs:  [{ at: [12, 14], obj: 'sign', text: 'North: Snowlands' }],
 exits:  [{ rect: [13, 0, 3, 1], to: 'snow', at: [14, 30], face: 'up' }],
 events: [
-  // 밟으면 한 번만 일어나는 사건
+  // happens once, when stepped on
   { id: 'meet', rect: [10, 12, 6, 2], once: true, run: async g => {
       await g.emote('hero', '?');
-      await g.say(null, '수풀이 흔들린다.');
+      await g.say(null, 'The bushes rustle.');
       await g.battle([['wolf', [12, 10]], ['wolf', [15, 10]]]);
   } },
-  // 물건을 놓고 버튼으로 조사하는 사건 (when이 참일 때만 보임)
-  { obj: 'lever', at: [5, 5], label: '당기기', when: g => g.quest('first') > 0,
+  // an object you inspect with the button (visible only while when is true)
+  { obj: 'lever', at: [5, 5], label: 'Pull', when: g => g.quest('first') > 0,
     run: async (g, obj) => { g.objSwap(obj, 'lever_on'); g.set('open'); } }
 ]
 ```
 
-## 장비 칸, 능력치, 메뉴 바꾸기
+## Equipment slots, stats and menus
 
-**화면** 탭에서 눈으로 보며 고치고 코드를 가져올 수 있습니다. 직접 쓰면 이렇게 됩니다. 적은 것만 바뀌고 나머지는 기본값을 씁니다.
+You can edit these visually in the **Look** tab and copy the code. Written by hand, it looks like this. Only what you write changes, and the rest keeps its default.
 
 ```js
 system: {
-  slots: { weapon: '무기', body: '옷', ring1: '왼손 반지', ring2: '오른손 반지', pet: '펫' },
-  stats: { luck: { name: '행운', base: 5, grow: 1 }, spd: { hide: true } },
-  bag:   { view: 'list', filter: false },        // grid 또는 list
-  equip: { view: 'doll' },                       // doll 또는 list
-  shop:  { view: 'grid', sellRate: 0.4 },        // list 또는 grid, 원래 값의 40%에 되팔기
+  slots: { weapon: 'Weapon', body: 'Clothes', ring1: 'Left ring', ring2: 'Right ring', pet: 'Pet' },
+  stats: { luck: { name: 'Luck', base: 5, grow: 1 }, spd: { hide: true } },
+  bag:   { view: 'list', filter: false },        // grid or list
+  equip: { view: 'doll' },                       // doll or list
+  shop:  { view: 'grid', sellRate: 0.4 },        // list or grid, sells back at 40% of the price
   theme: { skin: 'tome', hot: '#ffd766' },       // wood, parchment, stone, tome, plain
-  text:  { bag: '소지품', attack: '공격', gold: '코인' },
-  hud:   { quest: false, extra: g => ['행운 ' + g.stat('luck')] },
+  text:  { bag: 'Pack', attack: 'Attack', gold: 'Coins' },
+  hud:   { quest: false, extra: g => ['Luck ' + g.stat('luck')] },
   formula: {
     damage: (atk, def, o) => Math.max(1, atk * 2 - def) * (o.crit ? 2 : 1),
     exp: lv => 20 * lv,
     levelUp: (G, g) => { if (G.lv === 5) g.learn('holy'); }
   },
-  motion: 1.2,                                   // 움직임 과장 0~1.5
-  // 새 탭을 더하거나, screens로 기본 화면을 통째로 바꾸기
+  motion: 1.2,                                   // animation strength, 0 to 1.5
+  // add a new tab, or replace a whole screen with screens
   menu: ['bag', 'stat', 'quest', 'save', 'net',
-    { id: 'craft', name: '제작', draw: (box, g) => {
+    { id: 'craft', name: 'Craft', draw: (box, g) => {
         const b = document.createElement('button');
-        b.className = 'wide'; b.textContent = '철괴 2개로 검 만들기';
+        b.className = 'wide'; b.textContent = 'Forge a sword from 2 iron ingots';
         b.onclick = () => { if (g.take('ingot', 2)) g.give('sword', 1, true); };
         box.append(b);
     } }]
 }
 ```
 
-## 창 모양(스킨) 바꾸기
+## Window skins
 
-**화면** 탭의 색과 모양에서 고릅니다. 창틀의 재질은 스킨이, 안쪽 색은 `theme`의 색이 정하므로 둘을 섞어 쓸 수 있어요. 창의 도트 한 칸은 게임 그림의 도트 한 칸과 크기가 같습니다.
+Pick one in the **Look** tab under Colors and shape. The skin sets the frame material and the `theme` colors fill the inside, so you can mix them. One pixel of a window is the same size as one pixel of the game art.
 
-직접 그린 창틀을 쓰려면 9분할 PNG를 넣으세요. `slice`는 모서리 크기, `edge`는 테두리 두께이고 단위는 도트입니다. `plain`일 때만 `radius`와 `frame`이 쓰입니다.
+To use your own frame, provide a 9-slice PNG. `slice` is the corner size and `edge` is the border thickness, both in art pixels. `radius` and `frame` only apply to `plain`.
 
 ```js
 theme: { skin: 'stone', panel: '#33344a', image: { src: 'ui/frame.png', slice: 9, edge: 5 } }
 ```
 
-## 배경음악 만들기
+## Making music
 
-멜로디와 코드만 적으면 화음, 반주, 베이스, 타악기가 자동으로 붙습니다. 가진 음악 파일이 있으면 `file`로 쓸 수 있어요 (내려받은 게임 폴더에서만).
+Write a melody and chords, and the harmony, accompaniment, bass and percussion are added for you. If you have a music file, use `file` (only in the downloaded game folder).
 
 ```js
 music: {
-  hill: { name: '언덕', bpm: 100, root: 62, sc: 'maj',   // maj, min, dor, hij
+  hill: { name: 'Hill', bpm: 100, root: 62, sc: 'maj',   // maj, min, dor, hij
     A: ['1 5 6 4 1 5 4 1', "3-5-1'--- 7---5--- 6-5-3--- 4---6--- 5-3-1--- 2---5--- 4-3-2--- 1-------"],
     B: ['4 5 3 6 4 5 1 1', "6---1'--- 7---2'--- 5---3--- 6------- 4-5-6--- 5-6-7--- 1'------- 1'-------"],
     lead: ['flute', 'violin'], arp: ['harp', 'roll'], pad: 'strings', bass: 'half', drum: 'soft' },
-  title: { name: '내 음악', file: 'music/title.mp3' }
+  title: { name: 'My song', file: 'music/title.mp3' }
 }
 ```
 
-악기: piano, epiano, harp, guitar, oud, celesta, bell, flute, ocarina, violin, strings, cello, brass, choir. 반주: pick, roll, slow, strum, waltz, pulse, drive, drip, drone. 타악기: soft, march, shake, timp, sleigh, hand, royal, battle, boss, dance.
+Instruments: piano, epiano, harp, guitar, oud, celesta, bell, flute, ocarina, violin, strings, cello, brass, choir. Accompaniment: pick, roll, slow, strum, waltz, pulse, drive, drip, drone. Percussion: soft, march, shake, timp, sleigh, hand, royal, battle, boss, dance.
 
-## 움직임 연출
+## Animation
 
-타격 멈춤, 찌그러짐과 늘어남, 예비 동작, 잔상, 먼지, 가속과 감속은 전투와 이동에 자동으로 들어갑니다. 이벤트에서도 쓸 수 있어요: `g.squash('id', 0.6)`은 납작하게, 음수는 길쭉하게, `g.slow(1)`은 1초 느린 화면입니다.
+Hit pauses, squash and stretch, wind-up, afterimages, dust and easing are built into combat and movement. You can use them in events too: `g.squash('id', 0.6)` flattens, a negative number stretches, and `g.slow(1)` gives one second of slow motion.
 
-## 나만의 색과 아이템
+## New characters by recoloring
 
 ```js
-chars: { // 있는 그림의 색만 바꿔 새 인물 만들기
-  queen: { base: 'noble', name: '여왕',
+chars: { // a new character from existing art with new colors
+  queen: { base: 'noble', name: 'Queen',
            cloth: ['#d8c8ff', '#8f6fd0', '#5a3f98', '#2c1f58'] }
-},
-items: {
-  moon_sword: { name: '달빛 검', icon: ['sword', 'white', 'purple'],
-                kind: 'equip', slot: 'weapon', atk: 20, price: 900, desc: '밤에 빛난다' }
 }
 ```
 
-## 저장 방식 바꾸기
+## How saving works
 
-| 쓰는 법 | 하는 일 |
+| Code | What it does |
 |---|---|
-| `manual` | 플레이어가 칸을 골라 저장할 때만 남습니다 |
-| `auto` | 칸에 저장하고, 맵 이동과 퀘스트 완료 때 자동으로도 저장합니다 (기본) |
-| `live` | 칸 없이 하는 대로 계속 저장합니다. 물건, 골드, 퀘스트가 바뀌면 바로 남습니다 |
-| `none` | 저장하지 않습니다. 짧은 게임에 맞아요 |
+| `manual` | Saved only when the player picks a slot |
+| `auto` | Slots, plus an automatic save on map changes and finished quests (default) |
+| `live` | Saves constantly as you play, with no slots. Changes to items, gold and quests are saved right away |
+| `none` | No saving. Good for short games |
 
-**함께하는 동안에는 무엇을 골랐든 실시간 저장이 강제됩니다.** 되돌려서 물건을 늘리지 못하게 옛 기록 불러오기도 막힙니다. 서버 방식에서는 서버가 저장합니다.
+**While playing together, live saving is always on, whatever you chose.** Loading older saves is blocked too, so nobody can duplicate items by going back. On a game server, the server saves.
 
-**화면** 탭의 저장에서도 고를 수 있습니다. 이벤트에서 `g.save()`를 부르면 칸을 고르게 하고, `live`에서는 바로 저장합니다. 이벤트나 이벤트 전투 도중의 어중간한 상태는 저장되지 않아요.
+You can also choose in the **Look** tab under Where to save. Calling `g.save()` in an event lets the player pick a slot, or saves right away in `live`. Half-finished states in the middle of an event or event battle are never saved.
 
 ```js
 system: {
   save: {
     mode: 'live',             // manual, auto, live, none
-    liveSec: 5,               // live: 걸어 다니기만 할 때 저장 간격(초)
-    slots: 5, every: 3,       // manual·auto: 칸 수, auto: 3분마다도 저장
-    allow: g => g.map === 'inn' || '여관에서만 기록할 수 있어요', // 칸에 저장할 조건
-    pack: s => { delete s.weather; return s; },                 // 저장 직전에 빼거나 더하기
+    liveSec: 5,               // live: seconds between saves while only walking
+    slots: 5, every: 3,       // manual and auto: number of slots; auto: also save every 3 minutes
+    allow: g => g.map === 'inn' || 'You can only save at the inn', // when slots can be used
+    pack: s => { delete s.weather; return s; },                    // add or drop things before saving
     version: 2, migrate: (old, v) => { if (v < 2) old.luck = 5; return old; },
-    export: true,             // 저장 코드로 내보내고 가져오기
-    store: 'auto'             // 실행 환경에 맡기기. 직접 만든 저장소도 가능
-    // store: { load: async key => 글자, save: async (key, 글자) => {}, remove: async key => {} }
+    export: true,             // export and import save codes
+    store: 'auto'             // let the platform decide, or use your own
+    // store: { load: async key => text, save: async (key, text) => {}, remove: async key => {} }
   }
 }
 ```
 
-## 어디서 돌릴지 정하기
+## Where the game runs
 
-같은 이야기를 내 기기, 피클 미니앱, 아티팩트, 직접 운영하는 서버에 올릴 수 있습니다. 내려받은 묶음의 `platform.js`만 바꾸고 `python3 tools/pack.py pickle`처럼 묶으세요.
+The same story can run on a device, as a Pickle mini-app, as a Muse space, as an artifact or on your own server. Change only `platform.js` in the download, then pack it, for example with `python3 tools/pack.py pickle`.
 
 ```js
 // game/platform.js
-window.PLATFORM = 'pickle';   // auto, local, pickle, artifact
+window.PLATFORM = 'pickle';   // auto, local, pickle, muse, artifact
 
-// 일부만 바꾸기
+// change only some parts
 window.PLATFORM = P => ({
   base: 'pickle',
-  storage: P.store.http('api/save'),                 // 저장을 내 백엔드로
-  multi: { friends: P.channel.http('api/room') },    // 함께하기도 내 백엔드로
-  event: (name, data) => { /* 순위표, 통계 */ }
+  storage: P.store.http('api/save'),                 // saves go to your backend
+  multi: { friends: P.channel.http('api/room') },    // so does playing together
+  event: (name, data) => { /* leaderboards, stats */ }
 });
 ```
 
-저장, 로그인, 통신을 바꾸는 약속은 묶음의 `docs/PLATFORM.md`에 있습니다.
+The contract for replacing storage, login and networking is in `docs/PLATFORM.md` of the download.
 
-## 함께하기
+## Playing together
 
-가방의 **함께** 탭에서 시작합니다. 실행 환경이 주는 방식만 나오고, 하나도 없으면 탭이 사라집니다.
+Players start from the **Co-op** tab in the bag. Only what the platform offers is shown, and the tab disappears if there is nothing.
 
-| 쓰는 법 | 하는 일 |
+| Code | What it does |
 |---|---|
-| **서로 나누기** | 친구 2~4명이 말하고 함께 사냥합니다. 맵마다 한 사람의 기기가 몬스터를 움직이고, 그 사람이 나가면 다른 사람이 이어받습니다. 이야기 진행과 전리품은 각자 따로입니다. 각자의 기기가 자기 상태를 정하므로 속임수는 막지 못합니다. |
-| **서버가 판정** | 이동, 전투, 골드, 아이템을 서버가 판정합니다. 서버는 직접 준비합니다. |
+| **Sharing state** | 2 to 4 friends chat and hunt together. One person's device moves the monsters on each map, and someone else takes over if they leave. Story progress and loot are separate for each player. Each device decides its own state, so this can't stop cheating. |
+| **Server decides** | A server decides movement, combat, gold and items. You provide the server. |
 
-이 아티팩트에서는 공유 메뉴로 직접 초대했거나 같은 조직에 있는, 로그인한 사람과 만날 수 있어요. 공개 링크로만 들어온 사람은 함께할 수 없습니다.
+In this artifact you can meet signed-in people you invited from the share menu or who are in your organization. People who only have a public link can't join.
 
-## 서버에서 돌리는 게임
+## Games that run on a server
 
-서버는 기기가 보낸 보상을 믿지 않습니다. 그래서 이야기에서 주는 것은 `online`에 적고 `g.grant`로 줍니다. `g.give`, `g.gold`, `g.take`는 서버 방식에서 쓸 수 없어요. `g.grant`는 혼자 할 때도 똑같이 동작합니다.
+The server doesn't trust rewards sent by a device. So list what the story gives in `online` and hand it out with `g.grant`. `g.give`, `g.gold` and `g.take` can't be used on a server. `g.grant` works the same way in single player.
 
 ```js
 online: {
   grants: { // await g.grant('lamp')
     lamp: { items: { lantern: 1 }, map: 'inn', once: true },
-    prize: { gold: 300, kill: { golem: 1 }, need: { bell: 1 } } // 골렘을 잡았고 종이 있어야 함
+    prize: { gold: 300, kill: { golem: 1 }, need: { bell: 1 } } // needs a defeated golem and the bell
   },
   shops:   [{ map: 'inn', at: [6, 5], items: ['potion', 'bread'] }],
-  battles: { golem: { map: 'cave', list: [['golem', [14, 6]]] } }, // g.battle(목록, { id: 'golem' })
-  warps:   [{ from: 'cave', to: 'town', at: [15, 24], kill: { golem: 1 } }] // 출구(exits)는 안 적어도 됨
+  battles: { golem: { map: 'cave', list: [['golem', [14, 6]]] } }, // g.battle(list, { id: 'golem' })
+  warps:   [{ from: 'cave', to: 'town', at: [15, 24], kill: { golem: 1 } }] // no need to list exits
 },
 quests: { lost: { name: '…', steps: ['…'], need: { bell: 1 }, reward: { gold: 100 } } }
 ```
 
-월드 파일을 받아 서버에 넣어 쓰세요. 실행되는 서버 예시는 묶음의 `examples/server`에 있습니다.
+Get the world file and use it on your server. A working server is in `examples/server` of the download.
 
-## 알아 둘 점
+## Good to know
 
-- 자동 생성 테마: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house
-- 몬스터 그림의 숫자는 기본 능력치입니다. 맵마다 `hp`를 따로 적을 수 있습니다.
-- 기본 저장은 이 기기의 브라우저에만 남습니다. 다른 기기로 옮기려면 저장 탭의 저장 코드나 클라우드를 쓰세요.
-- 인물이나 주인공을 막힌 곳에 놓으면 가장 가까운 빈 땅으로 옮겨집니다.
-- 오타가 있으면 화면 아래에 붉은 글씨로 알려 줍니다.
-- 코드는 MIT, 그림과 소리와 맵은 CC0입니다. 만든 게임은 만든 사람의 것이고 상업적으로 써도 됩니다.
+- Themes for generated maps: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house
+- The numbers shown with monsters are their base stats. You can set `hp` separately on each map.
+- By default saves stay in this device's browser. To move them, use a save code or the cloud in the Save tab.
+- If you place a character or the hero somewhere blocked, they are moved to the nearest free spot.
+- Mistakes in your story show up in red at the bottom of the screen.
+- The code is MIT. The art, sound and maps are CC0. Games you make are yours, and you can sell them.

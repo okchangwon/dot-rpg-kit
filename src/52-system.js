@@ -1,10 +1,10 @@
 /* ───────── 개발자 설정 SYS ─────────
    STORY.system 으로 덮어쓴다. 장비 칸, 능력치, 메뉴, HUD, 색, 계산식, 움직임 세기를 모두 바꿀 수 있다 */
 const sysBase = () => ({
-  stats: { maxhp: { name: '최대 HP', base: 30, grow: 6, hide: true }, maxmp: { name: '최대 MP', base: 12, grow: 2, hide: true }, atk: { name: '공격', base: 3, grow: 1.5 }, mat: { name: '마법', base: 3, grow: 1.5 }, def: { name: '방어', base: 0, grow: 0.5 }, spd: { name: '속도', base: 0, grow: 0 }, crit: { name: '치명타', base: 8, grow: 0, unit: '%' } },
-  slots: { weapon: '무기', shield: '방패', head: '머리', body: '몸', acc: '장신구' },
+  stats: { maxhp: { name: 'Max HP', base: 30, grow: 6, hide: true }, maxmp: { name: 'Max MP', base: 12, grow: 2, hide: true }, atk: { name: 'Attack', base: 3, grow: 1.5 }, mat: { name: 'Magic', base: 3, grow: 1.5 }, def: { name: 'Defense', base: 0, grow: 0.5 }, spd: { name: 'Speed', base: 0, grow: 0 }, crit: { name: 'Critical', base: 8, grow: 0, unit: '%' } },
+  slots: { weapon: 'Weapon', shield: 'Shield', head: 'Head', body: 'Body', acc: 'Accessory' },
   menu: ['bag', 'stat', 'quest', 'save', 'net'],                // { id, name, draw(box, g) } 를 넣으면 새 탭
-  text: { bag: '가방', stat: '능력', quest: '퀘스트', save: '저장', net: '함께', hp: 'HP', mp: 'MP', gold: '골드', level: 'Lv', attack: '베기', talk: '대화', next: '다음' },
+  text: { bag: 'Bag', stat: 'Stats', quest: 'Quests', save: 'Save', net: 'Co-op', hp: 'HP', mp: 'MP', gold: 'Gold', level: 'Lv', attack: 'Slash', talk: 'Talk', next: 'Next' },
   bag: { view: 'grid', filter: true }, equip: { view: 'doll' }, shop: { view: 'list', sellRate: 0.5 }, // 상점: list|grid, 되파는 값의 비율
   hud: { level: true, mp: true, gold: true, quest: true, extra: null }, // extra: g => ['글자', …]
   theme: { panel: '#1b3b41', deep: '#0f262c', bg: '#12292f', ink: '#fff3d8', dim: '#b5cdc6', hot: '#ff8f66', on: '#2b1a26', hp: '#e0503a', mp: '#4fa3d8', radius: 14, frame: 'line', skin: 'wood', image: null },
@@ -14,8 +14,8 @@ const sysBase = () => ({
   net: { modes: null, url: '' },                                 // 함께하기: null이면 실행 환경이 주는 방식 모두, []면 끔
   motion: 1                                                      // 애니메이션 과장 정도 0~1.5
 });
-let SYS = sysBase(); const KIND = { all: '전체', use: '소모품', equip: '장비', etc: '재료', key: '중요' };
-function setSystem(o = {}) { const b = sysBase(); for (const k in o) { if (k === 'slots' || k === 'menu') b[k] = o[k]; else if (k === 'stats') for (const s in o.stats) { if (o.stats[s] === null) delete b.stats[s]; else b.stats[s] = { ...(b.stats[s] || { name: s, base: 0, grow: 0 }), ...o.stats[s] }; } else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) b[k] = { ...b[k], ...o[k] }; else b[k] = o[k]; } const sk = SKINS[b.theme.skin]; if (sk) b.theme = { ...b.theme, ...sk.theme, ...(o.theme || {}) }; SYS = b; applyTheme(); }
+let SYS = sysBase(); const KIND = { all: 'All', use: 'Consumables', equip: 'Gear', etc: 'Materials', key: 'Key items' };
+function setSystem(o = {}) { const b = sysBase(); for (const k in o) { if (k === 'slots' || k === 'menu') b[k] = o[k]; else if (k === 'stats') for (const s in o.stats) { if (o.stats[s] === null) delete b.stats[s]; else b.stats[s] = { ...(b.stats[s] || { name: s, base: 0, grow: 0 }), ...o.stats[s] }; } else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) b[k] = { ...b[k], ...o[k] }; else b[k] = o[k]; } const sk = SKINS[b.theme.skin]; if (sk) b.theme = { ...b.theme, ...sk.theme, ...(o.theme || {}) }; b.text = lz({ ...b.text }, ...Object.keys(b.text)); b.slots = lz({ ...b.slots }, ...Object.keys(b.slots)); for (const k in b.stats) lz(b.stats[k], 'name', 'unit'); SYS = b; applyTheme(); }
 function applyTheme() { const s = $('play').style, t = SYS.theme; for (const k of ['panel', 'deep', 'bg', 'ink', 'dim', 'hot', 'on', 'hp', 'mp']) s.setProperty('--' + k, t[k]); s.setProperty('--r', t.radius + 'px'); s.setProperty('--fr', { line: '2px solid var(--ink)', plain: '0 solid transparent', bold: '4px double var(--hot)' }[t.frame] || '0 solid transparent'); if (t.font) s.fontFamily = t.font; applySkin(); }
 const statKeys = () => Object.keys(SYS.stats), bonusText = it => statKeys().filter(k => it[k]).map(k => `${SYS.stats[k].name} ${it[k] > 0 ? '+' : ''}${it[k]}${SYS.stats[k].unit || ''}`).join(', ');
 const calcDamage = (atk, def, o = {}) => RULE.damage(atk, def, o);

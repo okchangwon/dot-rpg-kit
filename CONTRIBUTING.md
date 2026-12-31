@@ -1,28 +1,37 @@
-# 기여하기
+# Contributing
 
-버그 신고, 새 에셋, 문서 고치기 모두 환영합니다.
+**English** · [한국어](CONTRIBUTING.ko.md)
 
-## 고치는 순서
+Bug reports, new assets and documentation fixes are all welcome.
 
-1. `src/`를 고칩니다. `kit.html`, `game/dot-rpg-kit.js`, `game/index.html`, `docs/GUIDE.md`는 만들어지는 파일이라 직접 고치지 않습니다
-2. `python3 tools/build.py`
-3. `kit.html`을 열어 확인하고, 관련된 [자동 시험](tools/test/README.md)을 돌립니다
-4. 만들어진 파일까지 함께 커밋합니다
+## Making a change
 
-사용법 문서는 `src/shell.html`의 사용법 부분을 고치면 `docs/GUIDE.md`에도 반영됩니다. README 그림은 `python3 tools/pack.py local story-sample.js` 뒤에 `python3 tools/shots.py`로 다시 만듭니다.
+1. Edit `src/`. `kit.html`, `game/dot-rpg-kit.js`, `game/index.html`, `game/story-sample.js`, `docs/GUIDE.md` and `docs/ko/GUIDE.md` are generated, so don't edit them by hand
+2. Run `python3 tools/build.py`
+3. Open `kit.html` to check, and run the related [tests](tools/test/README.md)
+4. Commit the generated files too
 
-## 지킬 것
+The guide lives in `src/shell.html`, once in English (`d-en`) and once in Korean (`d-ko`). To remake the README pictures, run `python3 tools/pack.py local story-sample.js` and then `python3 tools/shots.py en` and `python3 tools/shots.py ko`.
 
-- 외부 라이브러리, 웹폰트, 이미지 파일을 넣지 않습니다
-- 그림과 이름은 직접 만든 것만 넣습니다. 다른 게임의 캐릭터나 도트를 옮기지 않습니다
-- `src/`의 파일은 하나로 이어 붙으므로 전역 이름이 겹치지 않게 합니다
-- `53-rules.js`와 `54-ai.js`는 서버에서도 쓰므로 화면과 관련된 코드를 넣지 않습니다
-- 다른 사람이 보낸 값은 `textContent`로만 화면에 씁니다
+## Text and translation
 
-## 버그 신고에 적어 주세요
+- Text in the source is English and is wrapped in `tr('…')`. Its Korean goes in `src/09-lang-ko.js`
+- `python3 tools/test/lang.py` finds text that is missing a translation
+- To add a language, make a table like `src/09-lang-ko.js` and register it with `addLanguage('ja', {…}, '日本語')`
+- Documents come in pairs: `README.md` and `README.ko.md`, `docs/` and `docs/ko/`. If you can only write one of the two, say so in the pull request
 
-기기와 브라우저, 어디서 돌렸는지(파일, 웹, 피클 등), 다시 나타나게 하는 방법, 화면 아래에 뜬 붉은 글씨.
+## Rules
 
-## 라이선스
+- No external libraries, web fonts or image files
+- Only add art and names you made yourself. Don't copy characters or pixels from other games
+- Files in `src/` are joined into one, so global names must not collide
+- `53-rules.js` and `54-ai.js` also run on servers, so keep anything about the screen out of them
+- Show text that came from other people only through `textContent`
 
-보내 주신 코드는 [MIT](LICENSE), 그림과 소리와 맵은 [CC0 1.0](LICENSE-ASSETS)으로 공개됩니다. 그렇게 공개할 수 있는 것만 보내 주세요.
+## What to put in a bug report
+
+Your device and browser, where you ran it (file, web, Pickle, Muse and so on), how to make it happen again, and any red text at the bottom of the screen.
+
+## License
+
+Code you send is released under [MIT](LICENSE), and art, sound and maps under [CC0 1.0](LICENSE-ASSETS). Please send only what you are able to release that way.

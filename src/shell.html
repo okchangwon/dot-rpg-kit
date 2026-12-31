@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
-<title>도트 RPG 키트</title>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dot RPG Kit</title>
 <meta name="claude:search" content="A Korean pixel-art RPG maker kit in one page, similar in spirit to RPG Maker. It holds a playable HD-2D style sample game with battle, quests, shops and saving, a touch map editor with auto-connecting terrain and random themed maps, a designer for menu colors, equipment slots, stats and items, and a browsable library of original characters, monsters, objects, items, effects, sounds and music. A guide explains how to write your own story, events and quests.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <style>
@@ -11,8 +11,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{border:0;backgrou
 :focus-visible{outline:3px solid var(--hot);outline-offset:-2px}.px{image-rendering:pixelated}.grow{flex:1;display:block}.big{font-size:19px}
 #stage{position:relative;height:100%;margin:0 auto;overflow:hidden;background:var(--bg)}
 #tabs{position:absolute;z-index:30;top:0;left:0;right:0;display:flex;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;gap:4px;background:var(--bg)}
-#tabs button{flex:1;min-height:44px;border-radius:11px;font-weight:700;font-size:15px;color:var(--dim);white-space:nowrap}#tabs button[aria-selected=true]{background:var(--ink);color:#12292f}
-section{position:absolute;inset:var(--top) 0 0}
+#tabs button{flex:1 1 auto;padding:0 2px;min-height:44px;border-radius:11px;font-weight:700;font-size:15px;color:var(--dim);white-space:nowrap}#tabs button[aria-selected=true]{background:var(--ink);color:#12292f}
+#tabs #t-lang{flex:none;min-width:44px;padding:0 6px;font-size:13px;background:var(--deep)}section{position:absolute;inset:var(--top) 0 0}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1 1 auto;min-height:44px;padding:0 11px;border-radius:calc(var(--r)*.8);background:var(--deep);font-weight:700;font-size:15px;white-space:nowrap}.seg button[aria-pressed=true]{background:var(--hot);color:var(--on)}
 .hs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.hs::-webkit-scrollbar{display:none}.hs button{flex:none}
 .x{min-height:44px;padding:0 12px;font-weight:700;flex:none}
@@ -20,7 +20,7 @@ section{position:absolute;inset:var(--top) 0 0}
 .retry{display:grid;gap:10px;text-align:center;padding:20px}.retry p{margin:0}.retry small{color:var(--dim)}.retry button{min-height:48px;border-radius:12px;background:var(--panel);font-weight:700;padding:0 24px}#load{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:var(--bg);font-weight:700}#err{position:absolute;z-index:49;left:8px;right:8px;bottom:8px;background:#7f2c4b;padding:8px 12px;border-radius:9px;font-size:14px}
 </style></head><body>
 <main id="stage">
-<nav id="tabs" role="tablist"><button id="t-play" role="tab">플레이</button><button id="t-edit" role="tab">맵</button><button id="t-design" role="tab">화면</button><button id="t-lib" role="tab">에셋</button><button id="t-doc" role="tab">사용법</button></nav>
+<nav id="tabs" role="tablist"><button id="t-play" role="tab">Play</button><button id="t-edit" role="tab">Maps</button><button id="t-design" role="tab">Look</button><button id="t-lib" role="tab">Assets</button><button id="t-doc" role="tab">Guide</button><button id="t-lang"></button></nav>
 <style>
 #play{color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;top:0}#view{display:block;image-rendering:pixelated;touch-action:none}
 #hud{position:absolute;top:calc(var(--top) + 6px);left:10px;right:8px;display:flex;align-items:center;gap:7px;pointer-events:none}#hud button{pointer-events:auto;width:46px;height:46px;border-radius:13px;background:color-mix(in srgb,var(--bg) 86%,transparent);display:grid;place-items:center;flex:none}
@@ -30,7 +30,7 @@ section{position:absolute;inset:var(--top) 0 0}
 #boss{position:absolute;left:14%;right:14%;bottom:calc(190px + env(safe-area-inset-bottom));text-align:center;text-shadow:0 1px 3px #000}
 #fps{position:absolute;top:calc(var(--top) + 92px);left:10px;font:700 13px ui-monospace,monospace;background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 8px;border-radius:7px}
 #split span{position:absolute;top:calc(var(--top) + 64px);font-size:13px;font-weight:700;background:color-mix(in srgb,var(--bg) 82%,transparent);padding:2px 9px;border-radius:7px}#split span:first-child{right:calc(50% + 8px)}#split span:last-child{left:calc(50% + 8px)}
-#place,#ttl,#end,#boss,#split,#nub{color:#fff3d8}#place{position:absolute;top:22%;left:0;right:0;text-align:center;font-size:26px;font-weight:800;text-shadow:0 2px 0 #12292f,0 0 14px #000;opacity:0;transition:opacity .5s;pointer-events:none}#place.on{opacity:1}
+#place,#ttl,#end,#boss,#split,#nub{color:#fff3d8}#place{position:absolute;top:29%;left:0;right:0;text-align:center;font-size:26px;font-weight:800;text-shadow:0 2px 0 #12292f,0 0 14px #000;opacity:0;transition:opacity .5s;pointer-events:none}#place.on{opacity:1}
 #ttl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:38px;line-height:1.15;font-weight:800;background:rgba(12,20,30,.55);opacity:0;transition:opacity .5s;text-shadow:0 3px 0 #12292f;padding:20px;word-break:keep-all}#ttl.on{opacity:1}
 #end{position:absolute;inset:0;z-index:20;display:grid;place-content:center;gap:18px;text-align:center;background:rgba(12,20,30,.85);font-size:21px;font-weight:700;white-space:pre-line;padding:20px}#end button{background:var(--hot);color:var(--on);border-radius:12px;min-height:48px;font-weight:800}
 #pad{position:absolute;left:18px;bottom:calc(22px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(18,41,47,.42);border:2px solid rgba(255,243,216,.4);touch-action:none;display:grid;place-items:center}#pad::before,#pad::after{content:"";position:absolute;background:rgba(255,243,216,.16);border-radius:8px}#pad::before{width:78%;height:26%}#pad::after{height:78%;width:26%}#pad.off{opacity:.3}
@@ -63,7 +63,7 @@ section{position:absolute;inset:var(--top) 0 0}
 .skin .wide:active,.skin .mini:active,.skin .wear:active,.skin #choices button:active,.skin .list .seg button:active{border-image-source:var(--i-btnp);color:inherit;background:none;padding-top:var(--u)}.skin .do:active,.skin .mini.hot:active{border-image-source:var(--i-hotp);padding-top:var(--u)}.skin .sbuy .do:disabled{border-image-source:var(--i-btnp);background:none}
 .skin .cell,.skin .slot,.skin .detail,.skin .step,.skin .field,.skin .codebox,.skin .doll,.skin #shopf,.skin #dface,.skin #shopt,.skin .faces button,.skin .srow1[aria-pressed=true]{border:1px solid transparent;border-image:var(--i-slot) var(--bs) fill / var(--bc) / 0 stretch;background:none;border-radius:0;box-shadow:none;image-rendering:pixelated}.skin .cell[aria-pressed=true],.skin .slot[aria-pressed=true],.skin .faces button[aria-pressed=true],.skin .srow1[aria-pressed=true]{border-image-source:var(--i-pick);box-shadow:none}.skin .srow1{border:1px solid transparent}.skin #dface{border-image-slice:var(--bs)}.skin #shopf,.skin #dface{background:#47767a;border-image-slice:var(--bs)}.skin .cell.off{opacity:.6}
 .skin .bars,.skin .gold,.skin #hud button,.skin #chatb,.skin #qnow{border:1px solid transparent;border-image:var(--i-plate) var(--bs) fill / var(--bc) / 0 stretch;background:none;border-radius:0;image-rendering:pixelated}.skin .bars{padding:7px 9px 9px;width:142px}.skin .gold{padding:5px 10px}.skin #qnow{top:calc(var(--top) + 78px);padding:5px 11px;color:var(--ink)}
-.skin header .seg{gap:2px;align-self:end}.skin header .seg button,.skin#dprev>.seg button{border:1px solid transparent;border-image:var(--i-tab) var(--bs) fill / var(--bc) / 0 stretch;background:none;border-radius:0;color:var(--ink);image-rendering:pixelated}.skin header .seg button[aria-pressed=true],.skin#dprev>.seg button[aria-pressed=true]{border-image-source:var(--i-tabh);color:var(--on)}.skin #bagp header,.skin#dprev>.seg{border-bottom:var(--u) solid var(--hot);gap:2px}.skin #bagp header{align-items:end}
+.skin header .seg{gap:2px;align-self:end}.sheet header .seg button{padding:0 8px}#bagt button,.skin #bagt button{padding:0 4px;min-width:44px}.skin header .seg button,.skin#dprev>.seg button{border:1px solid transparent;border-image:var(--i-tab) var(--bs) fill / var(--bc) / 0 stretch;background:none;border-radius:0;color:var(--ink);image-rendering:pixelated}.skin header .seg button[aria-pressed=true],.skin#dprev>.seg button[aria-pressed=true]{border-image-source:var(--i-tabh);color:var(--on)}.skin #bagp header,.skin#dprev>.seg{border-bottom:var(--u) solid var(--hot);gap:2px}.skin #bagp header{align-items:end}#bagp header .x{padding:0 2px}
 .skin .bar{border-radius:0;height:calc(var(--u)*4);overflow:visible;background:#1a1020}.skin .bar.hp{height:calc(var(--u)*7)}.skin .bar i{background-image:linear-gradient(#ffffff70 0 var(--u),transparent 0 calc(100% - var(--u)),#00000040 0)!important;border:solid transparent;border-width:var(--u);background-clip:padding-box}.skin .bar::after{content:"";position:absolute;inset:0;border:1px solid transparent;border-image:var(--i-tube) var(--bs) / var(--bc) / 0 stretch;image-rendering:pixelated}.skin .bar span{z-index:1;line-height:calc(var(--u)*7)}
 .skin #act,.skin #skill,.skin #pad,.skin #nub{border:0;box-shadow:none;background:var(--i-act) center/100% 100%;image-rendering:pixelated}.skin #act{color:var(--ink)}.skin #act.talk{background-image:var(--i-acth);color:var(--on)}.skin #act:active{background-image:var(--i-actp);color:var(--ink)}.skin #skill{background-image:var(--i-skill)}.skin #nub{background-image:var(--i-nub)}.skin #pad{background-image:var(--i-pad)}.skin #pad::before,.skin #pad::after{display:none}
 /* 9분할 이음새가 비치지 않게 가운데 색을 아래에 깐다 */
@@ -78,61 +78,434 @@ section{position:absolute;inset:var(--top) 0 0}
 #epal .pal{width:74px;height:86px;padding:5px 2px!important;display:grid;justify-items:center;align-content:space-between}.pal .fr{width:54px;height:52px;display:grid;place-items:center}.pal small{font-size:12px;line-height:1.1;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #eopt{z-index:35;height:auto;max-height:84%}.wh{display:flex;gap:8px;align-items:center}.wh input{width:76px;min-height:44px;border-radius:10px;border:0;background:var(--deep);text-align:center;font-weight:700}#eopt select{min-height:44px;border-radius:10px;border:0;background:var(--deep);padding:0 10px;font-weight:700}
 </style>
-<section id="edit" hidden><div id="ebar"><input id="ename" aria-label="맵 이름"><button id="emore">새 맵·설정</button><button id="ecopy">코드</button><button id="eplay" class="hot">걸어 보기</button></div><canvas id="ecv" aria-label="맵 편집 화면"></canvas><div id="eside"><button id="ezi">확대</button><button id="ezo">축소</button><button id="eun">취소</button><button id="ere">다시</button><button id="egr">격자</button></div>
+<section id="edit" hidden><div id="ebar"><input id="ename" aria-label="Map name"><button id="emore">New / settings</button><button id="ecopy">Code</button><button id="eplay" class="hot">Walk it</button></div><canvas id="ecv" aria-label="Map editor"></canvas><div id="eside"><button id="ezi">Zoom+</button><button id="ezo">Zoom−</button><button id="eun">Undo</button><button id="ere">Redo</button><button id="egr">Lines</button></div>
 <div id="ebot"><div class="hs"><span id="etools" style="display:contents"></span><button id="ebr"></button></div><div class="hs" id="ecats"></div><div class="hs" id="epal"></div></div>
-<div class="sheet" id="eopt" hidden><header><b class="big">새 맵과 설정</b><button id="eox" class="x">닫기</button></header><div class="list"><h3>크기 (타일, 8~60)</h3><div class="wh"><input id="ew" type="number" inputmode="numeric" aria-label="가로"><span>×</span><input id="eh" type="number" inputmode="numeric" aria-label="세로"><button id="esize" class="eb">지금 맵 크기 바꾸기</button></div><h3>테마로 자동 생성 (누를 때마다 다른 모양)</h3><div class="seg" id="ethemes"></div><h3>빈 맵으로 시작</h3><div class="seg" id="ebases"></div><h3>견본 불러오기</h3><div class="seg"><button id="evill">등불 마을</button></div><h3>이 맵의 분위기</h3><div class="wh" style="flex-wrap:wrap"><select id="elight" aria-label="밝기"><option value="outdoor">야외 (시간대 적용)</option><option value="indoor">실내</option><option value="cave">동굴</option><option value="dark">칠흑</option></select><select id="eweather" aria-label="날씨"><option value="">날씨 없음</option><option value="petal">꽃잎</option><option value="leaf">낙엽</option><option value="rain">비</option><option value="snow">눈</option><option value="fog">안개</option><option value="ash">화산재</option><option value="spark">별가루</option></select><select id="emusic" aria-label="배경음악"></select></div></div></div></section>
+<div class="sheet" id="eopt" hidden><header><b class="big">New map and settings</b><button id="eox" class="x">Close</button></header><div class="list"><h3>Size (tiles, 8–60)</h3><div class="wh"><input id="ew" type="number" inputmode="numeric" aria-label="Width"><span>×</span><input id="eh" type="number" inputmode="numeric" aria-label="Height"><button id="esize" class="eb">Resize this map</button></div><h3>Generate from a theme (different every tap)</h3><div class="seg" id="ethemes"></div><h3>Start from a blank map</h3><div class="seg" id="ebases"></div><h3>Load a sample</h3><div class="seg"><button id="evill">Lantern Village</button></div><h3>Mood of this map</h3><div class="wh" style="flex-wrap:wrap"><select id="elight" aria-label="Brightness"><option value="outdoor">Outdoors (follows the time of day)</option><option value="indoor">Indoors</option><option value="cave">Cave</option><option value="dark">Pitch dark</option></select><select id="eweather" aria-label="Weather"><option value="">No weather</option><option value="petal">Petals</option><option value="leaf">Falling leaves</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option><option value="ash">Volcanic ash</option><option value="spark">Stardust</option></select><select id="emusic" aria-label="Music"></select></div></div></div></section>
 <style>
 #design{overflow:auto;padding:6px 12px 40px;touch-action:pan-y;user-select:none}#dprev{height:330px;display:flex;flex-direction:column;background:var(--panel);color:var(--ink);border:var(--fr);border-radius:var(--r);padding:10px 12px;margin-bottom:10px}#dprev .seg{margin-bottom:8px;flex-wrap:nowrap}#dprev .seg button{flex:1 1 auto;padding:0 6px}#dsec{position:sticky;top:-6px;z-index:3;background:#12292f;padding:6px 0}#dsec button{min-height:44px;padding:0 13px;border-radius:11px;background:#0f262c;font-weight:700;font-size:15px}#dsec button[aria-pressed=true]{background:#fff3d8;color:#12292f}
 #dbody h3{font-size:14.5px;color:#b5cdc6;margin:16px 0 6px;font-weight:700}.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cols.two{grid-template-columns:1fr 1fr}.fld{display:block;font-size:13.5px;color:#b5cdc6}.fld input,.erow input,.nm{width:100%;min-height:44px;border:0;border-radius:10px;background:#0f262c;color:#fff3d8;padding:0 10px;font-weight:700;font-size:16px}.fld input[type=color]{padding:4px}.erow{display:flex;gap:8px;align-items:center;min-height:52px}.erow small{color:#b5cdc6;width:74px;flex:none;font-size:13px}.erow .fld{width:68px;flex:none}.erow.stat{align-items:end;padding-bottom:8px}.note{font-size:14px;color:#b5cdc6;word-break:keep-all}#dbody .wide{margin-top:12px}#dbody .wide.hot{background:var(--hot);color:var(--on)}.pics button{width:50px;height:50px;border-radius:10px;background:#0f262c;display:grid;place-items:center}.pics button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #ff8f66}.pics i{width:34px;height:34px;border-radius:7px}.nm{max-width:190px}
 </style>
-<section id="design" hidden><div class="seg" style="margin-bottom:8px"><button id="dgo">게임에서 보기</button><button id="dcode">코드</button><button id="dreset">되돌리기</button></div><div id="dprev"><div class="seg" id="dptabs"></div><div class="list" id="dplist"></div></div><div class="hs" id="dsec"></div><div id="dbody"></div></section>
+<section id="design" hidden><div class="seg" style="margin-bottom:8px"><button id="dgo">See in game</button><button id="dcode">Code</button><button id="dreset">Reset</button></div><div id="dprev"><div class="seg" id="dptabs"></div><div class="list" id="dplist"></div></div><div class="hs" id="dsec"></div><div id="dbody"></div></section>
 <style>
 #lib{overflow:auto;padding:6px 10px 30px;touch-action:pan-y}#lcat{position:sticky;top:-6px;z-index:3;background:var(--bg);padding:6px 0}#lcat button{min-height:44px;padding:0 14px;border-radius:calc(var(--r)*.8);background:var(--deep);font-weight:700;font-size:15px}#lcat button[aria-pressed=true]{background:var(--hot);color:var(--on)}#lq{width:100%;min-height:46px;border:0;border-radius:12px;background:var(--deep);padding:0 14px;margin:4px 0}#lcnt{margin:4px 2px 8px;color:var(--dim);font-size:14px}
 #lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}#lgrid.items{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}#lgrid.sounds{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.card{background:var(--panel);border-radius:14px;padding:6px 4px 8px;display:grid;justify-items:center;content-visibility:auto;contain-intrinsic-size:104px 150px}.card .fr{width:100%;height:104px;display:grid;place-items:center;background:#4f8a72;border-radius:10px;margin-bottom:5px}.items .card .fr,.extra .card .fr{height:74px;background:#40707a}.effects .card .fr{background:#1d2f45}.terrain .card .fr{background:var(--deep)}.card b{font-size:14px;line-height:1.25;text-align:center;min-height:1.25em;word-break:keep-all}.card small{color:var(--dim);font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.snd{background:var(--panel);border-radius:13px;padding:12px;text-align:left;min-height:62px}.snd b,.snd small{display:block}.snd small{color:var(--dim);font-size:13px}.snd.on{background:var(--hot);color:var(--on)}.snd.on small{color:inherit}
 .fullp{position:absolute;inset:0;z-index:34;background:var(--bg);overflow:auto;padding:12px 14px 30px;touch-action:pan-y}#cardp .hero{height:260px;border-radius:18px;background:linear-gradient(#5b9a7c 62%,#4c8670 62%);display:grid;place-items:center;margin:8px 0 12px}#cardp h1{font-size:30px;line-height:1.1;margin:4px 0}.code{background:var(--deep);border-radius:12px;padding:12px;font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;margin:10px 0}#copt{display:grid;gap:6px}.scr{overflow-x:auto;background:var(--deep);border-radius:12px;padding:10px;margin:10px 0}#codea{width:100%;height:60vh;background:var(--deep);border:0;border-radius:12px;padding:12px;font:13px/1.45 ui-monospace,monospace;white-space:pre;user-select:text;-webkit-user-select:text}
 </style>
-<section id="lib" hidden><div class="hs" id="lcat"></div><input id="lq" placeholder="이름으로 찾기" aria-label="에셋 찾기"><p id="lcnt"></p><div class="seg" id="lexp" style="margin-bottom:10px"><button id="lpng">이 분류 모음 PNG</button><button id="ljson">좌표 JSON</button></div><div id="lgrid"></div></section>
+<section id="lib" hidden><div class="hs" id="lcat"></div><input id="lq" placeholder="Search by name" aria-label="Search assets"><p id="lcnt"></p><div class="seg" id="lexp" style="margin-bottom:10px"><button id="lpng">This category as PNG</button><button id="ljson">Coordinates JSON</button></div><div id="lgrid"></div></section>
 <style>
-#doc{overflow:auto;padding:10px 18px 50px;touch-action:pan-y;word-break:keep-all}#doc h1{font-size:32px;line-height:1.1;margin:10px 0 8px}#doc h2{font-size:21px;margin:30px 0 8px}#doc p,#doc li{max-width:66ch}#doc ol,#doc ul{padding-left:22px}#doc pre{position:relative;background:var(--deep);border-radius:12px;margin:10px 0;overflow-x:auto;touch-action:pan-x pan-y;user-select:text;-webkit-user-select:text}#doc code{font:13.5px/1.55 ui-monospace,monospace}#doc pre code{display:block;padding:44px 14px 14px;white-space:pre;width:max-content}#doc p code,#doc li code,#doc td code{background:var(--deep);border-radius:5px;padding:1px 5px}.cp{position:absolute;left:8px;top:6px;min-height:34px;padding:0 12px;background:var(--panel);border-radius:9px;font-weight:700;font-size:14px}#doc table{border-collapse:collapse;width:100%;font-size:14.5px}#doc td{border-bottom:1px solid color-mix(in srgb,var(--panel) 82%,var(--ink));padding:8px 4px;vertical-align:top}#doc td:first-child{width:47%;overflow-wrap:anywhere;word-break:normal}
+html[lang=ko] .d-en,html:not([lang=ko]) .d-ko{display:none}#doc{overflow:auto;padding:10px 18px 50px;touch-action:pan-y;word-break:keep-all}#doc h1{font-size:32px;line-height:1.1;margin:10px 0 8px}#doc h2{font-size:21px;margin:30px 0 8px}#doc p,#doc li{max-width:66ch}#doc ol,#doc ul{padding-left:22px}#doc pre{position:relative;background:var(--deep);border-radius:12px;margin:10px 0;overflow-x:auto;touch-action:pan-x pan-y;user-select:text;-webkit-user-select:text}#doc code{font:13.5px/1.55 ui-monospace,monospace}#doc pre code{display:block;padding:44px 14px 14px;white-space:pre;width:max-content}#doc p code,#doc li code,#doc td code{background:var(--deep);border-radius:5px;padding:1px 5px}.cp{position:absolute;left:8px;top:6px;min-height:34px;padding:0 12px;background:var(--panel);border-radius:9px;font-weight:700;font-size:14px}#doc table{border-collapse:collapse;width:100%;font-size:14.5px}#doc td{border-bottom:1px solid color-mix(in srgb,var(--panel) 82%,var(--ink));padding:8px 4px;vertical-align:top}#doc td:first-child{width:47%;overflow-wrap:anywhere;word-break:normal}
 </style>
 <section id="doc" hidden>
+<div class="d-en" lang="en">
+<h1>Write a story and you have a game</h1>
+<p>The kit handles the art, sound, combat, bag, shops, quest list and saving. You only write map contents and dialogue in the <code>STORY</code> block at the top of the file. The story you can play now is a sample, so feel free to delete all of it.</p>
+<h2>How to make one</h2>
+<ol><li>In the <b>Maps</b> tab, paint the ground and place trees, houses, characters and monsters.</li><li>Tap <b>Walk it</b> to walk around right away.</li><li>Tap <b>Code</b> and paste the result inside <code>STORY.maps</code>.</li><li>Write dialogue in each character's <code>talk</code> and scenes in <code>events</code>.</li></ol>
+<h2>The smallest game</h2>
+<pre><code>window.STORY = K =&gt; {
+  const field = K.autoMap('meadow', 28, 34, 3); // theme, width, height, shape number
+  return {
+    id: 'my-game', languages: ['en'],
+    title: 'My First Game',
+    start: { map: 'home', at: field.entry, face: 'up', hour: 10 },
+    hero: { sprite: 'rogue', name: 'Harin', hp: 30, mp: 12, atk: 4, items: { sword: 1, potion: 3 }, equip: { weapon: 'sword' }, skills: ['wind'] },
+    quests: {
+      first: { name: 'A first favor', steps: ['Collect 2 slime jellies, then go back to Isak'], need: { jelly: 2 }, reward: { gold: 50, exp: 15 } }
+    },
+    maps: {
+      home: {
+        name: 'Starting Meadow', layout: field,
+        monsters: [{ type: 'slime', at: field.spots[1], count: 3, range: 5 }],
+        npcs: [{ id: 'isak', sprite: 'farmer', at: [field.entry[0], field.entry[1] - 3], talk: async g =&gt; {
+          if (!g.quest('first')) {
+            const a = await g.ask('Could you chase off some slimes?', ['Sure', 'No'], 'isak');
+            if (a === 0) g.quest('first', 1);
+          } else if (g.quest('first') &lt; 99 &amp;&amp; await g.questDone('first')) await g.say('isak', 'Thank you!');
+          else await g.say('isak', 'How are the jellies coming along?');
+        } }]
+      }
+    }
+  };
+}</code></pre>
+<h2>Drawing maps</h2>
+<p>Everything happens in the <b>Maps</b> tab. Your map is kept on this device while you work.</p>
+<ol><li><b>New / settings</b>: pick a theme to generate a starting map, or start from blank ground. Size, brightness, weather and music are here too.</li><li><b>Paint</b>: choose ground, floors, water or walls below and draw with a finger. Edges join by themselves. <b>Brush</b> changes the size, and <b>Fill</b> fills a whole area.</li><li><b>Place</b>: tap to put down trees, buildings, props, characters and monsters. <b>Markers</b> holds the start position and treasure chests.</li><li><b>Erase</b> removes the thing you tap. <b>Undo</b> goes back up to 40 steps.</li><li><b>Move</b> scrolls the map. With any tool, two fingers scroll and pinch to zoom.</li><li><b>Walk it</b> puts the hero on the map so you can check paths and walls.</li><li><b>Code</b>: copy it, paste it inside <code>STORY.maps</code> and rename <code>my_map</code>.</li></ol>
+<p>Positions are in tiles, counted from the top left: <code>[8, 5]</code> is 8 to the right and 5 down. The pasted code still needs three things that you write by hand: dialogue in <code>talk</code>, doors in <code>exits</code> and scenes in <code>events</code>. Chests start with a potion, so change <code>item</code> to what you want.</p>
+<p>To join two maps, give each one an exit that points at the other. Put the arrival spot a tile or two away from the exit, or the hero walks straight back.</p>
+<pre><code>// in the village: a strip along the top edge leads to the hill
+exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], face: 'up' }]
+// on the hill: a strip along the bottom edge leads back
+exits: [{ rect: [13, 32, 3, 2], to: 'village', at: [14, 3], face: 'down' }]</code></pre>
+<h2>Making items</h2>
+<p>Browse the 90 built-in items in the <b>Assets</b> tab and use their ids as they are. Add your own in <code>STORY.items</code>, or make them by eye in the <b>Look</b> tab. An icon is a shape and two colors.</p>
+<pre><code>items: {
+  // used from the bag
+  honey_tea:  { name: 'Honey Tea', icon: ['potion', 'gold', 'wood'], kind: 'use', use: { hp: 40, mp: 10 }, price: 25, desc: 'Restores 40 HP and 10 MP' },
+  // worn. The numbers are added to your stats
+  moon_sword: { name: 'Moonlight Sword', icon: ['sword', 'white', 'purple'], kind: 'equip', slot: 'weapon', atk: 20, crit: 5, price: 900, desc: 'Glows at night' },
+  // a story item. It can't be sold
+  old_map:    { name: 'Old Map', icon: ['map', 'wood', 'red'], kind: 'key', price: 0, desc: 'One corner is torn' },
+  // anything else is a material
+  star_dust:  { name: 'Stardust', icon: ['gem', 'gold'], price: 40, desc: 'Warm to the touch' }
+}</code></pre>
+<table>
+<tr><td><code>kind</code></td><td><code>use</code> used once, <code>equip</code> worn, <code>key</code> story item. Leave it out for materials</td></tr>
+<tr><td><code>use</code></td><td>What it does: <code>hp</code> <code>mp</code> restore, <code>maxhp</code> <code>maxmp</code> raise the maximum for good, <code>bomb</code> damages nearby monsters</td></tr>
+<tr><td><code>slot</code></td><td><code>weapon</code> <code>shield</code> <code>head</code> <code>body</code> <code>acc</code>, or a slot you added in <code>system.slots</code></td></tr>
+<tr><td><code>atk</code> <code>def</code> <code>mat</code> <code>spd</code> <code>crit</code> <code>maxhp</code> <code>maxmp</code></td><td>Attack, defense, magic, speed, critical, and maximum HP and MP while worn. Stats you added in <code>system.stats</code> work too</td></tr>
+<tr><td>Icon shapes</td><td><code>sword</code> <code>great</code> <code>dagger</code> <code>spear</code> <code>axe</code> <code>hammer</code> <code>staff</code> <code>wand</code> <code>bow</code> <code>shield_r</code> <code>helm</code> <code>armor</code> <code>robe</code> <code>boots</code> <code>ring</code> <code>amulet</code> <code>cape</code> <code>potion</code> <code>bottle</code> <code>bread</code> <code>fish</code> <code>herb</code> <code>key</code> <code>gem</code> <code>orb</code> <code>scroll</code> <code>book</code> <code>letter</code> <code>map</code> <code>bomb</code> <code>bell</code> <code>crown</code> and more in the Assets tab</td></tr>
+<tr><td>Icon colors</td><td><code>red</code> <code>blue</code> <code>gold</code> <code>steel</code> <code>bronze</code> <code>white</code> <code>black</code> <code>purple</code> <code>emerald</code> <code>leaf</code> <code>pink</code> <code>wood</code> <code>stone</code></td></tr>
+</table>
+<p>Ways to hand items out:</p>
+<pre><code>chests: [{ at: [8, 9], item: 'old_map' }]                       // on a map
+await g.give('honey_tea', 2);                                    // in an event
+await g.shop(['honey_tea', { id: 'moon_sword', price: 700 }]);   // in a shop
+reward: { items: { star_dust: 3 } }                              // as a quest reward
+hero: { items: { honey_tea: 1 } }                                // from the beginning</code></pre>
+<h2>Making quests</h2>
+<p>A quest is a list of steps in <code>STORY.quests</code> plus a character who talks differently at each step. The current step shows at the top of the screen.</p>
+<pre><code>quests: {
+  wolves: {
+    name: 'Howls at Night',
+    steps: ['Defeat 3 wolves in the forest', 'Tell Isak the good news'],
+    kill: { wolf: 3 },          // monsters to defeat, counted from the start of the game
+    // need: { jelly: 2 },      // items to bring. They are taken when the quest is finished
+    reward: { gold: 120, exp: 40, items: { potion: 2 } }
+  }
+}</code></pre>
+<p>Then write the character. <code>g.quest()</code> gives the step: 0 before it starts, 1 and up while it runs, 99 when it is done.</p>
+<pre><code>npcs: [{ id: 'isak', sprite: 'farmer', at: [12, 9], talk: async g =&gt; {
+  const step = g.quest('wolves');
+  if (step === 0) {                                               // not started
+    const a = await g.ask("Wolves keep me up at night. Can you help?", ['Leave it to me', 'Not now'], 'isak');
+    if (a === 0) g.quest('wolves', 1);
+  } else if (step === 99) await g.say('isak', 'I slept so well.');  // finished
+  else if (await g.questDone('wolves'))                           // conditions met: gives the reward
+    await g.say('isak', 'You did it! Take this.');
+  else await g.say('isak', `Still ${3 - g.kills('wolf')} to go.`);  // not yet
+} }]</code></pre>
+<p>To move to the next step the moment the third wolf falls, add this to <code>STORY</code>:</p>
+<pre><code>onKill: (g, type) =&gt; {
+  if (type === 'wolf' &amp;&amp; g.quest('wolves') === 1 &amp;&amp; g.kills('wolf') &gt;= 3) g.quest('wolves', 2);
+}</code></pre>
+<h2>Making events</h2>
+<p>An event is a place, a condition and what happens. There are two kinds:</p>
+<table>
+<tr><td><code>rect: [x, y, w, h]</code></td><td>Starts when the hero steps into the area</td></tr>
+<tr><td><code>at: [x, y]</code> with <code>obj: 'lever'</code></td><td>Shows an object and starts when the player presses the button next to it. <code>label</code> is the word on the button</td></tr>
+<tr><td><code>once: true</code></td><td>Happens only once. Give it an <code>id</code> so saved games still match after you reorder events</td></tr>
+<tr><td><code>when: g =&gt; …</code></td><td>Exists only while this is true. Also works on characters, monsters, chests, signs and exits</td></tr>
+</table>
+<p>A short scene, a one-time gift and a gate that opens with a lever:</p>
+<pre><code>events: [
+  { id: 'ambush', rect: [10, 12, 6, 2], once: true, run: async g =&gt; {
+      await g.emote('hero', '!');
+      await g.say(null, 'Something moves in the grass.');
+      await g.battle([['wolf', [12, 10]], ['wolf', [15, 10]]]);   // waits until they are defeated
+      await g.say('hero', 'That was close.');
+  } },
+  { id: 'gift', at: [6, 8], obj: 'barrel', label: 'Look inside', once: true, run: async g =&gt; {
+      await g.give('potion', 2);
+  } },
+  { id: 'lever', at: [5, 5], obj: 'lever', label: 'Pull', when: g =&gt; !g.flag('gate'), run: async (g, obj) =&gt; {
+      g.objSwap(obj, 'lever_on');
+      g.shake(); g.sound('door'); g.set('gate');                  // remembered in saves
+      await g.say(null, 'A gate opens somewhere.');
+  } }
+],
+exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], when: g =&gt; g.flag('gate') }]</code></pre>
+<p><code>when</code> is checked when the hero enters the map, and for events also at the moment they would start. If something should appear or vanish right away, use <code>g.spawn</code>, <code>g.remove</code> or <code>g.warp</code>.</p>
+<h2>Languages</h2>
+<p>Pick the language your game is made in with <code>languages</code>. The menus, items and monsters follow along.</p>
+<pre><code>languages: ['en'],          // English only: write plain strings
+languages: ['ko'],          // Korean only: write plain strings
+languages: ['en', 'ko'],    // both: players choose in Settings
+askLanguage: true,          // ask once on the very first start
+
+// With both, write any text as { en, ko }
+title: { en: 'My First Game', ko: '나의 첫 게임' },
+await g.say('isak', { en: 'Thank you!', ko: '고마워!' });
+await g.ask({ en: 'Will you help?', ko: '도와줄래?' }, [{ en: 'Yes', ko: '응' }, { en: 'No', ko: '아니' }]);
+
+// A short helper keeps it readable
+const _ = (en, ko) =&gt; ({ en, ko });
+await g.say('isak', _('Thank you!', '고마워!'));</code></pre>
+<p>With several languages, the game starts in the player's device language if it is on your list, or else in the first one. If you forget a translation, the English text is shown. Add another language with <code>K.addLanguage('ja', { Bag: 'かばん' }, '日本語')</code>. The left side is the English text in <code>src/09-lang-ko.js</code>.</p>
+<h2>Commands for events</h2>
+<p>They all start with <code>g</code>. Put <code>await</code> in front to wait until one finishes. Targets are character <code>id</code>s, and the hero is <code>'hero'</code>.</p>
+<table>
+<tr><td><code>g.say('id', 'line')</code></td><td>Dialogue. Use an array for several pages, or <code>null</code> for narration</td></tr>
+<tr><td><code>g.ask('question', ['Yes','No'], 'id')</code></td><td>Choices. Returns the number picked, starting at 0</td></tr>
+<tr><td><code>g.give('potion', 2)</code> <code>g.take</code> <code>g.has</code> <code>g.count</code></td><td>Give, remove, check and count items</td></tr>
+<tr><td><code>g.gold(50)</code> <code>g.exp(20)</code> <code>g.learn('ice')</code></td><td>Gold, experience, learning a skill</td></tr>
+<tr><td><code>g.quest('id')</code> <code>g.quest('id', 2)</code> <code>g.questDone('id')</code> <code>g.kills('wolf')</code></td><td>Check the step (0 for none, 99 when done), change it, finish and give the reward, count defeated monsters</td></tr>
+<tr><td><code>g.set('name', value)</code> <code>g.flag('name')</code> <code>g.add('name')</code></td><td>What the story remembers. Included in saves</td></tr>
+<tr><td><code>g.move('id', [x, y])</code> <code>g.face</code> <code>g.jump</code> <code>g.emote('id', '!')</code></td><td>Walk, turn, jump, emotes</td></tr>
+<tr><td><code>g.camera([x, y])</code> <code>g.shake()</code> <code>g.fade(true)</code> <code>g.wait(1)</code></td><td>Staging. <code>g.camera(null)</code> returns to the hero</td></tr>
+<tr><td><code>g.fx('fire', 'id')</code> <code>g.sound('ok')</code> <code>g.music('battle')</code></td><td>Effects, sounds, music</td></tr>
+<tr><td><code>g.battle([['golem', [14, 6]]])</code></td><td>A battle inside an event. The next line runs once everything is defeated</td></tr>
+<tr><td><code>g.shop(['potion', { id: 'sword', price: 60 }], { line: 'Welcome!' })</code></td><td>Open a shop. You can set a price for this shop only, a shop name (<code>name</code>) and a greeting (<code>line</code>)</td></tr>
+<tr><td><code>g.warp('map', [x, y], 'down')</code></td><td>Go to another map</td></tr>
+<tr><td><code>g.spawn({ id, sprite, at })</code> <code>g.remove('id')</code></td><td>Bring in or remove a character</td></tr>
+<tr><td><code>g.hour(20)</code> <code>g.weather('rain')</code></td><td>Time and weather</td></tr>
+<tr><td><code>g.title('Title')</code> <code>g.end('The End')</code> <code>g.save()</code> <code>g.heal()</code> <code>g.grant('id')</code></td><td>Title screen, ending, save, heal, a prepared reward</td></tr>
+</table>
+<h2>What goes on a map</h2>
+<pre><code>chests: [{ at: [8, 9], item: 'key' }, { at: [9, 4], gold: 80, need: 'key' }],
+signs:  [{ at: [12, 14], obj: 'sign', text: 'North: Snowlands' }],
+exits:  [{ rect: [13, 0, 3, 1], to: 'snow', at: [14, 30], face: 'up' }],
+events: [
+  // happens once, when stepped on
+  { id: 'meet', rect: [10, 12, 6, 2], once: true, run: async g =&gt; {
+      await g.emote('hero', '?');
+      await g.say(null, 'The bushes rustle.');
+      await g.battle([['wolf', [12, 10]], ['wolf', [15, 10]]]);
+  } },
+  // an object you inspect with the button (visible only while when is true)
+  { obj: 'lever', at: [5, 5], label: 'Pull', when: g =&gt; g.quest('first') &gt; 0,
+    run: async (g, obj) =&gt; { g.objSwap(obj, 'lever_on'); g.set('open'); } }
+]</code></pre>
+<h2>Equipment slots, stats and menus</h2>
+<p>You can edit these visually in the <b>Look</b> tab and copy the code. Written by hand, it looks like this. Only what you write changes, and the rest keeps its default.</p>
+<pre><code>system: {
+  slots: { weapon: 'Weapon', body: 'Clothes', ring1: 'Left ring', ring2: 'Right ring', pet: 'Pet' },
+  stats: { luck: { name: 'Luck', base: 5, grow: 1 }, spd: { hide: true } },
+  bag:   { view: 'list', filter: false },        // grid or list
+  equip: { view: 'doll' },                       // doll or list
+  shop:  { view: 'grid', sellRate: 0.4 },        // list or grid, sells back at 40% of the price
+  theme: { skin: 'tome', hot: '#ffd766' },       // wood, parchment, stone, tome, plain
+  text:  { bag: 'Pack', attack: 'Attack', gold: 'Coins' },
+  hud:   { quest: false, extra: g =&gt; ['Luck ' + g.stat('luck')] },
+  formula: {
+    damage: (atk, def, o) =&gt; Math.max(1, atk * 2 - def) * (o.crit ? 2 : 1),
+    exp: lv =&gt; 20 * lv,
+    levelUp: (G, g) =&gt; { if (G.lv === 5) g.learn('holy'); }
+  },
+  motion: 1.2,                                   // animation strength, 0 to 1.5
+  // add a new tab, or replace a whole screen with screens
+  menu: ['bag', 'stat', 'quest', 'save', 'net',
+    { id: 'craft', name: 'Craft', draw: (box, g) =&gt; {
+        const b = document.createElement('button');
+        b.className = 'wide'; b.textContent = 'Forge a sword from 2 iron ingots';
+        b.onclick = () =&gt; { if (g.take('ingot', 2)) g.give('sword', 1, true); };
+        box.append(b);
+    } }]
+}</code></pre>
+<h2>Window skins</h2>
+<p>Pick one in the <b>Look</b> tab under Colors and shape. The skin sets the frame material and the <code>theme</code> colors fill the inside, so you can mix them. One pixel of a window is the same size as one pixel of the game art.</p>
+<p>To use your own frame, provide a 9-slice PNG. <code>slice</code> is the corner size and <code>edge</code> is the border thickness, both in art pixels. <code>radius</code> and <code>frame</code> only apply to <code>plain</code>.</p>
+<pre><code>theme: { skin: 'stone', panel: '#33344a', image: { src: 'ui/frame.png', slice: 9, edge: 5 } }</code></pre>
+<h2>Making music</h2>
+<p>Write a melody and chords, and the harmony, accompaniment, bass and percussion are added for you. If you have a music file, use <code>file</code> (only in the downloaded game folder).</p>
+<pre><code>music: {
+  hill: { name: 'Hill', bpm: 100, root: 62, sc: 'maj',   // maj, min, dor, hij
+    A: ['1 5 6 4 1 5 4 1', "3-5-1'--- 7---5--- 6-5-3--- 4---6--- 5-3-1--- 2---5--- 4-3-2--- 1-------"],
+    B: ['4 5 3 6 4 5 1 1', "6---1'--- 7---2'--- 5---3--- 6------- 4-5-6--- 5-6-7--- 1'------- 1'-------"],
+    lead: ['flute', 'violin'], arp: ['harp', 'roll'], pad: 'strings', bass: 'half', drum: 'soft' },
+  title: { name: 'My song', file: 'music/title.mp3' }
+}</code></pre>
+<p>Instruments: piano, epiano, harp, guitar, oud, celesta, bell, flute, ocarina, violin, strings, cello, brass, choir. Accompaniment: pick, roll, slow, strum, waltz, pulse, drive, drip, drone. Percussion: soft, march, shake, timp, sleigh, hand, royal, battle, boss, dance.</p>
+<h2>Animation</h2>
+<p>Hit pauses, squash and stretch, wind-up, afterimages, dust and easing are built into combat and movement. You can use them in events too: <code>g.squash('id', 0.6)</code> flattens, a negative number stretches, and <code>g.slow(1)</code> gives one second of slow motion.</p>
+<h2>New characters by recoloring</h2>
+<pre><code>chars: { // a new character from existing art with new colors
+  queen: { base: 'noble', name: 'Queen',
+           cloth: ['#d8c8ff', '#8f6fd0', '#5a3f98', '#2c1f58'] }
+}</code></pre>
+<h2>How saving works</h2>
+<table>
+<tr><td><code>manual</code></td><td>Saved only when the player picks a slot</td></tr>
+<tr><td><code>auto</code></td><td>Slots, plus an automatic save on map changes and finished quests (default)</td></tr>
+<tr><td><code>live</code></td><td>Saves constantly as you play, with no slots. Changes to items, gold and quests are saved right away</td></tr>
+<tr><td><code>none</code></td><td>No saving. Good for short games</td></tr>
+</table>
+<p><b>While playing together, live saving is always on, whatever you chose.</b> Loading older saves is blocked too, so nobody can duplicate items by going back. On a game server, the server saves.</p>
+<p>You can also choose in the <b>Look</b> tab under Where to save. Calling <code>g.save()</code> in an event lets the player pick a slot, or saves right away in <code>live</code>. Half-finished states in the middle of an event or event battle are never saved.</p>
+<pre><code>system: {
+  save: {
+    mode: 'live',             // manual, auto, live, none
+    liveSec: 5,               // live: seconds between saves while only walking
+    slots: 5, every: 3,       // manual and auto: number of slots; auto: also save every 3 minutes
+    allow: g =&gt; g.map === 'inn' || 'You can only save at the inn', // when slots can be used
+    pack: s =&gt; { delete s.weather; return s; },                    // add or drop things before saving
+    version: 2, migrate: (old, v) =&gt; { if (v &lt; 2) old.luck = 5; return old; },
+    export: true,             // export and import save codes
+    store: 'auto'             // let the platform decide, or use your own
+    // store: { load: async key =&gt; text, save: async (key, text) =&gt; {}, remove: async key =&gt; {} }
+  }
+}</code></pre>
+<h2>Where the game runs</h2>
+<p>The same story can run on a device, as a Pickle mini-app, as a Muse space, as an artifact or on your own server. Change only <code>platform.js</code> in the download, then pack it, for example with <code>python3 tools/pack.py pickle</code>.</p>
+<pre><code>// game/platform.js
+window.PLATFORM = 'pickle';   // auto, local, pickle, muse, artifact
+
+// change only some parts
+window.PLATFORM = P =&gt; ({
+  base: 'pickle',
+  storage: P.store.http('api/save'),                 // saves go to your backend
+  multi: { friends: P.channel.http('api/room') },    // so does playing together
+  event: (name, data) =&gt; { /* leaderboards, stats */ }
+});</code></pre>
+<p>The contract for replacing storage, login and networking is in <code>docs/PLATFORM.md</code> of the download.</p>
+<h2>Playing together</h2>
+<p>Players start from the <b>Co-op</b> tab in the bag. Only what the platform offers is shown, and the tab disappears if there is nothing.</p>
+<table>
+<tr><td><b>Sharing state</b></td><td>2 to 4 friends chat and hunt together. One person's device moves the monsters on each map, and someone else takes over if they leave. Story progress and loot are separate for each player. Each device decides its own state, so this can't stop cheating.</td></tr>
+<tr><td><b>Server decides</b></td><td>A server decides movement, combat, gold and items. You provide the server.</td></tr>
+</table>
+<p>In this artifact you can meet signed-in people you invited from the share menu or who are in your organization. People who only have a public link can't join.</p>
+<h2>Games that run on a server</h2>
+<p>The server doesn't trust rewards sent by a device. So list what the story gives in <code>online</code> and hand it out with <code>g.grant</code>. <code>g.give</code>, <code>g.gold</code> and <code>g.take</code> can't be used on a server. <code>g.grant</code> works the same way in single player.</p>
+<pre><code>online: {
+  grants: { // await g.grant('lamp')
+    lamp: { items: { lantern: 1 }, map: 'inn', once: true },
+    prize: { gold: 300, kill: { golem: 1 }, need: { bell: 1 } } // needs a defeated golem and the bell
+  },
+  shops:   [{ map: 'inn', at: [6, 5], items: ['potion', 'bread'] }],
+  battles: { golem: { map: 'cave', list: [['golem', [14, 6]]] } }, // g.battle(list, { id: 'golem' })
+  warps:   [{ from: 'cave', to: 'town', at: [15, 24], kill: { golem: 1 } }] // no need to list exits
+},
+quests: { lost: { name: '…', steps: ['…'], need: { bell: 1 }, reward: { gold: 100 } } }</code></pre>
+<p>Get the world file and use it on your server. A working server is in <code>examples/server</code> of the download.</p>
+<button class="wide dworld">Download the world file for this story</button>
+<h2>Good to know</h2>
+<ul><li>Themes for generated maps: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house</li><li>The numbers shown with monsters are their base stats. You can set <code>hp</code> separately on each map.</li><li>By default saves stay in this device's browser. To move them, use a save code or the cloud in the Save tab.</li><li>If you place a character or the hero somewhere blocked, they are moved to the nearest free spot.</li><li>Mistakes in your story show up in red at the bottom of the screen.</li><li>The code is MIT. The art, sound and maps are CC0. Games you make are yours, and you can sell them.</li></ul>
+</div>
+<div class="d-ko" lang="ko">
 <h1>이야기만 쓰면 게임이 됩니다</h1>
 <p>그림, 소리, 전투, 가방, 상점, 퀘스트 목록, 저장은 키트가 맡습니다. 파일 맨 앞의 <code>STORY</code> 블록에 맵 배치와 대사만 적으세요. 지금 플레이되는 이야기는 구조를 보여 주는 예시라 통째로 지워도 됩니다.</p>
 <h2>만드는 순서</h2>
 <ol><li><b>맵</b> 탭에서 땅을 칠하고 나무와 집, 인물, 몬스터를 놓습니다.</li><li><b>걸어 보기</b>로 바로 돌아다니며 확인합니다.</li><li><b>코드</b>를 눌러 나온 글을 <code>STORY.maps</code> 안에 붙여 넣습니다.</li><li>인물의 <code>talk</code>에 대사를, <code>events</code>에 사건을 적습니다.</li></ol>
 <h2>가장 작은 게임</h2>
-<pre><code>window.STORY = K => {
- const field = K.autoMap('meadow', 28, 34, 3); // 테마, 가로, 세로, 번호(바꾸면 새 모양)
- return {
-  id: 'my-game', title: '나의 첫 게임',
-  start: { map: 'home', at: field.entry, face: 'up', hour: 10 },
-  hero: { sprite: 'rogue', name: '하린', hp: 30, mp: 12, atk: 4,
-          items: { sword: 1, potion: 3 }, equip: { weapon: 'sword' }, skills: ['wind'] },
-  quests: {
-    first: { name: '첫 부탁', steps: ['슬라임 젤리 2개 모으기', '이삭에게 돌아가기'],
-             reward: { gold: 50, exp: 15 } }
-  },
-  maps: {
-    home: {
-      name: '시작의 들판',
-      layout: field,
-      npcs: [
-        { id: 'isak', sprite: 'farmer', at: [field.entry[0], field.entry[1] - 3], talk: async g => {
-          if (g.quest('first') === 0) {
+<pre><code>window.STORY = K =&gt; {
+  const field = K.autoMap('meadow', 28, 34, 3); // 테마, 가로, 세로, 모양 번호
+  return {
+    id: 'my-game', languages: ['ko'],
+    title: '나의 첫 게임',
+    start: { map: 'home', at: field.entry, face: 'up', hour: 10 },
+    hero: { sprite: 'rogue', name: '하린', hp: 30, mp: 12, atk: 4, items: { sword: 1, potion: 3 }, equip: { weapon: 'sword' }, skills: ['wind'] },
+    quests: {
+      first: { name: '첫 부탁', steps: ['슬라임 젤리 2개를 모아 이삭에게 돌아가기'], need: { jelly: 2 }, reward: { gold: 50, exp: 15 } }
+    },
+    maps: {
+      home: {
+        name: '시작의 들판', layout: field,
+        monsters: [{ type: 'slime', at: field.spots[1], count: 3, range: 5 }],
+        npcs: [{ id: 'isak', sprite: 'farmer', at: [field.entry[0], field.entry[1] - 3], talk: async g =&gt; {
+          if (!g.quest('first')) {
             const a = await g.ask('슬라임 좀 쫓아 줄래?', ['그래', '싫어'], 'isak');
             if (a === 0) g.quest('first', 1);
-          } else if (g.has('jelly', 2) && g.quest('first') < 99) {
-            g.take('jelly', 2);
-            await g.say('isak', '고마워!');
-            await g.questDone('first');
-          } else await g.say('isak', '젤리는 모았어?');
-        } }
-      ],
-      monsters: [{ type: 'slime', at: field.spots[1], count: 3, range: 5 }]
+          } else if (g.quest('first') &lt; 99 &amp;&amp; await g.questDone('first')) await g.say('isak', '고마워!');
+          else await g.say('isak', '젤리는 모았어?');
+        } }]
+      }
     }
-  }
- };
+  };
 }</code></pre>
+<h2>맵 그리기</h2>
+<p><b>맵</b> 탭에서 모두 합니다. 그리던 맵은 이 기기에 남아 있습니다.</p>
+<ol><li><b>새 맵·설정</b>: 테마를 골라 자동으로 만들거나 빈 땅에서 시작합니다. 크기, 밝기, 날씨, 음악도 여기서 정합니다.</li><li><b>칠하기</b>: 아래에서 땅, 바닥, 물, 벽을 고르고 손가락으로 그립니다. 경계는 알아서 이어집니다. <b>붓</b>으로 굵기를 바꾸고 <b>채우기</b>로 한 구역을 채웁니다.</li><li><b>놓기</b>: 눌러서 나무, 건물, 소품, 인물, 몬스터를 놓습니다. <b>표시</b>에 시작 위치와 보물상자가 있습니다.</li><li><b>지우기</b>는 누른 것을 없앱니다. <b>취소</b>로 40번까지 되돌릴 수 있습니다.</li><li><b>이동</b>은 화면을 옮깁니다. 어떤 도구에서든 두 손가락으로 옮기고 벌려서 확대할 수 있습니다.</li><li><b>걸어 보기</b>로 주인공을 세워 길과 벽을 확인합니다.</li><li><b>코드</b>를 복사해 <code>STORY.maps</code> 안에 붙여 넣고 <code>my_map</code>을 원하는 이름으로 바꿉니다.</li></ol>
+<p>위치는 왼쪽 위에서부터 센 칸 수입니다. <code>[8, 5]</code>는 오른쪽으로 8칸, 아래로 5칸이에요. 붙여 넣은 코드에서 세 가지는 직접 적습니다: <code>talk</code>의 대사, <code>exits</code>의 출입구, <code>events</code>의 사건. 상자에는 회복 물약이 들어 있으니 <code>item</code>을 원하는 것으로 바꾸세요.</p>
+<p>두 맵을 이으려면 서로를 가리키는 출입구를 하나씩 둡니다. 도착 위치는 출입구에서 한두 칸 떨어뜨리세요. 붙어 있으면 바로 되돌아갑니다.</p>
+<pre><code>// 마을: 위쪽 가장자리로 나가면 언덕
+exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], face: 'up' }]
+// 언덕: 아래쪽 가장자리로 나가면 마을
+exits: [{ rect: [13, 32, 3, 2], to: 'village', at: [14, 3], face: 'down' }]</code></pre>
+<h2>아이템 만들기</h2>
+<p>들어 있는 아이템 90개는 <b>에셋</b> 탭에서 보고 id를 그대로 쓰면 됩니다. 새 아이템은 <code>STORY.items</code>에 적거나 <b>화면</b> 탭에서 보면서 만듭니다. 그림은 모양 하나와 색 두 개로 정합니다.</p>
+<pre><code>items: {
+  // 가방에서 쓰는 것
+  honey_tea:  { name: '꿀차', icon: ['potion', 'gold', 'wood'], kind: 'use', use: { hp: 40, mp: 10 }, price: 25, desc: 'HP 40, MP 10을 회복한다' },
+  // 착용하는 것. 적은 숫자만큼 능력치에 더해진다
+  moon_sword: { name: '달빛 검', icon: ['sword', 'white', 'purple'], kind: 'equip', slot: 'weapon', atk: 20, crit: 5, price: 900, desc: '밤에 빛난다' },
+  // 이야기에 쓰는 것. 팔 수 없다
+  old_map:    { name: '낡은 지도', icon: ['map', 'wood', 'red'], kind: 'key', price: 0, desc: '한쪽 귀퉁이가 찢어졌다' },
+  // 나머지는 재료
+  star_dust:  { name: '별 가루', icon: ['gem', 'gold'], price: 40, desc: '만지면 따뜻하다' }
+}</code></pre>
+<table>
+<tr><td><code>kind</code></td><td><code>use</code> 한 번 쓰는 것, <code>equip</code> 착용, <code>key</code> 이야기에 쓰는 것. 재료는 생략</td></tr>
+<tr><td><code>use</code></td><td>쓰면 생기는 일: <code>hp</code> <code>mp</code> 회복, <code>maxhp</code> <code>maxmp</code> 최대치를 영구히 올림, <code>bomb</code> 주변 몬스터에게 피해</td></tr>
+<tr><td><code>slot</code></td><td><code>weapon</code> <code>shield</code> <code>head</code> <code>body</code> <code>acc</code> 또는 <code>system.slots</code>에 더한 칸</td></tr>
+<tr><td><code>atk</code> <code>def</code> <code>mat</code> <code>spd</code> <code>crit</code> <code>maxhp</code> <code>maxmp</code></td><td>착용하는 동안의 공격, 방어, 마력, 속도, 치명타, 최대 HP와 MP. <code>system.stats</code>에 더한 능력치도 됩니다</td></tr>
+<tr><td>그림 모양</td><td><code>sword</code> <code>great</code> <code>dagger</code> <code>spear</code> <code>axe</code> <code>hammer</code> <code>staff</code> <code>wand</code> <code>bow</code> <code>shield_r</code> <code>helm</code> <code>armor</code> <code>robe</code> <code>boots</code> <code>ring</code> <code>amulet</code> <code>cape</code> <code>potion</code> <code>bottle</code> <code>bread</code> <code>fish</code> <code>herb</code> <code>key</code> <code>gem</code> <code>orb</code> <code>scroll</code> <code>book</code> <code>letter</code> <code>map</code> <code>bomb</code> <code>bell</code> <code>crown</code> 등. 나머지는 에셋 탭에서</td></tr>
+<tr><td>그림 색</td><td><code>red</code> <code>blue</code> <code>gold</code> <code>steel</code> <code>bronze</code> <code>white</code> <code>black</code> <code>purple</code> <code>emerald</code> <code>leaf</code> <code>pink</code> <code>wood</code> <code>stone</code></td></tr>
+</table>
+<p>아이템을 주는 방법입니다.</p>
+<pre><code>chests: [{ at: [8, 9], item: 'old_map' }]                       // 맵의 상자
+await g.give('honey_tea', 2);                                    // 이벤트에서
+await g.shop(['honey_tea', { id: 'moon_sword', price: 700 }]);   // 상점에서
+reward: { items: { star_dust: 3 } }                              // 퀘스트 보상으로
+hero: { items: { honey_tea: 1 } }                                // 처음부터 가지고 시작</code></pre>
+<h2>퀘스트 만들기</h2>
+<p>퀘스트는 <code>STORY.quests</code>에 적은 단계 목록과, 단계마다 다르게 말하는 인물로 이루어집니다. 지금 단계가 화면 위에 표시됩니다.</p>
+<pre><code>quests: {
+  wolves: {
+    name: '밤의 울음소리',
+    steps: ['숲의 늑대 3마리 쓰러뜨리기', '이삭에게 알려 주기'],
+    kill: { wolf: 3 },          // 쓰러뜨릴 몬스터. 게임을 시작한 때부터 센다
+    // need: { jelly: 2 },      // 가져올 아이템. 완료할 때 가져간다
+    reward: { gold: 120, exp: 40, items: { potion: 2 } }
+  }
+}</code></pre>
+<p>그다음 인물을 씁니다. <code>g.quest()</code>는 지금 단계를 알려 줍니다. 받기 전 0, 진행 중 1부터, 끝나면 99입니다.</p>
+<pre><code>npcs: [{ id: 'isak', sprite: 'farmer', at: [12, 9], talk: async g =&gt; {
+  const step = g.quest('wolves');
+  if (step === 0) {                                               // 받기 전
+    const a = await g.ask('늑대 때문에 잠을 못 자. 도와줄래?', ['맡겨 줘', '나중에'], 'isak');
+    if (a === 0) g.quest('wolves', 1);
+  } else if (step === 99) await g.say('isak', '덕분에 푹 잤어.');    // 끝난 뒤
+  else if (await g.questDone('wolves'))                           // 조건을 채웠으면 보상을 준다
+    await g.say('isak', '해냈구나! 이거 받아.');
+  else await g.say('isak', `아직 ${3 - g.kills('wolf')}마리 남았어.`); // 아직
+} }]</code></pre>
+<p>세 번째 늑대를 쓰러뜨리는 순간 다음 단계로 넘기려면 <code>STORY</code>에 이것을 더합니다.</p>
+<pre><code>onKill: (g, type) =&gt; {
+  if (type === 'wolf' &amp;&amp; g.quest('wolves') === 1 &amp;&amp; g.kills('wolf') &gt;= 3) g.quest('wolves', 2);
+}</code></pre>
+<h2>이벤트 만들기</h2>
+<p>이벤트는 장소, 조건, 일어날 일로 이루어집니다. 시작하는 방법은 두 가지입니다.</p>
+<table>
+<tr><td><code>rect: [x, y, w, h]</code></td><td>그 구역에 들어서면 시작</td></tr>
+<tr><td><code>at: [x, y]</code>와 <code>obj: 'lever'</code></td><td>물건이 보이고, 옆에서 버튼을 누르면 시작. <code>label</code>은 버튼에 나올 말</td></tr>
+<tr><td><code>once: true</code></td><td>한 번만 일어남. <code>id</code>를 적어 두면 나중에 순서를 바꿔도 저장 기록과 맞습니다</td></tr>
+<tr><td><code>when: g =&gt; …</code></td><td>참일 때만 있음. 인물, 몬스터, 상자, 표지판, 출입구에도 쓸 수 있습니다</td></tr>
+</table>
+<p>짧은 장면, 한 번만 받는 선물, 레버로 여는 길입니다.</p>
+<pre><code>events: [
+  { id: 'ambush', rect: [10, 12, 6, 2], once: true, run: async g =&gt; {
+      await g.emote('hero', '!');
+      await g.say(null, '풀숲에서 무언가 움직인다.');
+      await g.battle([['wolf', [12, 10]], ['wolf', [15, 10]]]);   // 모두 쓰러뜨릴 때까지 기다린다
+      await g.say('hero', '큰일 날 뻔했네.');
+  } },
+  { id: 'gift', at: [6, 8], obj: 'barrel', label: '들여다보기', once: true, run: async g =&gt; {
+      await g.give('potion', 2);
+  } },
+  { id: 'lever', at: [5, 5], obj: 'lever', label: '당기기', when: g =&gt; !g.flag('gate'), run: async (g, obj) =&gt; {
+      g.objSwap(obj, 'lever_on');
+      g.shake(); g.sound('door'); g.set('gate');                  // 저장에도 남는다
+      await g.say(null, '어디선가 문이 열렸다.');
+  } }
+],
+exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], when: g =&gt; g.flag('gate') }]</code></pre>
+<p><code>when</code>은 맵에 들어올 때 확인하고, 이벤트는 시작하려는 순간에도 다시 확인합니다. 그 자리에서 바로 나타나거나 사라지게 하려면 <code>g.spawn</code>, <code>g.remove</code>, <code>g.warp</code>를 쓰세요.</p>
+<h2>언어</h2>
+<p>게임을 만들 언어를 <code>languages</code>로 정합니다. 메뉴, 아이템, 몬스터 이름도 따라갑니다.</p>
+<pre><code>languages: ['ko'],          // 한국어만: 그냥 글자로 적기
+languages: ['en'],          // 영어만: 그냥 글자로 적기
+languages: ['en', 'ko'],    // 둘 다: 플레이어가 설정에서 고르기
+askLanguage: true,          // 맨 처음 시작할 때 한 번 물어보기
+
+// 둘 다 지원하면 글자 자리에 { en, ko }를 적습니다
+title: { en: 'My First Game', ko: '나의 첫 게임' },
+await g.say('isak', { en: 'Thank you!', ko: '고마워!' });
+await g.ask({ en: 'Will you help?', ko: '도와줄래?' }, [{ en: 'Yes', ko: '응' }, { en: 'No', ko: '아니' }]);
+
+// 짧은 도우미를 만들어 두면 읽기 편합니다
+const _ = (en, ko) =&gt; ({ en, ko });
+await g.say('isak', _('Thank you!', '고마워!'));</code></pre>
+<p>여러 언어를 지원하면 플레이어의 기기 언어로 시작하고, 목록에 없는 언어면 맨 앞의 언어로 시작합니다. 번역을 빠뜨리면 영어가 나옵니다. 다른 언어는 <code>K.addLanguage('ja', { Bag: 'かばん' }, '日本語')</code>로 더합니다. 왼쪽 글자는 <code>src/09-lang-ko.js</code>에 있는 영어 원문입니다.</p>
 <h2>이벤트에서 쓰는 명령</h2>
 <p><code>g</code>로 시작합니다. 끝날 때까지 기다리려면 앞에 <code>await</code>를 붙이세요. 대상은 인물의 <code>id</code>이고, 주인공은 <code>'hero'</code>입니다.</p>
 <table>
@@ -140,7 +513,7 @@ section{position:absolute;inset:var(--top) 0 0}
 <tr><td><code>g.ask('질문', ['예','아니요'], 'id')</code></td><td>선택지. 고른 번호(0부터)를 돌려줌</td></tr>
 <tr><td><code>g.give('potion', 2)</code> <code>g.take</code> <code>g.has</code> <code>g.count</code></td><td>아이템 주기, 빼기, 확인, 개수</td></tr>
 <tr><td><code>g.gold(50)</code> <code>g.exp(20)</code> <code>g.learn('ice')</code></td><td>골드, 경험치, 기술 배우기</td></tr>
-<tr><td><code>g.quest('id')</code> <code>g.quest('id', 2)</code> <code>g.questDone('id')</code></td><td>단계 확인(없음 0, 완료 99), 단계 바꾸기, 완료와 보상</td></tr>
+<tr><td><code>g.quest('id')</code> <code>g.quest('id', 2)</code> <code>g.questDone('id')</code> <code>g.kills('wolf')</code></td><td>단계 확인(없음 0, 완료 99), 단계 바꾸기, 완료와 보상, 쓰러뜨린 수</td></tr>
 <tr><td><code>g.set('이름', 값)</code> <code>g.flag('이름')</code> <code>g.add('이름')</code></td><td>이야기 기억. 저장에 포함됨</td></tr>
 <tr><td><code>g.move('id', [x, y])</code> <code>g.face</code> <code>g.jump</code> <code>g.emote('id', '!')</code></td><td>걷기, 바라보기, 뛰기, 말풍선</td></tr>
 <tr><td><code>g.camera([x, y])</code> <code>g.shake()</code> <code>g.fade(true)</code> <code>g.wait(1)</code></td><td>화면 연출. <code>g.camera(null)</code>이면 주인공으로</td></tr>
@@ -209,14 +582,10 @@ events: [
 <p>악기: piano, epiano, harp, guitar, oud, celesta, bell, flute, ocarina, violin, strings, cello, brass, choir. 반주: pick, roll, slow, strum, waltz, pulse, drive, drip, drone. 타악기: soft, march, shake, timp, sleigh, hand, royal, battle, boss, dance.</p>
 <h2>움직임 연출</h2>
 <p>타격 멈춤, 찌그러짐과 늘어남, 예비 동작, 잔상, 먼지, 가속과 감속은 전투와 이동에 자동으로 들어갑니다. 이벤트에서도 쓸 수 있어요: <code>g.squash('id', 0.6)</code>은 납작하게, 음수는 길쭉하게, <code>g.slow(1)</code>은 1초 느린 화면입니다.</p>
-<h2>나만의 색과 아이템</h2>
+<h2>색을 바꿔 새 인물 만들기</h2>
 <pre><code>chars: { // 있는 그림의 색만 바꿔 새 인물 만들기
   queen: { base: 'noble', name: '여왕',
            cloth: ['#d8c8ff', '#8f6fd0', '#5a3f98', '#2c1f58'] }
-},
-items: {
-  moon_sword: { name: '달빛 검', icon: ['sword', 'white', 'purple'],
-                kind: 'equip', slot: 'weapon', atk: 20, price: 900, desc: '밤에 빛난다' }
 }</code></pre>
 <h2>저장 방식 바꾸기</h2>
 <table>
@@ -241,9 +610,9 @@ items: {
   }
 }</code></pre>
 <h2>어디서 돌릴지 정하기</h2>
-<p>같은 이야기를 내 기기, 피클 미니앱, 아티팩트, 직접 운영하는 서버에 올릴 수 있습니다. 내려받은 묶음의 <code>platform.js</code>만 바꾸고 <code>python3 tools/pack.py pickle</code>처럼 묶으세요.</p>
+<p>같은 이야기를 내 기기, 피클 미니앱, 뮤즈 스페이스, 아티팩트, 직접 운영하는 서버에 올릴 수 있습니다. 내려받은 묶음의 <code>platform.js</code>만 바꾸고 <code>python3 tools/pack.py pickle</code>처럼 묶으세요.</p>
 <pre><code>// game/platform.js
-window.PLATFORM = 'pickle';   // auto, local, pickle, artifact
+window.PLATFORM = 'pickle';   // auto, local, pickle, muse, artifact
 
 // 일부만 바꾸기
 window.PLATFORM = P =&gt; ({
@@ -273,13 +642,14 @@ window.PLATFORM = P =&gt; ({
 },
 quests: { lost: { name: '…', steps: ['…'], need: { bell: 1 }, reward: { gold: 100 } } }</code></pre>
 <p>월드 파일을 받아 서버에 넣어 쓰세요. 실행되는 서버 예시는 묶음의 <code>examples/server</code>에 있습니다.</p>
-<button id="dworld" class="wide">지금 이야기의 월드 파일 받기</button>
+<button class="wide dworld">지금 이야기의 월드 파일 받기</button>
 <h2>알아 둘 점</h2>
 <ul><li>자동 생성 테마: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house</li><li>몬스터 그림의 숫자는 기본 능력치입니다. 맵마다 <code>hp</code>를 따로 적을 수 있습니다.</li><li>기본 저장은 이 기기의 브라우저에만 남습니다. 다른 기기로 옮기려면 저장 탭의 저장 코드나 클라우드를 쓰세요.</li><li>인물이나 주인공을 막힌 곳에 놓으면 가장 가까운 빈 땅으로 옮겨집니다.</li><li>오타가 있으면 화면 아래에 붉은 글씨로 알려 줍니다.</li><li>코드는 MIT, 그림과 소리와 맵은 CC0입니다. 만든 게임은 만든 사람의 것이고 상업적으로 써도 됩니다.</li></ul>
+</div>
 </section>
-<div class="fullp" id="cardp" hidden><div style="display:flex"><span class="grow"></span><button id="cx" class="x">닫기</button></div><h1 id="ctitle"></h1><p id="csub" style="margin:0;color:var(--dim)"></p><div class="hero"><canvas id="cbig" class="px"></canvas></div><div id="copt"></div><div class="code" id="ccode"></div><div class="seg"><button id="ccopy">코드 복사</button><button id="cpng">PNG 저장 (4배)</button></div><div class="scr" id="csheetw"><canvas id="csheet" class="px"></canvas></div></div>
-<div class="fullp" id="codep" style="z-index:42" hidden><div style="display:flex;align-items:center"><b class="grow" id="codet"></b><button id="codex" class="x">닫기</button></div><textarea id="codea" readonly spellcheck="false" aria-label="코드"></textarea><div class="seg" style="margin-top:8px"><button id="codec">복사</button></div></div>
-<div class="fullp" id="shot" style="z-index:43;text-align:center" hidden><button id="shotx" class="x">닫기</button><p>이미지를 길게 눌러 저장하거나 <a id="shotlink" style="color:var(--hot)">PNG 내려받기</a>를 누르세요.</p><img id="shotimg" class="px" style="max-width:100%;background:#47767a;border-radius:8px" alt="저장할 이미지"></div>
-<div class="modal" id="cont" hidden><b class="big">저장한 곳에서 이어서 시작했어요</b><button id="contY" class="hot">이어서 하기</button><button id="contN">처음부터</button></div>
-<div id="toast" role="status"></div><div id="err" hidden></div><div id="load">키트를 준비하는 중…</div>
+<div class="fullp" id="cardp" hidden><div style="display:flex"><span class="grow"></span><button id="cx" class="x">Close</button></div><h1 id="ctitle"></h1><p id="csub" style="margin:0;color:var(--dim)"></p><div class="hero"><canvas id="cbig" class="px"></canvas></div><div id="copt"></div><div class="code" id="ccode"></div><div class="seg"><button id="ccopy">Copy code</button><button id="cpng">Save PNG (4×)</button></div><div class="scr" id="csheetw"><canvas id="csheet" class="px"></canvas></div></div>
+<div class="fullp" id="codep" style="z-index:42" hidden><div style="display:flex;align-items:center"><b class="grow" id="codet"></b><button id="codex" class="x">Close</button></div><textarea id="codea" readonly spellcheck="false" aria-label="Code"></textarea><div class="seg" style="margin-top:8px"><button id="codec">Copy</button></div></div>
+<div class="fullp" id="shot" style="z-index:43;text-align:center" hidden><button id="shotx" class="x">Close</button><p>Press and hold the image to save it.</p><p><a id="shotlink" style="color:var(--hot)">Download PNG</a></p><img id="shotimg" class="px" style="max-width:100%;background:#47767a;border-radius:8px" alt="Image to save"></div>
+<div class="modal" id="cont" hidden><b class="big">Continued from your last save</b><button id="contY" class="hot">Continue</button><button id="contN">New game</button></div>
+<div id="toast" role="status"></div><div id="err" hidden></div><div id="load">Getting the kit ready…</div>
 </main>

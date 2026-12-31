@@ -13,7 +13,7 @@ function defChar(id, name, role, body, heads, c, o = {}) {
 const NOGEAR = ['hiltF', 'hiltB', 'hiltS', 'sheath', 'sheathB', 'sheathS', 'tail', 'tailS'];
 const holdSpear = (L, dir, anim) => { if (anim === 'attack' || anim === 'hit') return; const b = L.find(p => /^head/.test(p[0]))[2] - 2, it = ['spear', dir === 'back' ? 19 : dir === 'side' ? 14 : 1, 1 + b, {}]; if (dir === 'back') L.unshift(it); else L.push(it, ['fist', dir === 'side' ? 14 : 1, 21 + b, {}]); };
 
-defChar('guard', '도윤', '경비병', 'hero', [A(`
+defChar('guard', 'Doyun', 'Guard', 'hero', [A(`
 .......yz.......
 ......yyzz......
 ....aabbbbcc....
@@ -56,7 +56,7 @@ defChar('guard', '도윤', '경비병', 'hero', [A(`
 { hair: ['#eef3f2', '#a9b6c4', '#6b7792', '#363a5c'], cloth: ['#e88a6a', '#b8434e', '#7d2b48', '#451d3c'], trim: ['#ffd766', '#cf8a3b'], skin: 'tan' },
 { drop: NOGEAR, parts: { spear: ['.i..', '.ik.', 'iik.', 'iij.', '.pq.'].map(r => r.replace(/[kj]/g, 'b')).concat(Array(23).fill('.pq.')), fist: ['stt', 'ttu'] }, extra: holdSpear, dark: { i: 'c' }, lit: { i: 'c' } });
 
-defChar('elder', '한울', '촌장', 'mage', [A(`
+defChar('elder', 'Hanul', 'Village elder', 'mage', [A(`
 ......................
 ......................
 ......................
@@ -118,7 +118,7 @@ defChar('elder', '한울', '촌장', 'mage', [A(`
 { hair: ['#fffdf4', '#d8d3dc', '#9a93b4', '#4f4a70'], cloth: ['#9fb06a', '#66803f', '#3f5a42', '#24353f'], trim: ['#ecd69c', '#b98a52'], skin: 'fair' },
 { drop: ['hairBack', 'lockF', 'lockFR', 'lockS'], parts: { staff: ['......', '......', '......', '......', '......', '......', '.ppp..', '.p.pq.', '.q.pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...q..'] }, dark: { c: 'n', b: 'c', a: 'c', s: 'q', t: 'q', u: 'q' }, lit: { a: 'c', b: 'c', c: 'n', s: 'q', t: 'q' } });
 
-defChar('healer', '다온', '치유사', 'mage', [A(`
+defChar('healer', 'Daon', 'Healer', 'mage', [A(`
 ......................
 ......................
 ......................
@@ -173,7 +173,7 @@ defChar('healer', '다온', '치유사', 'mage', [A(`
 { hair: ['#ffcf8a', '#d9874f', '#9a4a4c', '#4a2440'], cloth: ['#ffffff', '#cfe0e4', '#8aa3bd', '#465078'], trim: ['#ffd98a', '#d9874f'], skin: 'pale' },
 { j: '#4fb79a', drop: ['hairBack', 'lockF', 'lockFR', 'lockS'], parts: { staff: ['.yzyz.', 'y....z', 'y.jj.z', 'z.jj.z', '.z..z.', '..zz..'].concat(Array(19).fill('..pq..')) }, dark: { j: 'n' }, lit: { j: 'n' } });
 
-defChar('farmer', '이삭', '농부', 'hero', [A(`
+defChar('farmer', 'Isak', 'Farmer', 'hero', [A(`
 .....yyyyyz.....
 ....yyyyyyzz....
 ....yyyyyyyzz...
@@ -215,7 +215,7 @@ yyyyyyyyyyyzzzzz
 ........tssstu..`)],
 { hair: ['#d99b5e', '#9d5f42', '#6a3a3c', '#38202f'], cloth: ['#8fc0d8', '#4f86ae', '#365a86', '#222f58'], trim: ['#f7dc8c', '#c9964e'], skin: 'tan' }, { drop: NOGEAR });
 
-defChar('smith', '강철', '대장장이', 'shop', [A(`
+defChar('smith', 'Gangcheol', 'Blacksmith', 'shop', [A(`
 ................
 .....ssssst.....
 ...sssssssstt...
@@ -265,7 +265,7 @@ defChar('smith', '강철', '대장장이', 'shop', [A(`
 { dark: { k: 'm', l: 'd', m: 'd', i: 'c', p: 'd', q: 'd' }, lit: { k: 'm', l: 'm', m: 'd', i: 'c', p: 'q', q: 'd' } });
 { const re = a => a.map(r => r.replace(/i/g, 'p').replace(/j/g, 'q').replace(/x/g, 'd')); for (const k of ['bodyF', 'bodyB', 'bodyS']) PARTS.smith[k] = re(PARTS.shop[k]); } // 가죽 앞치마
 
-defChar('noble', '수아', '귀족 아가씨', 'mage', [A(`
+defChar('noble', 'Sua', 'Noble lady', 'mage', [A(`
 ......................
 ......................
 ......................
@@ -320,7 +320,7 @@ defChar('noble', '수아', '귀족 아가씨', 'mage', [A(`
 { hair: ['#ffe9a8', '#e8b45e', '#b0704a', '#5a3040'], cloth: ['#ffc4d0', '#e0708f', '#a23f6e', '#521f4c'], trim: ['#fff0c0', '#d9a04e'], skin: 'pale' },
 { drop: ['staff', 'grip'] });
 
-defChar('rogue', '하린', '떠돌이 도적', 'hero', [A(`
+defChar('rogue', 'Harin', 'Wandering rogue', 'hero', [A(`
 .......kl.......
 .....kkkllm.....
 ...kkkklllllm...
@@ -362,7 +362,7 @@ defChar('rogue', '하린', '떠돌이 도적', 'hero', [A(`
 ...mlllmm.zyyzp.`)],
 { hair: ['#c9d2dc', '#8a93aa', '#5b5f80', '#2c2c4a'], cloth: ['#6f8f7a', '#456458', '#2f4550', '#1b2538'], trim: ['#e8705a', '#9c3648'], skin: 'tan' }, { drop: ['hiltF', 'hiltB', 'hiltS', 'sheath', 'sheathB', 'sheathS'] });
 
-defChar('boy', '단우', '개구쟁이', 'kid', [A(`
+defChar('boy', 'Danu', 'Rascal', 'kid', [A(`
 ................
 .....a..ab......
 ...aab.abbb.b...
@@ -408,23 +408,23 @@ defChar('boy', '단우', '개구쟁이', 'kid', [A(`
 function recolor(base, id, name, role, c) { const P = { ...CHARS[base].pal }; if (c.hair) 'abcd'.split('').forEach((k, i) => { if (P[k] && c.hair[i]) P[k] = c.hair[i]; }); if (c.cloth) 'klmn'.split('').forEach((k, i) => { if (P[k]) P[k] = c.cloth[i]; }); if (c.skin) 'stu'.split('').forEach((k, i) => P[k] = SKIN[c.skin][i]); if (c.trim) { P.y = c.trim[0]; P.z = c.trim[1]; } CHARS[id] = { ...CHARS[base], name, role, pal: P }; PARTS[id] = PARTS[base]; POSE[id] = POSE[base]; }
 const HAIRS = { black: ['#7a7fa8', '#474a72', '#2c2c50', '#1a1832'], blond: ['#fff0a8', '#eec05e', '#b87b44', '#5c3440'], red: ['#ff9a6a', '#d0503f', '#8f2f42', '#451d3c'], white: ['#ffffff', '#d5d6e6', '#9698bc', '#4c4c78'], green: ['#c4e07a', '#74ab5a', '#3f7356', '#1f3f48'] };
 const CLOTHS = { red: ['#f0937a', '#bf4550', '#7f2c4b', '#451d3c'], green: ['#a5cf72', '#5a9a55', '#356a55', '#1d3d44'], gold: ['#ffe08a', '#d99b48', '#99603f', '#4f2f3e'], navy: ['#7fa0d6', '#47609f', '#2f3f73', '#1a2148'], black: ['#7d7f98', '#4b4a68', '#312f4c', '#1b1932'], white: ['#ffffff', '#d3dbe2', '#94a2bb', '#4a5078'] };
-recolor('hero', 'hero_red', '라온 (붉은 옷)', '주인공 변형', { cloth: CLOTHS.red, trim: ['#f6fbf4', '#b9c4d2'] });
-recolor('hero', 'hero_black', '라온 (밤 옷)', '주인공 변형', { cloth: CLOTHS.black, hair: HAIRS.white, trim: ['#ff9a7a', '#c4485a'] });
-recolor('mage', 'mage_ice', '세렌 (얼음)', '마법사 변형', { cloth: ['#a8e0ee', '#4f9fc4', '#33648f', '#1f3560'] });
-recolor('mage', 'witch', '숲의 마녀', '마법사 변형', { cloth: ['#9fc46a', '#557f45', '#355548', '#1c2c38'], hair: HAIRS.red });
-recolor('kid', 'girl', '하루', '마을 아이', { cloth: ['#ffb0b8', '#e0688a', '#9c3f70', '#4c1f4a'], hair: HAIRS.black });
-recolor('farmer', 'fisher', '물결', '낚시꾼', { cloth: CLOTHS.red, hair: HAIRS.black });
-recolor('guard', 'guard_blue', '은호', '왕국 기사', { cloth: CLOTHS.navy });
-recolor('elder', 'sage', '현자', '떠돌이 학자', { cloth: CLOTHS.navy });
-recolor('noble', 'innkeeper', '여울', '여관 주인', { cloth: CLOTHS.green, hair: HAIRS.red });
-recolor('rogue', 'ranger', '솔', '숲지기', { cloth: CLOTHS.green, hair: HAIRS.blond });
-recolor('healer', 'priest', '새벽', '사제', { cloth: CLOTHS.gold });
+recolor('hero', 'hero_red', 'Raon (red outfit)', 'Hero variant', { cloth: CLOTHS.red, trim: ['#f6fbf4', '#b9c4d2'] });
+recolor('hero', 'hero_black', 'Raon (night outfit)', 'Hero variant', { cloth: CLOTHS.black, hair: HAIRS.white, trim: ['#ff9a7a', '#c4485a'] });
+recolor('mage', 'mage_ice', 'Seren (ice)', 'Mage variant', { cloth: ['#a8e0ee', '#4f9fc4', '#33648f', '#1f3560'] });
+recolor('mage', 'witch', 'Forest witch', 'Mage variant', { cloth: ['#9fc46a', '#557f45', '#355548', '#1c2c38'], hair: HAIRS.red });
+recolor('kid', 'girl', 'Haru', 'Village child', { cloth: ['#ffb0b8', '#e0688a', '#9c3f70', '#4c1f4a'], hair: HAIRS.black });
+recolor('farmer', 'fisher', 'Mulgyeol', 'Fisher', { cloth: CLOTHS.red, hair: HAIRS.black });
+recolor('guard', 'guard_blue', 'Eunho', 'Royal knight', { cloth: CLOTHS.navy });
+recolor('elder', 'sage', 'Hyeonja', 'Wandering scholar', { cloth: CLOTHS.navy });
+recolor('noble', 'innkeeper', 'Yeoul', 'Innkeeper', { cloth: CLOTHS.green, hair: HAIRS.red });
+recolor('rogue', 'ranger', 'Sol', 'Ranger', { cloth: CLOTHS.green, hair: HAIRS.blond });
+recolor('healer', 'priest', 'Dawn', 'Priest', { cloth: CLOTHS.gold });
 
 /* ── 도트 합성기 (크기 자유) ── */
 function composeKeys(layers, set, C, W, H, squash) {
   let g = Array(W * H).fill('.');
   for (const [n, x, y, o] of layers) {
-    const p = set[n]; if (!p) throw new Error('부위 없음: ' + n); const w = Math.max(...p.map(r => r.length));
+    const p = set[n]; if (!p) throw new Error('Missing body part: ' + n); const w = Math.max(...p.map(r => r.length));
     p.forEach((r, j) => { const dx = o.sf !== undefined && j >= o.sf ? o.sd : 0; for (let i = 0; i < r.length; i++) { const c = r[i]; if (c === '.') continue; const X = x + dx + (o.f ? w - 1 - i : i), Y = y + (o.v ? p.length - 1 - j : j); if (X >= 0 && X < W && Y >= 0 && Y < H) g[Y * W + X] = c; } });
   }
   if (squash) { const [sx, sy] = squash, q = Array(W * H).fill('.'), base = H - 2; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = Math.round((x - W / 2 + 0.5) / sx + W / 2 - 0.5), Y = Math.round(base - (base - y) / sy); if (X >= 0 && X < W && Y >= 0 && Y < H) q[y * W + x] = g[Y * W + X]; } g = q; }
@@ -434,7 +434,7 @@ function composeKeys(layers, set, C, W, H, squash) {
 }
 function keysToCanvas(frames, rows, W, H, pal, flipRow) {
   const n = frames[0].length, c = mk(n * W, rows * H), s = mk(n * W, rows * H), g = cx(c), sg = cx(s), im = new ImageData(W, H), si = new ImageData(W, H), rgb = {}, used = new Set(); for (const k in pal) rgb[k] = hexRGB(pal[k]);
-  for (let r = 0; r < rows; r++) for (let q = 0; q < n; q++) { const keys = frames[Math.min(r, frames.length - 1)][q]; im.data.fill(0); si.data.fill(0); for (let i = 0; i < keys.length; i++) if (keys[i] !== '.') { const x = i % W, y = i / W | 0, o = (y * W + (r === flipRow ? W - 1 - x : x)) * 4, v = rgb[keys[i]]; if (!v) throw new Error('색 없음 ' + keys[i]); used.add(keys[i]); im.data[o] = v[0]; im.data[o + 1] = v[1]; im.data[o + 2] = v[2]; im.data[o + 3] = si.data[o + 3] = 255; } g.putImageData(im, q * W, r * H); sg.putImageData(si, q * W, r * H); }
+  for (let r = 0; r < rows; r++) for (let q = 0; q < n; q++) { const keys = frames[Math.min(r, frames.length - 1)][q]; im.data.fill(0); si.data.fill(0); for (let i = 0; i < keys.length; i++) if (keys[i] !== '.') { const x = i % W, y = i / W | 0, o = (y * W + (r === flipRow ? W - 1 - x : x)) * 4, v = rgb[keys[i]]; if (!v) throw new Error('Missing color ' + keys[i]); used.add(keys[i]); im.data[o] = v[0]; im.data[o + 1] = v[1]; im.data[o + 2] = v[2]; im.data[o + 3] = si.data[o + 3] = 255; } g.putImageData(im, q * W, r * H); sg.putImageData(si, q * W, r * H); }
   return { c, sil: s, n, w: W, h: H, colors: [...new Set([...used].map(k => pal[k]))] };
 }
 const canFight = id => (CHARS[id].body || id) === 'hero' || id.startsWith('hero');
