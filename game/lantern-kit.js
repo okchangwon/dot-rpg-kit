@@ -1,0 +1,2487 @@
+/* 등불 게임 키트 엔진 + 에셋. STORY만 쓰면 됩니다. README.md 참고 */
+(() => {
+"use strict";
+/* ───────── 공용 도구: 팔레트, 난수, 도트 도화지 ───────── */
+const TILE = 16;
+const hexRGB = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+function mk(w, h) { const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }); return c; }
+function cx(c) { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return g; }
+
+// 어두움 → 밝음. 그늘은 청보라, 빛은 노랑 쪽으로 색상이 움직인다
+const RAMP = {
+  grass: ['#24504f', '#326a51', '#438050', '#5b9a4f', '#7cb253', '#a9ca61', '#d5e07f'],
+  dirt:  ['#523a4a', '#74504f', '#987056', '#b99164', '#d6b67c', '#ecd69c'],
+  stone: ['#413f5e', '#5f5f7e', '#80839a', '#a3a5aa', '#c8c2b4', '#e6dec6', '#fbf5de'],
+  wood:  ['#33203a', '#533043', '#7a4848', '#a56a4e', '#cc9560', '#eac286'],
+  plas:  ['#7d6786', '#ab8d98', '#d3b9a9', '#efdcbd', '#fff3d8'],
+  blue:  ['#202850', '#2d4173', '#3f6296', '#5b89b5', '#88b7cf', '#c0e0dd'],
+  red:   ['#451d3c', '#702d49', '#a1434c', '#cb654f', '#e89560', '#ffc985'],
+  straw: ['#46303f', '#694845', '#936b48', '#bc9450', '#deba67', '#f5df94'],
+  teal:  ['#1b3547', '#245257', '#327568', '#4f9a76', '#83c087', '#c4e2a2'],
+  leaf:  ['#1c3a48', '#28564f', '#38744c', '#539648', '#83b84d', '#c3da6d'],
+  pine:  ['#152f42', '#1c4a50', '#286356', '#3f8059', '#6ba062', '#a5c47a'],
+  pink:  ['#5c2f5a', '#8c4472', '#c4668c', '#e693a9', '#f9c3c6', '#fff0e4'],
+  water: ['#1f3f6e', '#2a5c8c', '#3a80a6', '#5aa8bd', '#92d2d0', '#dff7ea']
+};
+for (const k in RAMP) RAMP[k] = RAMP[k].map(hexRGB);
+const BLACK = [0, 0, 0];
+
+/* 결정적 난수와 값 노이즈 */
+const hash = (x, y, s = 0) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1442695041); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function vnoise(x, y, s) { const X = Math.floor(x), Y = Math.floor(y), fx = x - X, fy = y - Y, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy); return (hash(X, Y, s) * (1 - u) + hash(X + 1, Y, s) * u) * (1 - v) + (hash(X, Y + 1, s) * (1 - u) + hash(X + 1, Y + 1, s) * u) * v; }
+const clampi = (v, a, b) => v < a ? a : v > b ? b : v;
+
+class Px { // 한 번만 쓰는 도트 도화지 (불러올 때만 사용)
+  constructor(w, h) { this.w = w; this.h = h; this.im = new ImageData(w, h); this.d = this.im.data; }
+  set(x, y, c) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const o = (y * this.w + x) * 4; this.d[o] = c[0]; this.d[o + 1] = c[1]; this.d[o + 2] = c[2]; this.d[o + 3] = 255; }
+  a(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? 0 : this.d[(y * this.w + x) * 4 + 3]; }
+  clr(x, y) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[(y * this.w + x) * 4 + 3] = 0; }
+  rect(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, c); }
+  art(x, y, rows, map) { rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (map[r[i]]) this.set(x + i, y + j, map[r[i]]); }); }
+  outline(c, lit) { const o = []; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (!this.a(x, y)) { if (this.a(x, y - 1) || this.a(x - 1, y)) o.push(x, y, 0); else if (this.a(x, y + 1) || this.a(x + 1, y)) o.push(x, y, 1); } for (let i = 0; i < o.length; i += 3) this.set(o[i], o[i + 1], o[i + 2] && lit ? lit : c); return this; }
+  canvas() { const c = mk(this.w, this.h); cx(c).putImageData(this.im, 0, 0); return c; }
+}
+
+const surf = (w, h) => { const c = mk(w, h); return [c, cx(c)]; };
+/* ───────── 캐릭터 도트 (24×32) ─────────
+   글자 하나가 픽셀 하나. 부위별 도트를 프레임마다 겹친 뒤 셀아웃 외곽선을 입힌다. */
+const CW = 24, CH = 32;
+const CHARS = {
+  hero: {
+    name: '라온', role: '주인공 검사',
+    pal: { a:'#f0a35e', b:'#c4623f', c:'#8a3a3f', d:'#3f1f33',      // 머리: 빛은 노랑, 그늘은 자주로
+           s:'#ffe0bd', t:'#f0ae8c', u:'#c4776f',                    // 피부
+           k:'#5fb8b0', l:'#2f7f8c', m:'#24566f', n:'#1b2f4a',       // 외투
+           y:'#ffd766', z:'#e39a3b', p:'#a8603a', q:'#66374a',       // 목도리·가죽
+           i:'#f6fbf4' },
+    dark: { a:'d',b:'d',c:'d',d:'d', s:'c',t:'c',u:'d', k:'n',l:'n',m:'n',n:'n', y:'p',z:'q',p:'q',q:'d', i:'m' },
+    lit:  { a:'c',b:'c',c:'d',d:'d', s:'c',t:'c',u:'c', k:'m',l:'n',m:'n',n:'n', y:'p',z:'q',p:'q',q:'d', i:'m' }
+  },
+  mage: {
+    name: '세렌', role: '마법사',
+    pal: { a:'#f4f1ff', b:'#bdb4e6', c:'#7f74b8',
+           s:'#ffe6d2', t:'#eeb3a4', u:'#b9778a',
+           k:'#c86fb0', l:'#8b4397', m:'#5a2f7c', n:'#2f1c4c',
+           y:'#ffdf80', z:'#c98a45', p:'#9a6248', q:'#5b3546',
+           i:'#e8fff4', j:'#4fc7c0' },
+    dark: { a:'c',b:'c',c:'n', s:'q',t:'q',u:'q', k:'n',l:'n',m:'n',n:'n', y:'q',z:'q',p:'q',q:'n', i:'m',j:'m' },
+    lit:  { a:'c',b:'c',c:'n', s:'q',t:'q',u:'q', k:'m',l:'m',m:'n',n:'n', y:'z',z:'q',p:'q',q:'n', i:'j',j:'m' }
+  },
+  shop: {
+    name: '보리', role: '상점 주인',
+    pal: { a:'#c9b7a4', b:'#927a78', c:'#5f4a5c', d:'#33253c',
+           s:'#ffd2a6', t:'#e39a78', u:'#b0635f',
+           k:'#ef7f5a', l:'#bf4550', m:'#7f2c4b',
+           i:'#fff6dc', j:'#e0cfae', x:'#a2958f',
+           p:'#6f7a4e', q:'#3f4a45' },
+    dark: { a:'d',b:'d',c:'d',d:'d', s:'c',t:'c',u:'d', k:'m',l:'d',m:'d', i:'c',j:'c',x:'d', p:'d',q:'d' },
+    lit:  { a:'c',b:'c',c:'d',d:'d', s:'c',t:'c',u:'c', k:'m',l:'m',m:'d', i:'x',j:'c',x:'c', p:'q',q:'d' }
+  },
+  kid: {
+    name: '토리', role: '마을 아이',
+    pal: { a:'#ffcf6e', b:'#ec8f43', c:'#ae5243', d:'#4f2538',
+           s:'#ffe3c4', t:'#f3ae92', u:'#c07472',
+           k:'#a9d66a', l:'#58a257', m:'#2f6b57', n:'#1d3d44',
+           y:'#fff3d6', z:'#e2b58f', p:'#8e6fb0', q:'#4e3f78' },
+    dark: { a:'d',b:'d',c:'d',d:'d', s:'c',t:'c',u:'d', k:'n',l:'n',m:'n',n:'n', y:'c',z:'c',p:'q',q:'n' },
+    lit:  { a:'c',b:'c',c:'d',d:'d', s:'c',t:'c',u:'c', k:'m',l:'m',m:'n',n:'n', y:'c',z:'c',p:'q',q:'n' }
+  }
+};
+
+const PARTS = {
+hero: {
+  headF: [
+'......ab........',
+'...aabbbbab.....',
+'..aabbaabbbbc...',
+'.aabaabbbabbbcc.',
+'.abbabbbaabbbbcc',
+'aabbabbbabbbcbcc',
+'abbcabbcbbbcbbcc',
+'bbcsbbcsbbcsbbcc',
+'.bcsdcssscddtcc.',
+'.ccsidssssidtcc.',
+'.ttsldssssldtuc.',
+'..tssssssssttu..',
+'....tssssstu....'],
+  headB: [
+'......ab........',
+'...aabbbbab.....',
+'..aabbaabbbbc...',
+'.aabaabbbabbbcc.',
+'.abbabbbabbbbbcc',
+'aabbabbaabbbbbcc',
+'abbabbbabbbcbbcc',
+'abbabbbabbbcbbcc',
+'.bbbbcbbbbcbbcc.',
+'.cbbbcbbbccbccc.',
+'.cbbcbbbcbbccc..',
+'..ccbbcbbcbcc...',
+'...cbc.cbc.c....'],
+  headS: [
+'......abb.......',
+'....aabbbbab....',
+'...aabbaabbbb...',
+'..aabbaabbbbbb..',
+'.aabbabbbaabbbb.',
+'aabbbabbbabbbbbc',
+'abbbabbbbabbcbbc',
+'.bbbabbbcbbsbsc.',
+'bbbbbbcccbsssds.',
+'.cbbbcstcssssid.',
+'ccbbccuttsssslds',
+'..cbccuusssssst.',
+'...cc...tssstu..'],
+  headH: [
+'......ab........',
+'...aabbbbab.....',
+'..aabbaabbbbc...',
+'.aabaabbbabbbcc.',
+'.abbabbbaabbbbcc',
+'aabbabbbabbbcbcc',
+'abbcabbcbbbcbbcc',
+'bbcsbbcsbbcsbbcc',
+'.bcdssssssdstcc.',
+'.ccsddsssdsstcc.',
+'.ttdsssssssdtuc.',
+'..tsssddssttuu..',
+'....tssuustu....'],
+  torsoF: [
+'..yyyyyyzzzp..',
+'.yyzzyyyzzppp.',
+'..pzyyzzzppp..',
+'...kllzpllmm..',
+'...kllyzllmm..',
+'...kllzpllmm..',
+'...ppppyypqq..',
+'...kllllllmm..',
+'..kkllkllmmmm.',
+'..kllllmllmmm.'],
+  torsoB: [
+'..yyyyyyzzzp..',
+'.yyyzzzzzzppp.',
+'..zzyyzzpppp..',
+'...kllllllmm..',
+'...klllllmmm..',
+'...kllllllmm..',
+'...pppppppqq..',
+'...kllllllmm..',
+'..kkllllmmmmm.',
+'..klllkllmmmm.'],
+  torsoS: [
+'..yyyyyzzp..',
+'.yyzzyyzzpp.',
+'..zzyyzzpp..',
+'...klllmm...',
+'...kllllm...',
+'...klllmm...',
+'...ppppyq...',
+'...klllmm...',
+'..kkllllmm..',
+'..kllkllmmm.'],
+  tail: [ // 목도리 끝
+'.yz.',
+'yyzp',
+'yzzp',
+'.yzp',
+'.yzp',
+'..zp'],
+  tailS: [
+'....yyz',
+'..yyzzp',
+'yyzzpp.',
+'yzp....'],
+  armF: ['.kl','kll','klm','klm','kll','ppq','stu','.t.'],
+  armS: ['kll','klm','klm','klm','ppq','stu'],
+  armFwd:['kll...','.kllm.','..kllpp','....pst','......t'],
+  armBack:['..kll','.kllm','kllm.','ppq..','st...'],
+  legF: ['mmnn','lmmn','lmn.','ppqq','yppq','ppqq','ppqq'],
+  legUp:['mmnn','lmmn','ppqq','yppq','ppqq'],
+  legsSA:[ // 가까운 다리가 앞
+'..mmmmnnn...',
+'..nnmmmmn...',
+'.nnn.llmmm..',
+'.qqq..lmmm..',
+'qqq....ppqq.',
+'qq.....yppqq',
+'q......ppppp'],
+  legsSB:[
+'..mmmmnnn...',
+'..lmmmnnn...',
+'.lmmm.nnnn..',
+'.lmm...nnn..',
+'ppq.....qqq.',
+'yp......qqqq',
+'p.......qqqq'],
+  legsSP:[
+'...mmmmnn...',
+'...llmmnn...',
+'...llmnnq...',
+'...ppqqqqq..',
+'...yppqqq...',
+'...ppqq.....',
+'...ppppq....'],
+  legsSI:[
+'...mmmmnn...',
+'...llmmnn...',
+'...lmmnnn...',
+'...ppqqqq...',
+'...yppqqq...',
+'...ppqqqq...',
+'...ppppqqq..'],
+  hiltF: ['..zi','.pz.','zpp.','.q..'],
+  sheath: ['.....pp','....ppq','...ppq.','..ppq..','.ppq...','ppq....','zq.....'],
+  hiltB: ['yz.....','.pz....','.zpz...','..z....'],
+  sheathB:['pp.......','ppq......','.ppq.....','..ppq....','...ppq...','....ppq..','.....ppq.','......ppz','.......zz'],
+  hiltS: ['zi..','.pz.','zppz','..q.'],
+  sheathS:['pp....','ppq...','.pq...','.ppq..','..pq..','..ppq.','...pq.','...zz.']
+},
+mage: {
+  headF: [
+'............kkl.......',
+'..........kkllmmm.....',
+'.........kkllm.nnm....',
+'........kklllm........',
+'.......kkllllmm.......',
+'.......klllllmmm......',
+'......yyzyyyzzzzz.....',
+'....kkkklllllllmmmm...',
+'..kkkllllllllllllmmmm.',
+'.kllmmmmmmmmmmmmmmmnnn',
+'...nnabbacsabcsbbcnn..',
+'....abbcsssbsssccbc...',
+'....abcnnssssnntcbc...',
+'....abcinssssintbbc...',
+'....abcjnssssjnubcc...',
+'....abbcssssstcabc....',
+'.....abbctsstucbbc....'],
+  headB: [
+'............kkl.......',
+'..........kkllmmm.....',
+'.........kkllm.nnm....',
+'........kklllm........',
+'.......kkllllmm.......',
+'.......klllllmmm......',
+'......yyyyzzzzzzz.....',
+'....kkkkllllllmmmmm...',
+'..kkkllllllllllllmmmm.',
+'.klllllllllmmmmmmmmnnn',
+'...nnabbbabbbbbbbcnn..',
+'....aabbabbbabbbcbc...',
+'....abbbabbbabbbcbc...',
+'....abbabbbbabbcbbc...',
+'....abbabbbabbbcbbc...',
+'....abbabbbabbbcbcc...',
+'....abbbabbabbcbbcc...'],
+  headS: [
+'....kkkl..............',
+'...kllllkl............',
+'...mm.kkllm...........',
+'.......kklllm.........',
+'.......kklllmm........',
+'......kkllllmmm.......',
+'......yyzyyyzzzz......',
+'....kkkkllllllmmmm....',
+'..kkkllllllllllllmmmm.',
+'.kllmmmmmmmmmmmmmmmnn.',
+'...nabbbbabbcbbcsnn...',
+'....abbbabbbcbcssst...',
+'....abbabbbcbcssnns...',
+'....abbabbcctcssins...',
+'....abbabbcutcssjns...',
+'....abbbabbcussssst...',
+'....abbabbbc.tssstu...'],
+  bodyF: [
+'....kllzzlmm....',
+'...kkllyzllmm...',
+'...kllllllmmm...',
+'...yyyzyyzzzz...',
+'...klllllllmm...',
+'..kkllmlllmmmm..',
+'..klllmlllmlmm..',
+'.kkllmllllmlmmm.',
+'.kkllmlllllmlmm.',
+'.kllllllllllmmmm',
+'.yyzyyyyyyzzzzzz'],
+  bodyB: [
+'....klllllmm....',
+'...kkllllllmm...',
+'...kllllllmmm...',
+'...yyyyyyzzzz...',
+'...klllllllmm...',
+'..kkllmlllmmmm..',
+'..klllmlllmlmm..',
+'.kkllmllllmlmmm.',
+'.kkllmlllllmlmm.',
+'.kllllllllllmmmm',
+'.yyzyyyyyyzzzzzz'],
+  bodyS: [
+'....kllllm....',
+'....klllzm....',
+'...kklllyzm...',
+'...yyyzzzzz...',
+'...kllllmmm...',
+'...kllmllmm...',
+'..kklmlllmmm..',
+'..kllmllllmm..',
+'..kllmlllmlmm.',
+'.kkllllllllmm.',
+'.yyzyyyyzzzzz.'],
+  hairBack:[ // 등 뒤로 내려오는 긴 머리
+'aabbabbabbbccc',
+'abbbabbabbcbcc',
+'.abbabbbabcbc.',
+'.abbbabbabcbc.',
+'..bbbabbcbcc..',
+'...cbbcbcc....',
+'....cb.cc.....'],
+  lockF:['ab.','abc','abc','abb','.bc','.c.'],
+  lockS:['aabbbb','aabbbc','abbabc','abbabc','.abbbc','.abbc.','..bc..'],
+  sleeve:['..kl','.kll','kkll','klll','klmm','yyzz','.st.'],
+  sleeveS:['.kll..','.klll.','.kllll','..klmm','..yyzz','...st.'],
+  sleeveSF:['.kll...','.kllll.','..kllll','...klmm','...yyzz','....st.'],
+  grip:['stt','ttu'],
+  staff:['..yz..','.y..z.','.yij.z','.zijz.','..zz..','..pq..','..pq..','..pq..','..yz..','..pq..','..pq..','..pq..','..pq..','..pq..','..pq..','..pq..','..pq..','..pq..','..pq..','..pq..','..pq..','..pq..','..pq..','..pq..','..pq..','..q...'],
+  foot:['ppq','ppqq'],
+  footS:['ppq.','pppq']
+},
+shop: {
+  headF: [
+'....kkkkkll.....',
+'..kkkkkllllll...',
+'.kkkllkllllllm..',
+'.kkllkllllllmm..',
+'kkiijiiijijxjmm.',
+'.mmmmmmmmmmmmmm.',
+'.cbsccssssccsbc.',
+'.sbsssssssssttcu',
+'.stssdsssssdttuu',
+'..tsssttttssstu.',
+'..bbaaattaabbcc.',
+'..baabaaabbabbc.',
+'..bbbbbuubbbbcc.',
+'...babbbbbbbcc..',
+'.....cbbbcc.....'],
+  headB: [
+'....kkkkkll.....',
+'..kkkkkllllll...',
+'.kkkllkllllllm..',
+'.kkllkllllllmm..',
+'kkllllllllllmmm.',
+'.kiijiiijijxjm..',
+'.klllllllllmmm..',
+'.sbkklllllmmbctu',
+'.sbbkkllmmbccctu',
+'..bbbbklmbbbcc..',
+'..bbabbbbabccc..',
+'...cbbcbbccc....',
+'....tttttuu.....',
+'................',
+'................'],
+  headS: [
+'.....kkkkkl.....',
+'...kkkkkllllm...',
+'..kkkllklllllm..',
+'k.kkllkllllllm..',
+'lkkiijiiijijxjm.',
+'.mlmmmmmmmmmmmm.',
+'lm.bbbbcssssst..',
+'m..bbbcstssccs..',
+'...bbbbtussssdst',
+'...cbbbbussssttt',
+'....cbbbbaaaatt.',
+'.....cbbaabaaab.',
+'......cbbbbuubc.',
+'.......cbbbbbc..',
+'........cccc....'],
+  bodyF: [
+'....kkllllllm.....',
+'..kkklijjjjilmm...',
+'.kkkllijjjjillmm..',
+'.kkkllijjjjilllmm.',
+'kkklliiijjjjjllmm.',
+'kkllliiiijjjjjlmmm',
+'kkllxxxjjxxxxxlmmm',
+'kklliiiiijjjjjxlmm',
+'.klliijxjjxjjjxmm.',
+'.klliijjxxjjjjxmm.',
+'..lliiijjjjjjxxm..',
+'...qiiijjjjjxxq...'],
+  bodyB: [
+'....kkllllllm.....',
+'..kkkllllllllmm...',
+'.kkkllllllllllmm..',
+'.kkklllllllllllmm.',
+'kkkllllllllllllmm.',
+'kkllllllllllllmmmm',
+'xxxxxxxiijxxxxxxxx',
+'kklllijkkjxllllmm.',
+'.klllxxijxxllllmm.',
+'.klllliilxjllllmm.',
+'..llllllllllllmm..',
+'...qpppppppppqq...'],
+  bodyS: [
+'....kkllllm.....',
+'...kkkllllij....',
+'..kkkllllliij...',
+'..kkkllllliijj..',
+'..kkllllliiijjj.',
+'..kkllllliiijjj.',
+'..xxxxxxxxxxxxjx',
+'..kklllllliiijjx',
+'..kkllllliijjjjx',
+'...kllllliijjjx.',
+'...klllllliijjx.',
+'....qpppppiijx..'],
+  armF:['.kk.','kkll','kkll','klmm','.st.','sstu','sttu','.uu.'],
+  armS:['kkll.','kklll','kklll','klmmm','.sst.','.stu.','.ttu.'],
+  armFwd:['kkll...','.kklll.','..klmst','...msttu','.....tu.'],
+  armBack:['...kkll','..kklll','.ssmll.','stt....','tu.....'],
+  leg:['ppqq','ppqq','cbbc','cccc'],
+  legUp:['ppqq','cbbc','cccc'],
+  legsSA:['..ppppqqq...','.qqq..ppqq..','.ccc...cbbc.','ccc....ccccc'],
+  legsSB:['..ppppqqq...','.ppq..qqqq..','.cbc...ccccd','cbb....ccccd'],
+  legsSP:['...ppppqq...','...ppqqq....','...cbbccc...','...ccccc....'],
+  legsSI:['...ppppqq...','...ppqqqq...','...cbbcccc..','...cccccccd.']
+},
+kid: {
+  headF: [
+'......ab........',
+'.....ab.........',
+'...aaabbbbb.....',
+'..aababbbbbbc...',
+'.aabbabbabbbbc..',
+'.abbabbabbbbbcc.',
+'.abbabbbabbcbcc.',
+'.abcsbcsbbcsbcc.',
+'.acsddsssddtbcc.',
+'.tssydsssydttcu.',
+'..tsdmsssmdttu..',
+'..tussssssutu...',
+'....tsssstu.....'],
+  headB: [
+'......ab........',
+'.....ab.........',
+'...aaabbbbb.....',
+'..aababbbbbbc...',
+'.aabbabbabbbbc..',
+'.abbabbbabbbbcc.',
+'.abbabbbabbbbcc.',
+'.abbbabbabbbccc.',
+'.abbbabbabbbccc.',
+'.bbbbabbabbcccc.',
+'..bbbbabbbcccc..',
+'..cbbbbbbcccc...',
+'....ttttuu......'],
+  headS: [
+'.....ab.........',
+'......ab........',
+'....aabbbbbb....',
+'...aabbabbbbbc..',
+'..aabbabbbabbbc.',
+'..abbabbbabbbbc.',
+'..abbabbbabbcbc.',
+'..abbbabbbcsbsc.',
+'..bbbbabbctsdds.',
+'...bbbbccttsyds.',
+'....cbbctussdds.',
+'.....cccussssst.',
+'........tssstu..'],
+  pig:['.yy...','aabb..','aabbbc','abbbcc','.abbc.','.bcc..','.c....'],   // 양갈래(왼쪽)
+  pigR:['..yz..','..abbb','.abbbbc','.abbbcc','..bbcc.','...ccc.','.....c.'],
+  bodyF:[
+'....yyyyzz....',
+'..kkklyzllm...',
+'.kkkllllllmm..',
+'.kklllkllllmm.',
+'kkllklllllllmm',
+'kylyylyylyzlzm',
+'.kllllllllmmm.'],
+  bodyB:[
+'....yyyyzz....',
+'..kkkllllmm...',
+'.kkkllllllmm..',
+'.kklllllllmmm.',
+'kkllllkllllmmm',
+'kylyylyylyzlzm',
+'.kllllllllmmm.'],
+  bodyS:[
+'....yyyzz...',
+'...kkllym...',
+'..kkkllllm..',
+'..kkllkllm..',
+'.kkllllllmm.',
+'.ylyylyylzm.',
+'..klllllmm..'],
+  hand:['st','tu'],
+  leg:['stu.','stu.','ppqq','pppq'],
+  legUp:['stu.','ppqq','ppqq'],
+  legsSA:['...ttsstu..','..uu...st..','.qq....ppq.','qqq....pppq'],
+  legsSB:['...ssttuu..','..st...uu..','.ppq...qqq.','ppp....qqqq'],
+  legsSP:['....stuu...','....stuqq..','....ppqqq..','....pppq...'],
+  legsSI:['....stuu...','....stuu...','....ppqq...','....pppqq..']
+}};
+
+/* 프레임 조립표: P(부위, x, y, {f:반전, sf:이 줄부터, sd:가로로 밀기}) */
+const POSE = (() => {
+  const P = (n, x, y, o) => [n, x, y, o || {}];
+  // walk: 0 왼발 딛기 · 1 교차 · 2 오른발 딛기 · 3 교차
+  function phase(anim, f) {
+    if (anim === 'walk') return { bob: f & 1 ? -1 : 0, sw: [1, 0, -1, 0][f], st: f, lag: [0, 1, 0, 1][f], flow: [1, 0, -1, 0][f] };
+    return { bob: 0, sw: 0, st: -1, lag: 0, flow: 0, br: f }; // br: 숨쉬기
+  }
+  const hero = (dir, anim, f) => {
+    const g = phase(anim, f), b = g.bob, br = g.br || 0, L = [], atk = anim === 'attack', hit = anim === 'hit';
+    const lean = atk ? [-1, 1, 2, 1][f] : hit ? -2 : 0, drop = atk ? [0, 1, 1, 0][f] : 0;
+    if (dir === 'front') {
+      const wx = g.flow + (br ? 1 : 0), ld = atk ? [-1, 1, 1, 0][f] : 0;
+      if (!atk) L.push(P('hiltF', 18, 13 + b + br));
+      L.push(P('sheath', 2, 19 + b));
+      L.push(P('tail', 17, 17 + b + g.lag, { sf: 2, sd: wx }));
+      if (atk || hit) { L.push(P('legF', 6, 24), P('legF', 14, 24, { f: 0 })); }
+      else if (g.st === 0) L.push(P('legUp', 13, 24), P('legF', 7, 24));
+      else if (g.st === 2) L.push(P('legUp', 7, 24), P('legF', 13, 24));
+      else L.push(P('legF', 7, 24 + 0), P('legF', 13, 24));
+      if (atk) {
+        L.push(P('torsoF', 5 + ld, 15 + drop));
+        L.push(P('armF', [3, 3, 4, 3][f], 17 + drop + [0, 0, 0, 0][f]));
+        L.push(P(['armUp', 'armFd', 'armX', 'armF'][f], [18, 17, 11, 17][f], [12, 18, 19, 18][f] + drop, {}));
+        L.push(P('headF', 4 + ld, 2 + drop));
+      } else {
+        L.push(P('torsoF', 5 + (hit ? 0 : 0), 15 + b + br, { sf: 8, sd: g.flow }));
+        if (hit) L.push(P('armBack', 1, 17), P('armBack', 18, 17, { f: 1 }));
+        else L.push(P('armF', 4, 17 + b + br - (g.sw > 0 ? 1 : 0) + (g.sw < 0 ? 1 : 0)), P('armFR', 17, 17 + b + br + (g.sw > 0 ? 1 : 0) - (g.sw < 0 ? 1 : 0)));
+        L.push(P(hit ? 'headH' : 'headF', 4 + (hit ? 1 : 0), 2 + b + br + (hit ? 1 : 0), { sf: 99, sd: 0 }));
+      }
+    } else if (dir === 'back') {
+      const ld = atk ? [1, -1, -1, 0][f] : 0;
+      if (atk || hit) L.push(P('legF', 6, 24), P('legF', 14, 24));
+      else if (g.st === 0) L.push(P('legUp', 7, 24), P('legF', 13, 24));
+      else if (g.st === 2) L.push(P('legUp', 13, 24), P('legF', 7, 24));
+      else L.push(P('legF', 7, 24), P('legF', 13, 24));
+      if (atk) L.push(P(['armUp', 'armFd', 'armF', 'armF'][f], [18, 18, 3, 17][f], [12, 14, 15, 17][f] + drop), P('armF', 3, 17 + drop));
+      else if (hit) L.push(P('armBack', 1, 17), P('armBack', 18, 17, { f: 1 }));
+      else L.push(P('armF', 4, 17 + b + br + (g.sw > 0 ? 1 : 0) - (g.sw < 0 ? 1 : 0)), P('armFR', 17, 17 + b + br - (g.sw > 0 ? 1 : 0) + (g.sw < 0 ? 1 : 0)));
+      L.push(P('torsoB', 5 + ld, 15 + b + br + drop, { sf: 8, sd: g.flow }));
+      L.push(P('sheathB', 8 + ld, 16 + b + br + drop));
+      if (!atk) L.push(P('hiltB', 4, 12 + b + br));
+      L.push(P('tail', 13 + ld, 16 + b + g.lag + drop, { sf: 2, sd: g.flow + br }));
+      L.push(P('headB', 4 + ld, 2 + b + br + drop, { sf: 11, sd: g.flow }));
+    } else {
+      const flow = anim === 'walk' ? 1 : 0;
+      L.push(P('sheathS', 4 + lean, 18 + b + br + drop));
+      if (!atk) L.push(P('hiltS', 2 + lean, 14 + b + br));
+      if (flow || atk) L.push(P('tailS', 1 + (atk ? [2, 0, 0, 1][f] : 0), 16 + b + (g.st === 0 || g.st === 3 ? 1 : 0) + drop));
+      else L.push(P('tail', 5 + lean, 17 + b + br, { sf: 3, sd: -br, f: 1 }));
+      if (!atk && !hit) {
+        if (g.st === 0) L.push(P('armFwd', 12, 18 + b)); else if (g.st === 2) L.push(P('armBack', 5, 18 + b));
+      }
+      if (atk) L.push(P(['legsSI', 'legsSA', 'legsSA', 'legsSI'][f], 6, 24));
+      else L.push(P(g.st < 0 ? (hit ? 'legsSB' : 'legsSI') : ['legsSB', 'legsSP', 'legsSA', 'legsSP'][g.st], 6, 24));
+      L.push(P('torsoS', 6 + lean, 15 + b + br + drop, { sf: 8, sd: -flow }));
+      const hd = P('headS', 4 + lean, 2 + b + br + drop, { sf: 99, sd: 0 });
+      if (atk) { if (f === 0) L.push(P('armUp', 6, 13), hd); else L.push(hd, P('armFwd', [0, 12, 12, 11][f], [0, 17, 19, 18][f] + drop)); }
+      else if (hit) L.push(P('armFwd', 9, 17), hd);
+      else if (g.st === 0) L.push(P('armBack', 6, 18 + b), hd);
+      else if (g.st === 2) L.push(P('armFwd', 10, 18 + b), hd);
+      else L.push(P('armS', 10, 18 + b + br), hd);
+    }
+    return L;
+  };
+  const mage = (dir, anim, f) => {
+    const g = phase(anim, f), b = g.bob, br = g.br || 0, L = [], fl = g.flow;
+    if (dir === 'front') {
+      L.push(P('foot', g.st === 0 ? 7 : 8, 28 + (g.st === 2 ? 0 : 1)), P('foot', g.st === 2 ? 13 : 12, 28 + (g.st === 0 ? 0 : 1)));
+      L.push(P('hairBack', 5, 18 + b + br, { sf: 3, sd: fl }));
+      L.push(P('bodyF', 4, 18 + b + br, { sf: 6, sd: fl }));
+      L.push(P('sleeve', 2, 18 + b + br));
+      L.push(P('sleeveR', 17, 18 + b + br - (g.sw > 0 ? 1 : 0)));
+      L.push(P('lockF', 6, 18 + b + br, { sf: 3, sd: fl }), P('lockFR', 15, 18 + b + br, { sf: 3, sd: fl }));
+      L.push(P('headF', 1, 2 + b + br));
+      L.push(P('staff', 0, 4 + b + (g.sw > 0 ? 1 : 0)), P('grip', 2, 23 + b + br));
+    } else if (dir === 'back') {
+      L.push(P('staff', 18, 4 + b + (g.sw > 0 ? 1 : 0)));
+      L.push(P('foot', 8, 28 + (g.st === 0 ? 0 : 1)), P('foot', 12, 28 + (g.st === 2 ? 0 : 1)));
+      L.push(P('bodyB', 4, 18 + b + br, { sf: 6, sd: fl }));
+      L.push(P('sleeve', 2, 18 + b + br), P('sleeveR', 17, 18 + b + br));
+      L.push(P('hairBack', 5, 18 + b + br, { sf: 2, sd: fl }));
+      L.push(P('headB', 1, 2 + b + br));
+    } else {
+      const w = anim === 'walk' ? 1 : 0;
+      L.push(P('footS', w ? [6, 9, 13, 10][g.st] : 8, 28 + (g.st === 1 ? 0 : 1)), P('footS', w ? [13, 10, 6, 9][g.st] : 11, 28 + (g.st === 3 ? 0 : 1)));
+      L.push(P('staff', 17, 4 + b + (g.sw > 0 ? 1 : 0)));
+      L.push(P('bodyS', 5, 18 + b + br, { sf: 6, sd: -w + (fl > 0 ? 1 : 0) }));
+      L.push(P('lockS', 5, 18 + b + br, { sf: 3, sd: -w - (fl > 0 ? 1 : 0) }));
+      L.push(P(g.sw < 0 ? 'sleeveS' : 'sleeveSF', 11, 19 + b + br));
+      L.push(P('headS', 1, 2 + b + br));
+    }
+    return L;
+  };
+  const shop = (dir, anim, f) => {
+    const g = phase(anim, f), b = g.bob, br = g.br || 0, L = [], up = v => v > 0 ? 1 : 0;
+    if (dir !== 'side') {
+      const F = dir === 'front', l = F ? 0 : 2;
+      L.push(P(g.st === l ? 'legUp' : 'leg', 13, 27), P(g.st === 2 - l ? 'legUp' : 'leg', 7, 27));
+      if (!F) L.push(P('armF', 1, 18 + b + br + up(g.sw)), P('armFR', 19, 18 + b + br + up(-g.sw)));
+      L.push(P(F ? 'bodyF' : 'bodyB', 3, 16 + b + br, { sf: 9, sd: g.flow }));
+      if (F) L.push(P('armF', 1, 18 + b + br + up(-g.sw)), P('armFR', 19, 18 + b + br + up(g.sw)));
+      L.push(P(F ? 'headF' : 'headB', 4 + g.sw * 0, 3 + b + br));
+    } else {
+      if (g.st === 0) L.push(P('armFwd', 14, 19 + b)); else if (g.st === 2) L.push(P('armBack', 1, 19 + b));
+      L.push(P(g.st < 0 ? 'legsSI' : ['legsSB', 'legsSP', 'legsSA', 'legsSP'][g.st], 6, 27));
+      L.push(P('bodyS', 4, 16 + b + br, { sf: 9, sd: g.flow }));
+      if (g.st === 0) L.push(P('armBack', 2, 19 + b)); else if (g.st === 2) L.push(P('armFwd', 9, 19 + b)); else L.push(P('armS', 8, 19 + b + br));
+      L.push(P('headS', 4, 3 + b + br, { sf: 99, sd: 0 }));
+    }
+    return L;
+  };
+  const kid = (dir, anim, f) => {
+    const g = phase(anim, f), b = g.bob * (anim === 'walk' ? 2 : 1), br = g.br || 0, L = [], up = v => v > 0 ? 1 : 0;
+    const pigY = 13 + b + br + (g.st & 1 && g.st > 0 ? 2 : 0) + (br ? 1 : 0); // 깡충 뛰면 양갈래가 늦게 따라온다
+    if (dir !== 'side') {
+      const F = dir === 'front', l = F ? 0 : 2;
+      if (F) L.push(P('pig', 1, pigY), P('pigR', 16, pigY));
+      const air = g.st === 1 || g.st === 3 ? -1 : 0;
+      L.push(P(g.st === l ? 'legUp' : 'leg', 13, 27 + air), P(g.st === 2 - l ? 'legUp' : 'leg', 8, 27 + air));
+      L.push(P('hand', 4, 24 + b + br - up(g.sw)), P('hand', 18, 24 + b + br - up(-g.sw)));
+      L.push(P(F ? 'bodyF' : 'bodyB', 5, 21 + b + br, { sf: 4, sd: g.flow }));
+      if (!F) L.push(P('pig', 1, pigY), P('pigR', 16, pigY));
+      L.push(P(F ? 'headF' : 'headB', 4, 9 + b + br));
+    } else {
+      const air = g.st === 1 || g.st === 3 ? -1 : 0, w = anim === 'walk';
+      L.push(P(g.st < 0 ? 'legsSI' : ['legsSB', 'legsSP', 'legsSA', 'legsSP'][g.st], 6, 27 + air));
+      if (w) L.push(P('hand', g.st === 0 ? 7 : 16, 25 + b));
+      L.push(P('bodyS', 6, 21 + b + br, { sf: 4, sd: w ? -up(g.flow) : 0 }));
+      L.push(P('hand', w ? (g.st === 0 ? 16 : g.st === 2 ? 6 : 12) : 12, (w && !(g.st & 1) ? 24 : 25) + b + br));
+      L.push(P('headS', 4, 9 + b + br));
+      L.push(P('pig', w ? 1 : 2, 13 + b + br + (w && (g.st & 1) ? 1 : 0), { sf: 4, sd: w ? -1 : 0 }));
+    }
+    return L;
+  };
+  return { hero, mage, shop, kid };
+})();
+// 파생 부위: 반대쪽 팔은 도트를 뒤집되 명암 방향은 유지한다
+{
+  const flip = a => { const w = Math.max(...a.map(r => r.length)); return a.map(r => [...r.padEnd(w, '.')].reverse().join('')); };
+  const shade = (a, m) => a.map(r => [...r].map(c => m[c] || c).join(''));
+  const H = PARTS.hero, M = PARTS.mage, S = PARTS.shop;
+  H.armFR = ['lm.', 'llm', 'lmm', 'lmn', 'lmm', 'pqq', 'ttu', '.u.'];
+  H.armUp = ['.st', 'ppq', 'klm', 'klm', 'kll', 'lm.'];
+  H.armFd = ['klm', 'klm', 'llm', 'ppq', 'stt', '.tu'];
+  H.armX = ['..kllmm', '.kllmm.', 'ppqm...', 'stu....'];
+  M.sleeveR = ['lm..', 'llm.', 'llmm', 'llmm', 'mmmn', 'yzzz', '.tu.'];
+  M.lockFR = ['bc.', 'abc', 'bbc', 'bcc', 'bc.', '.c.'];
+  S.armFR = ['.ll.', 'llmm', 'llmm', 'mmmm', '.tu.', 'sttu', 'ttuu', '.uu.'];
+}
+
+const DIRS = ['front', 'back', 'side'];
+const ANIMS = { idle: 2, walk: 4, attack: 4, hit: 1 };
+const COLS = [['idle', 0], ['idle', 1], ['walk', 0], ['walk', 1], ['walk', 2], ['walk', 3], ['attack', 0], ['attack', 1], ['attack', 2], ['attack', 3], ['hit', 0]];
+const COL0 = { idle: 0, walk: 2, attack: 6, hit: 10 };
+/* ───────── 등장인물 추가: 몸은 기본 네 종류를 빌리고 머리와 색을 새로 그린다 ───────── */
+const A = s => s.trim().split(/\s+/);
+const OUT_D = { a:'d',b:'d',c:'d',d:'d', s:'c',t:'c',u:'d', k:'n',l:'n',m:'n',n:'n', y:'q',z:'q',p:'q',q:'d', i:'m',j:'m' };
+const OUT_L = { a:'c',b:'c',c:'d',d:'d', s:'c',t:'c',u:'c', k:'m',l:'n',m:'n',n:'n', y:'z',z:'q',p:'q',q:'d', i:'m',j:'m' };
+const SKIN = { fair: ['#ffe0bd', '#f0ae8c', '#c4776f'], tan: ['#eeb98a', '#c98562', '#8f5552'], deep: ['#b9795a', '#8d5348', '#5f3440'], pale: ['#ffeadc', '#eebcb0', '#b98592'] };
+function defChar(id, name, role, body, heads, c, o = {}) {
+  const pal = {}; 'abcd'.split('').forEach((k, i) => pal[k] = c.hair[i]); 'stu'.split('').forEach((k, i) => pal[k] = SKIN[c.skin || 'fair'][i]);
+  'klmn'.split('').forEach((k, i) => pal[k] = c.cloth[i]); pal.y = c.trim[0]; pal.z = c.trim[1]; pal.p = c.lea ? c.lea[0] : '#a8603a'; pal.q = c.lea ? c.lea[1] : '#66374a'; pal.i = '#f6fbf4'; if (o.j) pal.j = o.j; if (body === 'shop') { pal.j = '#e0cfae'; pal.x = '#a2958f'; }
+  CHARS[id] = { name, role, pal, dark: { ...OUT_D, x: 'd', ...o.dark }, lit: { ...OUT_L, x: 'c', ...o.lit }, body };
+  PARTS[id] = { ...PARTS[body], ...o.parts, headF: heads[0], headB: heads[1], headS: heads[2] }; if (body === 'hero') PARTS[id].headH = o.headH || heads[0];
+  POSE[id] = (dir, anim, f) => { const drop = o.drop || [], L = POSE[body](dir, anim, f).filter(p => !drop.includes(p[0])); if (o.extra) o.extra(L, dir, anim, f); return L; };
+}
+const NOGEAR = ['hiltF', 'hiltB', 'hiltS', 'sheath', 'sheathB', 'sheathS', 'tail', 'tailS'];
+const holdSpear = (L, dir, anim) => { if (anim === 'attack' || anim === 'hit') return; const b = L.find(p => /^head/.test(p[0]))[2] - 2, it = ['spear', dir === 'back' ? 19 : dir === 'side' ? 14 : 1, 1 + b, {}]; if (dir === 'back') L.unshift(it); else L.push(it, ['fist', dir === 'side' ? 14 : 1, 21 + b, {}]); };
+
+defChar('guard', '도윤', '경비병', 'hero', [A(`
+.......yz.......
+......yyzz......
+....aabbbbcc....
+...aabbbbbbcc...
+..aaabbbbbbbcc..
+..aabbbbbbbbcc..
+.aabbbbbbbbbbcc.
+.zyyyyyyzzzzzzz.
+.abcddssssddtcc.
+.abcidssssidtcc.
+.bbsldssssldtcc.
+..bcsssssssttc..
+....tssssstu....`), A(`
+.......yz.......
+......yyzz......
+....aabbbbcc....
+...aabbbbbbcc...
+..aaabbbbbbbcc..
+..aabbbbbbbbcc..
+.aabbbbbbbbbbcc.
+.zyyyyyyzzzzzzz.
+.aabbbcbbbcbbcc.
+.aabbbcbbbcbbcc.
+.babbbcbbbcbccc.
+..bbbbcbbbcccc..
+...cbbcbbbccc...`), A(`
+....yyz.........
+...yyzzz........
+...zaabbbbc.....
+...aabbbbbbc....
+..aabbbbbbbbc...
+..aabbbbbbbbcc..
+.aabbbbbbbbbbcc.
+.zyyyyyyzzzzzzz.
+.aabbbbcbcsssds.
+.aabbbccscsssid.
+.babbbcctssssld.
+..bbbccussssst..
+...cbc..tssstu..`)],
+{ hair: ['#eef3f2', '#a9b6c4', '#6b7792', '#363a5c'], cloth: ['#e88a6a', '#b8434e', '#7d2b48', '#451d3c'], trim: ['#ffd766', '#cf8a3b'], skin: 'tan' },
+{ drop: NOGEAR, parts: { spear: ['.i..', '.ik.', 'iik.', 'iij.', '.pq.'].map(r => r.replace(/[kj]/g, 'b')).concat(Array(23).fill('.pq.')), fist: ['stt', 'ttu'] }, extra: holdSpear, dark: { i: 'c' }, lit: { i: 'c' } });
+
+defChar('elder', '한울', '촌장', 'mage', [A(`
+......................
+......................
+......................
+......................
+.........ssst.........
+.......sssssstt.......
+......sssssssstt......
+.....sssssssssstt.....
+....asssssssssstb.....
+....absssssssssbbc....
+...aabbbsssstbbtbcc...
+...aabcnnssssnntbcc...
+...sabssnssssnsstbt...
+....abaaastttaabbb....
+....aabaaabbaabbbb....
+.....abaaabbabbbc.....
+......aabaaabbbc......
+.......abbabbcc.......
+........abbbcc........
+.........abbc.........
+..........bc..........`), A(`
+......................
+......................
+......................
+......................
+.........ssst.........
+.......sssssstt.......
+......sssssssstt......
+.....sssssssssstt.....
+....asssssssssstb.....
+....abssssssssttbc....
+...aabbsssssttbbcc....
+...aababbttttbbbcc....
+...sabbabbbbabbccct...
+....abbabbabbabcc.....
+....aababbabbbbcc.....
+.....abbabbabbcc......
+......cbbcbbcc........`), A(`
+......................
+......................
+......................
+......................
+........ssst..........
+......ssssssst........
+.....ssssssssst.......
+....ssssssssssst......
+....aassssssssss......
+....abbsssssssss......
+....aabbbssstbbb......
+....abbabstssnns......
+....aabbautsssnst.....
+....abbbbbutsaaatt....
+.....abbabbaaabbaa....
+......cbbbaabaabb.....
+.......cc.abaabbb.....
+...........aabbb......
+...........abbb.......
+............bb........`)],
+{ hair: ['#fffdf4', '#d8d3dc', '#9a93b4', '#4f4a70'], cloth: ['#9fb06a', '#66803f', '#3f5a42', '#24353f'], trim: ['#ecd69c', '#b98a52'], skin: 'fair' },
+{ drop: ['hairBack', 'lockF', 'lockFR', 'lockS'], parts: { staff: ['......', '......', '......', '......', '......', '......', '.ppp..', '.p.pq.', '.q.pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...pq.', '...q..'] }, dark: { c: 'n', b: 'c', a: 'c', s: 'q', t: 'q', u: 'q' }, lit: { a: 'c', b: 'c', c: 'n', s: 'q', t: 'q' } });
+
+defChar('healer', '다온', '치유사', 'mage', [A(`
+......................
+......................
+......................
+.........kkkl.........
+.......kkkkklll.......
+......kkkkkkllll......
+.....kkkkkkkkllll.....
+....kkkkyyyyyklllm....
+....kkyyzzzzzyyllm....
+...kkkzaabaabzzllmm...
+...kklaabbabbbbllmm...
+...kklabbssabsbllmm...
+...kklannssssnntlmm...
+...kklainssssintlmm...
+...kklsjnssssjntlmm...
+....kllssssssstllm....
+.....kllttsstullm.....`), A(`
+......................
+......................
+......................
+.........kkkl.........
+.......kkkkklll.......
+......kkkkkkllll......
+.....kkkkkkkkllll.....
+....kkkkkkkkkklllm....
+....kkkkkkkkkkkllm....
+...kkkkkklkkkkkllmm...
+...kkkkkklkkkklllmm...
+...kkkkklkkkkkkllmm...
+...kkkkklkkkklkllmm...
+...kkkklkkkkklkllmm...
+...kkkklkkkkklkllmm...
+....kkklkkkkklllmm....
+.....kklkkkkllmmm.....`), A(`
+......................
+......................
+......................
+........kkkl..........
+......kkkkklll........
+.....kkkkkkklll.......
+....kkkkkkkkklll......
+....kkkkkkkkyyll......
+...kkkkkkkkyzzyl......
+...kkkkklkkzabba......
+...kkkkklkklabbs......
+...kkkkklkklbsssst....
+...kkkklkkllssnnst....
+...kkkklkkllssinst....
+....kkklkkllssjnst....
+....kkkklklltsssst....
+.....kkkkllm.tsstu....`)],
+{ hair: ['#ffcf8a', '#d9874f', '#9a4a4c', '#4a2440'], cloth: ['#ffffff', '#cfe0e4', '#8aa3bd', '#465078'], trim: ['#ffd98a', '#d9874f'], skin: 'pale' },
+{ j: '#4fb79a', drop: ['hairBack', 'lockF', 'lockFR', 'lockS'], parts: { staff: ['.yzyz.', 'y....z', 'y.jj.z', 'z.jj.z', '.z..z.', '..zz..'].concat(Array(19).fill('..pq..')) }, dark: { j: 'n' }, lit: { j: 'n' } });
+
+defChar('farmer', '이삭', '농부', 'hero', [A(`
+.....yyyyyz.....
+....yyyyyyzz....
+....yyyyyyyzz...
+....kkklllmm....
+.yyyyyyyyyyyzzz.
+yyyyyyyyyyyzzzzz
+.zzzzzzzzzzzzzz.
+..bacbbcbbcabcc.
+.scsddssssddtct.
+.tssidssssidtsu.
+..tsldssssldtu..
+..tssssuusssuu..
+....tssssstu....`), A(`
+.....yyyyyz.....
+....yyyyyyzz....
+....yyyyyyyzz...
+....kkklllmm....
+.yyyyyyyyyyyzzz.
+yyyyyyyyyyyzzzzz
+.zzzzzzzzzzzzzz.
+..abbabbbabbcc..
+.sabbabbbabbcct.
+.tabbabbabbbccu.
+..bbbabbabbccc..
+..cbbcbbcbbcc...
+....ttttttuu....`), A(`
+....yyyyyz......
+...yyyyyyzz.....
+...yyyyyyyzz....
+...kkkkllmm.....
+.yyyyyyyyyyyzzz.
+yyyyyyyyyyyzzzzz
+.zzzzzzzzzzzzzz.
+..abbbabbcbss...
+..abbbacscssds..
+..bbbbcctsssid..
+..cbbbcusssslds.
+...cbccusssssu..
+........tssstu..`)],
+{ hair: ['#d99b5e', '#9d5f42', '#6a3a3c', '#38202f'], cloth: ['#8fc0d8', '#4f86ae', '#365a86', '#222f58'], trim: ['#f7dc8c', '#c9964e'], skin: 'tan' }, { drop: NOGEAR });
+
+defChar('smith', '강철', '대장장이', 'shop', [A(`
+................
+.....ssssst.....
+...sssssssstt...
+..isssssssssttt.
+..issssssssssttu
+.dddjjdddjjddddd
+.cbdjjdddjjddbcu
+.sbscssssscsstcu
+.stssdsssdsstuuu
+..tsstttttssstu.
+..bbabbbbbabbcc.
+..babbbbbabbbcc.
+..bbbbbuubbbbcc.
+...bbbbbbbbccc..
+....cbbbbbcc....`), A(`
+................
+.....ssssst.....
+...sssssssstt...
+..sssssssssttt..
+..sssssssssstttu
+.ddddddddddddddd
+.sssssssssssttuu
+.sbssssssssttbcu
+.sbbbabbbabbbcuu
+..bbbabbbabbccc.
+..cbbbbbbbbccc..
+...cbbbbbbccc...
+....tttttuu.....
+................
+................`), A(`
+................
+.....sssss......
+...ssssssssst...
+..sssssssssssst.
+..sssssssssssst.
+.dddddddddjjddd.
+.ssssscbbdjjdst.
+.tsbbbcstssccs..
+..bbbbbtussssdst
+...bbbbbusssstttt
+....bbbbabbabbb.
+.....cbbbbbbbbbc
+......bbbbbuubb.
+.......cbbbbbc..
+........cccc....`)],
+{ hair: ['#8a6a62', '#57404c', '#3b2a3e', '#221a30'], cloth: ['#b9b06a', '#7f7a48', '#54503f', '#302c3a'], trim: ['#ffd766', '#cf8a3b'], skin: 'deep', lea: ['#6f5a5a', '#443848'] },
+{ dark: { k: 'm', l: 'd', m: 'd', i: 'c', p: 'd', q: 'd' }, lit: { k: 'm', l: 'm', m: 'd', i: 'c', p: 'q', q: 'd' } });
+{ const re = a => a.map(r => r.replace(/i/g, 'p').replace(/j/g, 'q').replace(/x/g, 'd')); for (const k of ['bodyF', 'bodyB', 'bodyS']) PARTS.smith[k] = re(PARTS.shop[k]); } // 가죽 앞치마
+
+defChar('noble', '수아', '귀족 아가씨', 'mage', [A(`
+......................
+......................
+......................
+.........y..y.........
+........yzyyzy........
+.......aayyzzbb.......
+......aabbbabbbb......
+....aabaabbbabbbbb....
+...aabbabbbbbabbbbc...
+...abbabbabbabbabbc...
+..aabbabbsabbsabbbcc..
+..abbabbssbssssbabbc..
+..abbcnnssssnnttbbcc..
+..bbacinssssintcabbc..
+..abbckn.sssknucbbcc..
+..aabbcssssssttbabbc..
+...bbacttsstucabbcc...`.replace('kn.sss','knssss')), A(`
+......................
+......................
+......................
+.........y..y.........
+........yzyyzy........
+.......aayyzzbb.......
+......aabbbabbbb......
+....aabaabbbabbbbb....
+...aabbabbbbbabbbbc...
+...abbabbabbabbabbc...
+..aabbabbbabbbabbbcc..
+..abbabbbabbbabbabbc..
+..abbbabbabbabbbbbcc..
+..bbabbabbabbabcabbc..
+..abbabbbabbabbcbbcc..
+..aabbabbbabbabbabbc..
+...bbabbbabbabbabcc...`), A(`
+......................
+......................
+......................
+.........y.y..........
+........yzyzy.........
+......aabyyzbb........
+.....aabbbabbbb.......
+....aababbbabbbb......
+...aabbabbbbabbbb.....
+...abbabbbabbbabs.....
+..aabbabbbabbbssst....
+..abbabbbabbcsssss....
+..abbbabbcbcsssnns....
+..bbabbabcutsssins....
+..abbabbbccussskns....
+..aabbabbbc.ussssst...
+...bbabbbcc..tssstu...`)],
+{ hair: ['#ffe9a8', '#e8b45e', '#b0704a', '#5a3040'], cloth: ['#ffc4d0', '#e0708f', '#a23f6e', '#521f4c'], trim: ['#fff0c0', '#d9a04e'], skin: 'pale' },
+{ drop: ['staff', 'grip'] });
+
+defChar('rogue', '하린', '떠돌이 도적', 'hero', [A(`
+.......kl.......
+.....kkkllm.....
+...kkkklllllm...
+..kkkklllllllm..
+..kkklllllllmm..
+.kkkllnnnnllmmm.
+.kklnnaabannlmm.
+.kklnabcbbcnlmm.
+.kklcddssssddlmm
+.kklsidssssidlmm
+.kklzldssssldzmm
+..klyyyyyyyzzmm.
+...yyyyyyzzzpm..`.replace(/^(.{16}).*$/gm, '$1')), A(`
+.......kl.......
+.....kkkllm.....
+...kkkklllllm...
+..kkkklllllllm..
+..kkklllllllmm..
+.kkklllmllllmmm.
+.kkkllmllllllmm.
+.kklllmlllmllmm.
+.kkllmllllmllmm.
+.kkllmllllmllmm.
+.kklllllllmlmmm.
+..kklllllllmmm..
+...mlllllmmmm...`), A(`
+......kl........
+....kkkllm......
+...kkkklllllm...
+..kkkkllllllln..
+..kkklllllllnn..
+.kkklllllllnab..
+.kkkllmllllnabb.
+.kklllmlllnncbs.
+.kkllmllllnsssd.
+.kkllmlllmnssid.
+.kklllllmmzyylds
+..kkllllmmyyyyz.
+...mlllmm.zyyzp.`)],
+{ hair: ['#c9d2dc', '#8a93aa', '#5b5f80', '#2c2c4a'], cloth: ['#6f8f7a', '#456458', '#2f4550', '#1b2538'], trim: ['#e8705a', '#9c3648'], skin: 'tan' }, { drop: ['hiltF', 'hiltB', 'hiltS', 'sheath', 'sheathB', 'sheathS'] });
+
+defChar('boy', '단우', '개구쟁이', 'kid', [A(`
+................
+.....a..ab......
+...aab.abbb.b...
+..aabbabbbbbb...
+.aabbabbbabbbcc.
+.abbabbabbbbbcc.
+.abbabbbabbcbcc.
+.abcsbcsbbcsbcc.
+.acsddsssddtbcc.
+.tssidsssidttcu.
+..tsndsssndttu..
+..tusssiisutu...
+....tsssstu.....`), A(`
+................
+.....a..ab......
+...aab.abbb.b...
+..aabbabbbbbb...
+.aabbabbbabbbcc.
+.abbabbabbbbbcc.
+.abbabbbabbbbcc.
+.abbbabbabbbccc.
+.abbbabbabbbccc.
+.bbbbabbabbcccc.
+..cbbcbbcbbcc...
+...c.cb.cbcc....
+....ttttuu......`), A(`
+................
+.....ab..a......
+...aab.abbbb....
+..aabbabbbbbb...
+..aabbabbbabbbc.
+..abbabbbabbbbc.
+..abbabbbbabbcb.
+..abbbabbbcsbsc.
+..bbbbabbctsdds.
+...bbbbccttsids.
+...ccbbctussnds.
+....c.cccussist.
+........tssstu..`)],
+{ hair: ['#8f86c8', '#5d549c', '#3d3672', '#231f48'], cloth: ['#ffd27a', '#e8934a', '#b0523f', '#5a2740'], trim: ['#fff3d6', '#dcae86'], skin: 'fair', lea: ['#4f8f8a', '#2c5668'] }, { drop: ['pig', 'pigR'] });
+
+/* 색만 바꾼 변형. 옷과 머리색을 바꿔 같은 도트로 다른 마을 사람을 만든다 */
+function recolor(base, id, name, role, c) { const P = { ...CHARS[base].pal }; if (c.hair) 'abcd'.split('').forEach((k, i) => { if (P[k] && c.hair[i]) P[k] = c.hair[i]; }); if (c.cloth) 'klmn'.split('').forEach((k, i) => { if (P[k]) P[k] = c.cloth[i]; }); if (c.skin) 'stu'.split('').forEach((k, i) => P[k] = SKIN[c.skin][i]); if (c.trim) { P.y = c.trim[0]; P.z = c.trim[1]; } CHARS[id] = { ...CHARS[base], name, role, pal: P }; PARTS[id] = PARTS[base]; POSE[id] = POSE[base]; }
+const HAIRS = { black: ['#7a7fa8', '#474a72', '#2c2c50', '#1a1832'], blond: ['#fff0a8', '#eec05e', '#b87b44', '#5c3440'], red: ['#ff9a6a', '#d0503f', '#8f2f42', '#451d3c'], white: ['#ffffff', '#d5d6e6', '#9698bc', '#4c4c78'], green: ['#c4e07a', '#74ab5a', '#3f7356', '#1f3f48'] };
+const CLOTHS = { red: ['#f0937a', '#bf4550', '#7f2c4b', '#451d3c'], green: ['#a5cf72', '#5a9a55', '#356a55', '#1d3d44'], gold: ['#ffe08a', '#d99b48', '#99603f', '#4f2f3e'], navy: ['#7fa0d6', '#47609f', '#2f3f73', '#1a2148'], black: ['#7d7f98', '#4b4a68', '#312f4c', '#1b1932'], white: ['#ffffff', '#d3dbe2', '#94a2bb', '#4a5078'] };
+recolor('hero', 'hero_red', '라온 (붉은 옷)', '주인공 변형', { cloth: CLOTHS.red, trim: ['#f6fbf4', '#b9c4d2'] });
+recolor('hero', 'hero_black', '라온 (밤 옷)', '주인공 변형', { cloth: CLOTHS.black, hair: HAIRS.white, trim: ['#ff9a7a', '#c4485a'] });
+recolor('mage', 'mage_ice', '세렌 (얼음)', '마법사 변형', { cloth: ['#a8e0ee', '#4f9fc4', '#33648f', '#1f3560'] });
+recolor('mage', 'witch', '숲의 마녀', '마법사 변형', { cloth: ['#9fc46a', '#557f45', '#355548', '#1c2c38'], hair: HAIRS.red });
+recolor('kid', 'girl', '하루', '마을 아이', { cloth: ['#ffb0b8', '#e0688a', '#9c3f70', '#4c1f4a'], hair: HAIRS.black });
+recolor('farmer', 'fisher', '물결', '낚시꾼', { cloth: CLOTHS.red, hair: HAIRS.black });
+recolor('guard', 'guard_blue', '은호', '왕국 기사', { cloth: CLOTHS.navy });
+recolor('elder', 'sage', '현자', '떠돌이 학자', { cloth: CLOTHS.navy });
+recolor('noble', 'innkeeper', '여울', '여관 주인', { cloth: CLOTHS.green, hair: HAIRS.red });
+recolor('rogue', 'ranger', '솔', '숲지기', { cloth: CLOTHS.green, hair: HAIRS.blond });
+recolor('healer', 'priest', '새벽', '사제', { cloth: CLOTHS.gold });
+
+/* ── 도트 합성기 (크기 자유) ── */
+function composeKeys(layers, set, C, W, H, squash) {
+  let g = Array(W * H).fill('.');
+  for (const [n, x, y, o] of layers) {
+    const p = set[n]; if (!p) throw new Error('부위 없음: ' + n); const w = Math.max(...p.map(r => r.length));
+    p.forEach((r, j) => { const dx = o.sf !== undefined && j >= o.sf ? o.sd : 0; for (let i = 0; i < r.length; i++) { const c = r[i]; if (c === '.') continue; const X = x + dx + (o.f ? w - 1 - i : i), Y = y + (o.v ? p.length - 1 - j : j); if (X >= 0 && X < W && Y >= 0 && Y < H) g[Y * W + X] = c; } });
+  }
+  if (squash) { const [sx, sy] = squash, q = Array(W * H).fill('.'), base = H - 2; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = Math.round((x - W / 2 + 0.5) / sx + W / 2 - 0.5), Y = Math.round(base - (base - y) / sy); if (X >= 0 && X < W && Y >= 0 && Y < H) q[y * W + x] = g[Y * W + X]; } g = q; }
+  const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? '.' : g[y * W + x], out = g.slice();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y) === '.') { const d = at(x, y + 1), r = at(x + 1, y), u = at(x, y - 1), l = at(x - 1, y); if (u !== '.') out[y * W + x] = C.dark[u]; else if (l !== '.') out[y * W + x] = C.dark[l]; else if (d !== '.') out[y * W + x] = C.lit[d]; else if (r !== '.') out[y * W + x] = C.lit[r]; }
+  return out;
+}
+function keysToCanvas(frames, rows, W, H, pal, flipRow) {
+  const n = frames[0].length, c = mk(n * W, rows * H), s = mk(n * W, rows * H), g = cx(c), sg = cx(s), im = new ImageData(W, H), si = new ImageData(W, H), rgb = {}, used = new Set(); for (const k in pal) rgb[k] = hexRGB(pal[k]);
+  for (let r = 0; r < rows; r++) for (let q = 0; q < n; q++) { const keys = frames[Math.min(r, frames.length - 1)][q]; im.data.fill(0); si.data.fill(0); for (let i = 0; i < keys.length; i++) if (keys[i] !== '.') { const x = i % W, y = i / W | 0, o = (y * W + (r === flipRow ? W - 1 - x : x)) * 4, v = rgb[keys[i]]; if (!v) throw new Error('색 없음 ' + keys[i]); used.add(keys[i]); im.data[o] = v[0]; im.data[o + 1] = v[1]; im.data[o + 2] = v[2]; im.data[o + 3] = si.data[o + 3] = 255; } g.putImageData(im, q * W, r * H); sg.putImageData(si, q * W, r * H); }
+  return { c, sil: s, n, w: W, h: H, colors: [...new Set([...used].map(k => pal[k]))] };
+}
+const canFight = id => (CHARS[id].body || id) === 'hero' || id.startsWith('hero');
+function buildSheet(id) { const n = canFight(id) ? 11 : 6, F = DIRS.map(d => COLS.slice(0, n).map(([a, f]) => composeKeys(POSE[id](d, a, f), PARTS[id], CHARS[id], CW, CH))); return Object.assign(keysToCanvas(F, 4, CW, CH, CHARS[id].pal, 3), { id }); }
+const sheetCache = {}; const charSheet = id => sheetCache[id] || (sheetCache[id] = buildSheet(id));
+/* ───────── 검과 베기 궤적 (48×48, 몸은 (12,10)) ───────── */
+const WEAPON = (() => {
+  const P = CHARS.hero.pal, c = k => hexRGB(P[k]), I = c('i'), K = c('k'), L = c('l'), N = c('n'), Y = c('y'), Z = c('z'), Q = c('q');
+  const POS = [[[19, 13, -70], [19, 24, 40], [12, 24, 140], [19, 25, 105]], [[19, 13, -65], [20, 17, -35], [4, 21, -150], [19, 22, 70]], [[8, 14, -125], [17, 21, -12], [17, 24, 42], [15, 23, 65]]];
+  const ARC = [[null, [-65, 45], [35, 150], null], [null, [55, -42], [-60, -158], null], [null, [-125, -5], [-30, 52], null]];
+  const out = []; for (let d = 0; d < 3; d++) for (let f = 0; f < 4; f++) {
+    const p = new Px(48, 48), [hx, hy, dg] = POS[d][f], a = dg * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), X = hx + 12, Y0 = hy + 10;
+    for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const dx = x - X, dy = y - Y0, u = dx * ca + dy * sa, v = -dx * sa + dy * ca, av = Math.abs(v); if (u > 1.4 && u < 14.5 && av < (u > 12 ? (14.5 - u) * 0.6 : 1.4)) p.set(x, y, v * (ca > -0.3 ? 1 : -1) < 0.1 ? I : K); else if (u >= 0 && u <= 1.4 && av < 3.2) p.set(x, y, v < 0 ? Y : Z); else if (u < 0 && u > -3 && av < 0.9) p.set(x, y, Q); }
+    p.outline(N, L);
+    if (ARC[d][f]) { const [s, e] = ARC[d][f], cxx = 24, cyy = 28; for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { if (p.a(x, y)) continue; const dx = x - cxx, dy = (y - cyy) * 1.08, r = Math.hypot(dx, dy); let t = Math.atan2(dy, dx) * 180 / Math.PI, best = -1; for (const o of [-360, 0, 360]) { const q = (t + o - s) / (e - s); if (q >= 0 && q <= 1) best = q; } if (best < 0) continue; const th = (f === 1 ? 7 : 4.5) * Math.sin(Math.min(1, best * 1.05) * Math.PI * 0.62), out2 = 21.5; if (r < out2 && r > out2 - th) p.set(x, y, r > out2 - th * 0.35 ? I : r > out2 - th * 0.72 ? (f === 1 ? I : K) : K); } }
+    out.push(p.canvas());
+  }
+  for (let f = 0; f < 4; f++) { const [c2, g] = surf(48, 48); g.setTransform(-1, 0, 0, 1, 48, 0); g.drawImage(out[8 + f], 0, 0); out.push(c2); }
+  return out;
+})();
+/* ───────── 몬스터: 오른쪽을 보는 도트 + 좌우 반전. 열 = 대기2 이동4 공격3 피격1 ───────── */
+const MCOL = { idle: [0, 2], walk: [2, 4], attack: [6, 3], hit: [9, 1] };
+const MON = {}, MPARTS = {};
+const ramp5 = { green: ['#d9f59a', '#7fcf6a', '#3f9a62', '#256a5e', '#173c48'], blue: ['#d2f4f2', '#74c3dd', '#3f86bd', '#2f5690', '#1f2c58'], red: ['#ffe2a0', '#f58f55', '#d24a4a', '#8f2c4c', '#451a3c'], purple: ['#f3c8f0', '#c07cd0', '#824aa6', '#553080', '#2c1a4e'], gray: ['#f6f3e6', '#b9bcc4', '#80839a', '#565676', '#2d2b4a'], brown: ['#f0c890', '#c08a5a', '#8a5a4a', '#5c3a42', '#301f36'], gold: ['#fff6c0', '#f5cc60', '#cf8f42', '#8f5640', '#472a3c'], ice: ['#ffffff', '#c4e8f0', '#82b8d6', '#5078ac', '#283a6a'], dark: ['#a8a2c8', '#6c6594', '#453f6c', '#2c284c', '#171430'], pink: ['#fff0ea', '#f9b8c4', '#dc7294', '#a04274', '#4e2248'] };
+/* 색 자리: 1 밝음 2 중간 3 그늘 4 깊은 그늘 5 외곽 / 보조 a b c d / i 흰색 y 노랑 r 붉은 속살 x 검정 */
+function defMon(id, name, o) { const R = ramp5[o.ramp], Q = ramp5[o.sub || 'brown'], pal = { 1: R[0], 2: R[1], 3: R[2], 4: R[3], 5: R[4], a: Q[0], b: Q[1], c: Q[2], d: Q[3], e: Q[4], i: '#fffdf0', y: '#ffd95e', r: '#d8495a', x: '#1c1430' };
+  const dark = { 1: '5', 2: '5', 3: '5', 4: '5', 5: '5', a: 'e', b: 'e', c: 'e', d: 'e', e: 'e', i: '5', y: '5', r: '5', x: 'x' }, lit = { ...dark, 1: '4', 2: '4', a: 'd', b: 'd' };
+  MON[id] = { id, name, w: 32, h: 32, pal, dark, lit, body: o.body, stat: o.stat, ai: o.ai, drops: o.drops || [], fly: o.fly, scale: 1 }; }
+MPARTS.slime = { b: A(`
+.......222222.......
+.....2221122222.....
+....211122222223....
+...21i1222222233....
+...2112222222233....
+..2212222x222x233...
+..222222xi22xi333...
+.2222222xx22xx3334..
+.22222222222223334..
+.222232222r223333 4.
+22223222222223333 44
+22222222222233334 44
+.333333333333444444.
+..3344444444444444..`.replace(/ (4+\.?)/g, '$1')) };
+MPARTS.bat = { b: A(`
+..2......2..
+.232....232.
+.2332..2332.
+.2222222223.
+222122222233
+22x22222x233
+2rxi222xi233
+222222222333
+.22rrrrr233.
+.22irrri333.
+..22222333..
+...222333...
+....2.33....`), u: A(`
+33........
+3333......
+4333333...
+.4333333..
+.44333333.
+..4433333.
+...4.4433.
+.......43.`), d: A(`
+.......33.
+.....3333.
+...333333.
+..4333333.
+.43333333.
+43344333..
+434..43...
+4....4....`), m: A(`
+..........
+.333......
+43333333..
+.443333333
+..44433333
+....44.43.
+.......4..`) };
+MPARTS.mush = { cap: A(`
+.......2222.......
+.....2222222......
+...22i1222222233..
+..2ii112222ii2233.
+..2i11222222i22233
+.221122222222223334
+.22222ii222222333 34
+222222i22222ii3333 4
+23222222222222333344
+.3333333333333333344
+..4444444444444444..`.replace(/ (3?4)/g, '$1')), body: A(`
+..aabbbbbbbc..
+.aaabbbbbbbcc.
+.aabxxbbxxbcc.
+.aabxibbxibcc.
+.arrbbbbbbrrc.
+.aabbbccbbbcc.
+..abbbbbbbcc..
+..aabbbbbccc..`), f1: ['aabb.', 'bbbcc'], f2: ['bbcc', 'bcccc'] };
+MPARTS.ghost = { b: A(`
+.....1111122.......
+...1111111222......
+..111i11111222.....
+..11i1111111222....
+.111111111112222...
+.11111xx111xx222...
+.11111xi111xi223...
+.11111xx111xx223...
+.111111111111223...
+.1111111xx1112233..
+.11111111xx112233..
+..11111111112223...
+..1111111122233....`), t0: A(`
+..111111112223...
+...11111112233...
+....111111223....
+.....1111223.....
+.......11223.....
+.........223.....
+..........33.....`), t1: A(`
+..111111112223...
+...1111112233....
+...111111223.....
+...11112223......
+...1112233.......
+..122.33.........
+..23.............`), arm: ['.111', '1122', '223.'] };
+MPARTS.boar = { b: A(`
+.......4.4.44.............
+.....4433343334...........
+...223333333333433........
+..2222333333333333333.....
+.222222223333333333333....
+.2222222222233323334233...
+2222222222222333333x2233..
+2222222222222233333xi22322
+2222222222222223333332233r
+2322222222222222333322333r
+.33222222222222333332ii33.
+.3333222222223334333i3344.
+..33333333333333443333 44..
+...4433333344444.4444.....`.replace(' ', '')), ear: ['.33.', '2333', '.244'], l1: ['333.', '333.', '.344', '.dd.'], l2: ['444.', '444.', '.445', '.dd.'], tail: ['.3', '3.', '.4'] };
+MPARTS.wolf = { b: A(`
+...................2..2...
+...................22.32..
+..................2222233.
+..............3.222212222.
+........2222233221222x223.
+.....2222222232221222xi222
+...22222222222322122222225
+..222222222222233211222ii.
+.222222222222233321112rr..
+.22222222222223332111i....
+.2222222222222333321......
+.33222222222233333........
+..3331133333334443........
+..333..444444.444.........`), jaw: ['2222.', '22225', 'iriri', 'rrrr.', 'i1i..'], l1: ['222.', '223.', '.22.', '.23.', '.222'], l2: ['333.', '334.', '.34.', '.34.', '.333'], tail: A(`
+.....3
+...333
+..2233
+.22233
+12233.
+1133..`), tail2: A(`
+12....
+11233.
+.22333
+..2233
+....33`) };
+MPARTS.skel = { h: A(`
+....11111...
+..111111112.
+.11i11111122
+.111111111122
+.1111111111 2
+.11xxx11xx12.
+.11xrx11rx12.
+.111xx1xxx2..
+..11111x112..
+...1i1i1i2..
+...2.2.2.2..`.replace(' ', '2')), t: A(`
+...1112...
+.11.12.12.
+..11122...
+.1..12..2.
+..11122...
+....12....
+...1122...
+..112122..`), arm: ['12.', '.12', '.12', '12.', '11.'], armF: ['12...', '.1122', '...11'], leg: ['12.', '12.', '.12', '.12', '.112'], legB: ['.12', '.12', '12.', '12.', '112'], sw: A(`
+.........i
+........ib
+.......ib.
+......ib..
+.....ib...
+.y..ib....
+..yib.....
+...yy.....
+..d..y....
+.d........`), sw2: A(`
+......................
+y.....................
+yiiiiiiiiiiib.........
+ybbbbbbbbbbb..........
+y.....................`) };
+MPARTS.beetle = { b: A(`
+.......222222........
+.....2221122233......
+...22211222323333....
+..222112222323333 3..
+..221122222323333 33.
+.2221222222233333 334
+.22222222222233333334
+2222222222222333333 44
+23322222222333333 3444
+.4433333333333344 44..
+...444444444444444...`.replace(/ /g, '')), h: A(`
+.bb...
+bbbbb.
+bbxxbb
+bbxibc
+.bbccc
+..ccd.`), horn: A(`
+.....a
+....ab
+...aab
+..aab.
+aaabb.
+abbb..`), leg: ['d..', 'dd.', '.d.', '.dd'], legB: ['..d', '.dd', '.d.', 'dd.'] };
+MPARTS.plant = { h: A(`
+....333333........
+..3322222333......
+.332112222233.....
+.321122222222 33..
+3322222xx222222333.
+3222222xi2222223i3
+332222222222iii.r..
+.33322iirrrr......
+.3ii.rrrrrrr......
+.33rrrrrrrii......
+.3322ii.rr.iii....
+..3322222iii22i...
+...3332222222233..
+.....33333333.....`.replace(/ /g, '')), h2: A(`
+.....333333........
+...3322222333......
+..332112222233.....
+..32112222222233...
+.332222xx222222233.
+.322222xi222222223.
+.3322222222222233i.
+..3332iririririi...
+..33322i2i2i2i33...
+...3332222222233...
+.....333333333.....`), stem: ['.bb..', '.bbc.', '..bbc', '..bbc', '.bbc.', 'bbc..', 'bbc..'], leaf: A(`
+...bb.........bb...
+.bbabb..bbc.bbabb..
+bbabbbbbbbcbbabbbbc
+.bbbbcccbccccbbbcc.
+...cc..dddddd..c...`) };
+MPARTS.goblin = { h: A(`
+.....33333.......
+...33222223......
+..3221122222.....
+33322112222223333
+.332222xx22xx233.
+..32222yx22yx23..
+...222222222223..
+...32222222232...
+....2iririri2....
+.....3333333.....`), t: A(`
+..bbbbbbb..
+.babbbbbbc.
+.bbbbcbbbc.
+..ddddddd..
+..bbbbbcc..
+..bbcbbcc..`), arm: ['22.', '222', '.23', '.22'], armF: ['22...', '22222', '..233'], leg: ['222.', '.33.', '.ddd'], club: A(`
+...bbc
+..babc
+..bbbc
+..bbc.
+.bbc..
+.bc...
+.c....`), club2: A(`
+..........
+.....bbbb.
+ccbbbbaabb
+.cccccbbcc
+......ccc.`) };
+MPARTS.spider = { b: A(`
+....2222.........
+..22222222.......
+.2211222223......
+22112222r2233....
+2212222rr222333..
+222222rrr22233bb.
+22222rrr222333xbb
+.222222r2233bbxib
+.3322222333.bxbbc
+..33333333..bibc.
+.............cicc`), l0: ['..4...4', '.4.4.4.', '4...4..', '4...4..', '4....4.'], l1: ['.4...4.', '4.4.4.4', '4..4...', '.4..4..', '.4...4.'] };
+MPARTS.imp = { h: A(`
+.a.........a.
+.ab.......ab.
+..ab22222ab..
+...2221223...
+..222122223..
+..22yx22yx3..
+..222222223..
+...2iiiii3...
+....22233....`), t: ['.2222.', '222233', '2112 33'.replace(' ', ''), '.2233.', '.2.33.', '.3..3.'], wing: ['4....4.', '44..44.', '444444.', '.44444.', '..4.44.'], wing2: ['.......', '...444.', '.44444.', '444444.', '44.444.', '4...4..'], tail: ['r..', '3..', '.33'], arm: ['22', '.2', '2.'], fire: ['..r.', '.ryr', 'ryiy', 'ryyr', '.rr.'] };
+const bobs = [0, -1, 0, -1];
+const MPOSE = {
+  slime(a, f) { const q = a === 'idle' ? [[1, 1], [1.06, .92]][f] : a === 'walk' ? [[1.14, .82], [.9, 1.14], [.96, 1.06], [1.1, .88]][f] : a === 'attack' ? [[1.2, .74], [.84, 1.22], [1.08, .94]][f] : [1.16, .8]; const up = a === 'walk' ? [0, 4, 6, 1][f] : a === 'attack' ? [0, 5, 0][f] : 0; return { L: [['b', 6 + (a === 'attack' ? [-1, 4, 2][f] : 0), 17, {}]], q, up }; },
+  bat(a, f) { const w = a === 'hit' ? 'd' : ['u', 'm', 'd', 'm'][a === 'idle' ? f * 2 : a === 'attack' ? [0, 2, 1][f] : f], y = 8 + ({ u: 1, m: 0, d: -1 })[w] + (a === 'attack' ? [-2, 4, 2][f] : 0), x = 10 + (a === 'attack' ? [-1, 3, 1][f] : 0), wy = { u: -3, m: 2, d: 5 }[w]; return { L: [[w, x - 8, y + wy, {}], [w, x + 10, y + wy, { f: 1 }], ['b', x, y, {}]] }; },
+  mush(a, f) { const w = a === 'walk', b = w ? bobs[f] : 0, sq = a === 'idle' ? f : 0, t = a === 'attack' ? [2, -2, 0][f] : 0; return { L: [['f1', w && f === 0 ? 7 : 9, 28 - (w && f === 1 ? 1 : 0), {}], ['f2', w && f === 0 ? 18 : 16, 28 - (w && f === 3 ? 1 : 0), {}], ['body', 9, 20 + b, {}], ['cap', 6, 11 + b + sq + t, {}]], q: a === 'attack' && f === 0 ? [1.08, .9] : a === 'hit' ? [1.1, .88] : null }; },
+  ghost(a, f) { const y = 4 + (a === 'idle' ? f : a === 'walk' ? [0, 1, 2, 1][f] : 0), x = 7 + (a === 'attack' ? [-2, 3, 2][f] : 0), t = f & 1 ? 't1' : 't0'; return { L: [[t, x - 1, y + 12, {}], ['b', x, y, {}], ['arm', x + 13, y + 8 - (a === 'attack' ? [4, 0, -1][f] : 0), { f: 1 }], ['arm', x + 2, y + 10 - (a === 'attack' ? [4, 0, 0][f] : 0), { f: 1 }]] }; },
+  boar(a, f) { const w = a === 'walk' ? f : a === 'attack' ? [0, 1, 3][f] : -1, y = 13 + (w === 1 || w === 3 ? -1 : 0) + (a === 'idle' ? f : 0), x = 3 + (a === 'attack' ? [-2, 3, 2][f] : 0), s = [[3, -2], [0, 0], [-2, 3], [0, 0]][w] || [0, 0]; return { L: [['l2', x + 5 - s[0], 26 - (w === 3 ? 1 : 0), {}], ['l2', x + 14 + s[0], 26 - (w === 1 ? 1 : 0), {}], ['tail', x - 1, y + 4, {}], ['b', x, y, {}], ['l1', x + 3 + s[0], 26 - (w === 1 ? 1 : 0), {}], ['l1', x + 12 - s[0], 26 - (w === 3 ? 1 : 0), {}], ['ear', x + 14, y + 1, {}]] }; },
+  wolf(a, f) { const w = a === 'walk' ? f : a === 'attack' ? [0, 1, 3][f] : -1, y = 13 + (w === 1 || w === 3 ? -1 : 0) + (a === 'idle' ? f : 0), x = 4 + (a === 'attack' ? [-2, 1, 0][f] : 0), s = [[4, -3], [1, -1], [-3, 4], [0, 0]][w] || [0, 0], L = [[a === 'idle' && f ? 'tail2' : a === 'walk' ? 'tail2' : 'tail', x - 4, y + 4, {}], ['l2', x + 4 - s[0], 25, {}], ['l2', x + 15 + s[0], 25 - (w === 1 ? 1 : 0), {}], ['b', x, y, {}], ['l1', x + 1 + s[0], 25, {}], ['l1', x + 12 - s[0], 25 - (w === 3 ? 1 : 0), {}]]; if (a === 'attack' && f === 1) L.push(['jaw', x + 22, y + 5, {}]); return { L }; },
+  skel(a, f) { const w = a === 'walk' ? f : -1, b = w & 1 && w > 0 ? -1 : 0, br = a === 'idle' ? f : 0, x = a === 'attack' ? [-1, 1, 1][f] : 0, L = [['leg', 11 + (w === 0 ? 2 : w === 2 ? -2 : 0), 26, {}], ['legB', 16 + (w === 0 ? -2 : w === 2 ? 2 : 0), 26, {}], ['arm', 9 + x, 18 + b + br, {}], ['t', 11 + x, 18 + b + br, {}], ['h', 10 + x, 8 + b + br, {}]]; if (a === 'attack') { if (f === 0) L.push(['sw', 17, 6, {}]); else L.push(['armF', 19 + x, 19, {}], ['sw2', f === 1 ? 23 : 22, 18, { sf: 9, sd: 0 }]); } else L.push(['arm', 20 + x, 18 + b + br, {}], ['sw', 20, 14 + b + br, {}]); return { L }; },
+  beetle(a, f) { const w = a === 'walk' ? f : 0, y = 17 + (a === 'idle' ? f : a === 'walk' ? (f & 1 ? -1 : 0) : 0), x = 4 + (a === 'attack' ? [-2, 3, 1][f] : 0), k = w & 1; return { L: [['horn', x + 20, y + (a === 'attack' && f === 0 ? 2 : -2), {}], ['h', x + 17, y + 3, {}], [k ? 'leg' : 'legB', x + 3, 26, {}], [k ? 'legB' : 'leg', x + 9, 26, {}], [k ? 'leg' : 'legB', x + 15, 26, {}], ['b', x, y, {}]] }; },
+  plant(a, f) { const s = a === 'walk' ? [0, 1, 0, -1][f] : a === 'idle' ? f : a === 'attack' ? [-4, 5, 2][f] : -2, y = 7 + (a === 'idle' ? f : 0) + (a === 'attack' ? [-1, 3, 1][f] : 0); return { L: [['stem', 13 + Math.sign(s), 19, { sf: 0, sd: 0 }], ['leaf', 6, 25, {}], [a === 'attack' && f === 1 || a === 'walk' && f & 1 ? 'h2' : 'h', 6 + s, y, {}]] }; },
+  goblin(a, f) { const w = a === 'walk' ? f : -1, b = w === 1 || w === 3 ? -1 : 0, br = a === 'idle' ? f : 0, x = a === 'attack' ? [-1, 2, 1][f] : 0, y = 13 + b + br, L = [['leg', 11 + (w === 0 ? 2 : w === 2 ? -2 : 0), 28 - (w === 1 ? 1 : 0), {}], ['leg', 16 + (w === 0 ? -2 : w === 2 ? 2 : 0), 28 - (w === 3 ? 1 : 0), {}], ['arm', 9 + x, y + 10, {}], ['t', 11 + x, y + 9, {}]]; if (a === 'attack' && f) L.push(['h', 7 + x, y, {}], ['armF', 18 + x, y + 10, {}], ['club2', 21, y + 9, {}]); else L.push(['club', 20, y + (a === 'attack' ? 0 : 5), {}], ['h', 7 + x, y, {}], ['arm', 20 + x, y + (a === 'attack' ? 6 : 10), {}]); return { L }; },
+  spider(a, f) { const k = a === 'walk' ? f & 1 : a === 'attack' && f === 1 ? 1 : 0, y = 17 + (a === 'idle' ? f : 0) + (a === 'attack' ? [2, -3, 0][f] : 0), x = 7 + (a === 'attack' ? [-2, 3, 1][f] : 0), l = 'l' + k, m = 'l' + (1 - k); return { L: [[l, x - 5, 24, {}], [m, x + 1, 25, {}], [l, x + 9, 25, { f: 1 }], [m, x + 14, 24, { f: 1 }], ['b', x, y, {}]] }; },
+  imp(a, f) { const k = a === 'idle' ? f : f & 1, y = 7 + (a === 'walk' ? [0, 1, 2, 1][f] : k) + (a === 'attack' ? [-2, 1, 0][f] : 0), x = 9 + (a === 'attack' ? [-1, 1, 0][f] : 0), w = k ? 'wing2' : 'wing', L = [[w, x - 4, y + 7, {}], [w, x + 11, y + 7, { f: 1 }], ['tail', x + 1, y + 14, {}], ['t', x + 4, y + 9, {}], ['h', x, y, {}], ['arm', x + 2, y + 10, {}], ['arm', x + 10, y + 10 - (a === 'attack' ? 2 : 0), { f: 1 }]]; if (a === 'attack' && f < 2) L.push(['fire', x + 12, y + 6 - f, {}]); return { L }; }
+};
+/* 이름, 그림, 색, 능력치, 행동. 스토리 쪽에서 KIT.monster()로 더 늘릴 수 있다 */
+const S = (hp, atk, def, spd, exp, gold) => ({ hp, atk, def, spd, exp, gold });
+[['slime', '풀 슬라임', 'slime', 'green', 'brown', S(10, 4, 0, 22, 4, 3), 'hop', [['jelly', .5]]], ['slime_blue', '물 슬라임', 'slime', 'blue', 'brown', S(14, 5, 1, 24, 6, 4), 'hop', [['jelly', .5], ['potion', .15]]], ['slime_red', '불 슬라임', 'slime', 'red', 'brown', S(20, 8, 1, 30, 10, 7), 'hop', [['ruby', .08]]], ['slime_gold', '황금 슬라임', 'slime', 'gold', 'brown', S(8, 3, 6, 52, 40, 60), 'flee', [['coin', 1]]],
+['bat', '동굴 박쥐', 'bat', 'purple', 'brown', S(8, 5, 0, 40, 5, 3), 'fly', [['fang', .3]]], ['bat_red', '흡혈 박쥐', 'bat', 'red', 'brown', S(16, 9, 1, 46, 12, 8), 'fly', [['fang', .5]]],
+['mush', '갓버섯', 'mush', 'red', 'gold', S(14, 5, 1, 14, 6, 4), 'shoot:spore', [['mushroom', .8]]], ['mush_blue', '파란 갓버섯', 'mush', 'blue', 'ice', S(20, 7, 2, 14, 10, 6), 'shoot:spore', [['mushroom_blue', .7]]],
+['ghost', '흰 유령', 'ghost', 'ice', 'brown', S(16, 7, 0, 26, 9, 5), 'fly', [['ether', .2]]], ['ghost_dark', '그늘 유령', 'ghost', 'dark', 'brown', S(26, 11, 1, 30, 18, 12), 'fly', [['ether', .3]]],
+['boar', '멧돼지', 'boar', 'brown', 'brown', S(26, 8, 2, 26, 12, 6), 'charge', [['meat', .7]]], ['boar_snow', '눈멧돼지', 'boar', 'ice', 'dark', S(34, 10, 3, 28, 18, 10), 'charge', [['meat', .8]]],
+['wolf', '회색 늑대', 'wolf', 'gray', 'brown', S(20, 9, 1, 44, 12, 5), 'chase', [['fang', .5]]], ['wolf_dark', '그림자 늑대', 'wolf', 'dark', 'brown', S(32, 13, 2, 50, 22, 12), 'chase', [['fang', .6]]],
+['skeleton', '해골 병사', 'skel', 'gray', 'brown', S(24, 9, 3, 24, 14, 10), 'chase', [['bone', .8]]], ['skeleton_gold', '황금 해골', 'skel', 'gold', 'brown', S(44, 14, 5, 28, 30, 40), 'chase', [['bone', .8], ['key', .1]]],
+['beetle', '투구벌레', 'beetle', 'blue', 'gray', S(18, 7, 6, 18, 11, 7), 'charge', [['shell', .5]]], ['beetle_red', '용암벌레', 'beetle', 'red', 'dark', S(30, 11, 8, 20, 20, 14), 'charge', [['shell', .6]]],
+['plant', '덥석풀', 'plant', 'pink', 'green', S(22, 9, 1, 0, 10, 6), 'root', [['herb', .8]]], ['plant_poison', '독 덥석풀', 'plant', 'purple', 'green', S(30, 12, 2, 0, 18, 9), 'root:poison', [['herb', .9]]],
+['goblin', '고블린', 'goblin', 'green', 'brown', S(22, 8, 2, 32, 12, 12), 'chase', [['bread', .3]]], ['goblin_red', '고블린 대장', 'goblin', 'red', 'gold', S(48, 13, 4, 36, 32, 40), 'chase', [['bread', .5], ['sapphire', .3]]],
+['spider', '숲거미', 'spider', 'dark', 'purple', S(16, 8, 1, 38, 10, 5), 'chase', [['silk', .6]]], ['spider_gold', '줄무늬 거미', 'spider', 'gold', 'brown', S(26, 11, 2, 42, 16, 9), 'shoot:web', [['silk', .8]]],
+['imp', '꼬마 악마', 'imp', 'red', 'gold', S(22, 10, 1, 30, 16, 12), 'shoot:fire', [['ruby', .15]]], ['imp_ice', '서리 악마', 'imp', 'ice', 'blue', S(26, 11, 2, 30, 18, 12), 'shoot:ice', [['sapphire', .15]]]
+].forEach(([id, n, body, ramp, sub, stat, ai, drops]) => defMon(id, n, { body, ramp, sub, stat, ai, drops, fly: ai === 'fly' || body === 'imp' }));
+
+/* 큰 몬스터: 코드로 덩어리를 쌓아 그린다 (64×64) */
+function rock(p, cx0, cy, rx, ry, R, seed, lim = 1) { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx0 - rx); x <= cx0 + rx; x++) { const u = (x - cx0) / rx, v = (y - cy) / ry, e = Math.pow(Math.abs(u), 2.6) + Math.pow(Math.abs(v), 2.6) + (hash(x >> 1, y >> 1, seed) - 0.5) * 0.12; if (e > lim) continue; const fc = Math.floor((u + 1) * 1.6 + v * 0.7 + hash(seed, 1) * 2) + Math.floor((v + 1) * 1.5 - u * 0.4) * 3, l = -u * 0.6 - v * 0.95 + (hash(fc, seed, 3) - 0.5) * 0.65; p.set(x, y, R[l > 0.75 ? 5 : l > 0.25 ? 4 : l > -0.3 ? 3 : l > -0.85 ? 2 : 1]); } }
+const BOSS_POSE = (a, f) => ({ b: a === 'idle' ? f : a === 'walk' ? [0, -1, 0, -1][f] : a === 'attack' ? [-2, 2, 1][f] : 1, s: a === 'walk' ? [2, 0, -2, 0][f] : 0, arm: a === 'attack' ? [-14, 7, 5][f] : 0, x: a === 'attack' ? [-2, 3, 2][f] : a === 'hit' ? -2 : 0 });
+const BOSS = {
+  golem(p, q, R, G) { const { b, s, arm, x } = q; rock(p, 23 + x, 55 - Math.max(0, s), 7, 7, R, 1); rock(p, 41 + x, 55 - Math.max(0, -s), 7, 7, R, 2); rock(p, 11 + x, 36 + b - s, 7, 8, R, 3); rock(p, 10 + x, 47 + b - s, 7, 6, R, 4); rock(p, 32 + x, 36 + b, 17, 14, R, 5); rock(p, 33 + x, 17 + b, 11, 9, R, 6);
+    for (const e of [29, 38]) { p.rect(e + x, 16 + b, 4, 3, BLACK); p.rect(e + 1 + x, 16 + b, 3, 2, G[4]); p.set(e + 2 + x, 16 + b, G[5]); } p.rect(27 + x, 13 + b, 17, 2, R[1]); for (const [i, j] of [[28, 33], [29, 34], [30, 35], [31, 36], [32, 35], [33, 34], [34, 35], [35, 36], [36, 37], [32, 38], [31, 40], [33, 31], [34, 30]]) { p.set(i + x, j + b, G[4]); p.set(i + x, j + 1 + b, G[2]); }
+    rock(p, 51 + x, 34 + b + s + arm * 0.6, 7, 8, R, 7); rock(p, 51 + x, 46 + b + s + arm, 8, 7, R, 8); for (let i = 0; i < 26; i++) { const X = 16 + hash(i, 3, 8) * 32 | 0, Y = 9 + b + hash(i, 4, 8) * 18 | 0; if (p.a(X, Y) && !p.a(X, Y - 5)) { p.rect(X, Y, 3, 1, RAMP.leaf[4]); p.rect(X, Y + 1, 2, 1, RAMP.leaf[2]); } } p.outline(R[0], R[0]); },
+  ent(p, q, R, G) { const { b, s, arm, x } = q, W = RAMP.wood; const limb = (x0, y0, x1, y1, w0, w1) => { const n = 30; for (let i = 0; i <= n; i++) { const t = i / n, X = x0 + (x1 - x0) * t, Y = y0 + (y1 - y0) * t + Math.sin(t * 3.1) * -3, w = w0 + (w1 - w0) * t; for (let k = -w; k <= w; k += 0.5) p.set(X + k, Y, W[k < -w * 0.4 ? 4 : k < w * 0.3 ? 3 : k < w * 0.7 ? 2 : 1]); } };
+    limb(25 + x, 50, 15 + x + s, 60, 5, 3); limb(38 + x, 50, 48 + x + s, 60, 5, 3); limb(32 + x, 50, 32 + x - s, 61, 5, 3); limb(20 + x, 38 + b, 6 + x, 42 + b - s, 4, 2);
+    for (let y = 26; y < 54; y++) { const w = 12 + Math.abs(y - 40) * 0.14; for (let k = -w; k <= w; k++) { const g = hash((k + 40) >> 1, 1, 9), n = hash(k + 40 >> 1, y >> 3, 9); p.set(32 + x + k, y + b, W[k < -w * 0.55 ? 4 : n > 0.78 ? 1 : g > 0.6 ? 2 : k > w * 0.6 ? 1 : 3]); } }
+    for (const e of [27, 37]) { p.rect(e + x, 35 + b, 5, 5, W[0]); p.rect(e + 1 + x, 36 + b, 3, 3, G[3]); p.rect(e + 2 + x, 36 + b, 2, 2, G[5]); p.rect(e - 1 + x, 33 + b + (e < 30 ? 0 : 1), 6, 2, W[0]); } p.rect(33 + x, 40 + b, 2, 4, W[4]); for (let i = 0; i < 15; i++) { p.rect(26 + x + i, 46 + b + (i % 4 < 2 ? 0 : 1), 1, 3, W[0]); if (i % 4 === 1) p.set(26 + x + i, 46 + b, W[5]); }
+    limb(43 + x, 38 + b, 57 + x, 42 + b + s + arm * 0.8, 4, 2); limb(57 + x, 42 + b + s + arm * 0.8, 61, 48 + b + arm, 2, 1); limb(55 + x, 43 + b + s + arm * 0.8, 54, 50 + b + arm, 2, 1);
+    crown(p, [[32 + x, 13 + b, 12], [18 + x, 18 + b, 9], [46 + x, 18 + b, 9], [25 + x, 24 + b, 8], [40 + x, 24 + b, 8], [32 + x, 21 + b, 8]], R, 4); p.outline(R[0], R[0]); },
+  dragon(p, q, R, G) { const { b, s, arm, x } = q, wing = q.b & 1 ? 4 : 0; const fan = (ox, oy, d) => { for (let i = 0; i < 26; i++) for (let j = 0; j < 24; j++) { const u = i / 25, e = 24 * (1 - u * 0.55) - Math.abs(((i + 3) % 8) - 4) * 1.1; if (j > e - u * 6) continue; const sh = (i % 8) === 0 ? 1 : j < 2 ? 4 : j > e * 0.6 ? 1 : 2; p.set(ox + d * i, oy + j - u * 14 + wing * u * 2, G[sh]); } };
+    fan(26 + x, 24 + b, -1); for (let i = 0; i < 22; i++) { const w = 4 - i * 0.16, X = 16 - i * 0.7 + x, Y = 52 - Math.sin(i / 7) * 7; for (let k = -w; k <= w; k++) p.set(X, Y + k, R[k < -1 ? 4 : k < 1 ? 3 : 2]); }
+    rock(p, 24 + x, 46 + b * 0.5, 14, 11, R, 1); rock(p, 18 + x + s, 56, 6, 5, R, 2); rock(p, 35 + x - s, 57, 6, 4, R, 3); for (let i = 0; i < 9; i++) p.rect(27 + x + (i >> 2), 41 + i * 2 + b * 0.5, 9 - (i >> 1), 1, RAMP.straw[i & 1 ? 4 : 5]);
+    for (let i = 0; i < 18; i++) { const t = i / 17, X = 31 + x + t * 9 + Math.sin(t * 3) * 3, Y = 40 + b - t * 20, w = 6 - t * 1.6; for (let k = -w; k <= w; k++) p.set(X + k, Y, k > w * 0.45 ? RAMP.straw[i & 1 ? 3 : 5] : R[k < -w * 0.4 ? 4 : 3]); }
+    const hy = 14 + b + (arm > 0 ? 3 : 0); rock(p, 44 + x, hy, 8, 7, R, 6); rock(p, 53 + x, hy + 2, 7, 4, R, 7); p.rect(47 + x, hy + 7 + (arm > 0 ? 3 : 0), 11, 2, R[2]); if (arm > 0) { p.rect(48 + x, hy + 6, 10, 4, RAMP.red[1]); } for (let i = 0; i < 4; i++) p.set(49 + x + i * 3, hy + 6, RAMP.plas[4]); p.rect(45 + x, hy - 2, 4, 3, BLACK); p.rect(46 + x, hy - 2, 3, 2, RAMP.straw[5]); p.set(47 + x, hy - 1, BLACK); p.set(58 + x, hy + 1, R[0]);
+    for (let i = 0; i < 9; i++) { p.rect(41 + x - i, hy - 6 - (i >> 1), 2, 2, RAMP.straw[i > 5 ? 3 : 5]); } fan(29 + x, 26 + b, -1); p.outline(R[0], R[0]); }
+};
+function defBoss(id, name, body, R, G, stat, ai, drops) { MON[id] = { id, name, w: 64, h: 64, boss: true, body, R, G, stat, ai, drops, fly: false }; }
+defBoss('golem', '이끼 골렘', 'golem', RAMP.stone, RAMP.teal, S(120, 14, 5, 16, 80, 80), 'boss:rock', [['sapphire', 1]]);
+defBoss('golem_lava', '용암 골렘', 'golem', ['#1c1430', '#2f2342', '#4a3450', '#6b4a5c', '#8f6a6a', '#b89080'].map(hexRGB), RAMP.red, S(200, 20, 8, 18, 160, 150), 'boss:fire', [['ruby', 1]]);
+defBoss('ent', '가시숲 왕', 'ent', RAMP.leaf, RAMP.straw, S(150, 13, 3, 16, 100, 100), 'boss:leaf', [['emerald', 1]]);
+defBoss('ent_dead', '메마른 왕', 'ent', RAMP.pink, RAMP.red, S(220, 18, 4, 20, 180, 160), 'boss:leaf', [['ruby', 1]]);
+defBoss('dragon', '노을 비룡', 'dragon', RAMP.red, RAMP.straw, S(280, 22, 7, 24, 300, 300), 'boss:fire', [['dragon_scale', 1]]);
+defBoss('dragon_ice', '서리 비룡', 'dragon', RAMP.blue, ['#283a6a', '#5078ac', '#82b8d6', '#a8d4e6', '#c4e8f0', '#ffffff'].map(hexRGB), S(280, 22, 7, 24, 300, 300), 'boss:ice', [['dragon_scale', 1]]);
+const monCache = {};
+function monSheet(id) {
+  if (monCache[id]) return monCache[id]; const M = MON[id], seq = []; for (const a of ['idle', 'walk', 'attack', 'hit']) for (let f = 0; f < MCOL[a][1]; f++) seq.push([a, f]);
+  if (M.boss) { const c = mk(640, 128), s = mk(640, 128), g = cx(c), sg = cx(s); seq.forEach(([a, f], i) => { const p = new Px(64, 64); BOSS[M.body](p, BOSS_POSE(a, f), M.R, M.G); const k = p.canvas(); for (const [h, m] of [[g, 0], [sg, 1]]) { h.setTransform(1, 0, 0, 1, 0, 0); h.drawImage(k, i * 64, 0); h.setTransform(-1, 0, 0, 1, i * 64 + 64, 0); h.drawImage(k, 0, 64); } }); sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillRect(0, 0, 640, 128); return monCache[id] = { c, sil: s, n: 10, w: 64, h: 64, colors: [] }; }
+  const F = [seq.map(([a, f]) => { const o = MPOSE[M.body](a, f), L = o.up ? o.L.map(l => [l[0], l[1], l[2] - o.up, l[3]]) : o.L; return composeKeys(L, MPARTS[M.body], M, 32, 32, o.q); })];
+  return monCache[id] = keysToCanvas(F, 2, 32, 32, M.pal, 1);
+}
+/* ── 나무 ── */
+function crown(p, blobs, R, seed) {
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const b of blobs) { x0 = Math.min(x0, b[0] - b[2]); x1 = Math.max(x1, b[0] + b[2]); y0 = Math.min(y0, b[1] - b[2]); y1 = Math.max(y1, b[1] + b[2]); }
+  blobs.sort((a, b) => a[1] - b[1]);
+  blobs.forEach((b, n) => {
+    const [bx, by, r] = b;
+    for (let y = Math.floor(by - r - 2); y <= by + r + 2; y++) for (let x = Math.floor(bx - r - 2); x <= bx + r + 2; x++) {
+      const dx = x - bx, dy = (y - by) * 1.12, dist = Math.sqrt(dx * dx + dy * dy), cy = y >> 1, cx2 = (x + (cy & 1)) >> 1; // 2×2 잎 뭉치
+      const j = hash(cx2, cy, seed + n * 7);
+      if (dist > r - 0.6 + (j - 0.5) * 3) continue;
+      const g = 0.35 - 0.7 * ((x - x0) / (x1 - x0) * 0.45 + (y - y0) / (y1 - y0) * 0.75);
+      const l = -(dx * 0.5 + dy * 0.85) / r + g + (j - 0.5) * 0.75;
+      p.set(x, y, R[l > 0.98 ? 5 : l > 0.5 ? 4 : l > -0.05 ? 3 : l > -0.62 ? 2 : 1]);
+    }
+  });
+}
+function makeTree(kind, seed) {
+  const R = RAMP[kind], W = RAMP.wood;
+  if (kind === 'pine') {
+    const p = new Px(38, 66);
+    for (let y = 52; y < 64; y++) for (let x = 16; x < 22; x++) p.set(x, y, W[x < 18 ? 3 : x < 20 ? 2 : 1]);
+    for (let t = 3; t >= 0; t--) { // 아래 단부터 겹쳐 올린다
+      const top = 3 + t * 11, ht = 21, hw = 8 + t * 2.9;
+      for (let j = 0; j < ht; j++) { const w = (j + 1) / ht * hw; for (let x = -Math.ceil(w) - 1; x <= w + 1; x++) {
+        const y = top + j, q = hash(x >> 1, (y + (x >> 2)) >> 1, seed + t), sag = Math.abs(x) * 0.18;
+        if (Math.abs(x) > w + (q - 0.6) * 2.4) continue;
+        const l = -x / hw * 0.75 - (j / ht - 0.45) * 1.25 + (q - 0.5) * 0.7 + (t === 0 ? 0.15 : 0);
+        p.set(19 + x, y + sag, R[l > 0.85 ? 5 : l > 0.42 ? 4 : l > -0.05 ? 3 : l > -0.5 ? 2 : 1]);
+      } }
+    }
+    return p.outline(R[0], R[1]).canvas();
+  }
+  const p = new Px(54, 66), h = n => hash(n, seed, 91), c = 27;
+  for (let y = 40; y < 64; y++) { // 줄기와 뿌리
+    const f = y > 58 ? (y - 58) * 0.9 : 0, w = 4 + f + (y < 46 ? 1 : 0);
+    for (let x = -Math.ceil(w); x <= w; x++) if (Math.abs(x) <= w) { const q = hash(x, y >> 2, seed); p.set(c + x, y, W[y < 47 ? 0 : x < -w * 0.35 ? (q > 0.5 ? 4 : 3) : x < w * 0.4 ? (q > 0.7 ? 1 : 2) : 1]); }
+  }
+  const B = [[c - 1, 14, 11], [c - 11, 20, 10], [c + 10, 19, 10.5], [c - 15, 30, 9], [c + 15, 30, 9], [c, 25, 12], [c - 8, 35, 9.5], [c + 8, 36, 9.5], [c, 39, 8]];
+  crown(p, B.map((b, i) => [b[0] + (h(i) - 0.5) * 5, b[1] + (h(i + 20) - 0.5) * 4, b[2] + (h(i + 40) - 0.5) * 2]), R, seed);
+  if (kind === 'leaf' && seed % 3 === 1) for (let i = 0; i < 9; i++) { const x = 10 + h(i + 60) * 34 | 0, y = 14 + h(i + 80) * 26 | 0; if (p.a(x, y)) { p.rect(x, y, 2, 2, RAMP.red[3]); p.set(x, y, RAMP.red[5]); p.set(x + 1, y + 1, RAMP.red[1]); } }
+  return p.outline(R[0], R[1]).canvas();
+}
+function makeBush(seed, R = RAMP.leaf) {
+  const p = new Px(26, 20), h = n => hash(n, seed, 33);
+  crown(p, [[8, 10, 6], [17, 9, 6.5], [12, 7, 5.5], [13, 13, 5]].map((b, i) => [b[0] + h(i) * 2 - 1, b[1] + h(i + 9), b[2]]), R, seed);
+  if (seed % 2) for (let i = 0; i < 6; i++) { const x = 5 + h(i + 30) * 16 | 0, y = 5 + h(i + 50) * 10 | 0; if (p.a(x, y)) { p.set(x, y, RAMP.pink[4]); p.set(x + 1, y, RAMP.pink[3]); } }
+  return p.outline(R[0], R[1]).canvas();
+}
+
+/* ── 집 부품 ── */
+const GLASS = [[43, 66, 104], [74, 112, 146], [150, 196, 204]], LITW = [[244, 150, 74], [255, 196, 104], [255, 228, 150]];
+function windowAt(p, g, x, y, w, h, o = {}) { // g: 밤에 켜지는 창문 빛
+  const W = RAMP.wood;
+  p.rect(x - 1, y - 1, w + 2, h + 2, W[1]); p.rect(x - 1, y - 1, w + 2, 1, W[4]);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const round = o.round && (Math.hypot(i - w / 2 + 0.5, j - h / 2 + 0.5) > w / 2); if (round) continue;
+    const bar = i === (w >> 1) || j === (h >> 1);
+    p.set(x + i, y + j, bar ? W[3] : (i + j) % 7 < 2 && j < h - 2 ? GLASS[2] : j < 2 ? GLASS[0] : GLASS[1]);
+    if (!bar) g.set(x + i, y + j, LITW[j < h * 0.35 ? 1 : j < h * 0.75 ? 2 : 0]);
+  }
+  p.rect(x - 2, y + h, w + 4, 2, W[4]); p.rect(x - 2, y + h + 1, w + 4, 1, W[2]);
+  if (o.shutter) for (const s of [x - 6, x + w + 2]) { const S = o.shutter; p.rect(s, y - 1, 4, h + 2, S[2]); for (let j = 1; j < h; j += 3) p.rect(s + 1, y + j, 2, 1, S[3]); p.rect(s, y - 1, 1, h + 2, S[4]); p.rect(s + 3, y - 1, 1, h + 2, S[1]); }
+  if (o.box) { p.rect(x - 2, y + h + 2, w + 4, 3, W[2]); p.rect(x - 2, y + h + 2, w + 4, 1, W[3]); for (let i = -2; i < w + 2; i++) { const q = hash(i, x, 5); p.set(x + i, y + h + 1, RAMP.leaf[q > 0.5 ? 4 : 2]); p.set(x + i, y + h, q > 0.72 ? RAMP.pink[4] : q > 0.5 ? RAMP.red[4] : q > 0.25 ? RAMP.leaf[3] : RAMP.leaf[2]); } }
+}
+function doorAt(p, g, x, y, w, h, R) {
+  const W = RAMP.wood, S = RAMP.stone;
+  for (let j = -2; j < h; j++) for (let i = -2; i < w + 2; i++) { const arch = j < 4 && Math.hypot(i - w / 2 + 0.5, (j - 5) * 1.1) > w / 2 + 2; if (!arch) p.set(x + i, y + j, S[(i < 0 || j < 0) ? 4 : 2]); }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (j < 4 && Math.hypot(i - w / 2 + 0.5, (j - 5) * 1.1) > w / 2) continue; const pl = i % 4; p.set(x + i, y + j, R[j < 3 ? 1 : pl === 3 ? 1 : pl === 0 ? 4 : hash(i >> 2, j >> 2, x) > 0.7 ? 2 : 3]); }
+  p.rect(x, y + 7, w, 1, W[0]); p.rect(x, y + h - 6, w, 1, W[0]);
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { p.set(x + w / 2 - 2 + i, y + 9 + j, GLASS[1]); g.set(x + w / 2 - 2 + i, y + 9 + j, LITW[1]); }
+  p.set(x + w - 3, y + h - 9, RAMP.straw[5]); p.set(x + w - 3, y + h - 8, RAMP.straw[3]);
+  p.rect(x - 3, y + h, w + 6, 2, S[5]); p.rect(x - 3, y + h + 2, w + 6, 1, S[2]);
+}
+function wall(p, x, y, w, h, seed, R = RAMP.plas) {
+  const W = RAMP.wood, S = RAMP.stone;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const q = hash((i + ((j >> 1) & 1)) >> 1, j >> 1, seed); let t = j < 5 ? 1 : j < 7 ? 2 : i > w - 8 ? 2 : 3; if (q > 0.93) t--; else if (q < 0.05 && t === 3) t = 4; p.set(x + i, y + j, R[clampi(t, 0, 4)]); }
+  for (let j = h - 8; j < h; j++) for (let i = 0; i < w; i++) { // 돌 기초
+    const row = (j - h + 8) >> 2, u = i + row * 4 + (hash(row, i >> 4, seed) * 2 | 0), c = u % 8, v = (j - h + 8) % 4;
+    p.set(x + i, y + j, S[c === 0 || v === 3 ? 0 : v === 0 && c < 6 ? 5 : hash(u >> 3, row, seed) > 0.55 ? 3 : 2]);
+  }
+  const beam = (bx, by, bw, bh) => { for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) p.set(bx + i, by + j, W[by + j < y + 5 ? 1 : (bw < bh ? i === 0 : j === 0) ? 4 : (bw < bh ? i === bw - 1 : j === bh - 1) ? 1 : hash(bx + i, (by + j) >> 1, seed) > 0.8 ? 2 : 3]); };
+  beam(x, y, 4, h - 8); beam(x + w - 4, y, 4, h - 8); beam(x, y + h - 11, w, 3);
+  return beam;
+}
+function shingle(R, u, v, seed, sw = 8, sh = 6) { // 기와 한 장 단위 명암
+  const row = Math.floor(v / sh), off = (row & 1) * (sw >> 1) + (hash(row, 3, seed) * 2 | 0), c = Math.floor((u + off) / sw), a = ((u + off) % sw + sw) % sw, b = ((v % sh) + sh) % sh, q = hash(c, row, seed);
+  if (b === sh - 1 || (b === sh - 2 && (a === 0 || a === sw - 1))) return 1;
+  let t = q > 0.8 ? 4 : q < 0.22 ? 2 : 3;
+  if (a === sw - 1) t = Math.max(1, t - 1); else if (b === 0) t--; else if (b === sh - 2) t++;
+  if (a === 1 && b === sh - 3 && q > 0.5) t++;
+  return clampi(t, 1, 5);
+}
+function chimney(p, x, y, h) { const S = RAMP.stone; for (let j = 0; j < h; j++) for (let i = 0; i < 10; i++) { const r = (j >> 2), u = (i + r * 3) % 6; p.set(x + i, y + j, S[u === 0 || j % 4 === 3 ? 1 : i > 6 ? 2 : j % 4 === 0 ? 4 : 3]); } p.rect(x - 1, y, 12, 3, S[4]); p.rect(x - 1, y, 12, 1, S[5]); p.rect(x - 1, y + 2, 12, 1, S[1]); p.rect(x + 2, y, 6, 1, S[0]); }
+
+/* 처마집: 가로 용마루 */
+function eaveHouse(o) {
+  const { w, wh, rh, R, seed } = o, ov = 5, H = rh + wh + 14, p = new Px(w + ov * 2 + 2, H), g = new Px(p.w, H), x0 = ov + 1, y0 = 10, wy = y0 + rh;
+  const beam = wall(p, x0, wy, w, wh, seed);
+  if (!o.shop) { beam(x0 + (w >> 1) - 14, wy, 3, wh - 8); beam(x0 + (w >> 1) + 12, wy, 3, wh - 8); }
+  for (let y = 0; y < rh + 2; y++) { const ins = Math.round((1 - y / rh) * 5); for (let x = ins; x < w + ov * 2 - ins; x++) { let t = shingle(R, x, y, seed); if (x > w + ov * 2 - ins - 12 - (y >> 3)) t--; if (y < 9 && t > 1 && hash(x >> 2, y >> 1, seed) > 0.45) t++; p.set(x + 1, y0 + y, R[clampi(t, 1, 5)]); } }
+  for (let x = 4; x < w + ov * 2 - 4; x++) { const s = x % 7; p.rect(x + 1, y0 - 2, 1, 1, R[5]); p.rect(x + 1, y0 - 1, 1, 2, R[s === 0 ? 1 : 4]); p.rect(x + 1, y0 + 1, 1, 1, R[s === 0 ? 0 : 2]); }
+  p.rect(1, wy + 1, w + ov * 2, 2, RAMP.wood[3]); p.rect(1, wy + 1, w + ov * 2, 1, RAMP.wood[4]); p.rect(1, wy + 3, w + ov * 2, 1, RAMP.wood[0]);
+  if (o.chim) chimney(p, x0 + o.chim, 0, 22);
+  o.detail(p, g, x0, wy, beam);
+  p.outline(R[0], R[1]);
+  return { c: p.canvas(), g: g.canvas(), w: p.w, h: H, smoke: o.chim ? [x0 + o.chim + 5, 0] : null };
+}
+/* 박공집: 삼각 지붕이 정면을 본다 */
+function gableHouse(o) {
+  const { w, wh, rd, R, seed } = o, k = 0.72, ov = 6, half = w / 2 + ov, rise = Math.round(half * k), H = 8 + rd + rise + wh + 6, p = new Px(w + ov * 2 + 2, H), g = new Px(p.w, H), cxp = p.w / 2, x0 = ov + 1, eave = 8 + rd + rise;
+  for (let y = eave - rise; y < eave + 2; y++) for (let x = 0; x < w; x++) if (Math.abs(x0 + x + 0.5 - cxp) * k < y - (eave - rise)) p.set(x0 + x, y, RAMP.plas[hash(x >> 1, y >> 1, seed) > 0.92 ? 2 : 3]);
+  const beam = wall(p, x0, eave - 4, w, wh + 4, seed);
+  for (let y = 0; y < 5; y++) p.rect(x0, eave - 4 + y, w, 1, y === 2 ? RAMP.wood[4] : y === 4 ? RAMP.wood[1] : RAMP.wood[3]);
+  for (let x = 0; x < p.w - 2; x++) { const dx = x + 1.5 - cxp, ad = Math.abs(dx), top = 8 + ad * k; for (let j = 0; j < rd + 6; j++) {
+    const y = Math.floor(top + j); let c;
+    if (j >= rd + 5) c = RAMP.wood[0]; else if (j >= rd + 1) c = RAMP.wood[j === rd + 1 ? 5 : dx < 0 ? 4 : 3]; // 박공널
+    else { let t = shingle(R, j + 40, ad, seed + (dx < 0 ? 0 : 9), 8, 6); t += dx < 0 ? 0 : -1; if (ad < 3) t = ad < 1 ? 5 : 4; if (j === 0) t = 5; c = R[clampi(t, 1, 5)]; }
+    p.set(x + 1, y, c);
+  } for (let j = 0; j < 4; j++) { const y = Math.floor(top + rd + 6 + j); if (p.a(x + 1, y) && x + 1 > x0 && x + 1 < x0 + w - 1) p.set(x + 1, y, RAMP.plas[j < 2 ? 0 : 1]); } }
+  if (o.chim) chimney(p, cxp + o.chim, 12, 30);
+  o.detail(p, g, x0, eave, beam, cxp);
+  p.outline(R[0], R[1]);
+  return { c: p.canvas(), g: g.canvas(), w: p.w, h: H, smoke: o.chim ? [cxp + o.chim + 5, 12] : null };
+}
+/* 초가집: 둥근 이엉 */
+function thatchHouse(o) {
+  const { w, wh, rh, seed } = o, R = RAMP.straw, ov = 7, H = rh + wh + 14, p = new Px(w + ov * 2 + 2, H), g = new Px(p.w, H), x0 = ov + 1, y0 = 9, wy = y0 + rh - 4, W2 = w + ov * 2;
+  const beam = wall(p, x0, wy, w, wh + 4, seed);
+  const top = x => { const e = Math.min(x, W2 - 1 - x); return e < 22 ? Math.round(22 - Math.sqrt(Math.max(0, 22 * 22 - (22 - e) * (22 - e)))) : 0; };
+  const bot = x => rh + Math.round(Math.sin(x * 0.9) * 0.8 + hash(x >> 1, 2, seed) * 3) - (Math.min(x, W2 - 1 - x) < 4 ? 3 : 0) - Math.max(0, Math.round(8 - Math.abs(x - o.brow) * 0.55));
+  for (let x = 0; x < W2; x++) { const a = top(x), b = bot(x); for (let y = a; y < b; y++) {
+    const st = hash(x, (y + (hash(x, 0, seed) * 9 | 0)) >> 3, seed), lay = (y + (hash(x >> 1, 7, seed) * 4 | 0)) % 13;
+    let t = st > 0.72 ? 4 : st < 0.25 ? 2 : 3; if (lay === 0) t = 1; else if (lay === 1) t--; else if (lay > 10) t++;
+    if (y - a < 3) t++; if (b - y < 3) t = b - y === 1 ? 1 : 2; if (x > W2 - 16) t--;
+    const ms = vnoise(x / 9, y / 6, seed); if (ms > 0.7 && y < rh - 8) { p.set(x + 1, y0 + y, RAMP.leaf[clampi(t, 1, 4)]); continue; } // 이끼
+    p.set(x + 1, y0 + y, R[clampi(t, 1, 5)]);
+  } for (let j = 0; j < 5; j++) if (x + 1 > x0 + 1 && x + 1 < x0 + w - 1) p.set(x + 1, y0 + b + j, RAMP.plas[j < 3 ? 0 : 1]); }
+  for (let x = 14; x < W2 - 14; x++) { const s = (x + 2) % 10; p.set(x + 1, y0 - 2, R[4]); p.set(x + 1, y0 - 1, R[s < 3 ? 1 : 3]); p.set(x + 1, y0, R[s < 3 ? 2 : 4]); p.set(x + 1, y0 + 1, R[1]); }
+  if (o.chim) chimney(p, x0 + o.chim, 2, 20);
+  o.detail(p, g, x0, wy, beam);
+  p.outline(R[0], R[1]);
+  return { c: p.canvas(), g: g.canvas(), w: p.w, h: H, smoke: o.chim ? [x0 + o.chim + 5, 2] : null };
+}
+
+/* ── 소품 ── */
+const KEY = { K: RAMP.wood[0], W: RAMP.wood[1], w: RAMP.wood[2], o: RAMP.wood[3], O: RAMP.wood[4], L: RAMP.wood[5], S: RAMP.stone[0], s: RAMP.stone[1], g: RAMP.stone[2], G: RAMP.stone[3], H: RAMP.stone[5], y: RAMP.straw[5], Y: RAMP.straw[4], z: RAMP.straw[3], r: RAMP.red[2], R: RAMP.red[4], q: RAMP.red[3], b: RAMP.blue[1], B: RAMP.blue[3], c: RAMP.blue[4], v: RAMP.leaf[2], V: RAMP.leaf[4], n: RAMP.leaf[3], P: RAMP.pink[3], p: RAMP.pink[4], i: RAMP.plas[4], I: RAMP.plas[2] };
+const art = rows => { const p = new Px(Math.max(...rows.map(r => r.length)), rows.length); p.art(0, 0, rows, KEY); return p.canvas(); };
+const PROP = {
+  lamp: art([
+'....SS....','...SgGS...','..SgGGgS..','.SSSSSSSS.','.SyyyyYYS.','.SyiiyYYS.','.SyiiyYzS.','.SyyyyYzS.','.SyyyYYzS.','..SSSSSS..','...SGgS...','....Gs....','..SSGsSS..','.S..Gs..S.','....Gs....','....Gs....','....Gs....','....Gs....','....Gs....','....Gs....','....Gs....','....Gs....','....Gs....','....Gs....','....Gs....','....Gs....','....Gs....','....Gs....','....Gs....','...SGsS...','...GGss...','..SGgssS..','..GGggss..','.SSSSSSSS.']),
+  fenceH: [0, 1, 2].map(v => { const p = new Px(16, 18), W = RAMP.wood; for (const y of [6 + (v === 1 ? 1 : 0), 11]) { p.rect(0, y, 16, 1, W[5]); p.rect(0, y + 1, 16, 1, W[4]); p.rect(0, y + 2, 16, 1, W[1]); } for (const x of [2, 10]) { const t = 2 + (v + x) % 3 % 2; p.rect(x, t, 4, 16 - t, W[3]); p.rect(x, t, 1, 16 - t, W[5]); p.rect(x + 3, t, 1, 16 - t, W[1]); p.rect(x, t, 4, 1, W[5]); p.rect(x, 16, 4, 1, W[0]); if (v === 2 && x === 2) p.rect(x + 1, 7, 2, 1, W[1]); } return p.canvas(); }),
+  fenceV: (() => { const p = new Px(6, 24), W = RAMP.wood; p.rect(2, 0, 2, 20, W[3]); p.rect(2, 0, 1, 20, W[4]); p.rect(1, 6, 4, 16, W[3]); p.rect(1, 6, 1, 16, W[5]); p.rect(4, 6, 1, 16, W[1]); p.rect(1, 6, 4, 1, W[5]); p.rect(1, 22, 4, 1, W[0]); return p.canvas(); })(),
+  barrel: art(['..KKKKKKKK..','.KLOOOOOowK.','KLOwOOOwoowK','KKwwwwwwwwKK','KGGgggggsssK','KLOoOOoowowK','KLOoOOoowowK','KLOoOOoowowK','KLOoOOoowowK','KGGgggggsssK','KLOoOOoowowK','KOOoOOoowwwK','.KoooooowwK.','..KKKKKKKK..']),
+  crate: art(['KKKKKKKKKKKKKK','KRqRrnVRqnVRqK','KqrVnqRqVvqrqK','KLLLLLLLLLLLOK','KOoooooooooowK','KKKKKKKKKKKKKK','KLOOOOOOOOOOoK','KOwoooooooowwK','KKKKKKKKKKKKKK','KLOOOOOOOOOOoK','KOwoooooooowwK','KKKKKKKKKKKKKK']),
+  crate2: art(['KKKKKKKKKKKKKK','KyYzyYzyYyYzzK','KYzyYyYzyYzYzK','KLLLLLLLLLLLOK','KOoooooooooowK','KKKKKKKKKKKKKK','KLOOOOOOOOOOoK','KOwoooooooowwK','KKKKKKKKKKKKKK','KLOOOOOOOOOOoK','KOwoooooooowwK','KKKKKKKKKKKKKK']),
+  bench: art(['KKKKKKKKKKKKKKKKKKKKKK','KLLLLOLLLLLLOLLLLLLOoK','KOoooowoooooowooooowwK','KKKKKKKKKKKKKKKKKKKKKK','.KoK..............KoK.','KKKKKKKKKKKKKKKKKKKKKK','KLLLLLLOLLLLLLLOLLLOoK','KOooooowooooooowooowwK','KKKKKKKKKKKKKKKKKKKKKK','.KoK..............KwK.','.KoK..............KwK.','.KKK..............KKK.']),
+  sign: art(['.KKKKKKKKKKKK.','KLLLLLLLLLLLOK','KOKKoKKKoKKKwK','KOoooooooooowK','KOKKKoKKoKKowK','KKKKKKKKKKKKKK','.....KOwK.....','.....KOwK.....','.....KOwK.....','.....KOwK.....','....KKKKKK....']),
+  dummy: [0, 1, 2].map(v => { const p = new Px(26, 34); p.art(v === 1 ? 3 : v === 2 ? 0 : 2, 1, [
+'.......KKKKKK.......','......KyYYYzzK......','.....KyYyYYzYzK.....','.....KYKYYKYzzK.....','.....KYKYYKYzzK.....','.....KyYYYYYzzK.....','......KYrrrrzK......','.KKK.KKKqqqKKKK.KKK.','KyYYKRRRRqqqrrrKYzzK','KYyYLOOOOOOOOOOoYYzK','KyYYKyYyYYzYYzzKYzzK','.KKK.KYYyYYYzzzK.KK.','.....KyYYKYYYzzK....','.....KYYKKKYzYzK....','.....KyYYKYYYzzK....','.....KooooooowwK....','.....KYyYYYzYzzK....','.....KyYYzYYzzzK....','......KKKyKYKKK.....','........KOwK........','........KOwK........','........KOwK........','........KOwK........','........KOwK........','.......KKOwKK.......','......KKKKKKKK......'], KEY); return p.canvas(); }),
+  post: art(['.KKKK.','KLLOoK','KLOowK','KKKKKK','KLOowK','KLOowK','KLOowK','KLOowK','KLOowK','KLOowK','KKKKKK']),
+  crops: ['cabbage', 'carrot', 'pumpkin'].map((_, v) => art([['...KKKK...','..KVVnvK..','.KVyVnnvK.','KVnVVnvnvK','KnVnnvnvvK','.KKKKKKKK.'], ['..V..V.V..','.VnV.nVn..','..nVVnV.V.','.V.nnv.Vn.','..KRqrKn..','...KKK....'], ['....vv....','..KKvKKK..','.KRRqRqrK.','KRRqRqqrrK','KRqqRqqrrK','.KKKKKKKK.']][v]))
+};
+function makeFountain() {
+  const S = RAMP.stone, A = RAMP.water, W = 72, H = 66, C = 36, out = [];
+  for (let f = 0; f < 4; f++) {
+    const p = new Px(W, H), ell = (x, y, cy, rx, ry) => ((x - C + 0.5) / rx) ** 2 + ((y - cy + 0.5) / ry) ** 2;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const top = ell(x, y, 42, 34, 18), inn = ell(x, y, 42, 29, 14), front = y >= 42 && ell(x, y - 9, 42, 34, 18) <= 1 ;
+      const an = Math.atan2((y - 42) * 1.9, x - C), sg = Math.floor((an + Math.PI) * 5 / Math.PI * 2 + 0.5), seam = Math.abs(((an + Math.PI) * 10 / Math.PI + 0.5) % 1) < 0.09;
+      if (inn <= 1) { const back = ell(x, y - 6, 42, 29, 14) > 1; if (back) { p.set(x, y, S[seam ? 0 : x < C ? 1 : 2]); continue; } // 안쪽 벽
+        const d = Math.sqrt(inn), rip = (Math.sqrt(((x - C) / 2) ** 2 + (y - 46) ** 2) * 1.0 - f * 0.9 * 1 + 40) % 3.6; let t = d > 0.88 ? 1 : 2; if (rip < 0.9 && hash(x >> 2, y, f) > 0.35) t = d < 0.5 ? 4 : 3; p.set(x, y, A[t]); }
+      else if (top <= 1) p.set(x, y, S[seam ? 2 : top > 0.93 ? (y < 42 ? 4 : 6) : sg & 1 ? 5 : 4]);
+      else if (front) { const v = y - 42 - Math.sqrt(Math.max(0, 1 - ((x - C + 0.5) / 34) ** 2)) * 18; p.set(x, y, S[seam ? 0 : v < 1 ? 3 : v > 7 ? 1 : x < C - 12 ? 4 : x > C + 14 ? 2 : 3]); }
+    }
+    // 기둥과 윗 대접
+    for (let y = 18; y < 45; y++) for (let x = -4; x < 4; x++) p.set(C + x, y, S[x < -2 ? 5 : x < 1 ? 4 : x < 3 ? 2 : 1]);
+    p.rect(C - 6, 42, 12, 3, S[4]); p.rect(C - 6, 44, 12, 1, S[1]);
+    for (let y = 12; y < 27; y++) for (let x = C - 16; x < C + 16; x++) { const t = ell(x, y, 17, 15, 5), b = y >= 17 && ell(x, y, 17, 15, 9) <= 1; if (ell(x, y, 17, 12, 3.4) <= 1) p.set(x, y, A[(x + y * 3 + f * 2) % 5 === 0 ? 4 : 3]); else if (t <= 1) p.set(x, y, S[y < 17 ? 4 : 6]); else if (b) p.set(x, y, S[x < C - 5 ? 4 : x < C + 6 ? 3 : 1]); }
+    for (let y = 3; y < 16; y++) { const w = y < 6 ? 1 : 2; for (let x = -w; x < w; x++) p.set(C + x, y, A[(y + f + x) % 4 === 0 ? 5 : 4]); } // 물기둥
+    for (const [sx, dir] of [[-13, -1], [-5, -0.35], [5, 0.35], [13, 1]]) for (let j = 0; j < 25; j++) { const y = 20 + j, x = C + sx + dir * Math.sqrt(j) * 1.6; if (sx * sx < 40 && j < 2) continue; for (let w = 0; w < 2; w++) if ((j + f * 2 + w * 3) % 8 !== 0) p.set(x + w, y, A[(j + f * 2 + w) % 5 < 2 ? 5 : 4]); if (j === 24) for (let q = -3; q < 5; q++) if (hash(q, f, sx) > 0.35) p.set(x + q, y + (q & 1), A[5]); }
+    p.outline(S[0], S[1]); out.push(p.canvas());
+  }
+  return out;
+}
+
+/* ───────── 오브젝트 목록 OBJ ─────────
+   OBJ[이름] = { cat, name, make(): {c, frames?, g?}, solid:[가로, 세로], light:{y, r, k}, sh:그림자, tall } */
+const OBJ = {}, objCache = {};
+const obj = (id, cat, name, make, o = {}) => { OBJ[id] = { id, cat, name, make, sh: 1, solid: null, ...o }; };
+function getObj(id) { if (objCache[id]) return objCache[id]; const d = OBJ[id]; if (!d) throw new Error('없는 오브젝트: ' + id); let r = d.make(); if (r.getContext) r = { c: r }; if (r.frames) r.c = r.frames[0]; r.w = r.c.width; r.h = r.c.height; return objCache[id] = r; }
+const px2 = (w, h, fn, line = RAMP.wood[0], lit) => { const p = new Px(w, h); fn(p); if (line) p.outline(line, lit); return p.canvas(); };
+const anim = (n, w, h, fn, line, lit) => ({ frames: Array.from({ length: n }, (_, f) => px2(w, h, p => fn(p, f), line, lit)) });
+/* 재질 도우미 */
+function boxy(p, x, y, w, top, front, R, seed = 1, grain = 1) { for (let j = 0; j < top; j++) for (let i = 0; i < w; i++) p.set(x + i, y + j, R[j === 0 || i === 0 ? 5 : hash(i >> 2, j, seed) > 0.8 ? 3 : 4]); for (let j = 0; j < front; j++) for (let i = 0; i < w; i++) p.set(x + i, y + top + j, R[j === 0 ? 1 : i === 0 ? 4 : i === w - 1 ? 1 : grain && hash(i >> 2, j >> 1, seed) > 0.75 ? 2 : i > w * 0.72 ? 2 : 3]); }
+function cyl(p, c, y, r, h, R, hole) { const ry = Math.max(2, r * 0.42); for (let j = -ry; j < h + ry; j++) for (let i = -r; i <= r; i++) { const e = Math.sqrt(Math.max(0, 1 - (i / (r + 0.4)) ** 2)) * ry; if (j < -e || j > h + e) continue; const top = j <= e, u = i / r; p.set(c + i, y + j, top ? (hole && (i / (r - 2)) ** 2 + (j / (ry - 1)) ** 2 < 1 ? R[0] : R[5]) : R[u < -0.75 ? 3 : u < -0.2 ? 5 : u < 0.35 ? 3 : u < 0.75 ? 2 : 1]); } }
+const boulder = (w, h, R, seed, more) => px2(w, h, p => { rock(p, w / 2, h / 2 + 1, w / 2 - 2, h / 2 - 2, R, seed); if (w > 22) rock(p, w * 0.76, h * 0.72, w * 0.2, h * 0.22, R, seed + 5); if (more) more(p); }, R[0]);
+const flameRows = [['..r...', '.rR...', '.rRr..', 'rRyRr.', 'rRyyRr', 'RyiyyR', '.RyyR.'], ['...r..', '..Rr..', '.rRRr.', '.RyRr.', 'rRyyRr', 'RyyiyR', '.RyyR.'], ['...r..', '...Rr.', '..rRr.', '.rRyR.', 'rRyyRr', 'RyiyRr', '.RyyR.'], ['..r...', '.rR.r.', '.rRRr.', 'rRyRr.', 'rRyyR.', 'RyyiyR', '.RyyR.']];
+const FK = { r: RAMP.red[2], R: RAMP.red[4], y: RAMP.straw[5], i: RAMP.plas[4] };
+const flame = (p, g, x, y, f) => { p.art(x, y, flameRows[f % 4], FK); g.art(x, y, flameRows[f % 4], FK); };
+const litAnim = (w, h, fn, line = RAMP.wood[0]) => { const fr = [], gl = []; for (let f = 0; f < 4; f++) { const p = new Px(w, h), g = new Px(w, h); fn(p, g, f); if (line) p.outline(line); fr.push(p.canvas()); gl.push(g.canvas()); } return { frames: fr, glow: gl }; };
+
+/* 자연 */
+RAMP.autumn = ['#4a2038', '#7a3240', '#b4503f', '#dc7f45', '#f2b254', '#ffe07e'].map(hexRGB); RAMP.snow = ['#4a5a8c', '#7f98c4', '#a9c2dc', '#d0e2ee', '#eef7f8', '#ffffff', '#ffffff'].map(hexRGB); RAMP.sand = ['#7a5650', '#a87c5c', '#cda06a', '#e4c081', '#f2d99c', '#fdeebb', '#fff8d6'].map(hexRGB); RAMP.palm = ['#1d4048', '#2b6350', '#3f8a50', '#66ad50', '#9ccb58', '#dbe67e'].map(hexRGB); RAMP.violet = ['#2a1b50', '#4a3085', '#7450b4', '#a47bd6', '#d0aef0', '#f5e6ff'].map(hexRGB); RAMP.iron = ['#23233f', '#41435f', '#666b85', '#939aac', '#c3cad2', '#f2f6f4'].map(hexRGB);
+for (let i = 1; i <= 4; i++) { obj('tree' + i, '자연', '활엽수 ' + i, () => makeTree('leaf', i), { solid: [12, 8], tall: 1 }); obj('tree_autumn' + i, '자연', '단풍나무 ' + i, () => makeTree('autumn', i + 20), { solid: [12, 8], tall: 1 }); }
+for (let i = 1; i <= 3; i++) { obj('pine' + i, '자연', '침엽수 ' + i, () => makeTree('pine', i + 4), { solid: [12, 8], tall: 1 }); obj('blossom' + i, '자연', '꽃나무 ' + i, () => makeTree('pink', i + 7), { solid: [12, 8], tall: 1 }); obj('pine_snow' + i, '자연', '눈 덮인 침엽수 ' + i, () => { const c = makeTree('pine', i + 4), g = cx(c), im = g.getImageData(0, 0, c.width, c.height), d = im.data; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const o = (y * c.width + x) * 4; if (d[o + 3] && d[o + 1] > d[o] + 12) { const l = d[o + 1], k = l > 145 ? 5 : l > 115 ? 4 : l > 90 && hash(x >> 1, y >> 1, i) > 0.45 ? 3 : -1; if (k > 0) { const v = RAMP.snow[k]; d[o] = v[0]; d[o + 1] = v[1]; d[o + 2] = v[2]; } } } g.putImageData(im, 0, 0); return c; }, { solid: [12, 8], tall: 1 }); }
+const bough = (p, x0, y0, a, len, w, d, R, seed) => { let x = x0, y = y0; for (let i = 0; i < len; i++) { x += Math.cos(a); y += Math.sin(a); a += (hash(i, seed, d) - 0.5) * 0.22; const q = w * (1 - i / len * 0.6); for (let k = -q; k <= q; k++) p.set(x + k, y, R[k < -q * 0.3 ? 4 : k < q * 0.4 ? 3 : 1]); if (d < 3 && (i === (len * 0.5 | 0) || i === len - 1)) for (const s of [-1, 1]) bough(p, x, y, a + s * (0.5 + hash(i, seed, s + 9) * 0.4), len * 0.62, q * 0.7, d + 1, R, seed + s + i); } };
+for (let i = 1; i <= 2; i++) obj('dead_tree' + i, '자연', '고목 ' + i, () => px2(54, 60, p => { for (let k = 0; k < 9; k++) p.rect(27 - 4 - k * 0.5, 50 + k, 8 + k, 1, RAMP.wood[k % 3 ? 2 : 3]); bough(p, 27, 52, -1.57 + (i - 1.5) * 0.12, 26, 4, 0, RAMP.wood, i * 7); }), { solid: [12, 7], tall: 1 });
+for (let i = 1; i <= 2; i++) obj('palm' + i, '자연', '야자수 ' + i, () => px2(60, 66, p => { const d = i === 1 ? 1 : -1; let X = 30 - d * 4; for (let y = 63; y > 20; y--) { X += d * 0.16; const w = y > 58 ? 4 : 3; for (let k = -w; k <= w; k++) p.set(X + k, y, RAMP.dirt[y % 5 === 0 ? 1 : k < -1 ? 5 : k < 2 ? 3 : 2]); } const ty = 20; for (const [a, l] of [[-2.9, 24], [-2.2, 20], [-0.9, 20], [-0.25, 24], [2.6, 20], [0.55, 20], [-1.57, 13]]) for (let t = 0; t < l; t++) { const x = X + Math.cos(a) * t, y = ty + Math.sin(a) * t * 0.7 + t * t * 0.022; for (let k = 0; k < 6 * Math.sin(Math.min(1, t / l * 1.15 + 0.12) * 2.9); k++) if (k < 2 || (t + k) % 3) p.set(x - k * 0.25 * Math.sign(Math.cos(a)), y + k, RAMP.palm[k === 0 ? 5 : k < 2 ? 4 : k < 4 ? 3 : 2]); } for (const [a, b] of [[-3, 1], [2, 2], [0, 4]]) { p.rect(X + a, ty + b, 4, 4, RAMP.dirt[2]); p.set(X + a + 1, ty + b + 1, RAMP.dirt[5]); } }, RAMP.palm[0]), { solid: [9, 6], tall: 1 });
+const cactus = (v) => px2(28, 38, p => { const col = (x, y0, y1, w) => { for (let y = y0; y < y1; y++) for (let k = 0; k < w; k++) { if (y === y0 && (k === 0 || k === w - 1)) continue; p.set(x + k, y, RAMP.leaf[k % 3 === 2 ? 1 : k < w * 0.4 ? 4 : k < w * 0.75 ? 3 : 2]); if (hash(k, y, 5) > 0.93) p.set(x + k, y, RAMP.plas[4]); } }; if (v) { rock(p, 14, 24, 10, 11, RAMP.leaf, 3); for (let i = 0; i < 22; i++) { const X = 6 + hash(i, 1, 4) * 16 | 0, Y = 15 + hash(i, 2, 4) * 18 | 0; if (p.a(X, Y)) p.set(X, Y, RAMP.plas[4]); } p.art(11, 9, ['.p.p.', 'pPyPp', '.PPP.'], KEY); } else { col(10, 4, 36, 8); col(2, 13, 22, 5); p.rect(5, 20, 6, 4, RAMP.leaf[2]); col(21, 8, 18, 5); p.rect(17, 16, 6, 4, RAMP.leaf[2]); p.art(12, 1, ['.p.', 'pyp', '.p.'], KEY); } }, RAMP.leaf[0]);
+obj('cactus1', '자연', '선인장', () => cactus(0), { solid: [9, 6], tall: 1 }); obj('cactus2', '자연', '둥근 선인장', () => cactus(1), { solid: [16, 7] });
+for (let i = 1; i <= 4; i++) obj('bush' + i, '자연', '덤불 ' + i, () => makeBush(i), { solid: [18, 7] }); obj('bush_autumn', '자연', '단풍 덤불', () => makeBush(6, RAMP.autumn), { solid: [18, 7] }); obj('bush_snow', '자연', '눈 덤불', () => makeBush(8, RAMP.snow), { solid: [18, 7] });
+[['rock1', '바위 1', 18, 15, 'stone', 1], ['rock2', '바위 2', 26, 20, 'stone', 2], ['rock3', '큰 바위', 40, 32, 'stone', 3], ['rock_sand', '사암', 34, 26, 'sand', 4], ['rock_ice', '얼음 바위', 30, 24, 'snow', 5], ['rock_dark', '검은 바위', 30, 24, 'iron', 6]].forEach(([id, n, w, h, r, s]) => obj(id, '자연', n, () => boulder(w, h, RAMP[r], s, r === 'stone' ? p => { for (let i = 0; i < w / 4; i++) { const X = 3 + hash(i, 1, s) * (w - 8) | 0, Y = 2 + hash(i, 2, s) * h * 0.35 | 0; if (p.a(X, Y)) { p.rect(X, Y, 3, 1, RAMP.leaf[4]); p.rect(X, Y + 1, 2, 1, RAMP.leaf[2]); } } } : null), { solid: [w - 6, 8] }));
+obj('stump', '자연', '그루터기', () => px2(24, 18, p => { cyl(p, 12, 6, 7, 7, RAMP.wood); p.rect(3, 14, 4, 2, RAMP.wood[2]); p.rect(17, 14, 4, 2, RAMP.wood[1]); p.rect(9, 5, 6, 1, RAMP.wood[3]); p.rect(10, 7, 5, 1, RAMP.wood[3]); p.set(12, 6, RAMP.wood[2]); }), { solid: [14, 7] });
+obj('log', '자연', '통나무', () => px2(34, 14, p => { for (let y = 2; y < 12; y++) for (let x = 6; x < 32; x++) p.set(x, y, RAMP.wood[y < 4 ? 4 : hash(x >> 2, y, 4) > 0.7 ? 1 : y < 8 ? 3 : 2]); for (let y = 2; y < 12; y++) for (let x = 2; x < 10; x++) { const e = Math.hypot((x - 6) / 4, (y - 6.5) / 5); if (e < 1.05) p.set(x, y, RAMP.wood[e > 0.8 ? 2 : e > 0.5 ? 5 : e > 0.25 ? 4 : 5]); } p.rect(18, 1, 6, 2, RAMP.leaf[4]); p.rect(19, 3, 3, 1, RAMP.leaf[2]); }), { solid: [28, 7] });
+for (const [id, n, r] of [['crystal_blue', '푸른 수정', 'blue'], ['crystal_pink', '분홍 수정', 'pink'], ['crystal_green', '녹색 수정', 'teal'], ['crystal_violet', '보라 수정', 'violet']]) obj(id, '자연', n, () => { const g = new Px(28, 30), c = px2(28, 30, p => { for (const [x, h, w, l] of [[7, 13, 5, -2], [21, 15, 5, 2], [14, 24, 8, 0]]) for (let y = 0; y < h; y++) { const t = Math.min(1, y / (w * 0.8)), hw = w / 2 * t; for (let k = -Math.ceil(hw); k <= hw; k++) { const X = x + k + l * (1 - y / h), Y = 28 - h + y, c2 = RAMP[r][k < -hw * 0.3 ? 5 : k < hw * 0.35 ? 4 : 2]; p.set(X, Y, c2); if (k < hw * 0.35) g.set(X, Y, RAMP[r][k < -hw * 0.3 ? 5 : 4]); } } }, RAMP[r][0]); return { c, g: g.canvas() }; }, { solid: [18, 7], light: { y: 14, r: 38, k: 0.6, hue: r } });
+for (const [id, n, r] of [['shroom_red', '큰 붉은 버섯', 'red'], ['shroom_blue', '큰 푸른 버섯', 'blue']]) obj(id, '자연', n, () => px2(30, 32, p => { p.rect(11, 16, 8, 14, RAMP.plas[3]); p.rect(11, 16, 2, 14, RAMP.plas[4]); p.rect(17, 16, 2, 14, RAMP.plas[1]); p.rect(11, 16, 8, 2, RAMP.plas[1]); for (let y = 0; y < 16; y++) for (let x = -13; x <= 13; x++) { const e = (x / 13) ** 2 + ((y - 14) / 13) ** 2; if (e < 1) p.set(15 + x, y + 2, RAMP[r][-x * 0.05 - (y - 8) * 0.09 > 0.5 ? 5 : -x * 0.05 - (y - 8) * 0.09 > 0.05 ? 4 : y > 12 ? 1 : 3]); } for (const [x, y] of [[8, 7], [16, 4], [20, 10], [12, 12]]) { p.rect(x, y, 3, 2, RAMP.plas[4]); } }, RAMP[r][0]), { solid: [10, 6] });
+obj('reeds', '자연', '갈대', () => px2(20, 24, p => { for (let i = 0; i < 9; i++) { const x = 3 + i * 1.7, h = 12 + hash(i, 1, 2) * 9; for (let y = 0; y < h; y++) p.set(x + (y / h) ** 2 * (i - 4) * 0.7, 23 - y, RAMP.leaf[i & 1 ? 3 : 4]); if (i % 3 === 1) p.rect(x + (i - 4) * 0.6, 22 - h, 2, 5, RAMP.wood[2]); } }, null), { sh: 0 });
+obj('lily', '자연', '수련', () => px2(18, 10, p => { for (let y = 0; y < 8; y++) for (let x = 0; x < 16; x++) if (((x - 8) / 8) ** 2 + ((y - 4) / 4) ** 2 < 1 && !(x > 8 && Math.abs(y - 4) < (x - 8) * 0.3)) p.set(x + 1, y + 1, RAMP.leaf[y < 3 ? 4 : 3]); p.art(4, 1, ['.p.', 'pip', '.P.'], KEY); }, RAMP.leaf[1]), { sh: 0, flat: 1 });
+obj('tall_grass', '자연', '키 큰 풀', () => px2(18, 14, p => { for (let i = 0; i < 12; i++) { const x = 2 + i * 1.25, h = 6 + hash(i, 1, 6) * 7; for (let y = 0; y < h; y++) p.set(x + (y / h) ** 2 * (hash(i, 2, 6) - 0.5) * 5, 13 - y, RAMP.grass[y > h * 0.6 ? 5 : y > h * 0.3 ? 4 : 2]); } }, null), { sh: 0 });
+obj('flowers', '자연', '꽃 무더기', () => px2(20, 12, p => { for (let i = 0; i < 7; i++) { const x = 1 + hash(i, 1, 3) * 15 | 0, y = 1 + hash(i, 2, 3) * 6 | 0; p.rect(x + 1, y + 3, 1, 3, RAMP.leaf[2]); p.art(x, y, ['.a.', 'aya', '.a.'], { a: [RAMP.pink[4], RAMP.plas[4], RAMP.blue[4], RAMP.red[4]][i % 4], y: RAMP.straw[5] }); } }, null), { sh: 0, flat: 1 });
+obj('bones', '자연', '뼈 무더기', () => px2(26, 16, p => { p.art(3, 2, ['...HHHH....', '..HHHHHG...', '..HKHHKG.HH', '..HHKHGG.GH', '...HGHG.HG.', 'HH.......HH', 'GHHHHHHHHHG', 'HG.......GG'], KEY); }, RAMP.stone[1]), { sh: 0, solid: [16, 5] });
+
+/* 건물 */
+const doors = ['red', 'teal', 'blue', 'straw'];
+const eaveCottage = (roof, seed, dr = 'red', sh = 'teal') => () => eaveHouse({ w: 92, wh: 40, rh: 50, R: RAMP[roof], seed, chim: 14, detail(p, g, x, y) { doorAt(p, g, x + 39, y + 14, 14, 26, RAMP[dr]); windowAt(p, g, x + 13, y + 14, 12, 11, { shutter: RAMP[sh], box: 1 }); windowAt(p, g, x + 67, y + 14, 12, 11, { shutter: RAMP[sh], box: 1 }); p.rect(x + 38, y + 5, 16, 1, RAMP.wood[1]); } });
+const gableCottage = (roof, seed, dr = 'teal') => () => gableHouse({ w: 78, wh: 40, rd: 34, R: RAMP[roof], seed, chim: 20, detail(p, g, x, y, beam, c) { doorAt(p, g, c - 7, y + 14, 14, 26, RAMP[dr]); windowAt(p, g, x + 9, y + 13, 11, 12, { box: 1 }); windowAt(p, g, x + 58, y + 13, 11, 12, { box: 1 }); windowAt(p, g, c - 5, y - 20, 11, 11, {}); for (let i = 0; i < 26; i++) { const lx = x + 3 + hash(i, 1, 7) * 7 | 0, ly = y + 34 - i; p.set(lx, ly, RAMP.leaf[3]); p.set(lx + 1, ly, RAMP.leaf[i & 1 ? 2 : 4]); } } });
+const SIGNS = { shop: ['WWWHggHWWW', 'WWWWGgWWWW', 'WWWWGgWWWW', 'WWWGPPgWWW', 'WWGppPPgWW', 'WWGpPPPgWW', 'WWGPPPqgWW', 'WWWgggsWWW'], inn: ['WWWWWWWWWW', 'WyyWWWyWWW', 'WyWWWyyWWW', 'WiiWWWWWWW', 'WiiBBBBBBW', 'WLLBBBBBBW', 'WLLLLLLLLW', 'WLWWWWWWLW'], smith: ['WWWWWWWWWW', 'WGGGGGWWWW', 'WGGGGGHWWW', 'WWgggWWWWW', 'WWWOoWWWWW', 'WWWWOoWWWW', 'WWWWWOoWWW', 'WWWWWWWWWW'], guild: ['WHWWWWWWHW', 'WGHWWWWHGW', 'WWGHWWHGWW', 'WWWGHHGWWW', 'WWWWGGWWWW', 'WWyGWWGyWW', 'WWWyWWyWWW', 'WWyWWWWyWW'] };
+const bigShop = (roof, sign, seed, stripe) => () => eaveHouse({ w: 112, wh: 42, rh: 46, R: RAMP[roof], seed, shop: true, chim: sign === 'smith' ? 90 : 0, detail(p, g, x, y) { doorAt(p, g, x + 49, y + 16, 14, 26, RAMP.straw); windowAt(p, g, x + 10, y + 19, 27, 12); windowAt(p, g, x + 75, y + 19, 27, 12); for (const s of [x + 5, x + 70]) for (let j = 0; j < 13; j++) for (let i = 0; i < 37; i++) { const st = Math.floor(i / 5) & 1; if (j > 9 && Math.abs(i % 5 - 2) > 12 - j) continue; const Rr = st ? RAMP.plas : RAMP[stripe]; p.set(s + i, y + 5 + j, Rr[j === 0 ? (st ? 4 : 5) : j > 8 ? 2 : j > 5 ? 3 : 4]); } const S = SIGNS[sign]; p.art(x + 47, y - 13, ['KKKKKKKKKKKKKKKKKK', 'KLLLLLLLLLLLLLLLOK', ...S.map(r => 'KLWW' + r + 'WWoK'), 'KOoooooooooooooowK', 'KKKKKKKKKKKKKKKKKK'], KEY); } });
+const BLD = { solid: [92, 40], sh: 2, tall: 1 }, wl = (a, y) => a.map(x => [x, y]);
+for (const [r, n, d, s] of [['blue', '파란', 'red', 'teal'], ['red', '붉은', 'blue', 'straw'], ['teal', '초록', 'straw', 'red'], ['violet', '보라', 'teal', 'blue']]) { obj('cottage_' + r, '건물', n + ' 기와집', eaveCottage(r, 11, d, s), { ...BLD, solid: [94, 40], win: wl([-23, 22, 0], -26) }); obj('gable_' + r, '건물', n + ' 박공집', gableCottage(r, 23, d), { ...BLD, solid: [80, 42], win: [[-24, -26], [25, -26], [0, -54]] }); }
+obj('cottage_thatch', '건물', '초가집', () => thatchHouse({ w: 82, wh: 36, rh: 50, seed: 37, chim: 58, brow: 30, detail(p, g, x, y) { doorAt(p, g, x + 15, y + 14, 14, 26, RAMP.blue); windowAt(p, g, x + 48, y + 13, 16, 12, { shutter: RAMP.red, box: 1 }); } }), { ...BLD, solid: [84, 38], win: [[-32, -26], [23, -28]] });
+obj('shop', '건물', '상점', bigShop('teal', 'shop', 53, 'red'), { ...BLD, solid: [114, 40], win: wl([-42, 43, 0], -20) }); obj('inn', '건물', '여관', bigShop('red', 'inn', 54, 'blue'), { ...BLD, solid: [114, 40], win: wl([-42, 43, 0], -20) }); obj('smithy', '건물', '대장간', bigShop('blue', 'smith', 55, 'straw'), { ...BLD, solid: [114, 40], win: wl([-42, 43, 0], -20) }); obj('guild', '건물', '모험가 조합', bigShop('violet', 'guild', 56, 'teal'), { ...BLD, solid: [114, 40], win: wl([-42, 43, 0], -20) });
+const towerBase = (p, g, c, y0, y1, r0, r1) => { const S = RAMP.stone; for (let y = y0; y < y1; y++) { const r = r0 + (r1 - r0) * (y - y0) / (y1 - y0); for (let x = -r; x <= r; x++) { const u = x / r, row = y >> 2, c2 = (Math.asin(u) * r + (row & 1) * 4 + 40) % 8, dip = Math.round(Math.sqrt(1 - u * u) * 3); p.set(c + x, y + dip - 3, S[c2 < 1 || y % 4 === 3 ? 1 : u < -0.55 ? 4 : u < 0 ? 5 : u < 0.5 ? 3 : 2]); } } };
+obj('tower', '건물', '돌탑', () => { const p = new Px(60, 122), g = new Px(60, 122); towerBase(p, g, 30, 44, 121, 18, 21); for (let y = 0; y < 42; y++) { const w = y * 0.6 + 1; for (let x = -w; x <= w; x++) { const u = x / w; p.set(30 + x, 4 + y + Math.sqrt(1 - Math.min(1, u * u)) * 3, RAMP.blue[clampi(shingle(RAMP.blue, x + 60 + y * u, y, 5, 7, 6) + (u < -0.3 ? 1 : u > 0.45 ? -1 : 0), 1, 5)]); } } p.rect(29, 0, 2, 6, RAMP.straw[4]); windowAt(p, g, 25, 60, 9, 12, {}); windowAt(p, g, 33, 82, 7, 9, {}); doorAt(p, g, 23, 95, 14, 24, RAMP.red); p.outline(RAMP.stone[0]); return { c: p.canvas(), g: g.canvas() }; }, { solid: [42, 22], sh: 1, tall: 1, win: [[0, -56], [0, -16]] });
+obj('windmill', '건물', '풍차', () => { const fr = []; let gl; for (let f = 0; f < 4; f++) { const p = new Px(92, 124), g = new Px(92, 124); towerBase(p, g, 46, 52, 122, 16, 22); for (let y = 0; y < 26; y++) { const w = Math.sqrt(1 - ((25 - y) / 26) ** 2) * 19; for (let x = -w; x <= w; x++) p.set(46 + x, 30 + y, RAMP.red[clampi(shingle(RAMP.red, x + 40, y, 7, 7, 6) + (x < -w * 0.3 ? 1 : x > w * 0.5 ? -1 : 0), 1, 5)]); } windowAt(p, g, 42, 66, 9, 10, {}); doorAt(p, g, 39, 97, 14, 24, RAMP.teal); p.outline(RAMP.stone[0]); const a0 = f * Math.PI / 8; for (let k = 0; k < 4; k++) { const a = a0 + k * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a); for (let t = 3; t < 41; t += 0.5) for (let u = -1; u < 9; u += 0.5) { const X = 46 + ca * t - sa * u, Y = 46 + sa * t + ca * u; if (u < 1) p.set(X, Y, RAMP.wood[u < 0 ? 4 : 2]); else if (t > 9 && t < 40) p.set(X, Y, (t | 0) % 8 === 0 || u >= 8 ? RAMP.wood[2] : RAMP.plas[u < 4 ? 4 : 3]); } } p.rect(44, 44, 5, 5, RAMP.wood[1]); p.rect(45, 45, 2, 2, RAMP.straw[5]); fr.push(p.canvas()); gl = g.canvas(); } return { frames: fr, g: gl, rate: 5 }; }, { solid: [44, 22], sh: 0, tall: 1, win: [[0, -20]] });
+for (const [r, n] of [['red', '붉은'], ['blue', '파란'], ['straw', '모래색']]) obj('tent_' + r, '건물', n + ' 천막', () => px2(58, 46, p => { for (let y = 0; y < 40; y++) { const w = 3 + y * 0.6; for (let x = -w; x <= w; x++) { const st = Math.floor((x / w + 1) * 3.5) & 1, R = st ? RAMP.plas : RAMP[r]; p.set(29 + x, 4 + y, R[clampi((x < -w * 0.35 ? 4 : x < w * 0.35 ? 3 : 2) + (y % 11 === 10 ? -1 : 0), 0, R.length - 1)]); } } for (let y = 14; y < 40; y++) { const w = (y - 13) * 0.3; for (let x = -w; x <= w; x++) p.set(29 + x, 4 + y, x < -w + 1.5 ? RAMP[r][4] : RAMP.wood[0]); } p.rect(28, 0, 2, 7, RAMP.wood[4]); p.art(30, 0, ['Rr.', 'RRr', 'Rr.'], KEY); }), { solid: [50, 20], sh: 2, tall: 1 });
+
+/* 마을 소품 (첫 샘플의 도트를 그대로 등록) */
+const lampG = () => { const g = new Px(10, 34); for (let y = 4; y < 9; y++) for (let x = 2; x < 8; x++) g.set(x, y, LITW[x > 2 && x < 6 && y > 4 && y < 8 ? 2 : 1]); return g.canvas(); };
+obj('lamp', '소품', '가로등', () => ({ c: PROP.lamp, g: lampG() }), { solid: [8, 5], light: { y: 27, r: 72, k: 1 } });
+for (let i = 0; i < 3; i++) obj('fence' + (i + 1), '소품', '울타리 가로 ' + (i + 1), () => PROP.fenceH[i], { solid: [16, 4], sh: 0 }); obj('fence_v', '소품', '울타리 세로', () => PROP.fenceV, { solid: [6, 16], sh: 0 });
+obj('barrel', '소품', '나무통', () => PROP.barrel, { solid: [12, 8] }); obj('crate_apple', '소품', '사과 상자', () => PROP.crate, { solid: [14, 8] }); obj('crate_grain', '소품', '곡식 상자', () => PROP.crate2, { solid: [14, 8] }); obj('bench', '소품', '벤치', () => PROP.bench, { solid: [22, 7] }); obj('sign', '소품', '팻말', () => PROP.sign, { solid: [12, 6] }); obj('dummy', '소품', '훈련용 허수아비', () => PROP.dummy[0], { solid: [12, 7] }); obj('post', '소품', '말뚝', () => PROP.post, { sh: 0 });
+['양배추', '당근', '호박'].forEach((n, i) => obj('crop' + (i + 1), '소품', '작물 ' + n, () => PROP.crops[i], { sh: 0 }));
+obj('fountain', '소품', '분수', () => ({ frames: makeFountain(), rate: 7 }), { solid: [70, 34], ell: 1, sh: 0 });
+obj('crate', '소품', '나무 상자', () => px2(18, 20, p => { boxy(p, 1, 1, 16, 6, 12, RAMP.wood, 3); p.rect(1, 7, 16, 2, RAMP.wood[4]); p.rect(1, 16, 16, 2, RAMP.wood[4]); for (let i = 0; i < 8; i++) p.rect(4 + i, 9 + i * 0.9, 2, 1, RAMP.wood[4]); }), { solid: [16, 9] });
+const chest = open => (R, T) => px2(22, open ? 24 : 20, p => { const y = open ? 9 : 5; if (open) { p.rect(2, 1, 18, 8, R[1]); p.rect(3, 2, 16, 6, R[0]); p.rect(2, 1, 18, 1, T[4]); p.rect(3, 9, 16, 3, RAMP.wood[0]); p.rect(5, 9, 11, 2, T[4]); p.rect(7, 8, 4, 2, T[5]); } else for (let j = 0; j < 7; j++) p.rect(2 + (j === 0 ? 1 : 0), 1 + j, 18 - (j === 0 ? 2 : 0), 1, R[j < 2 ? 5 : j < 5 ? 4 : 3]); p.rect(2, y + 3, 18, 10, R[3]); p.rect(2, y + 3, 18, 1, R[1]); p.rect(16, y + 4, 4, 9, R[2]); for (const x of [2, 18]) p.rect(x, open ? y + 3 : 1, 2, open ? 10 : 17, T[x < 9 ? 4 : 2]); p.rect(2, y + 11, 18, 2, T[3]); p.rect(9, y + 1, 4, 6, T[4]); p.rect(10, y + 3, 2, 2, RAMP.wood[0]); });
+for (const [k, n, R, T] of [['chest', '보물상자', 'wood', 'straw'], ['chest_red', '붉은 보물상자', 'red', 'straw'], ['chest_blue', '푸른 보물상자', 'blue', 'iron']]) { obj(k, '소품', n, () => chest(0)(RAMP[R], RAMP[T]), { solid: [18, 9] }); obj(k + '_open', '소품', n + ' (열림)', () => chest(1)(RAMP[R], RAMP[T]), { solid: [18, 9] }); }
+obj('well', '소품', '우물', () => px2(38, 48, p => { cyl(p, 19, 30, 13, 11, RAMP.stone, 1); for (let i = 0; i < 40; i++) { const x = 7 + hash(i, 1, 5) * 24 | 0, y = 36 + hash(i, 2, 5) * 8 | 0; if (p.a(x, y)) p.rect(x, y, 3, 1, RAMP.stone[1]); } p.rect(5, 12, 3, 22, RAMP.wood[3]); p.rect(30, 12, 3, 22, RAMP.wood[2]); p.rect(7, 17, 24, 2, RAMP.wood[4]); p.rect(18, 19, 1, 9, RAMP.plas[3]); p.rect(16, 26, 6, 5, RAMP.wood[3]); for (let y = 0; y < 13; y++) for (let x = 2 + (12 - y) * 0.5; x < 36 - (12 - y) * 0.5; x++) p.set(x, 1 + y, RAMP.red[shingle(RAMP.red, x, y, 6, 7, 5)]); }), { solid: [28, 14] });
+obj('statue', '소품', '여신상', () => px2(30, 56, p => { boxy(p, 4, 44, 22, 5, 7, RAMP.stone, 2); const S = RAMP.stone; for (let y = 16; y < 45; y++) { const w = 4 + (y - 16) * 0.2; for (let x = -w; x <= w; x++) p.set(15 + x, y, S[(x + (y >> 3)) % 4 === 0 && y > 24 ? 2 : x < -w * 0.4 ? 6 : x < w * 0.4 ? 4 : 2]); } for (let y = 4; y < 16; y++) for (let x = -5; x <= 5; x++) if (Math.hypot(x, (y - 10) * 0.9) < 5.3) p.set(15 + x, y, S[x < -2 ? 5 : x < 2 ? 4 : 3]); p.rect(13, 10, 1, 1, S[1]); p.rect(17, 10, 1, 1, S[1]); for (let i = 0; i < 14; i++) for (const s of [-1, 1]) p.rect(15 + s * (6 + i * 0.6) - 1, 26 - i, 2, 8 - i * 0.45, S[s < 0 ? 5 : 3]); }, RAMP.stone[0]), { solid: [22, 10], tall: 1 });
+for (const [r, n] of [['red', '붉은'], ['blue', '파란'], ['teal', '초록']]) obj('stall_' + r, '소품', n + ' 노점', () => px2(52, 46, p => { p.rect(4, 14, 3, 30, RAMP.wood[3]); p.rect(45, 14, 3, 30, RAMP.wood[2]); boxy(p, 3, 26, 46, 6, 12, RAMP.wood, 8); for (let i = 0; i < 9; i++) p.art(6 + i * 4.6, 25, [['.R.', 'RRr', '.r.'], ['.y.', 'yYz', '.z.'], ['.V.', 'VVv', '.v.']][i % 3], KEY); for (let y = 0; y < 17; y++) for (let x = 0; x < 50; x++) { const st = (x / 7 | 0) & 1; if (y > 12 && Math.abs(x % 7 - 3) > 16 - y) continue; const R = st ? RAMP.plas : RAMP[r]; p.set(1 + x, 1 + y, R[y < 1 ? (st ? 4 : 5) : y > 11 ? 2 : y > 7 ? 3 : 4]); } }), { solid: [46, 14], sh: 2, tall: 1 });
+obj('cart', '소품', '짐수레', () => px2(46, 32, p => { boxy(p, 6, 8, 32, 7, 9, RAMP.wood, 6); for (let i = 0; i < 18; i++) p.rect(8 + hash(i, 1, 2) * 25, 4 + hash(i, 2, 2) * 7, 4, 2, RAMP.straw[3 + (i % 3)]); p.rect(37, 18, 8, 2, RAMP.wood[4]); for (const c of [14, 30]) for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) { const d = Math.hypot(x, y); if (d < 7.3 && (d > 5 || Math.abs(x) < 1 || Math.abs(y) < 1)) p.set(c + x, 23 + y, RAMP.wood[d > 5 ? (x + y < 0 ? 4 : 2) : 3]); } }), { solid: [36, 10] });
+obj('haystack', '소품', '건초 더미', () => px2(34, 28, p => { for (let y = 0; y < 25; y++) for (let x = -15; x <= 15; x++) { const w = 15 * Math.sqrt(Math.min(1, (y + 2) / 13)); if (Math.abs(x) > w + hash(x, y >> 1, 4) * 1.6 - 1) continue; const q = hash((x + y) >> 1, y >> 2, 9); p.set(17 + x, 1 + y, RAMP.straw[clampi((q > 0.7 ? 5 : q < 0.25 ? 3 : 4) - (x > 5 ? 1 : 0) - (y > 19 ? 1 : 0), 1, 5)]); } }), { solid: [28, 10] });
+for (const [r, n] of [['red', '붉은'], ['blue', '파란']]) obj('flag_' + r, '소품', n + ' 깃발', () => anim(4, 26, 46, (p, f) => { p.rect(4, 2, 2, 42, RAMP.wood[4]); p.rect(6, 2, 1, 42, RAMP.wood[2]); p.rect(3, 0, 4, 3, RAMP.straw[5]); for (let x = 0; x < 17; x++) { const w = Math.round(Math.sin(x * 0.45 - f * 1.57) * 1.4 * (x / 10)); for (let y = 0; y < 13 - (x > 12 ? (x - 12) : 0) * 0; y++) p.set(7 + x, 5 + y + w, RAMP[r][Math.cos(x * 0.45 - f * 1.57) > 0.3 ? 4 : Math.cos(x * 0.45 - f * 1.57) < -0.4 ? 2 : 3]); } p.rect(12, 10, 4, 4, RAMP.straw[5]); }), { solid: [6, 4] });
+obj('campfire', '소품', '모닥불', () => litAnim(26, 26, (p, g, f) => { for (const [x, y, w] of [[3, 20, 7], [16, 20, 7], [7, 22, 12]]) { p.rect(x, y, w, 3, RAMP.stone[4]); p.rect(x, y + 2, w, 1, RAMP.stone[1]); } p.rect(7, 18, 12, 3, RAMP.wood[2]); p.rect(9, 16, 8, 2, RAMP.wood[3]); flame(p, g, 8, 10, f); flame(p, g, 12, 9, f + 2); flame(p, g, 10, 5, f + 1); }), { solid: [18, 8], light: { y: 12, r: 84, k: 1 } });
+obj('mailbox', '소품', '우체통', () => px2(16, 26, p => { p.rect(6, 12, 3, 13, RAMP.wood[3]); boxy(p, 2, 3, 12, 3, 8, RAMP.red, 2, 0); p.rect(5, 8, 5, 1, RAMP.red[0]); p.rect(13, 2, 2, 5, RAMP.straw[5]); }), { solid: [8, 5] });
+obj('noticeboard', '소품', '게시판', () => px2(38, 34, p => { p.rect(5, 6, 3, 27, RAMP.wood[3]); p.rect(30, 6, 3, 27, RAMP.wood[2]); p.rect(2, 6, 34, 18, RAMP.wood[2]); p.rect(4, 8, 30, 14, RAMP.wood[4]); p.rect(1, 2, 36, 4, RAMP.wood[4]); p.rect(1, 5, 36, 1, RAMP.wood[1]); for (const [x, y, w, h] of [[6, 9, 8, 9], [16, 10, 7, 7], [25, 9, 7, 10]]) { p.rect(x, y, w, h, RAMP.plas[4]); p.rect(x + w / 2, y, 1, 1, RAMP.red[3]); for (let j = 2; j < h - 1; j += 2) p.rect(x + 1, y + j, w - 2 - (j % 3), 1, RAMP.plas[1]); } }), { solid: [32, 7] });
+obj('anvil', '소품', '모루', () => px2(24, 18, p => { p.rect(3, 3, 18, 4, RAMP.iron[4]); p.rect(3, 3, 18, 1, RAMP.iron[5]); p.rect(1, 3, 3, 2, RAMP.iron[3]); p.rect(3, 6, 18, 2, RAMP.iron[2]); p.rect(8, 8, 8, 4, RAMP.iron[2]); p.rect(5, 12, 14, 4, RAMP.iron[3]); p.rect(5, 15, 14, 1, RAMP.iron[1]); }, RAMP.iron[0]), { solid: [18, 7] });
+obj('cauldron', '소품', '마녀의 솥', () => litAnim(28, 28, (p, g, f) => { p.rect(6, 23, 16, 3, RAMP.wood[2]); for (let y = 0; y < 16; y++) for (let x = -11; x <= 11; x++) if ((x / 11.5) ** 2 + ((y - 6) / 10) ** 2 < 1 && y > 2) p.set(14 + x, 8 + y, RAMP.iron[x < -6 ? 3 : x < -2 ? 4 : x < 5 ? 2 : 1]); for (let y = -3; y <= 3; y++) for (let x = -10; x <= 10; x++) { const e = (x / 10.5) ** 2 + (y / 3.5) ** 2; if (e < 1) { const c = e > 0.7 ? RAMP.iron[3] : RAMP.teal[(x + y * 3 + f * 3 + 30) % 7 < 2 ? 5 : 4]; p.set(14 + x, 10 + y, c); if (e <= 0.7) g.set(14 + x, 10 + y, c); } } for (let i = 0; i < 3; i++) { const h = (f * 2 + i * 3) % 8; p.rect(9 + i * 4, 7 - h * 0.7, 2, 2, RAMP.teal[5]); } }, RAMP.iron[0]), { solid: [22, 9], light: { y: 18, r: 34, k: 0.5, hue: 'teal' } });
+
+/* 던전 */
+const torch = (w, h, base) => litAnim(w, h, (p, g, f) => { base(p); flame(p, g, w / 2 - 3, 1, f); });
+obj('torch', '던전', '벽 횃불', () => torch(12, 22, p => { p.rect(5, 8, 3, 9, RAMP.wood[3]); p.rect(4, 7, 5, 2, RAMP.iron[3]); p.rect(4, 14, 5, 3, RAMP.iron[2]); }), { sh: 0, light: { y: 18, r: 76, k: 1 } });
+obj('brazier', '던전', '화로', () => torch(20, 28, p => { p.rect(3, 8, 14, 3, RAMP.iron[4]); p.rect(4, 11, 12, 3, RAMP.iron[2]); p.rect(7, 14, 6, 9, RAMP.iron[3]); p.rect(4, 23, 12, 3, RAMP.iron[3]); }), { solid: [14, 7], light: { y: 22, r: 84, k: 1 } });
+const pillar = h => px2(26, h, p => { towerBase(p, p, 13, h > 40 ? 9 : 8, h - 5, 8, 8); boxy(p, 2, h - 9, 22, 4, 4, RAMP.stone, 1); if (h > 40) boxy(p, 2, 1, 22, 5, 5, RAMP.stone, 2); else for (let i = 0; i < 9; i++) p.rect(5 + i * 2, 5 + hash(i, 1, 3) * 5, 2, 4, RAMP.stone[i < 4 ? 5 : 3]); }, RAMP.stone[0]);
+obj('pillar', '던전', '돌기둥', () => pillar(56), { solid: [20, 9], tall: 1 }); obj('pillar_broken', '던전', '부러진 기둥', () => pillar(28), { solid: [20, 9] });
+obj('grave1', '던전', '비석', () => px2(20, 24, p => { const S = RAMP.stone; for (let y = 0; y < 20; y++) for (let x = 0; x < 14; x++) if (y > 5 || Math.hypot(x - 6.5, y - 6) < 7) p.set(3 + x, 2 + y, S[x < 2 ? 5 : x > 10 ? 2 : hash(x >> 1, y >> 1, 4) > 0.85 ? 3 : 4]); p.rect(9, 6, 2, 8, S[1]); p.rect(6, 8, 8, 2, S[1]); p.rect(3, 19, 5, 3, RAMP.leaf[3]); }, RAMP.stone[0]), { solid: [14, 6] });
+obj('grave2', '던전', '십자 묘비', () => px2(20, 26, p => { const S = RAMP.stone; p.rect(8, 1, 5, 19, S[4]); p.rect(8, 1, 1, 19, S[5]); p.rect(3, 6, 14, 5, S[4]); p.rect(3, 6, 14, 1, S[6]); p.rect(12, 1, 1, 19, S[2]); boxy(p, 3, 19, 14, 2, 4, S, 1); }, RAMP.stone[0]), { solid: [14, 6] });
+const gate = open => px2(36, 46, p => { const S = RAMP.stone; for (let y = 0; y < 44; y++) for (let x = 0; x < 34; x++) { const inn = Math.abs(x - 16.5) < 11 && (y > 14 || Math.hypot(x - 16.5, y - 15) < 11); if (!inn) p.set(1 + x, 1 + y, S[(x + (y >> 3 & 1) * 4) % 8 === 0 || y % 8 === 7 ? 1 : x < 6 ? 5 : x > 28 ? 2 : 4]); else if (open) p.set(1 + x, 1 + y, y < 9 && x % 5 < 2 ? RAMP.iron[3] : BLACK); else p.set(1 + x, 1 + y, x % 5 < 2 ? RAMP.iron[x % 5 ? 2 : 4] : y % 11 < 2 ? RAMP.iron[3] : RAMP.wood[0]); } }, RAMP.stone[0]);
+obj('gate', '던전', '쇠창살 문', () => gate(0), { solid: [34, 10], tall: 1 }); obj('gate_open', '던전', '쇠창살 문 (열림)', () => gate(1), { tall: 1, sh: 0 });
+const lever = d => px2(18, 18, p => { boxy(p, 2, 10, 14, 3, 5, RAMP.stone, 1); for (let i = 0; i < 9; i++) p.rect(9 + d * i * 0.7 - 1, 11 - i, 2, 1, RAMP.iron[4]); p.rect(8 + d * 6, 1, 4, 3, RAMP.red[d < 0 ? 3 : 4]); }, RAMP.stone[0]);
+obj('lever', '던전', '레버', () => lever(-1), { solid: [12, 6] }); obj('lever_on', '던전', '레버 (당김)', () => lever(1), { solid: [12, 6] });
+obj('plate', '던전', '발판', () => px2(18, 12, p => boxy(p, 1, 1, 16, 7, 3, RAMP.stone, 2), RAMP.stone[0]), { sh: 0, flat: 1 });
+const stairs = d => px2(34, 34, p => { for (let i = 0; i < 6; i++) { const k = d > 0 ? i : 5 - i, y = 2 + i * 5; p.rect(2, y, 30, 2, RAMP.stone[clampi(6 - k, 1, 6)]); p.rect(2, y + 2, 30, 3, RAMP.stone[clampi(4 - k, 0, 4)]); } p.rect(1, 1, 3, 31, RAMP.stone[4]); p.rect(30, 1, 3, 31, RAMP.stone[2]); }, RAMP.stone[0]);
+obj('stairs_down', '던전', '내려가는 계단', () => stairs(1), { sh: 0, flat: 1 }); obj('stairs_up', '던전', '올라가는 계단', () => stairs(-1), { sh: 0, flat: 1 });
+obj('portal', '던전', '차원문', () => litAnim(40, 50, (p, g, f) => { for (let y = 0; y < 46; y++) for (let x = 0; x < 36; x++) { const dx = (x - 17.5) / 17, dy = (y - 23) / 22.5, d = Math.hypot(dx, dy); if (d > 1) continue; const a = Math.atan2(dy, dx), s = Math.sin(a * 3 + d * 9 - f * 1.57); const c = d > 0.8 ? RAMP.stone[dx + dy < -0.3 ? 5 : dx + dy < 0.5 ? 3 : 2] : RAMP.violet[s > 0.6 ? 5 : s > 0 ? 3 : 2]; p.set(2 + x, 2 + y, c); if (d <= 0.8) g.set(2 + x, 2 + y, c); } }, RAMP.stone[0]), { solid: null, sh: 0, tall: 1, light: { y: 24, r: 64, k: 0.8, hue: 'violet' } });
+obj('save_crystal', '던전', '기억의 수정', () => litAnim(26, 44, (p, g, f) => { boxy(p, 4, 34, 18, 4, 5, RAMP.stone, 2); const o = [0, -1, -2, -1][f]; for (let y = 0; y < 26; y++) { const w = y < 10 ? y * 0.75 : (26 - y) * 0.47; for (let x = -w; x <= w; x++) { const c = RAMP.blue[x < -w * 0.3 ? 5 : x < w * 0.3 ? 4 : 3]; p.set(13 + x, 6 + y + o, c); g.set(13 + x, 6 + y + o, c); } } }, RAMP.blue[0]), { solid: [18, 7], light: { y: 24, r: 56, k: 0.8, hue: 'blue' } });
+obj('altar', '던전', '제단', () => px2(44, 30, p => { boxy(p, 2, 6, 40, 8, 14, RAMP.stone, 3); p.rect(12, 6, 20, 8, RAMP.red[3]); p.rect(12, 14, 20, 9, RAMP.red[2]); p.rect(12, 22, 20, 1, RAMP.straw[5]); p.rect(19, 3, 6, 6, RAMP.straw[4]); p.rect(20, 2, 4, 2, RAMP.straw[5]); }, RAMP.stone[0]), { solid: [40, 12] });
+obj('coffin', '던전', '관', () => px2(24, 40, p => { for (let y = 0; y < 34; y++) { const w = y < 10 ? 7 + y * 0.35 : 10.5 - (y - 10) * 0.17; for (let x = -w; x <= w; x++) p.set(12 + x, 2 + y, RAMP.wood[Math.abs(x) > w - 2 ? (x < 0 ? 5 : 2) : 3]); } p.rect(11, 8, 2, 14, RAMP.straw[4]); p.rect(8, 12, 8, 2, RAMP.straw[4]); p.rect(6, 36, 12, 2, RAMP.wood[1]); }), { solid: [20, 24] });
+for (const [r, n, s] of [['red', '붉은', 1], ['blue', '푸른', 2], ['straw', '황토', 3]]) obj('pot_' + r, '던전', n + ' 항아리', () => px2(18, 20, p => { for (let y = 0; y < 15; y++) { const w = y < 3 ? 4 : 7.5 * Math.sin(0.55 + (y - 3) / 12 * 2.1); for (let x = -w; x <= w; x++) p.set(9 + x, 3 + y, RAMP[r][x < -w * 0.45 ? 5 : x < w * 0.3 ? 4 - (y === 8 || y === 9 ? 2 : 0) : 2]); } p.rect(5, 1, 8, 2, RAMP[r][5]); p.rect(6, 2, 6, 1, RAMP[r][0]); }, RAMP[r][0]), { solid: [12, 6] });
+obj('spikes', '던전', '가시 함정', () => anim(4, 18, 16, (p, f) => { p.rect(1, 8, 16, 7, RAMP.iron[1]); const h = [1, 4, 9, 9][f]; for (let i = 0; i < 3; i++) for (let r = 0; r < 2; r++) for (let y = 0; y < h; y++) p.rect(3 + i * 5 + (r ? 0 : 1) - (y > h * 0.5 ? 1 : 0), 10 + r * 3 - h + y, y > h * 0.5 ? 3 : 1, 1, RAMP.iron[y < h * 0.5 ? 5 : 4]); }, RAMP.iron[0]), { sh: 0, flat: 1 });
+obj('cobweb', '던전', '거미줄', () => px2(24, 22, p => { for (let r = 5; r < 23; r += 5) for (let a = 0; a <= 1.57; a += 0.03) { const s = Math.abs(((a * 3.8) % 1) - 0.5) * 2; p.set(Math.cos(a) * (r - s * 1.4), Math.sin(a) * (r - s * 1.4), RAMP.stone[5]); } for (const a of [0.02, 0.4, 0.8, 1.2, 1.55]) for (let r = 0; r < 22; r++) p.set(Math.cos(a) * r, Math.sin(a) * r, RAMP.stone[4]); }, null), { sh: 0 });
+
+/* 실내 */
+for (const [r, n] of [['red', '붉은'], ['blue', '파란'], ['teal', '초록']]) obj('bed_' + r, '실내', n + ' 침대', () => px2(28, 42, p => { p.rect(2, 1, 24, 11, RAMP.wood[3]); p.rect(2, 1, 24, 2, RAMP.wood[5]); p.rect(3, 9, 22, 27, RAMP.plas[4]); p.rect(6, 10, 16, 6, RAMP.plas[3]); p.rect(6, 10, 16, 1, RAMP.stone[6]); p.rect(3, 18, 22, 17, RAMP[r][3]); p.rect(3, 18, 22, 3, RAMP[r][5]); p.rect(20, 21, 5, 14, RAMP[r][2]); for (let i = 0; i < 6; i++) p.rect(6 + i * 3, 24 + (i % 2) * 5, 2, 2, RAMP[r][4]); p.rect(2, 35, 24, 5, RAMP.wood[3]); p.rect(2, 35, 24, 1, RAMP.wood[5]); p.rect(2, 39, 24, 1, RAMP.wood[1]); }), { solid: [24, 32], sh: 0 });
+obj('table', '실내', '탁자', () => px2(38, 28, p => { boxy(p, 2, 3, 34, 14, 4, RAMP.wood, 5); p.rect(4, 21, 3, 6, RAMP.wood[3]); p.rect(31, 21, 3, 6, RAMP.wood[1]); p.art(8, 6, ['.iii.', 'iIIIi', '.iii.'], KEY); p.art(22, 4, ['.rR.', 'rRRr', 'gGGg', '.gg.'], KEY); }), { solid: [34, 16], sh: 0 });
+obj('table_round', '실내', '둥근 탁자', () => px2(30, 26, p => { p.rect(13, 12, 5, 12, RAMP.wood[2]); p.rect(9, 22, 13, 2, RAMP.wood[1]); cyl(p, 15, 8, 13, 2, RAMP.wood); p.rect(12, 4, 6, 4, RAMP.straw[4]); p.rect(12, 4, 6, 1, RAMP.straw[5]); }), { solid: [24, 12], sh: 0 });
+obj('chair', '실내', '의자', () => px2(16, 24, p => { p.rect(2, 1, 12, 11, RAMP.wood[3]); p.rect(4, 3, 8, 6, RAMP.wood[1]); p.rect(2, 1, 12, 2, RAMP.wood[5]); boxy(p, 2, 11, 12, 5, 2, RAMP.wood, 2); p.rect(2, 18, 2, 5, RAMP.wood[3]); p.rect(12, 18, 2, 5, RAMP.wood[1]); }), { solid: [12, 7], sh: 0 }); obj('stool', '실내', '걸상', () => px2(16, 14, p => { p.rect(4, 6, 2, 7, RAMP.wood[3]); p.rect(10, 6, 2, 7, RAMP.wood[1]); cyl(p, 8, 4, 6, 1, RAMP.wood); }), { solid: [10, 5], sh: 0 });
+const shelf = (fill, w = 34) => px2(w, 42, p => { p.rect(1, 1, w - 2, 40, RAMP.wood[3]); p.rect(1, 1, w - 2, 3, RAMP.wood[5]); p.rect(w - 3, 4, 2, 37, RAMP.wood[1]); for (let r = 0; r < 3; r++) { const y = 5 + r * 12; p.rect(3, y, w - 6, 10, RAMP.wood[0]); p.rect(3, y + 10, w - 6, 1, RAMP.wood[5]); fill(p, 3, y, w - 6, r); } });
+obj('bookshelf', '실내', '책장', () => shelf((p, x, y, w, r) => { let i = 0, k = 0; while (i < w - 2) { const b = 2 + (hash(k, r, 7) * 2 | 0), h = 7 + (hash(k, r, 8) * 3 | 0), R = RAMP[['red', 'blue', 'teal', 'straw', 'violet'][hash(k, r, 9) * 5 | 0]]; p.rect(x + i, y + 10 - h, b, h, R[3]); p.rect(x + i, y + 10 - h, 1, h, R[4]); p.rect(x + i, y + 12 - h, b, 1, R[5]); i += b + (hash(k, r, 6) > 0.85 ? 2 : 0); k++; } }), { solid: [32, 10], tall: 1, sh: 0 });
+obj('shelf_potion', '실내', '물약 선반', () => shelf((p, x, y, w, r) => { for (let i = 0; i < 4; i++) { const R = RAMP[['red', 'blue', 'teal', 'violet', 'straw'][(i + r * 2) % 5]], X = x + 2 + i * 7; p.rect(X + 1, y + 2, 2, 3, RAMP.plas[3]); p.rect(X, y + 5, 4, 5, R[3]); p.rect(X, y + 5, 1, 4, R[5]); } }), { solid: [32, 10], tall: 1, sh: 0 });
+obj('shelf_food', '실내', '식료품 선반', () => shelf((p, x, y, w, r) => { for (let i = 0; i < 4; i++) p.art(x + 1 + i * 7, y + 5, [['.RR..', 'RRRr.', 'RRrr.', '.rr..'], ['.LOO.', 'LOOoo', 'OoOow', '.www.'], ['.yyy.', 'yYYzz', 'yYYzz', '.zzz.']][(i + r) % 3], KEY); }), { solid: [32, 10], tall: 1, sh: 0 });
+obj('dresser', '실내', '서랍장', () => px2(28, 30, p => { boxy(p, 1, 2, 26, 7, 19, RAMP.wood, 4); for (let r = 0; r < 3; r++) { p.rect(3, 11 + r * 6, 22, 1, RAMP.wood[1]); p.rect(12, 13 + r * 6, 4, 2, RAMP.straw[4]); } p.art(5, 0, ['.p.', 'pPp', '.v.', 'BBb', 'BBb'], KEY); }), { solid: [26, 11], sh: 0 });
+for (const [r, n] of [['wood', '나무'], ['stone', '돌']]) obj('counter_' + r, '실내', n + ' 계산대', () => px2(34, 26, p => { boxy(p, 1, 2, 32, 9, 14, RAMP[r], 4); p.rect(4, 13, 26, 8, RAMP[r][2]); p.rect(4, 13, 26, 1, RAMP[r][1]); }), { solid: [32, 14], sh: 0 });
+obj('fireplace', '실내', '벽난로', () => litAnim(44, 50, (p, g, f) => { const S = RAMP.stone; for (let y = 0; y < 48; y++) for (let x = 0; x < 42; x++) p.set(1 + x, 1 + y, S[(x + (y >> 2 & 1) * 5) % 10 === 0 || y % 4 === 3 ? 1 : x > 33 ? 2 : y < 12 ? 4 : 3]); p.rect(0, 14, 44, 5, RAMP.wood[4]); p.rect(0, 18, 44, 1, RAMP.wood[1]); p.rect(9, 24, 26, 24, RAMP.wood[0]); p.rect(12, 43, 20, 4, RAMP.wood[2]); for (const [x, y, k] of [[13, 37, 0], [19, 34, 1], [25, 37, 2], [16, 32, 3], [22, 38, 1]]) flame(p, g, x, y, f + k); p.art(8, 8, ['.y.', 'yYy', '.z.'], KEY); p.art(30, 9, ['BBb', 'BBb', 'bbb'], KEY); }, RAMP.stone[0]), { solid: [42, 12], tall: 1, sh: 0, light: { y: 12, r: 86, k: 1 } });
+obj('stove', '실내', '화덕', () => litAnim(30, 32, (p, g, f) => { boxy(p, 1, 3, 28, 9, 18, RAMP.stone, 2); p.rect(8, 17, 14, 12, RAMP.wood[0]); flame(p, g, 9, 21, f); flame(p, g, 14, 21, f + 2); cyl(p, 15, 5, 7, 3, RAMP.iron, 1); }, RAMP.stone[0]), { solid: [28, 14], sh: 0, light: { y: 8, r: 52, k: 0.7 } });
+obj('plant_pot', '실내', '화분', () => px2(20, 30, p => { p.rect(5, 19, 10, 9, RAMP.red[3]); p.rect(4, 18, 12, 3, RAMP.red[4]); p.rect(13, 21, 2, 7, RAMP.red[2]); crown(p, [[10, 9, 6], [6, 13, 4], [14, 13, 4]], RAMP.leaf, 3); }), { solid: [12, 6], sh: 0 });
+for (const [r, n] of [['red', '붉은'], ['blue', '파란']]) obj('rug_' + r, '실내', n + ' 깔개', () => px2(52, 36, p => { for (let y = 0; y < 34; y++) for (let x = 0; x < 48; x++) { const d = Math.min(x, y, 47 - x, 33 - y), m = Math.abs(x - 23.5) / 23.5 + Math.abs(y - 16.5) / 16.5; p.set(2 + x, 1 + y, d === 2 || d === 3 ? RAMP.straw[4] : m < 0.35 ? RAMP.straw[4] : m < 0.5 ? RAMP[r][5] : RAMP[r][(x >> 1) + (y >> 1) & 1 ? 3 : 2]); } for (let y = 0; y < 34; y += 2) { p.set(1, 1 + y, RAMP.plas[4]); p.set(50, 1 + y, RAMP.plas[4]); } }, null), { sh: 0, flat: 1 });
+obj('window_in', '실내', '실내 창문', () => { const p = new Px(28, 26), g = new Px(28, 26); windowAt(p, g, 7, 4, 14, 15, {}); p.rect(2, 2, 24, 2, RAMP.wood[4]); for (const x of [3, 20]) for (let y = 0; y < 17; y++) p.rect(x, 4 + y, 5, 1, RAMP.red[(y >> 2) % 2 ? 3 : 4]); return p.canvas(); }, { sh: 0 });
+obj('painting', '실내', '풍경화', () => px2(26, 20, p => { p.rect(1, 1, 24, 18, RAMP.straw[4]); p.rect(3, 3, 20, 14, RAMP.blue[4]); p.rect(3, 11, 20, 6, RAMP.leaf[3]); p.rect(3, 10, 9, 3, RAMP.leaf[2]); p.rect(17, 5, 3, 3, RAMP.straw[5]); p.rect(12, 9, 5, 4, RAMP.red[3]); }), { sh: 0 });
+obj('weapon_rack', '실내', '무기 거치대', () => px2(36, 32, p => { p.rect(1, 8, 34, 3, RAMP.wood[4]); p.rect(1, 22, 34, 3, RAMP.wood[4]); p.rect(2, 4, 3, 26, RAMP.wood[3]); p.rect(31, 4, 3, 26, RAMP.wood[2]); for (const [x, l] of [[9, 0], [16, 1], [23, 2]]) { p.rect(x, 2, 3, 20, RAMP.iron[4]); p.rect(x, 2, 1, 20, RAMP.iron[5]); if (l === 1) p.rect(x - 2, 3, 7, 7, RAMP.iron[3]); p.rect(x - 2, 20, 7, 2, RAMP.straw[4]); p.rect(x, 22, 3, 7, RAMP.wood[2]); } }), { solid: [34, 8], sh: 0 });
+/* ───────── 지형 목록 TER: 글자 하나 = 타일 하나. 경계는 픽셀 단위로 자동 연결된다 ─────────
+   soft: 경계가 자연스럽게 흐트러짐 / wall: 벽(앞면 24px) / liquid: 물결 / pr: 높을수록 위에 덮인다 */
+const TER = {}, TID = []; const ter = (ch, id, cat, name, px, o = {}) => { const t = { ch, id, cat, name, px, pr: 5, soft: false, n: TID.length, ...o }; TER[id] = t; TID.push(t); };
+const byChar = c => TID.find(t => t.ch === c);
+const GRASS_TILES = []; { const tufts = [['..5..', '.4.4.', '4.3.2'], ['.5.', '4.2'], ['5...5', '.4.4.', '.2.2.'], ['.4', '32']]; for (let v = 0; v < 6; v++) { const t = new Int8Array(256), n = [2, 3, 1, 4, 2, 0][v]; for (let i = 0; i < n; i++) { const tf = tufts[hash(i, v, 11) * 4 | 0], ox = 1 + hash(i, v, 12) * 10 | 0, oy = 1 + hash(i, v, 13) * 11 | 0; tf.forEach((r, j) => { for (let k = 0; k < r.length; k++) if (r[k] !== '.') t[(oy + j) * 16 + ox + k] = +r[k]; }); } for (let i = 0; i < 5; i++) t[(hash(i, v, 14) * 256) | 0] = hash(i, v, 15) > 0.5 ? 2 : 4; GRASS_TILES.push(t); } }
+const E2 = (x, y, s) => hash((x + ((y >> 1) & 1)) >> 1, y >> 1, s);
+const grassy = (R, off = 0) => (x, y) => { const v = GRASS_TILES[hash(x >> 4, y >> 4, 3) * 6 | 0][(y & 15) * 16 + (x & 15)], n = vnoise(x / 34, y / 26, 21) * 0.7 + vnoise(x / 11, y / 9, 22) * 0.3 + (E2(x, y, 8) - 0.5) * 0.1; let t = (v || 3) + off; if (n > 0.62) t++; else if (n < 0.34) t--; return R[clampi(t, 1, R.length - 1)]; };
+const speck = (R, base, seed, k = 0.93) => (x, y) => { const e = E2(x, y, seed), n = vnoise(x / 26, y / 18, seed) + (e - 0.5) * 0.12; let t = base; if (n > 0.66) t++; else if (n < 0.3) t--; const q = hash(x, y, seed + 1); if (q > k + 0.04) t = Math.max(0, t - 2); else if (q > k) t++; return R[clampi(t, 0, R.length - 1)]; };
+const slabs = (R, w, h, seed, o = {}) => (x, y) => { const j = Math.floor(y / h), ox = (o.stag !== 0 && j & 1 ? w >> 1 : 0), i = Math.floor((x + ox) / w), u = (x + ox) - i * w, v = y - j * h, q = hash(i, j, seed); if (u === w - 1 || v === h - 1) return o.moss && E2(x, y, seed) > 0.72 ? RAMP.leaf[2] : R[0]; let t = (o.base || 3) + (q > 0.78 ? 1 : q < 0.24 ? -1 : 0); if (v === 0 || u === 0) t++; else if (v === h - 2 || u === w - 2) t--; if (o.crack && q > 0.86 && Math.abs(u - w / 2 + (v >> 1) - 2 + (hash(v >> 1, i, 4) * 3 | 0)) < 1) t = 1; if (hash(x, y, seed + 2) > 0.965) t--; if (o.moss && vnoise(x / 9, y / 7, seed) > 0.72 && E2(x, y, 5) > 0.35) return RAMP.leaf[E2(x, y, 6) > 0.6 ? 3 : 2]; return R[clampi(t, 1, R.length - 1)]; };
+const planks = (R, seed) => (x, y) => { const j = Math.floor(y / 6), q = hash(j, 1, seed), off = q * 40 | 0, i = Math.floor((x + off) / 38), u = x + off - i * 38, v = y - j * 6, k = hash(i, j, seed + 1); if (v === 5) return R[1]; if (u === 0) return R[1]; let t = k > 0.7 ? 4 : k < 0.25 ? 2 : 3; if (v === 0) t++; if (hash((x + off) >> 3, y, seed + 2) > 0.82) t--; if ((u === 2 || u === 36) && v === 2) t = 1; return R[clampi(t, 1, R.length - 1)]; };
+const checker = (A1, B1, s = 8) => (x, y) => { const u = x % s, v = y % s, a = ((x / s | 0) + (y / s | 0)) & 1, R = a ? A1 : B1; return R[u === 0 || v === 0 ? 5 : u === s - 1 || v === s - 1 ? 2 : u === 1 && v === 1 ? 5 : 4]; };
+const plush = R => (x, y) => { const m = (Math.abs((x % 16) - 8) + Math.abs((y % 16) - 8)); return R[m < 2 ? 5 : m === 5 ? 4 : (x + y) & 1 ? 3 : (hash(x, y, 3) > 0.9 ? 2 : 3)]; };
+const worley = (x, y, CW0, CH0) => { const cj = Math.floor(y / CH0), ci = Math.floor(x / CW0 - (cj & 1) * 0.5); let b1 = 1e9, b2 = 1e9, W0 = worley; for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) { const cx1 = (i + (j & 1) * 0.5 + 0.22 + hash(i, j, 31) * 0.56) * CW0, cy1 = (j + 0.22 + hash(i, j, 32) * 0.56) * CH0, q = Math.hypot((x - cx1) * 0.85, (y - cy1) * 1.1); if (q < b1) { b2 = b1; b1 = q; W0.i = i; W0.j = j; W0.x = cx1; W0.y = cy1; } else if (q < b2) b2 = q; } W0.d = b2 - b1; };
+const cobbleTone = (R, x, y) => { const q = hash(worley.i, worley.j, 33), ux = x - worley.x, uy = y - worley.y; let t = q * 7 % 1 > 0.6 ? 4 : 3; if (-ux - uy * 1.3 > 3) t++; else if (ux + uy * 1.3 > 3) t--; if (hash(x, y, 34) > 0.97) t--; const S = Array.isArray(R[0][0]) ? R[q * R.length | 0] : R; return S[clampi(t, 1, S.length - 1)]; };
+const STONES = [RAMP.stone, RAMP.stone, RAMP.stone, RAMP.dirt, RAMP.stone];
+RAMP.ash = ['#1a1630', '#2a2440', '#3c3350', '#51445c', '#6b5a68', '#8c7a7c'].map(hexRGB); RAMP.cave = ['#1e1a34', '#302a48', '#463d5c', '#5f5470', '#7d7086', '#a397a2'].map(hexRGB); RAMP.dry = ['#5a4a48', '#7d6a4c', '#9c8850', '#b9a65c', '#d2c070', '#e8da92', '#f6eeb8'].map(hexRGB); RAMP.swampg = ['#1f3540', '#2c4a46', '#3e5f4a', '#557550', '#6f8c56', '#90a562', '#b3bf78'].map(hexRGB); RAMP.magic = ['#241c48', '#38306a', '#4c4a8c', '#5f6cae', '#7c98cc', '#a8cce4', '#d8f2f4'].map(hexRGB);
+
+/* 풀과 흙 */
+ter('.', 'grass', '땅', '풀밭', grassy(RAMP.grass), { soft: true, pr: 9 }); ter(',', 'grass_dark', '땅', '숲 바닥', grassy(RAMP.grass, -1), { soft: true, pr: 8 }); ter('"', 'grass_dry', '땅', '마른 풀밭', grassy(RAMP.dry), { soft: true, pr: 8 }); ter('u', 'grass_autumn', '땅', '낙엽 바닥', (x, y) => { const q = hash(x >> 1, y >> 1, 77); return q > 0.86 ? RAMP.autumn[2 + (q * 100 % 3 | 0)] : grassy(RAMP.dry, -1)(x, y); }, { soft: true, pr: 8 }); ter('m', 'grass_magic', '땅', '별빛 풀밭', grassy(RAMP.magic), { soft: true, pr: 8 });
+ter('d', 'dirt', '땅', '흙길', speck(RAMP.dirt, 3, 41), { soft: true, pr: 4 }); ter('f', 'farm', '땅', '밭고랑', (x, y) => { const r = y % 16, e = E2(x, y, 51), D = RAMP.dirt; return D[r < 2 ? 1 : r < 4 ? 0 : r < 6 ? 3 : e > 0.85 ? 3 : e < 0.2 ? 1 : 2]; }, { soft: true, pr: 3 }); ter('g', 'mud', '땅', '늪 흙', grassy(RAMP.swampg, -1), { soft: true, pr: 7 });
+ter('s', 'sand', '땅', '모래', (x, y) => { const w = Math.sin(y * 0.55 + Math.sin(x * 0.06 + y * 0.02) * 3 + vnoise(x / 20, y / 20, 5) * 5), n = vnoise(x / 40, y / 30, 6); const t = w > 0.93 ? 5 : w < -0.95 ? 3 : 4; return RAMP.sand[clampi(t + (n > 0.68 ? 1 : n < 0.3 ? -1 : 0) - (hash(x, y, 7) > 0.985 ? 2 : 0), 1, 6)]; }, { soft: true, pr: 6 });
+ter('n', 'snow', '땅', '눈밭', (x, y) => { const n = vnoise(x / 30, y / 20, 61) + (E2(x, y, 62) - 0.5) * 0.1, q = hash(x, y, 63); return RAMP.snow[q > 0.985 ? 3 : n > 0.6 ? 5 : n < 0.3 ? 3 : 4]; }, { soft: true, pr: 10 }); ter('i', 'ice', '땅', '얼음판', (x, y) => { const k = (x + y * 2) % 46, n = vnoise(x / 12, y / 9, 71); worley(x, y, 34, 26); if (worley.d < 0.7) return RAMP.snow[1]; return RAMP.water[k < 3 || k === 6 ? 5 : n > 0.62 ? 5 : 4]; }, { soft: true, pr: 2, slip: true }); ter('a', 'ash', '땅', '화산재', speck(RAMP.ash, 3, 81, 0.95), { soft: true, pr: 6 }); ter('v', 'lava_rock', '땅', '굳은 용암', (x, y) => { worley(x, y, 15, 11); return worley.d < 1 ? RAMP.red[vnoise(x / 14, y / 12, 3) > 0.5 ? 4 : 2] : cobbleTone(RAMP.ash, x, y); }, { soft: true, pr: 5 }); ter('e', 'cave', '땅', '동굴 바닥', speck(RAMP.cave, 3, 91, 0.94), { soft: true, pr: 5 }); ter('k', 'gravel', '땅', '자갈밭', (x, y) => { worley(x, y, 5, 4); return worley.d < 0.8 ? RAMP.dirt[1] : cobbleTone(STONES, x, y); }, { soft: true, pr: 4 });
+/* 길과 바닥 */
+ter('p', 'cobble', '바닥', '돌길', (x, y) => { worley(x, y, 9, 7); const e = E2(x, y, 9); return worley.d < 1.25 ? (e > 0.8 ? RAMP.grass[2] : RAMP.dirt[1]) : cobbleTone(STONES, x, y); }, { soft: true, pr: 4, scatter: true });
+ter('q', 'brick', '바닥', '벽돌길', slabs(RAMP.red, 12, 6, 101, { base: 3 })); ter('t', 'plaza', '바닥', '판석 광장', slabs(RAMP.stone, 16, 16, 102, { base: 4, stag: 0 })); ter('o', 'dungeon', '바닥', '던전 바닥', slabs(RAMP.cave, 16, 16, 103, { base: 3, stag: 0, crack: 1 })); ter('O', 'ruins', '바닥', '이끼 낀 유적', slabs(RAMP.stone, 16, 16, 104, { base: 3, crack: 1, moss: 1 })); ter('S', 'sandstone', '바닥', '사암 바닥', slabs(RAMP.sand, 16, 8, 105, { base: 3, crack: 1 })); ter('M', 'marble', '바닥', '대리석', checker(RAMP.stone, RAMP.snow, 16)); ter('w', 'wood', '바닥', '나무 마루', planks(RAMP.wood, 111)); ter('W', 'wood_dark', '바닥', '어두운 마루', planks([RAMP.wood[0], RAMP.wood[0], RAMP.wood[1], RAMP.wood[2], RAMP.wood[3], RAMP.wood[3]], 112)); ter('c', 'tile', '바닥', '부엌 타일', checker(RAMP.plas.concat([RAMP.plas[4]]), RAMP.teal)); ter('l', 'tatami', '바닥', '짚자리', (x, y) => { const j = y >> 4, i = (x + (j & 1) * 16) >> 5, u = (x + (j & 1) * 16) & 31, v = y & 15; return v === 0 || v === 15 ? RAMP.teal[1] : u === 0 ? RAMP.straw[1] : RAMP.straw[(v & 1 ? 4 : 5) - (hash(x >> 2, y, i) > 0.85 ? 1 : 0)]; }); ter('r', 'carpet_red', '바닥', '붉은 융단', plush(RAMP.red), { trim: RAMP.straw[4] }); ter('b', 'carpet_blue', '바닥', '푸른 융단', plush(RAMP.blue), { trim: RAMP.straw[4] });
+/* 다리 */
+const plank = (u, v, seed) => { const r = v % 6, pl = v / 6 | 0, q = hash(pl, 1, seed); let t = r === 5 ? 0 : r === 0 ? 5 : q > 0.7 ? 4 : q < 0.25 ? 2 : 3; if (r > 0 && r < 5 && hash(u >> 2, v, 82) > 0.86) t--; return RAMP.wood[Math.max(0, t)]; };
+ter('H', 'bridge', '물', '나무다리 (세로)', (x, y) => plank(x, y, 81), { bridge: 'v' }); ter('=', 'bridge_h', '물', '나무다리 (가로)', (x, y) => plank(y, x, 83), { bridge: 'h' }); ter('x', 'stone_bridge', '물', '돌다리', slabs(RAMP.stone, 10, 8, 84, { base: 4 }), { bridge: 's' });
+/* 물 */
+ter('~', 'water', '물', '물', null, { soft: true, pr: 0, liquid: 1, ramp: 'water', solid: true, bank: 'dirt' }); ter('-', 'shallow', '물', '얕은 물', null, { soft: true, pr: 1, liquid: 1, ramp: 'water', shallow: true, bank: 'dirt' }); RAMP.lava = ['#6b1f33', '#a8323a', '#dd5a37', '#f98b3a', '#ffc75a', '#fff3b0'].map(hexRGB); RAMP.swamp = ['#1c3038', '#27443f', '#365a43', '#4c7048', '#6d8c4e', '#a2b565'].map(hexRGB);
+ter('^', 'lava', '물', '용암', null, { soft: true, pr: 0, liquid: 2, ramp: 'lava', solid: true, bank: 'ash' }); ter('%', 'swamp', '물', '늪', null, { soft: true, pr: 0, liquid: 3, ramp: 'swamp', solid: true, bank: 'mud' });
+/* 벽: front(x, d) d=바닥에서의 높이, top(x, y) */
+const brickF = (R, w, h, seed, moss) => (x, d) => { const c = slabs(R, w, h, seed, { base: 3, moss })(x, 480 - d); return d < 3 ? R[1] : c; };
+const wal = (ch, id, name, front, top, o = {}) => ter(ch, id, '벽', name, null, { wall: { front, top, h: 24 }, solid: true, pr: 20, ...o });
+const crag = (R, G) => (x, d) => { const c = vnoise(x / 6, d / 13, 131), k = Math.abs(((x + (hash(x >> 3, 2, 5) * 5 | 0) + (d >> 3)) % 11) - 5); let t = c > 0.62 ? 4 : c < 0.35 ? 2 : 3; if (k === 0) t = 1; else if (k === 1) t++; if (d < 4) t--; if (d > 20 && G) return G[d > 22 || hash(x >> 1, 1, 9) > 0.5 ? 4 : 2]; return R[clampi(t, 1, R.length - 1)]; };
+const flat = (R, t) => (x, y) => R[t + (E2(x, y, 141) > 0.9 ? 1 : 0)];
+wal('#', 'wall_cave', '동굴 벽', crag(RAMP.cave.slice(1)), flat(RAMP.cave, 0), { soft: true }); wal('B', 'wall_brick', '벽돌 벽', brickF(RAMP.red, 10, 5, 121), flat(RAMP.wood, 0)); wal('C', 'wall_castle', '성벽', brickF(RAMP.stone, 14, 8, 122), (x, y) => RAMP.stone[(x >> 3) + (y >> 3) & 1 ? 1 : 0]); wal('D', 'wall_dungeon', '던전 벽', brickF(RAMP.cave.map((c, i) => RAMP.stone[Math.max(0, i - 1)]), 12, 6, 123, 1), flat(RAMP.cave, 0)); wal('P', 'wall_house', '집 안 벽', (x, d) => d < 5 ? RAMP.wood[d === 4 ? 5 : 3] : d > 21 ? RAMP.wood[d === 22 ? 1 : 4] : RAMP.plas[d > 18 ? 1 : E2(x, d, 5) > 0.94 ? 2 : 3], flat(RAMP.wood, 0)); wal('G', 'wall_green', '초록 벽지', (x, d) => d < 7 ? RAMP.wood[d === 6 ? 5 : x % 8 === 0 ? 1 : 3] : d > 21 ? RAMP.wood[d === 22 ? 1 : 4] : d > 19 ? RAMP.teal[1] : (x % 12 === 6 && d % 6 === 2) ? RAMP.straw[5] : RAMP.teal[(x / 6 | 0) & 1 ? 3 : 2], flat(RAMP.wood, 0)); wal('L', 'wall_log', '통나무 벽', (x, d) => { const v = d % 6; return RAMP.wood[v === 0 ? 1 : v === 5 ? 5 : v > 3 ? 4 : hash(x >> 3, d / 6 | 0, 6) > 0.8 ? 2 : 3]; }, flat(RAMP.wood, 1));
+wal('A', 'cliff', '풀 절벽', crag(RAMP.dirt, RAMP.grass), grassy(RAMP.grass, 1), { soft: true }); wal('Y', 'cliff_sand', '모래 절벽', crag(RAMP.sand), speck(RAMP.sand, 5, 6), { soft: true }); wal('N', 'cliff_snow', '눈 절벽', crag(RAMP.magic, RAMP.snow), (x, y) => TER.snow.px(x, y), { soft: true }); wal('V', 'cliff_ash', '화산 절벽', crag(RAMP.ash), flat(RAMP.ash, 1), { soft: true }); wal('I', 'wall_ice', '얼음 벽', crag(RAMP.snow), flat(RAMP.snow, 2), { soft: true });
+wal('J', 'hedge', '생울타리', (x, d) => { const q = hash(x >> 1, d >> 1, 151); return RAMP.leaf[clampi((q > 0.7 ? 4 : q < 0.3 ? 2 : 3) - (d < 5 ? 1 : 0) + (d > 20 ? 1 : 0), 1, 5)]; }, (x, y) => { const q = hash(x >> 1, y >> 1, 152); return RAMP.leaf[q > 0.7 ? 5 : q < 0.3 ? 3 : 4]; }, { soft: true });
+ter(' ', 'void', '벽', '빈 공간', () => [14, 12, 28], { solid: true, pr: 21 });
+/* ───────── 아이템 아이콘 16×16 ───────── 1~5 주색(어두움→밝음), a~e 보조색, w 흰색, K 외곽 */
+const ITPL = {}; const T1 = (k, s) => { ITPL[k] = s.trim().split('/'); };
+T1('potion', '......cde...../......bcd...../.......ee...../......1235..../.....12345..../....1233445.../...12w3334455../...1w33334445../...1233333445../...1223333345../....12233344.../.....112223....');
+T1('flask', '.....bcde...../.....abcd...../......23....../......24....../.....1234...../.....1244...../....122345..../....1w3345..../...12w33345.../...12333345.../..1123333445../..1112222334..'); T1('bottle', '......bc....../......cd....../......34....../......34....../.....2344...../....2w3445..../....2w3345..../....1eeeed..../....1edded..../....1eeeed..../....123345..../....112233....');
+T1('shield_r', '....223344..../..2234444455../..23bbbbbb45../.23bdddddcb45./.23bd3344cb45./.2bbd4545dbb4./.2bbd5454dbb4./.23bd4433cb44./.12bcccccbb34./..12bbbbbb33../..1123333333../....112222....'); T1('shield_k', '.ee44444444ee./.e3344554444e./.d3344554443d./.d3bbbeebbb3d./.d3bbbeebbb3d./.d3344554443d./.c2334554432c./..23344544 2../..c233443 2c../...c2333 c.../....c233c..../.....cc.....'.replace(/ /g, '2'));
+T1('helm', '......ee....../.....deed...../...22344455.../..2334444455../..2344w44445../.23344444445../.23cccccccc4../.23c1111 114../.223111 1113../..23c..1.c3../..12c....c2../...1......1...'.replace(/ /g, '1')); T1('armor', '..344....445../.23445..55444./.234445554443./.123444444432./..12c3443c21../...bcc44ccb.../...2344w443.../...23444443.../...2cdddddc.../...23344443.../...12333433.../...1122322....'); T1('robe', '....34..45..../...3345.4544../..233444444 4./..2344ee4444./.23344dd44443./.2.344cc443.3./...2344443..../...2cddddc..../..23344w443.../..23344444 3../.122334443 32./.11222233322.'.replace(/ /g, '3'));
+T1('boots', '..234...234.../..2345..2345../..cdde..cdde../..2344..2344../..2344..2344../..2344..2344../..23444.23444./.1233444.23444/.1223344.12334/.aaaaaaa.aaaaa'); T1('glove', '....2.3.4...../...23.34.45.../...23.34.45.../...23.34.45.4./...2333444544./...23344w4444./...1233444443./....12334443../....cddddde.../....bcddddd.../.....bbccc....'); T1('ring', '......ee....../.....deee...../.....cddd...../.....2cc3...../...2344445..../..234....45.../..23......4.../..23......4.../..23......4.../..123....34.../...1233344..../.....1223.....'); T1('amulet', '...4......5.../..3........4../..3........4../..23......34../...2.....3..../...22...33..../....2333 3..../......cd....../.....bcde...../....bbcdee..../.....abcd...../......ab......'.replace(/ /g, '.')); T1('cape', '....dddd....../...2ceed2...../..234444455.../..234444445.../..233444445.../.2334445444../.2334445444../.2334444544 ./.2333444544 ./.1233344 444./..12.334.44../....12..3...'.replace(/ /g, '4'));
+T1('apple', '.......a.c..../......abcd..../.....a.cd...../...3334.445.../..33444444 5../..34w4444445../..34w44444 4../..2344444444../..2334444443../...23344433.../...12233322.../....11.221....'.replace(/ /g, '4')); T1('bread', '....333444..../...34555544.../..3455c5c554../.34555c5c5544./.3455c5c55544./.34555555 544./.2345555554 3./.1233444443 2./..1222333332../...11111222..'.replace(/ /g, '4')); T1('cheese', '........4445../......445553../....4455553 ../..445555b532../.4444444444 3./.33333b33333 ./.3bb333333b3 ./.3bb3333b333 ./.23333333333 ./.12222222222 .'.replace(/ /g, '2')); T1('meat', '..........ee../.........edee./........cdde./...3444..cd.../..34w4443c..../.34w444443..../.344444443..../.344444433..../..34444332..../...333322...../....2222......'); T1('fish', '........3...../......3344..3./....33444 5.34/..34w45555434 /.3K44555554 4./.33445555434 4/..334455 43.34/....22333...2./......22......'.replace(/ /g, '4')); T1('shroom', '.....3344...../...33444445.../..34ww444445../..34ww44w44 5./.334444444 44./.2333334444 3./..222cddd222../....ccdde...../....bcdde...../....bccdd...../.....bbcc.....'.replace(/ /g, '4')); T1('herb', '.....45...4.../....445.445.../...3445445..../..34445445.4../...3 4445445../.....34454..../..3.3444...../..3443 45..../...3444 4..../.....2cc...../......b.....'.replace(/ /g, '4')); T1('carrot', '....b..c.d..../.....bccd...../..b.bccd.d..../...bbcddd...../.....2345...../.....23445..../....12344...../....1234 5..../.....2344...../.....1234...../......123...../......12....../.......1......'.replace(/ /g, '4')); T1('egg', '......34....../....344455..../...34455555.../...34w5b555.../..34w55555 5../..3455b555 5../..2345555b54../..2344555554../...23444443.../....122333....'.replace(/ /g, '5')); T1('cake', '.......r....../......rrr...../....wwwww wwe./..wwwwwwwwww../.eeeeeeeeeeee./.344444444444./.3cccccccccc4./.344444444444./.233333333333./.122222222222.'.replace(/r/g, '3').replace(/ /g, 'w')); T1('soup', '....w...w...../.....w...w..../....w...w...../..eeeeeeeeee../.e4454445444e./.d3344544433d./.deeeeeeeeeed./..cddddddddd../..bccddddddc../...bbccccc.../....abbbb.....');
+T1('key', '....3445....../...34..45...../...34..45...../...3445 4...../....334......./.....34......./.....34......./.....34.5....../.....3445....../.....34......./.....34455...../.....23.2......'.replace(/ /g, '4')); T1('coin', '....334455..../...34555554.../..3455555545../..345533555 5./..345535555 5./..345533555 4./..345535554 4./..234555544 3./...2344444 .../....122233....'.replace(/ /g, '4')); T1('bag', '.....2..3...../....23.34...../.....234....../....cdddd...../.....2334...../...22334445.../..2334444 445./..233444dd445./..23344cddc44./..1233344444 ./..11223333 3./....111222....'.replace(/ /g, '4')); T1('gem', '...3344455..../..334445555.../.33344455w55../.222334 44333./..22233444 33./...2223344 3../....22334 3.../.....2234...../......22......'.replace(/ /g, '4')); T1('orb', '....223344..../...23344455.../..23w44444 5../..2w44445544../..23444455 4../..12344445 4../..12334444 3../...1223333 .../....cdddd..../...bccddde...'.replace(/ /g, '4')); T1('ore', '.....bbccd..../...bbcccddd.../..bcc34ccdde../..bc3455cddd../.bbcc33cc34dd./.bbccccc3455d./.abbbcccc33cc./.aabb34bbcccc./..ab334bbbcb../...aabbabb....'); T1('ingot', '....3444445.../...345555544../..3455w5554 3./.33444444433 ./.23333333332 ./.2333333333 2./..222222222...'.replace(/ /g, '2')); T1('logs', '.....cddde..../..cddddddde.../.bcdeedcddde../.bcdeedcccdde./..bccccc33cd../.23322bbc4433./2344333cc3443./2345433ccc333./.23433.bbccc../..222....bb...'); T1('feather', '..........55../........5554../......5545 4../.....5544543../....55445443../....5445443.../...544544 3.../...54 5443..../...4544 3...../...454322....../..3c........../..c.........../.c............'.replace(/ /g, '4')); T1('bone', '..55......4.../.5555....454../.45555..4544../..445555 44..../....45554....../....455 5...../...4455555..../.454..44555.../.4444...4454../..34.....44...'.replace(/ /g, '5')); T1('shell', '.....2333...../...33443344.../..3444344 45../.34443444 445./.2344344345 4./.2233433434 3./..222332332../...1c222c1.../.....ccc......'.replace(/ /g, '4')); T1('fang', '...55......../...4555......./...34555....../....3555....../....34555...../.....3455...../.....23455..../......2345..../.......234..../........23....'); T1('leaf', '.........445../......344 55../....3344554.../...33445544.../..334455 43.../..33455443..../..2344 432..../..23c4322...../..2c222......./..c.........../.c............'.replace(/ /g, '4')); T1('silk', '...2344443..../..cccccccccc../...34w44443.../...2333 3332../...3444w444.../...233333 3.../...34w44443.../...2333 332.../..bcccccccc b./...bbbbbbb....'.replace(/ /g, '3')); T1('jelly', '.....3344...../...33444455.../..34w4444445../..3w44444445../.334444444444./.234444444443./.223444444332./..12233 33322./....1112222...'.replace(/ /g, '3'));
+T1('scroll', '..cdee....de../.cdeeeeeeede../.bcdeeeeeee.../..beeccccee.../...eeeeeee..../...ebbbbee..../...eeeeeee..../..eebbbbeee.../..eeeeeeedee../.cdeeeeeeeed../.bccdddddddc../...bbbbbbb....'); T1('book', '...2333333444./..2334444444 4./..2344dd4444 4./..234deed444 4./..234deed444 4./..2344dd4444 4./..2344444444 4./..2333333333 3./..1eeeeeeeee ./..2wwwwwwwww ./...111111111..'.replace(/ /g, '3')); T1('letter', '............../.eeeeeeeeeeee./.edeeeeeeeede./.eedeeeeeedee./.eeedeeeedeee./.eeeed33deeee./.eeee3443eeee./.eeeee33eeeee./.deeeeeeeeeee./.cddddddddddd.'); T1('map', '..eed..eee..../.eeeed.eeeed../.e3eeddeeeed../.e33edde.4ed../.ee3eddee4ed../.eec.ddec4 d../.eeecddeceed../.eeeddceeeed../.eeedd2eeeed../..ddcc.ddddd../......cc......'.replace(/ 4/g, 'e4').replace(/ /g, 'e')); T1('lantern', '......44....../.....4..4...../....334445..../...33344445.../....c.ee.d..../...ceewweed.../...cewwwwed.../...cewwwwed.../...cdewwed d../....ccddd...../...23344445.../...12223334...'.replace(/ /g, '.')); T1('bomb', '.........de.../........c.wd../.......c..de../.....2233...../....223344..../...22w34444.../...2w344445.../...22344445.../...12333444.../....122333..../.....1122.....'); T1('hourglass', '..cdddddde..../...2.eee4...../...2dddd4...../...22ddd4...../....2dd4....../.....24......./....2.d4....../...2..d.4...../...2.ddd4...../...2dddd4...../..cdddddde..../..bccccccd....'); T1('bell', '......cd....../.....3445...../....334455..../....34w445..../...334w4445.../...33444445.../...33444445.../..2334444445../..2223333334../......bc....../......ab......'); T1('heart', '..334...445.../.34w44.44455../.3w4444444445./.34444444444 ./.23444444444 ./..234444444 ../...2344444 .../....23444 ..../.....234 ...../......2......'.replace(/ /g, '3')); T1('star', '......45....../......45....../.....3445...../.4444445555 5./..3344w4455../...33444 5..../...33444 5..../...334.3455.../..23......34../..2........3..'.replace(/ /g, '5')); T1('flute', '..........44../.........4555./........45c5../.......4555.../......45c5..../.....4555...../....45c5....../...4555......./..dcc........./..cb..........'); T1('lamp_oil', '......33....../..4..3443...../.4.4334454..../.4.33444455 4./..4344w44443../...3344443..../....23 32...../.....33......./....2334......'.replace(/ /g, '3')); T1('crown', '..5...55...5../..54.5445.45../..3444dd4445../..344ddcd444../..3444dc4444../..3334444444../..2222333333../..2c222c222c../..1111222222..'); T1('scale', '.....3455...../...33445544.../..33445w5444../..3344555443../..2334454433../..2233444332../...22334332.../....223332..../.....2232...../......22......');
+/* 무기는 대각선으로 그린다: u=길이 방향, v=두께 */
+const DW = { sword: (u, v, R, Q) => u > 5.4 && u < 19 && Math.abs(v) < (u > 17 ? (19 - u) * 0.9 : 1.6) ? R[v < 0 ? 5 : 3] : u > 4 && u <= 5.4 && Math.abs(v) < 3.6 ? Q[v < 0 ? 5 : 3] : u > 0.5 && u <= 4 && Math.abs(v) < 1 ? Q[2] : null, great: (u, v, R, Q) => u > 5.4 && u < 20 && Math.abs(v) < (u > 17 ? (20 - u) * 0.9 : 2.5) ? (Math.abs(v) < 0.6 ? R[2] : R[v < 0 ? 5 : 4]) : u > 4 && u <= 5.4 && Math.abs(v) < 4.2 ? Q[v < 0 ? 5 : 3] : u > 0 && u <= 4 && Math.abs(v) < 1 ? Q[2] : null, dagger: (u, v, R, Q) => u > 7 && u < 15 && Math.abs(v) < (u > 12.5 ? (15 - u) * 0.8 : 1.6) ? R[v < 0 ? 5 : 3] : u > 5.6 && u <= 7 && Math.abs(v) < 2.8 ? Q[4] : u > 2 && u <= 5.6 && Math.abs(v) < 1 ? Q[2] : null, spear: (u, v, R, Q) => u > 14.5 && u < 20 && Math.abs(v) < (20 - u) * 0.55 ? R[v < 0 ? 5 : 3] : u > 0 && u <= 14.5 && Math.abs(v) < 0.95 ? Q[v < 0 ? 4 : 2] : null, axe: (u, v, R, Q) => v < -0.8 && v > -6.4 && u > 10.5 + Math.abs(v + 6) * 0.35 && u < 18.6 - Math.abs(v + 6) * 0.3 ? R[v < -5 ? 5 : v < -3 ? 4 : 3] : v > 0.8 && v < 2.8 && u > 13 && u < 16.4 ? R[3] : u > 0 && u < 18 && Math.abs(v) < 0.95 ? Q[v < 0 ? 4 : 2] : null, hammer: (u, v, R, Q) => u > 12.5 && u < 18 && Math.abs(v) < 5 ? R[u > 16.6 ? 5 : v < -3 ? 5 : v < 1 ? 4 : v < 3 ? 3 : 2] : u > 0 && u <= 12.5 && Math.abs(v) < 0.95 ? Q[v < 0 ? 4 : 2] : null, pick: (u, v, R, Q) => Math.abs(Math.hypot(u - 5, v) - 11.5) < 1.5 && u > 8 && Math.abs(v) < 8 ? R[v < -3 ? 5 : v < 3 ? 4 : 3] : u > 0 && u < 16 && Math.abs(v) < 0.95 ? Q[v < 0 ? 4 : 2] : null, staff: (u, v, R, Q) => Math.hypot(u - 16.4, v) < 2.7 ? R[u - v > 17 ? 5 : 4] : Math.hypot(u - 16.4, v) < 3.9 && u < 17.5 ? Q[4] : u > 0 && u < 14 && Math.abs(v) < 0.95 ? Q[v < 0 ? 4 : 2] : null, wand: (u, v, R, Q) => Math.abs(u - 15) + Math.abs(v) < 3.6 ? R[v < 0 ? 5 : 4] : u > 3 && u < 12.6 && Math.abs(v) < 0.95 ? Q[v < 0 ? 5 : 3] : null, bow: (u, v, R, Q) => Math.abs(Math.hypot(u - 10, v - 5) - 8.6) < 1.15 && v < 3 ? R[v < -2 ? 5 : u > 10 ? 4 : 3] : Math.abs(v - 2.4) < 0.5 && u > 2 && u < 18 ? Q[5] : null, rod: (u, v, R, Q) => u > 0 && u < 5 && Math.abs(v) < 1.2 ? Q[2] : u >= 5 && u < 20 && Math.abs(v) < 0.75 ? R[4] : u > 3 && u < 5.5 && v > 0 && v < 3.4 ? Q[4] : null };
+const IRAMP = { ...RAMP, steel: RAMP.iron, gold: RAMP.straw, bronze: RAMP.wood, white: RAMP.snow.slice(1), black: RAMP.ash.map((c, i) => RAMP.iron[Math.max(0, i - 1)]), emerald: RAMP.teal, purple: RAMP.violet, meat: RAMP.red };
+function drawIcon(t, A1, B1) { const p = new Px(16, 16), R = IRAMP[A1] || RAMP[A1], Q = IRAMP[B1 || 'wood'] || RAMP[B1]; if (DW[t]) { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const u = (x + (15 - y)) * 0.7071, v = (x - (15 - y)) * 0.7071, c = DW[t](u, v, R, Q); if (c) p.set(x, y, c); } } else { const r = ITPL[t], h = r.length, w = Math.max(...r.map(s => s.length)), ox = (16 - w) >> 1, oy = (16 - h) >> 1; r.forEach((s, j) => { for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '.') continue; const n = '12345'.indexOf(c), m = 'abcde'.indexOf(c); p.set(i + ox, j + oy, n >= 0 ? R[n + 1] || R[R.length - 1] : m >= 0 ? Q[m + 1] || Q[Q.length - 1] : c === 'w' ? RAMP.stone[6] : BLACK); } }); } p.outline(R[0], R[0]); return p.canvas(); }
+const ITEM = {}, icoCache = {}; const itemIcon = id => icoCache[id] || (icoCache[id] = drawIcon(...ITEM[id].icon)); const itm = (id, name, icon, o) => { ITEM[id] = { id, name, icon, price: 10, kind: 'etc', desc: '', ...o }; };
+/* use: 쓰면 생기는 일 / slot: 장비 칸 / 나머지는 재료와 중요한 물건 */
+const U = (hp, mp) => ({ kind: 'use', use: { hp, mp } });
+[['potion', '회복 물약', 'potion', 'red', 'wood', { ...U(20), price: 12, desc: 'HP를 20 회복한다' }], ['potion_big', '큰 회복 물약', 'flask', 'red', 'wood', { ...U(60), price: 40, desc: 'HP를 60 회복한다' }], ['ether', '마나 물약', 'potion', 'blue', 'wood', { ...U(0, 15), price: 18, desc: 'MP를 15 회복한다' }], ['ether_big', '큰 마나 물약', 'flask', 'blue', 'wood', { ...U(0, 40), price: 55, desc: 'MP를 40 회복한다' }], ['elixir', '엘릭서', 'flask', 'gold', 'wood', { ...U(999, 999), price: 300, desc: 'HP와 MP를 모두 채운다' }], ['antidote', '해독제', 'bottle', 'teal', 'wood', { ...U(8), price: 10, desc: '쌉쌀하지만 속이 편해진다' }], ['wine', '포도주', 'bottle', 'purple', 'wood', { ...U(5, 5), price: 20, desc: '어른만 마실 수 있다' }], ['apple', '사과', 'apple', 'red', 'leaf', { ...U(6), price: 3, desc: '아삭하다. HP 6 회복' }], ['apple_green', '풋사과', 'apple', 'leaf', 'teal', { ...U(5), price: 3, desc: '새콤하다. HP 5 회복' }], ['apple_gold', '황금 사과', 'apple', 'gold', 'leaf', { ...U(100), price: 200, desc: '반짝인다. HP 100 회복' }], ['bread', '빵', 'bread', 'straw', 'wood', { ...U(12), price: 6, desc: 'HP 12 회복' }], ['cheese', '치즈', 'cheese', 'straw', 'red', { ...U(14), price: 9, desc: 'HP 14 회복' }], ['meat', '고기', 'meat', 'red', 'stone', { ...U(25), price: 14, desc: 'HP 25 회복' }], ['fish', '물고기', 'fish', 'blue', 'wood', { ...U(15), price: 8, desc: 'HP 15 회복' }], ['fish_red', '붉은 물고기', 'fish', 'red', 'wood', { ...U(22), price: 16, desc: 'HP 22 회복' }], ['egg', '달걀', 'egg', 'plas', 'straw', { ...U(7), price: 4, desc: 'HP 7 회복' }], ['cake', '딸기 케이크', 'cake', 'red', 'plas', { ...U(40, 10), price: 45, desc: '특별한 날의 맛' }], ['soup', '호박 수프', 'soup', 'straw', 'wood', { ...U(30), price: 18, desc: '따뜻하다. HP 30 회복' }],
+['mushroom', '갓버섯', 'shroom', 'red', 'plas', { price: 5, desc: '요리와 약에 쓴다' }], ['mushroom_blue', '파란 버섯', 'shroom', 'blue', 'plas', { price: 9, desc: '밤에 살짝 빛난다' }], ['herb', '약초', 'herb', 'leaf', 'wood', { ...U(8), price: 5, desc: 'HP 8 회복. 약의 재료' }], ['carrot', '당근', 'carrot', 'red', 'leaf', { ...U(5), price: 3, desc: 'HP 5 회복' }],
+['sword_wood', '나무 검', 'sword', 'wood', 'wood', { kind: 'equip', slot: 'weapon', atk: 2, price: 15, desc: '연습용 검' }], ['sword', '철검', 'sword', 'steel', 'gold', { kind: 'equip', slot: 'weapon', atk: 5, price: 80, desc: '믿음직한 검' }], ['sword_gold', '황금 검', 'sword', 'gold', 'red', { kind: 'equip', slot: 'weapon', atk: 9, price: 260, desc: '번쩍이는 검' }], ['sword_ice', '서리 검', 'sword', 'blue', 'white', { kind: 'equip', slot: 'weapon', atk: 13, price: 520, desc: '칼날이 차갑다' }], ['sword_fire', '불꽃 검', 'great', 'red', 'gold', { kind: 'equip', slot: 'weapon', atk: 17, price: 800, desc: '뜨거운 대검' }], ['greatsword', '대검', 'great', 'steel', 'red', { kind: 'equip', slot: 'weapon', atk: 11, price: 380, desc: '묵직하다' }], ['dagger', '단검', 'dagger', 'steel', 'wood', { kind: 'equip', slot: 'weapon', atk: 3, price: 35, desc: '가볍고 빠르다' }], ['spear', '창', 'spear', 'steel', 'wood', { kind: 'equip', slot: 'weapon', atk: 7, price: 140, desc: '길다' }], ['axe', '도끼', 'axe', 'steel', 'wood', { kind: 'equip', slot: 'weapon', atk: 8, price: 170, desc: '나무도 벤다' }], ['hammer', '망치', 'hammer', 'stone', 'wood', { kind: 'equip', slot: 'weapon', atk: 9, price: 210, desc: '단단한 적에게' }], ['bow', '활', 'bow', 'wood', 'white', { kind: 'equip', slot: 'weapon', atk: 6, price: 120, desc: '숲지기의 활' }], ['staff', '나무 지팡이', 'staff', 'teal', 'wood', { kind: 'equip', slot: 'weapon', atk: 3, mat: 4, price: 110, desc: '마법이 강해진다' }], ['staff_fire', '불꽃 지팡이', 'staff', 'red', 'wood', { kind: 'equip', slot: 'weapon', atk: 4, mat: 9, price: 380, desc: '마법이 크게 강해진다' }], ['wand', '별 지팡이', 'wand', 'gold', 'purple', { kind: 'equip', slot: 'weapon', atk: 2, mat: 7, price: 260, desc: '작지만 강하다' }],
+['shield', '나무 방패', 'shield_r', 'wood', 'steel', { kind: 'equip', slot: 'shield', def: 1, price: 40, desc: '기본 방패' }], ['shield_iron', '철 방패', 'shield_k', 'blue', 'steel', { kind: 'equip', slot: 'shield', def: 3, price: 160, desc: '튼튼하다' }], ['shield_gold', '왕국 방패', 'shield_k', 'red', 'gold', { kind: 'equip', slot: 'shield', def: 6, price: 480, desc: '문장이 새겨져 있다' }], ['helm', '투구', 'helm', 'steel', 'gold', { kind: 'equip', slot: 'head', def: 2, price: 110, desc: '머리를 지킨다' }], ['crown', '왕관', 'crown', 'gold', 'red', { kind: 'equip', slot: 'head', def: 5, price: 900, desc: '무겁고 빛난다' }], ['armor', '가죽 갑옷', 'armor', 'wood', 'steel', { kind: 'equip', slot: 'body', def: 2, price: 90, desc: '움직이기 편하다' }], ['armor_iron', '철 갑옷', 'armor', 'steel', 'gold', { kind: 'equip', slot: 'body', def: 5, price: 320, desc: '단단하다' }], ['robe', '마법사 옷', 'robe', 'purple', 'gold', { kind: 'equip', slot: 'body', def: 2, mat: 3, price: 220, desc: '마력이 깃든 옷' }], ['cape', '붉은 망토', 'cape', 'red', 'gold', { kind: 'equip', slot: 'acc', def: 1, price: 120, desc: '바람에 휘날린다' }], ['boots', '장화', 'boots', 'wood', 'steel', { kind: 'equip', slot: 'acc', spd: 10, price: 130, desc: '걸음이 빨라진다' }], ['glove', '장갑', 'glove', 'wood', 'steel', { kind: 'equip', slot: 'acc', atk: 2, price: 100, desc: '힘이 들어간다' }], ['ring', '루비 반지', 'ring', 'gold', 'red', { kind: 'equip', slot: 'acc', atk: 3, price: 300, desc: '공격이 강해진다' }], ['ring_blue', '사파이어 반지', 'ring', 'steel', 'blue', { kind: 'equip', slot: 'acc', mat: 4, price: 300, desc: '마법이 강해진다' }], ['amulet', '목걸이', 'amulet', 'gold', 'teal', { kind: 'equip', slot: 'acc', def: 2, price: 200, desc: '몸을 지켜 준다' }],
+['key', '열쇠', 'key', 'gold', null, { kind: 'key', price: 0, desc: '무언가를 여는 열쇠' }], ['key_iron', '철 열쇠', 'key', 'steel', null, { kind: 'key', price: 0, desc: '낡은 열쇠' }], ['key_red', '붉은 열쇠', 'key', 'red', null, { kind: 'key', price: 0, desc: '따뜻한 열쇠' }], ['letter', '편지', 'letter', 'red', 'plas', { kind: 'key', price: 0, desc: '봉인된 편지' }], ['map', '지도', 'map', 'red', 'straw', { kind: 'key', price: 0, desc: '이 근처의 지도' }], ['scroll', '두루마리', 'scroll', 'red', 'straw', { kind: 'key', price: 30, desc: '오래된 글이 적혀 있다' }], ['book_red', '붉은 책', 'book', 'red', 'plas', { kind: 'key', price: 40, desc: '이야기책' }], ['book_blue', '푸른 책', 'book', 'blue', 'plas', { kind: 'key', price: 40, desc: '마법 입문서' }], ['lantern', '등불', 'lantern', 'steel', 'gold', { kind: 'key', price: 60, desc: '어둠을 밝힌다' }], ['oil', '등잔', 'lamp_oil', 'gold', null, { kind: 'key', price: 80, desc: '문지르면 따뜻하다' }], ['bell', '종', 'bell', 'gold', 'wood', { kind: 'key', price: 50, desc: '맑은 소리가 난다' }], ['flute', '피리', 'flute', 'wood', 'steel', { kind: 'key', price: 50, desc: '바람 소리가 난다' }], ['hourglass', '모래시계', 'hourglass', 'white', 'straw', { kind: 'key', price: 90, desc: '시간이 흐른다' }], ['orb', '예언 구슬', 'orb', 'purple', 'wood', { kind: 'key', price: 150, desc: '무언가 비친다' }], ['heart', '생명의 조각', 'heart', 'red', null, { kind: 'use', use: { maxhp: 10, hp: 999 }, price: 500, desc: '최대 HP가 10 늘어난다' }], ['star', '별 조각', 'star', 'gold', null, { kind: 'use', use: { maxmp: 5, mp: 999 }, price: 500, desc: '최대 MP가 5 늘어난다' }], ['bomb', '폭탄', 'bomb', 'black', 'gold', { kind: 'use', use: { bomb: 30 }, price: 25, desc: '주변 적에게 30 피해' }],
+['coin', '옛 금화', 'coin', 'gold', null, { price: 50, desc: '비싸게 팔린다' }], ['bag', '주머니', 'bag', 'wood', 'gold', { price: 20, desc: '묵직하다' }], ['ruby', '루비', 'gem', 'red', null, { price: 120, desc: '붉은 보석' }], ['sapphire', '사파이어', 'gem', 'blue', null, { price: 120, desc: '푸른 보석' }], ['emerald', '에메랄드', 'gem', 'emerald', null, { price: 140, desc: '초록 보석' }], ['amethyst', '자수정', 'gem', 'purple', null, { price: 100, desc: '보라 보석' }], ['diamond', '다이아몬드', 'gem', 'white', null, { price: 300, desc: '가장 단단한 보석' }], ['ore', '철광석', 'ore', 'steel', 'wood', { price: 12, desc: '제련하면 철이 된다' }], ['ore_gold', '금광석', 'ore', 'gold', 'stone', { price: 40, desc: '제련하면 금이 된다' }], ['ingot', '철괴', 'ingot', 'steel', null, { price: 30, desc: '무기의 재료' }], ['ingot_gold', '금괴', 'ingot', 'gold', null, { price: 120, desc: '눈부시다' }], ['wood', '장작', 'logs', 'straw', 'wood', { price: 4, desc: '잘 마른 나무' }], ['feather', '깃털', 'feather', 'white', 'wood', { price: 6, desc: '가볍다' }], ['feather_red', '불새 깃털', 'feather', 'red', 'gold', { price: 90, desc: '따뜻하다' }], ['bone', '뼈', 'bone', 'plas', null, { price: 4, desc: '누군가의 뼈' }], ['fang', '송곳니', 'fang', 'stone', null, { price: 8, desc: '날카롭다' }], ['shell', '등껍질', 'shell', 'blue', 'steel', { price: 12, desc: '단단하다' }], ['jelly', '젤리', 'jelly', 'teal', null, { price: 3, desc: '말랑하다' }], ['silk', '거미 실타래', 'silk', 'white', 'wood', { price: 14, desc: '아주 질기다' }], ['leaf', '세계수 잎', 'leaf', 'leaf', 'wood', { price: 60, desc: '은은한 향이 난다' }], ['dragon_scale', '용의 비늘', 'scale', 'red', null, { price: 400, desc: '불에 타지 않는다' }], ['pickaxe', '곡괭이', 'pick', 'steel', 'wood', { kind: 'key', price: 60, desc: '돌을 깬다' }], ['rod', '낚싯대', 'rod', 'wood', 'red', { kind: 'key', price: 50, desc: '물가에서 쓴다' }]
+].forEach(([id, n, t, a, b, o]) => itm(id, n, [t, a, b], o));
+
+/* ───────── 이펙트: 48×48, 8프레임 ───────── */
+const FXD = {}, fxCache = {}, FN = 8; const fxd = (id, name, fn, o = {}) => { FXD[id] = { id, name, fn, fps: 16, light: true, ...o }; };
+const disc = (p, x, y, r, f) => { for (let j = -Math.ceil(r); j <= r; j++) for (let i = -Math.ceil(r); i <= r; i++) { const d = Math.hypot(i, j); if (d <= r) { const c = f(d / r, i, j); if (c) p.set(Math.round(x) + i, Math.round(y) + j, c); } } };
+const arcFx = (R, a0, a1) => (p, t) => { const e = a0 + (a1 - a0) * Math.min(1, t * 1.7), s = a0 + (a1 - a0) * Math.max(0, t * 1.6 - 0.6); for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const dx = x - 24, dy = (y - 24) * 1.15, r = Math.hypot(dx, dy); let a = Math.atan2(dy, dx); while (a < s) a += 6.2832; if (a > e || r > 22) continue; const k = (a - s) / (e - s + 0.01), th = 8 * Math.sin(k * 2.6) * (1 - t * 0.5); if (r > 22 - th) p.set(x, y, R[r > 21 - th * 0.35 ? 5 : r > 22 - th * 0.75 ? 4 : 3]); } };
+const boom = (R, seed) => (p, t) => { const r = 6 + 17 * Math.pow(t, 0.55); for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const d = Math.hypot(x - 24, y - 26) / r + (vnoise(x / 5, y / 5 + t * 6, seed) - 0.5) * 0.65; if (d > 1 || d < t * 1.35 - 0.45) continue; p.set(x, y, R[clampi(Math.round(5.4 - d * 3 - t * 3.4), 0, 5)]); } };
+const pillarFx = R => (p, t) => { const w = 11 * Math.sin(Math.min(1, t * 1.15 + 0.1) * 3.1); for (let y = 0; y < 44; y++) for (let x = -w; x <= w; x++) { const n = vnoise((x + 24) / 3, y / 7 + t * 9, 7); if (Math.abs(x) > w * (0.55 + n * 0.5)) continue; p.set(24 + x, y, R[Math.abs(x) < w * 0.3 ? 5 : Math.abs(x) < w * 0.6 ? 4 : 3]); } for (let i = 0; i < 10; i++) p.rect(8 + hash(i, 1, 5) * 32, 42 - ((t * 30 + i * 9) % 40), 1, 3, R[5]); };
+const spark = (R, n, up) => (p, t) => { for (let i = 0; i < n; i++) { const a = hash(i, 1, 9) * 6.28, r = (6 + hash(i, 2, 9) * 15) * (0.3 + t * 0.8), x = 24 + Math.cos(a) * r, y = 26 + Math.sin(a) * r * 0.7 - up * t, s = Math.sin(Math.min(1, t * 1.2 + hash(i, 3, 9) * 0.4) * 3.14); if (s < 0.1) continue; const L = s > 0.7 ? 2 : s > 0.35 ? 1 : 0; for (let k = -L; k <= L; k++) { p.set(x + k, y, R[Math.abs(k) === L && L ? 3 : 4]); p.set(x, y + k, R[Math.abs(k) === L && L ? 3 : 4]); } p.set(x, y, R[5]); } };
+RAMP.fire = ['#4a1c34', '#a02c3c', '#e0503a', '#ff8f3e', '#ffd25e', '#fff7c4'].map(hexRGB); RAMP.icy = ['#2a3f80', '#3f74b8', '#62aade', '#9ad8f2', '#d2f4fa', '#ffffff'].map(hexRGB); RAMP.volt = ['#4a3a90', '#7a5ad0', '#b48af0', '#f0e06a', '#fff6a8', '#ffffff'].map(hexRGB); RAMP.holy = ['#a8743a', '#dca548', '#f7d46a', '#ffeea0', '#fffbdc', '#ffffff'].map(hexRGB); RAMP.venom = ['#2a1a48', '#523080', '#8a4ab0', '#b07ad0', '#a8dc60', '#e4ffa0'].map(hexRGB); RAMP.smoke = ['#5a5470', '#7f7890', '#a49cb0', '#c8c0cc', '#e6e0e4', '#ffffff'].map(hexRGB); RAMP.shade = ['#120c28', '#241a48', '#3e2a70', '#6440a0', '#9a68d0', '#d8b0ff'].map(hexRGB); RAMP.life = ['#1f5a50', '#2f8a5a', '#58bc62', '#96e070', '#d4f898', '#ffffff'].map(hexRGB);
+fxd('slash', '베기', arcFx(RAMP.icy, -2.4, 0.9)); fxd('slash_fire', '불꽃 베기', arcFx(RAMP.fire, -2.4, 0.9)); fxd('slash_dark', '어둠 베기', arcFx(RAMP.shade, 0.6, 3.9)); fxd('claw', '할퀴기', (p, t) => { for (let k = 0; k < 3; k++) for (let i = 0; i < 26; i++) { const u = i / 26; if (u > t * 2 || u < t * 1.7 - 0.8) continue; const x = 33 - i * 0.75 + k * 7 - 8, y = 10 + i * 1.1, w = 2.4 * Math.sin(u * 3.14); for (let q = -w; q <= w; q++) p.set(x + q, y, RAMP.fire[Math.abs(q) < 0.8 ? 5 : 2]); } }); fxd('hit', '타격', (p, t) => { const r = 5 + t * 16; for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.2, l = (i & 1 ? 1 : 0.65); for (let q = r * 0.35 + t * 9; q < r * l * 1.25; q++) { const w = (1 - t) * 2.2 * (1 - q / (r * 1.4)); for (let k = -w; k <= w; k++) p.set(24 + Math.cos(a) * q - Math.sin(a) * k, 24 + Math.sin(a) * q + Math.cos(a) * k, RAMP.holy[Math.abs(k) < 0.7 ? 5 : 3]); } } if (t < 0.4) disc(p, 24, 24, 6 - t * 9, d => RAMP.holy[d < 0.6 ? 5 : 4]); });
+fxd('fire', '화염', boom(RAMP.fire, 1)); fxd('explosion', '폭발', (p, t) => { boom(RAMP.fire, 3)(p, t); if (t > 0.3) for (let i = 0; i < 7; i++) { const a = i * 0.9, r = 9 + t * 15; disc(p, 24 + Math.cos(a) * r, 25 + Math.sin(a) * r - t * 5, 5 * (1.1 - t), d => RAMP.smoke[d > 0.6 ? 1 : 3]); } }); fxd('fire_pillar', '불기둥', pillarFx(RAMP.fire)); fxd('ice', '얼음', (p, t) => { for (let i = 0; i < 7; i++) { const x = 9 + i * 5, h = (10 + hash(i, 1, 4) * 20) * Math.min(1, t * 3.2 - i * 0.12), s = t > 0.7 ? (t - 0.7) * 3.3 : 0; if (h < 2) continue; for (let y = 0; y < h; y++) { const w = 3.2 * (1 - y / h); for (let k = -w; k <= w; k++) if (hash(x + k | 0, y, 3) > s) p.set(x + k, 40 - y - (i % 3), RAMP.icy[k < -w * 0.2 ? 5 : k < w * 0.4 ? 3 : 1]); } } }); fxd('blizzard', '눈보라', (p, t) => { for (let i = 0; i < 46; i++) { const a = hash(i, 1, 3) * 6.28 + t * 5, r = 4 + hash(i, 2, 3) * 19, x = 24 + Math.cos(a) * r, y = 24 + Math.sin(a) * r * 0.75; if (Math.sin((t + 0.05) * 3) < hash(i, 3, 3) * 0.8) continue; p.rect(x, y, 2, 1, RAMP.icy[3 + i % 3]); p.set(x, y + 1, RAMP.icy[3]); } });
+fxd('lightning', '번개', (p, t) => { const f = t * 8 | 0; if (f > 5) return; for (let b = 0; b < 2; b++) { let x = 24 + (b ? 5 : 0); for (let y = 0; y < 42; y++) { if (y % 5 === 0) x += (hash(y, f + b * 9, 8) - 0.5) * 11; x = clampi(x, 8, 40); const w = b ? 0 : f < 3 ? 2 : 1; p.rect(x - w, y, w * 2 + 1, 1, RAMP.volt[b ? 2 : 3]); p.set(x, y, RAMP.volt[5]); } if (!b) disc(p, x, 41, 7 - f, d => RAMP.volt[d < 0.5 ? 5 : 3]); } }); fxd('heal', '치유', (p, t) => { spark(RAMP.life, 12, 14)(p, t); for (let i = 0; i < 5; i++) { const y = 40 - ((t * 26 + i * 11) % 34), x = 9 + i * 7; p.rect(x, y - 2, 2, 6, RAMP.life[4]); p.rect(x - 2, y, 6, 2, RAMP.life[4]); p.rect(x, y, 2, 2, RAMP.life[5]); } }); fxd('holy', '빛기둥', pillarFx(RAMP.holy)); fxd('dark', '어둠', (p, t) => { const r = 19 * Math.sin(Math.min(1, t + 0.12) * 3); for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const dx = x - 24, dy = y - 24, d = Math.hypot(dx, dy) / r, s = Math.sin(Math.atan2(dy, dx) * 3 + d * 6 - t * 14); if (d < 1 && s > d - 0.7) p.set(x, y, RAMP.shade[clampi(Math.round((1 - d) * 1.4 + s * 1.6 + 1), 0, 5)]); } }); fxd('poison', '독', (p, t) => { for (let i = 0; i < 9; i++) { const l = (t + hash(i, 1, 6)) % 1, x = 9 + hash(i, 2, 6) * 30, y = 40 - l * 30, r = 2 + 3.5 * Math.sin(l * 3.1); disc(p, x, y, r, (d, a, b) => d > 0.72 ? RAMP.venom[3] : a < 0 && b < 0 && d > 0.3 ? RAMP.venom[5] : RAMP.venom[2]); } }); fxd('water', '물보라', (p, t) => { for (let i = 0; i < 22; i++) { const a = -0.4 - hash(i, 1, 7) * 2.35, v = 16 + hash(i, 2, 7) * 18, x = 24 + Math.cos(a) * v * t * 1.1, y = 38 + Math.sin(a) * v * t * 1.9 + 34 * t * t; if (y > 42) continue; disc(p, x, y, 2.6 * (1.1 - t), d => RAMP.icy[d < 0.5 ? 5 : 3]); } for (let x = -20; x <= 20; x++) { const e = Math.abs(Math.abs(x) - t * 19); if (e < 3) p.set(24 + x, 41 - (e < 1 ? 1 : 0), RAMP.icy[4]); } }); fxd('wind', '바람', (p, t) => { for (let k = 0; k < 4; k++) for (let i = 0; i < 40; i++) { const a = i * 0.13 + t * 9 + k * 1.57, r = 5 + k * 4, x = 24 + Math.cos(a) * r, y = 38 - k * 8 - i * 0.12 + Math.sin(a) * r * 0.35; if (i / 40 < Math.sin(t * 3.1)) p.set(x, y, RAMP.life[i > 26 ? 5 : 4]); } });
+fxd('levelup', '레벨 업', (p, t) => { pillarFx(RAMP.holy)(p, t); spark(RAMP.holy, 14, 18)(p, t); }, { fps: 11 }); fxd('buff', '강화', (p, t) => { for (let k = 0; k < 3; k++) { const y = 40 - ((t + k / 3) % 1) * 32; for (let i = -7; i <= 7; i++) { p.rect(24 + i, y + Math.abs(i) * 0.7, 1, 3, RAMP.fire[3 + (k + i & 1)]); } } }); fxd('debuff', '약화', (p, t) => { for (let k = 0; k < 3; k++) { const y = 8 + ((t + k / 3) % 1) * 30; for (let i = -7; i <= 7; i++) p.rect(24 + i, y - Math.abs(i) * 0.7 + 5, 1, 3, RAMP.shade[3 + (k & 1)]); } }); fxd('poof', '연기 퐁', (p, t) => { for (let i = 0; i < 8; i++) { const a = i * 0.785, r = 5 + 13 * Math.sqrt(t); disc(p, 24 + Math.cos(a) * r, 26 + Math.sin(a) * r * 0.75 - t * 4, 7.5 * (1 - t * 0.9), (d, x, y) => RAMP.smoke[x + y < -d * 2 ? 5 : d > 0.7 ? 2 : 4]); } }, { light: false }); fxd('dust', '흙먼지', (p, t) => { for (let i = 0; i < 5; i++) disc(p, 13 + i * 5.5 + (i - 2) * t * 4, 40 - t * 5 - (i % 2) * 2, 4 * (1 - t), d => RAMP.dirt[d > 0.6 ? 4 : 5]); }, { light: false }); fxd('sparkle', '반짝임', spark(RAMP.holy, 9, 4)); fxd('teleport', '순간이동', (p, t) => { for (let y = 0; y < 44; y++) { const w = 9 * Math.sin(3.14 * t) * (0.6 + 0.4 * Math.sin(y * 0.8 + t * 20)); for (let x = -w; x <= w; x++) if (hash(x + 30 | 0, y >> 1, t * 8 | 0) > 0.35) p.set(24 + x, y, RAMP.shade[Math.abs(x) < 2 ? 5 : 4]); } }); fxd('ring', '충격파', (p, t) => { const r = 4 + t * 20; for (let a = 0; a < 6.28; a += 0.02) for (let w = 0; w < 3 * (1 - t) + 1; w++) p.set(24 + Math.cos(a) * (r - w), 30 + Math.sin(a) * (r - w) * 0.55, RAMP.holy[w < 1 ? 5 : 3]); }); fxd('leaves', '낙엽 회오리', (p, t) => { for (let i = 0; i < 16; i++) { const a = i * 0.9 + t * 7, r = 5 + (i % 5) * 4, x = 24 + Math.cos(a) * r, y = 25 + Math.sin(a) * r * 0.8; if (Math.sin(t * 3.1) < 0.12) continue; p.rect(x, y, 3, 2, RAMP.leaf[3 + i % 3]); p.set(x + 3, y + 1, RAMP.leaf[2]); } }, { light: false }); fxd('music', '음표', (p, t) => { for (let i = 0; i < 4; i++) { const l = (t + i * 0.25) % 1, x = 10 + i * 8 + Math.sin(l * 6 + i) * 3, y = 38 - l * 30, R = RAMP[['red', 'blue', 'teal', 'violet'][i]]; p.rect(x, y + 5, 4, 3, R[4]); p.rect(x + 3, y - 2, 1, 8, R[4]); p.rect(x + 4, y - 2, 2, 3, R[5]); } }); fxd('hearts', '하트', (p, t) => { for (let i = 0; i < 4; i++) { const l = (t + i * 0.25) % 1; p.art(8 + i * 8 + Math.sin(l * 5) * 2, 36 - l * 30, ['.a.a.', 'abaaa', 'aaaaa', '.aaa.', '..a..'], { a: RAMP.pink[2], b: RAMP.pink[5] }); } });
+function fxSheet(id) { if (fxCache[id]) return fxCache[id]; const c = mk(48 * FN, 48), g = cx(c); for (let f = 0; f < FN; f++) { const p = new Px(48, 48); FXD[id].fn(p, (f + 0.5) / FN); g.drawImage(p.canvas(), f * 48, 0); } return fxCache[id] = c; }
+/* 투사체 12×12 두 프레임 */
+const SHOT = {}, shotCache = {}; for (const [k, r] of [['fire', 'fire'], ['ice', 'icy'], ['spore', 'venom'], ['web', 'smoke'], ['rock', 'stone'], ['leaf', 'life'], ['bolt', 'volt'], ['poison', 'venom']]) SHOT[k] = r;
+function shotCanvas(k) { if (shotCache[k]) return shotCache[k]; const R = RAMP[SHOT[k]], c = mk(24, 12), g = cx(c); for (let f = 0; f < 2; f++) { const p = new Px(12, 12); disc(p, 6, 6, 4.4, (d, x, y) => d > 0.85 && (x + y + f) & 1 ? null : R[d < 0.35 ? 5 : d < 0.65 ? 4 : 3]); p.set(f ? 1 : 10, f ? 9 : 2, R[4]); g.drawImage(p.canvas(), f * 12, 0); } return shotCache[k] = c; }
+/* 감정 표현 */
+const EMO = {}; { const base = ['..iiiiiiiiii..', '.iiiiiiiiiiii.', 'iiiiiiiiiiiiii', 'iiiiiiiiiiiiii', 'iiiiiiiiiiiiii', 'iiiiiiiiiiiiii', 'iiiiiiiiiiiiii', 'iiiiiiiiiiiiii', '.iiiiiiiiiiii.', '..iiiiiiiiii..', '....iii.......', '.....i........'], G = { '!': ['놀람', ['rr', 'rr', 'rr', '..', 'rr'], 6, 2], '?': ['궁금', ['.bb.', 'b..b', '..b.', '..b.', '....', '..b.'], 5, 2], '...': ['침묵', ['ss.ss.ss', 'ss.ss.ss'], 3, 5], '♥': ['사랑', ['.r.r.', 'rRrrr', 'rrrrr', '.rrr.', '..r..'], 5, 3], '♪': ['노래', ['..bbb', '..b.b', '..b.b', 'bbb.b', 'bb.bb'], 4, 2], 'zzz': ['졸림', ['bbb....', '..b....', '.b.bbb.', 'bbb..b.', '....b..', '...bbb.'], 4, 2], '💧': ['당황', ['..B..', '..B..', '.BcB.', 'BcBBB', '.BBB.'], 5, 2], '💢': ['화남', ['r...r', '.r.r.', '.....', '.r.r.', 'r...r'], 5, 3], '💡': ['깨달음', ['.yyy.', 'yiyyy', 'yyyyz', '.yyz.', '.ggg.', '..g..'], 5, 2], '★': ['반짝', ['..y..', '.yyy.', 'yyyyy', '.yyy.', '.y.y.'], 5, 3], '$': ['돈', ['.YYY.', 'Y.Y..', '.YYY.', '..Y.Y', '.YYY.'], 5, 2] }; for (const k in G) EMO[k] = { name: G[k][0], make: () => { const p = new Px(16, 14); p.art(1, 1, base, KEY); p.art(1 + G[k][2], 1 + G[k][3], G[k][1], KEY); return p.outline(RAMP.wood[0]).canvas(); } }; }
+const emoCache = {}, emoCanvas = k => emoCache[k] || (emoCache[k] = EMO[k].make());
+/* 피해 숫자 */
+const DIG = ['aaa a.a a.a a.a aaa', '.a. aa. .a. .a. aaa', 'aaa ..a aaa a.. aaa', 'aaa ..a .aa ..a aaa', 'a.a a.a aaa ..a ..a', 'aaa a.. aaa ..a aaa', 'aaa a.. aaa a.a aaa', 'aaa ..a ..a .a. .a.', 'aaa a.a aaa a.a aaa', 'aaa a.a aaa ..a aaa', '... .a. aaa .a. ...'].map(s => s.split(' ')); const digCache = {};
+function digits(col) { if (digCache[col]) return digCache[col]; const c = mk(11 * 6, 8), g = cx(c); DIG.forEach((r, i) => { const p = new Px(5, 7); p.art(1, 1, r, { a: hexRGB(col) }); p.outline(RAMP.wood[0]); g.drawImage(p.canvas(), i * 6, 0); }); return digCache[col] = c; }
+/* ───────── 맵 만들기 ─────────
+   def = { size:[가로, 세로], base:'.', grid:['글자줄', …], features:[…], objects:[[오브젝트, x, y, {옵션}], …], light, weather, music }
+   좌표는 모두 타일 단위(소수 가능). 오브젝트 좌표는 발밑 가운데 */
+const shade = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+const FEAT = {
+  path(f) { const s = f.pts, w = f.w * 8; return (x, y) => { let m = 1e9; for (let i = 0; i + 1 < s.length; i++) { const ax = s[i][0] * 16, ay = s[i][1] * 16, dx = s[i + 1][0] * 16 - ax, dy = s[i + 1][1] * 16 - ay, t = clampf(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)), q = 3 * Math.sin((x + y) * 0.03); m = Math.min(m, Math.hypot(x - ax - dx * t + q, y - ay - dy * t)); } return m < w + (E2(x, y, 9) - 0.5) * 5; }; },
+  disc(f) { return (x, y) => Math.hypot((x - f.x * 16) / (f.rx * 16), (y - f.y * 16) / (f.ry * 16)) < 1; },
+  rect(f) { return (x, y) => x >= f.x * 16 && y >= f.y * 16 && x < (f.x + f.w) * 16 && y < (f.y + f.h) * 16; },
+  stream(f) { const top = x => f.y * 16 + 9 * Math.sin(x * 0.017 + (f.ph || 1)) + 3 * Math.sin(x * 0.061) + hash(x >> 2, 1, 5) * 2; return (x, y) => { const a = Math.round(top(x)); return y >= a && y < Math.round(a + f.h * 16 + 5 * Math.sin(x * 0.028 + 2) + hash(x >> 2, 2, 5) * 2); }; }
+};
+function clampf(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+function ringPx(f) { return (x, y) => { const X = f.x * 16, Y = f.y * 16, a = f.rx * 16, b = f.ry * 16, S = RAMP[f.ramp || 'stone'], R = Math.hypot((x - X) / a, (y - Y) / b) * a / 8.4, ring = Math.floor(R), fr = R - ring, segs = Math.max(6, Math.round(ring * 5.2)), an = (Math.atan2((y - Y) / b, (x - X) / a) / 6.2832 + 0.5) * segs + ring * 0.37, s = Math.floor(an), q = hash(s % segs, ring, 41); if (fr * 7.6 < 1 || (an - s) * (ring * 7.6 * 6.28 / segs) < 1) return E2(x, y, 9) > 0.86 ? RAMP.grass[2] : S[1]; let t = q > 0.75 ? 4 : q < 0.3 ? 2 : 3; if (ring === 9 || ring === 4) t = q > 0.5 ? 5 : 4; if (fr * 7.6 < 2 && y < Y) t++; else if (fr * 7.6 > 6.4 && y > Y) t--; else if (hash(x, y, 42) > 0.965) t--; return S[clampi(t, 1, 6)]; }; }
+const DECO = { grass: [['.a.', 'aya', '.a.', '.n.'], ['aa', 'ab', 'n.'], ['.a.', 'aba', 'n.n']], sand: [['aa.', 'abb'], ['.a', 'bb']], snow: [['a.', '.a', 'b.']], cave: [['aab', 'bbb'], ['ab']], ash: [['ab', 'bb']], dirt: [['ab']] };
+const FLC = [[4, 'pink', 2], [4, 'plas', 2], [5, 'straw', 3], [4, 'blue', 3], [4, 'red', 2]];
+class GameMap {
+  constructor(def) {
+    this.def = def; [this.tw, this.th] = def.size; this.W = this.tw * 16; this.H = this.th * 16; const n = this.W * this.H; this.t = new Uint8Array(this.tw * this.th); this.over = new Uint8Array(this.tw * this.th); this.ids = new Uint8Array(n); this.solidG = new Uint8Array(n); this.solidO = new Uint8Array(n);
+    const base = byChar(def.base || '.') || TID[0]; this.base = base.n; this.t.fill(base.n); (def.grid || []).forEach((r, y) => { if (y < this.th) [...r].forEach((c, x) => { if (x < this.tw) { const k = byChar(c); if (k) { this.t[y * this.tw + x] = k.n; if (k.n !== base.n) this.over[y * this.tw + x] = 1; } } }); });
+    this.feats = (def.features || []).map(f => { const T = TER[f.ter], R = f.type === 'disc' ? [f.x - f.rx, f.y - f.ry, f.x + f.rx, f.y + f.ry] : f.type === 'rect' ? [f.x, f.y, f.x + f.w, f.y + f.h] : f.type === 'stream' ? [0, f.y - 2, this.tw, f.y + f.h + 2] : [Math.min(...f.pts.map(p => p[0])) - f.w, Math.min(...f.pts.map(p => p[1])) - f.w, Math.max(...f.pts.map(p => p[0])) + f.w, Math.max(...f.pts.map(p => p[1])) + f.w]; return { n: T.n, in: FEAT[f.type](f), px: f.type === 'disc' && f.ter === 'plaza' ? ringPx(f) : null, b: R.map(v => v * 16) }; });
+    this.ground = mk(this.W, this.H); this.gg = cx(this.ground); this.statics = []; this.lamps = []; this.windows = []; this.smokes = []; this.ao = [];
+    for (const o of def.objects || []) this.add(...o); this.paint(0, 0, this.tw, this.th); this.finish();
+  }
+  tile(x, y) { x = clampi(x, 0, this.tw - 1); y = clampi(y, 0, this.th - 1); return this.t[y * this.tw + x]; }
+  calcIds(x0, y0, x1, y1) { const { W, ids, t, tw } = this; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let n = t[(y >> 4) * tw + (x >> 4)]; const T = TID[n]; if (T.soft) { const e = hash(x >> 1, y >> 1, 17), jx = (vnoise(x / 7, y / 7, 18) - 0.5) * 11 + (e - 0.5) * 2.4, jy = (vnoise(x / 7, y / 7, 19) - 0.5) * 11 + (e - 0.5) * 2.4, m = this.tile(Math.round(x + jx) >> 4, Math.round(y + jy) >> 4); if (TID[m].soft) n = m; } if (!this.over[(y >> 4) * tw + (x >> 4)]) for (const f of this.feats) if (x >= f.b[0] - 9 && x < f.b[2] + 9 && y >= f.b[1] - 20 && y < f.b[3] + 20 && f.in(x, y)) n = f.n; ids[y * W + x] = n; } }
+  /* 바뀐 타일 둘레만 다시 칠한다 (타일 좌표) */
+  paint(tx0, ty0, tx1, ty1) {
+    const { W, H, ids, solidG } = this, X0 = Math.max(0, tx0 * 16 - 16), Y0 = Math.max(0, ty0 * 16 - 32), X1 = Math.min(W, tx1 * 16 + 16), Y1 = Math.min(H, ty1 * 16 + 32), w = X1 - X0, h = Y1 - Y0, im = new ImageData(w, h), d = im.data; this.calcIds(Math.max(0, X0 - 12), Math.max(0, Y0 - 12), Math.min(W, X1 + 12), Math.min(H, Y1 + 44));
+    const scat = TER.cobble.n, hasScat = this.feats.some(f => f.n === scat) || this.t.includes(scat), hasL = new Uint8Array(1);
+    for (let x = X0; x < X1; x++) {
+      let wd = -1, wn = -1; const col = this.wcol || (this.wcol = new Int16Array(4000)); // 벽 높이를 아래에서 위로 센다
+      for (let y = Math.min(H, Y1 + 44) - 1; y >= Y0; y--) { const n = ids[y * W + x]; if (TID[n].wall) { if (wn !== n) { wd = y === H - 1 ? 99 : 0; wn = n; } else wd++; } else { wn = -1; wd = -1; } col[y] = wd; }
+      let since = 99, liqU = 99, under = 0; for (let y = Math.max(0, Y0 - 12); y < Y0; y++) { const T = TID[ids[y * W + x]]; since = T.wall ? 0 : since + 1; if (T.liquid) liqU = y === 0 ? 50 : liqU + 1; else { liqU = -1; under = T.bridge ? 1 : 0; } } if (Y0 === 0) liqU = 50;
+      for (let y = Y0; y < Y1; y++) {
+        const o = y * W + x, n = ids[o], T = TID[n], L = x > 0 ? ids[o - 1] : n, Rr = x < W - 1 ? ids[o + 1] : n, U1 = y > 0 ? ids[o - W] : n, D1 = y < H - 1 ? ids[o + W] : n; let c = null, sol = T.solid ? 1 : 0;
+        if (T.wall) { since = 0; liqU = -1; under = 0; const wd2 = col[y], hh = T.wall.h; if (wd2 < hh) { c = T.wall.front(x, wd2); if (!TID[L].wall) c = shade(c, 1.12); else if (!TID[Rr].wall) c = shade(c, 0.72); if (wd2 === hh - 1) c = shade(c, 0.8); } else { c = T.wall.top(x, y); if (wd2 < hh + 2) c = shade(TID[n].soft ? c : T.wall.front(x, 12), wd2 === hh ? 1.25 : 1.05); else if (!TID[L].wall || !TID[U1].wall && y > 0) c = shade(T.wall.front(x, 14), 1.15); else if (!TID[Rr].wall) c = shade(c, 0.7); } }
+        else if (T.liquid) { since++; hasL[0] = 1; liqU++; if (liqU < 7 && !T.shallow) { if (under) c = liqU < 4 ? RAMP[T.ramp][0] : null; else { const B2 = TER[T.bank], q = hash((x + (liqU >> 1) * 3) >> 2, y >> 1, 62); c = liqU < 1 ? [54, 40, 66] : q > 0.72 ? RAMP.stone[3] : q > 0.6 ? RAMP.stone[2] : shade(B2.px(x, y), liqU > 4 ? 0.62 : 0.85); } } if (T.shallow && liqU < 2 && !under) c = shade(TER.sand.px(x, y), 0.8); }
+        else {
+          const fromL = liqU >= 0; if (fromL) this.lip = y; liqU = -1; under = T.bridge ? 1 : 0; since++;
+          if (T.bridge && T.bridge !== 's') { const k = T.bridge === 'v' ? 1 : W, p = T.bridge === 'v' ? x : y, lim = T.bridge === 'v' ? W : H; let a = 0, b = 0; for (let i = 1; i <= 4; i++) { if (!a && p - i >= 0 && ids[o - k * i] !== n) a = i; if (!b && p + i < lim && ids[o + k * i] !== n) b = i; } c = T.px(x, y); const q = T.bridge === 'v' ? y : x, kn = q % 20 < 5; if (a && a < 5 || b && b < 5) { const i = a || b; c = i > 3 ? RAMP.wood[0] : RAMP.wood[kn ? (a ? [0, 5, 4, 3] : [0, 1, 2, 3])[i] : (a ? [0, 5, 3, 1] : [0, 1, 3, 5])[i]]; if (kn && q % 20 === 4) c = RAMP.wood[0]; sol = 1; } }
+          else {
+            c = T.px ? T.px(x, y) : RAMP.dirt[3]; for (const f of this.feats) if (f.px && f.n === n && f.in(x, y)) c = f.px(x, y);
+            if (hasScat && T.soft) { worley(x, y, 9, 7); const ax = clampi(Math.round(worley.x), 0, W - 1), ay = clampi(Math.round(worley.y), 0, H - 1), isS = ids[ay * W + ax] === scat; if (T.scatter && !isS) c = E2(x, y, 9) > 0.7 ? RAMP.grass[2] : RAMP.dirt[2]; else if (!T.scatter && isS && worley.d >= 1.25 && hash(worley.i, worley.j, 33) > 0.3) c = cobbleTone(STONES, x, y); }
+            if (T.trim) { let e = 9; for (let i = 1; i <= 3 && e === 9; i++) if (x - i >= 0 && ids[o - i] !== n || x + i < W && ids[o + i] !== n || y - i >= 0 && ids[o - W * i] !== n || y + i < H && ids[o + W * i] !== n) e = i; if (e === 2) c = T.trim; else if (e === 1) c = shade(T.trim, 0.6); else if (e === 3) c = shade(c, 0.8); }
+            const tu = TID[U1], td = TID[D1], tl = TID[L], tr = TID[Rr]; if (tu.pr > T.pr && !tu.liquid && !tu.wall && !tu.bridge) c = shade(c, 0.78); else if (y > 1 && TID[ids[o - 2 * W]].pr > T.pr && !TID[ids[o - 2 * W]].liquid && !TID[ids[o - 2 * W]].wall) c = shade(c, 0.88); else if (tl.pr > T.pr && !tl.liquid && !tl.wall) c = shade(c, 0.86);
+            if (T.pr > td.pr && !td.wall && !td.liquid && !td.bridge) c = shade(c, 0.85); if (td.liquid && td.pr < T.pr) c = shade(c, 1.12); if (tu.liquid) c = shade(c, 0.62); else if (y > 0 && y > 1 && TID[ids[o - 2 * W]].liquid) c = shade(c, 1.2); if (!T.soft && (tl.n !== n && !tl.wall && !T.trim || tr.n !== n && !tr.wall && !T.trim)) c = shade(c, 0.8);
+          }
+          if (since <= 6) c = shade(c, since <= 3 ? 0.6 : 0.78);
+        }
+        solidG[o] = sol; const q = ((y - Y0) * w + x - X0) * 4; if (c) { d[q] = Math.min(255, c[0]); d[q + 1] = Math.min(255, c[1]); d[q + 2] = Math.min(255, c[2]); d[q + 3] = 255; }
+      }
+    }
+    // 작은 장식: 타일마다 정해진 자리
+    const p = { set: (x, y, c) => { x |= 0; y |= 0; if (x < X0 || y < Y0 || x >= X1 || y >= Y1) return; const q = ((y - Y0) * w + x - X0) * 4; d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; } }, dens = this.def.flowers === undefined ? 1 : this.def.flowers;
+    for (let ty = Math.max(0, Y0 >> 4); ty * 16 < Y1; ty++) for (let tx = Math.max(0, X0 >> 4); tx * 16 < X1; tx++) { const id = TID[this.t[ty * this.tw + tx]].id, k = id.startsWith('grass') ? 'grass' : DECO[id] ? id : null, zone = vnoise(tx / 3, ty / 3, 201); if (!k || dens * (k === 'grass' ? (zone > 0.6 ? 0.75 : 0.06) : 0.14) < hash(tx, ty, 202)) continue; const c = FLC[vnoise(tx / 4, ty / 4, 203) * 5 | 0], cnt = k === 'grass' ? 3 : 1; for (let i = 0; i < cnt; i++) { const x = tx * 16 + 1 + hash(tx * 9 + i, ty, 204) * 12 | 0, y = ty * 16 + 1 + hash(tx * 9 + i, ty, 205) * 11 | 0; let ok = true; for (let j = -3; j < 7; j += 3) for (let q = -3; q < 7; q += 3) { const X = clampi(x + q, 0, W - 1), Y = clampi(y + j, 0, H - 1); if (TID[ids[Y * W + X]].id !== id) ok = false; } if (!ok) continue; const rows = DECO[k][hash(tx, ty * 5 + i, 206) * DECO[k].length | 0], pal = k === 'grass' ? { a: RAMP[c[1]][c[0]], b: RAMP[c[1]][c[2]], y: c[1] === 'straw' ? RAMP.red[3] : RAMP.straw[5], n: RAMP.grass[1] } : k === 'sand' ? { a: RAMP.plas[4], b: RAMP.sand[2] } : k === 'snow' ? { a: RAMP.wood[2], b: RAMP.wood[1] } : { a: RAMP.cave[4], b: RAMP.cave[1] }; rows.forEach((r, j) => { for (let q = 0; q < r.length; q++) if (pal[r[q]]) p.set(x + q, y + j, pal[r[q]]); }); } }
+    this.gg.putImageData(im, X0, Y0); this.drawAO(X0, Y0, w, h); if (hasL[0] || this.liq) this.paintLiquid(X0, Y0, X1, Y1);
+  }
+  drawAO(x, y, w, h) { const g = this.gg; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(24,34,74,.26)'; for (const [ax, ay, a, b] of this.ao) { if (ax + a < x || ax - a > x + w || ay + b < y || ay - b > y + h) continue; for (let j = -b; j <= b; j++) { const q = Math.round(Math.sqrt(1 - (j / (b + 0.5)) ** 2) * a); g.fillRect(ax - q, ay + j, q * 2, 1); } } g.restore(); }
+  paintLiquid(X0, Y0, X1, Y1) { const { W, H, ids } = this; if (!this.liq) { this.liq = mk(W + 32, H); this.lg = cx(this.liq); X0 = Y0 = 0; X1 = W; Y1 = H; } const x0 = X0 === 0 ? 0 : X0 + 16, x1 = X1 === W ? W + 32 : X1 + 16, im = new ImageData(x1 - x0, Y1 - Y0), d = im.data;
+    for (let x = x0; x < x1; x++) { const mx = clampi(x - 16, 0, W - 1); let u = 60; for (let y = Y0; y < Y1; y++) { const T = TID[ids[y * W + mx]]; if (!T.liquid) { u = 0; let near = null; for (const k of [-3, 3, -W * 3, W * 3, -W * 8]) { const q = ids[y * W + mx + k]; if (q !== undefined && TID[q].liquid) near = TID[q]; } if (!near) continue; const c = RAMP[near.ramp][1], q = ((y - Y0) * (x1 - x0) + x - x0) * 4; d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; d[q + 3] = 255; continue; } u++; const n = vnoise(x / 13, y / 3.2, 101) * 0.7 + vnoise(x / 5, y / 1.6, 102) * 0.3, dn = y + 5 < H && !TID[ids[(y + 5) * W + mx]].liquid; let t = T.liquid === 2 ? (n > 0.66 ? 4 : n > 0.5 ? 3 : n < 0.34 ? 1 : 2) : T.shallow ? (n > 0.62 ? 4 : 3) : u < 12 ? 0 : dn ? 3 : n > 0.72 ? 3 : n < 0.3 ? 1 : u < 18 ? 1 : 2; const c = RAMP[T.ramp][t], q = ((y - Y0) * (x1 - x0) + x - x0) * 4; d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; d[q + 3] = 255; } } this.lg.putImageData(im, x0, Y0); }
+  add(id, tx, ty, o = {}) { const D = OBJ[id], r = getObj(id), x = Math.round(tx * 16), y = Math.round(ty * 16), e = { kind: 0, id, o: r, tx, ty, name: o.id || null, x: Math.round(x - r.w / 2), y: y - r.h + 1, w: r.w, h: r.h, bx: x, by: y, sy: D.flat ? -1 : y, sh: D.sh, tall: !!D.tall, foot: D.solid ? D.solid[0] : r.w * 0.5, a: 1, rate: r.rate || 7 }; this.statics.push(e);
+    if (D.solid) { this.blockO(e, 1); this.ao.push([x, y - (D.sh === 2 ? 0 : 1), Math.round(D.solid[0] / 2 + (D.sh === 2 ? 6 : 3)), D.sh === 2 ? 7 : Math.max(3, D.solid[1] >> 1)]); }
+    if (D.light) this.lamps.push({ x, y, ly: y - D.light.y, r: D.light.r, k: D.light.k, hue: D.light.hue, ph: hash(x, y) * 9, e, wr: true }); if (D.win) for (const [a, b] of D.win) this.windows.push([x + a, y + b, e]); if (r.smoke) this.smokes.push([e.x + r.smoke[0], e.y + r.smoke[1], e]); return e; }
+  blockO(e, v) { const D = OBJ[e.id]; if (!D.solid) return; const [w, h] = D.solid; for (let j = 0; j < h; j++) { const hw = D.ell ? Math.sqrt(Math.max(0, 1 - ((j - h / 2) / (h / 2)) ** 2)) * w / 2 : w / 2, y = e.by - h + 1 + j; if (y >= 0 && y < this.H) for (let x = Math.max(0, Math.round(e.bx - hw)); x < Math.min(this.W, e.bx + hw); x++) this.solidO[y * this.W + x] = v; } }
+  remove(e) { this.statics.splice(this.statics.indexOf(e), 1); this.lamps = this.lamps.filter(l => l.e !== e); this.windows = this.windows.filter(l => l[2] !== e); this.smokes = this.smokes.filter(l => l[2] !== e); this.solidO.fill(0); this.ao = []; const S2 = this.statics; this.statics = []; const keepL = this.lamps, keepW = this.windows, keepS = this.smokes; this.lamps = []; this.windows = []; this.smokes = []; for (const s of S2) this.add(s.id, s.tx, s.ty, { id: s.name }); }
+  finish() { const { W, H, ids } = this; this.statics.sort((a, b) => a.sy - b.sy); this.hasWater = false; this.row = new Uint8Array(H); this.lava = []; if (!this.liq) return; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const l = TID[ids[y * W + x]].liquid; if (l) { this.row[y] = 1; if (l === 1) this.hasWater = true; } } for (let y = 0; y < this.th; y++) for (let x = 0; x < this.tw; x++) if (TID[this.t[y * this.tw + x]].liquid === 2 && (x + y * 2) % 4 === 0) this.lava.push([x * 16 + 8, y * 16 + 8]);
+    if (this.hasWater) { const all = mk(W, H), g = cx(all); for (const e of this.statics) if (e.sy >= 0) g.drawImage(e.o.c, e.x, e.y); this.refl = mk(W, H); const r = cx(this.refl); for (let x = 0; x < W; x++) { let run = 0, st = 0; for (let y = 1; y <= H; y++) { const l = y < H && TID[ids[y * W + x]].liquid === 1; if (l && !run) st = y; if (l) run++; else if (run) { const a = st + 3, L = Math.min(55, run, a); r.setTransform(1, 0, 0, -1, 0, 0); r.drawImage(all, x, a - L, 1, L, x, -(a + L), 1, L); run = 0; } } } r.setTransform(1, 0, 0, 1, 0, 0); } }
+  axis(x, y) { const X = clampi(x | 0, 0, this.W - 1); for (let j = Math.max(0, y | 0); j < Math.min(this.H, y + 46); j++) if (TID[this.ids[j * this.W + X]].liquid === 1) return j + 3; return -1; }
+  free(x, y, r = 4) { x = Math.round(x); y = Math.round(y); for (let i = -r; i <= r; i += r) for (let j = -4; j <= 0; j += 4) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= this.W || Y >= this.H || this.solidG[Y * this.W + X] || this.solidO[Y * this.W + X]) return false; } return true; }
+  terrainAt(x, y) { return TID[this.ids[clampi(y | 0, 0, this.H - 1) * this.W + clampi(x | 0, 0, this.W - 1)]]; }
+}
+const silOf = o => { if (o.sil) return o.sil; const c = mk(o.w, o.h), g = cx(c); g.drawImage(o.c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#000'; g.fillRect(0, 0, o.w, o.h); return o.sil = c; };
+
+/* ───────── 자동 맵 생성기 ───────── */
+const many = (k, a, b) => Array.from({ length: b - a + 1 }, (_, i) => k + (a + i));
+const THEME = {
+  meadow: { name: '초원', base: '.', alt: 'd', path: 'p', liq: '~', trees: ['tree1', 'tree2', 'tree3', 'tree4', 'blossom1'], small: ['bush1', 'bush2', 'bush3', 'rock1', 'flowers', 'tall_grass', 'log'], dens: 0.1, weather: 'petal', music: 'field', mons: ['slime', 'mush'] },
+  forest: { name: '숲', base: ',', alt: '.', path: 'd', liq: '~', trees: ['tree1', 'tree3', 'pine1', 'pine2', 'pine3', 'tree2'], small: ['bush1', 'bush4', 'stump', 'log', 'shroom_red', 'tall_grass', 'rock2', 'reeds'], dens: 0.2, music: 'forest', mons: ['mush', 'boar', 'spider'] },
+  autumn: { name: '가을 숲', base: 'u', alt: '"', path: 'd', liq: '~', trees: many('tree_autumn', 1, 4), small: ['bush_autumn', 'stump', 'log', 'rock1', 'rock2', 'haystack'], dens: 0.16, weather: 'leaf', music: 'field', mons: ['boar', 'wolf'] },
+  snow: { name: '설원', base: 'n', alt: 'i', path: 'k', liq: '~', trees: many('pine_snow', 1, 3), small: ['bush_snow', 'rock_ice', 'rock2', 'crystal_blue', 'stump'], dens: 0.13, weather: 'snow', music: 'snow', mons: ['boar_snow', 'imp_ice', 'wolf'] },
+  desert: { name: '사막', base: 's', alt: 'k', path: 'S', liq: '~', trees: ['palm1', 'palm2', 'cactus1', 'cactus2'], small: ['rock_sand', 'bones', 'cactus2', 'pot_straw', 'rock_sand'], dens: 0.08, music: 'desert', mons: ['beetle', 'skeleton', 'spider_gold'] },
+  swamp: { name: '늪지', base: 'g', alt: ',', path: 'd', liq: '%', trees: ['dead_tree1', 'dead_tree2', 'tree3'], small: ['reeds', 'shroom_blue', 'stump', 'bones', 'tall_grass'], dens: 0.15, liqAmt: 0.6, weather: 'fog', music: 'dark', mons: ['plant_poison', 'slime_blue', 'ghost'] },
+  volcano: { name: '화산', base: 'a', alt: 'v', path: 'k', liq: '^', trees: ['dead_tree1', 'rock_dark', 'rock_dark'], small: ['rock_dark', 'bones', 'crystal_pink'], dens: 0.09, liqAmt: 0.6, weather: 'ash', music: 'dark', mons: ['slime_red', 'beetle_red', 'imp'] },
+  magic: { name: '별빛 들판', base: 'm', alt: '.', path: 't', liq: '~', trees: ['blossom1', 'blossom2', 'blossom3'], small: ['crystal_violet', 'crystal_blue', 'shroom_blue', 'flowers'], dens: 0.1, weather: 'spark', music: 'forest', mons: ['ghost', 'slime_gold'] },
+  cave: { name: '동굴', kind: 'cave', floor: 'e', wall: '#', alt: 'k', liq: '~', small: ['rock1', 'rock2', 'crystal_blue', 'crystal_violet', 'bones', 'shroom_blue'], lightObj: 'torch', light: 'cave', music: 'cave', mons: ['bat', 'skeleton', 'slime_blue'] },
+  lava_cave: { name: '용암 동굴', kind: 'cave', floor: 'a', wall: 'V', alt: 'v', liq: '^', small: ['rock_dark', 'bones', 'crystal_pink'], lightObj: 'brazier', light: 'cave', music: 'dark', mons: ['bat_red', 'imp', 'beetle_red'] },
+  ice_cave: { name: '얼음 동굴', kind: 'cave', floor: 'n', wall: 'I', alt: 'i', liq: '~', small: ['rock_ice', 'crystal_blue', 'bones'], lightObj: 'brazier', light: 'cave', music: 'snow', mons: ['imp_ice', 'ghost', 'bat'] },
+  dungeon: { name: '던전', kind: 'rooms', floor: 'o', wall: 'D', alt: 'O', small: ['pot_red', 'pot_blue', 'barrel', 'bones', 'pillar_broken', 'coffin', 'crate'], lightObj: 'torch', light: 'cave', music: 'cave', mons: ['skeleton', 'ghost_dark', 'bat'] },
+  castle: { name: '성', kind: 'rooms', floor: 'M', wall: 'C', alt: 'r', small: ['pillar', 'pot_blue', 'bookshelf', 'flag_red', 'plant_pot', 'dresser'], lightObj: 'torch', light: 'indoor', music: 'castle', mons: ['goblin', 'skeleton_gold'] },
+  house: { name: '집 안', kind: 'house', floor: 'w', wall: 'P', light: 'indoor', music: 'home' }
+};
+function autoMap(theme, w = 28, h = 34, seed = 1) {
+  const T = THEME[theme]; let k = 0; const R = () => hash(k++, seed, 777), pick = a => a[R() * a.length | 0], G = Array.from({ length: h }, () => Array(w).fill(T.base || T.wall)), O = [], used = []; const far = (x, y, d) => used.every(u => Math.hypot(u[0] - x, u[1] - y) >= Math.max(d, u[2])), put1 = (id, x, y, d) => { O.push([id, +x.toFixed(2), +y.toFixed(2)]); used.push([x, y, d]); }; let entry, exit;
+  if (T.kind === 'house') { w = Math.min(w, 14); h = Math.min(h, 13); G.length = 0; for (let y = 0; y < h; y++) G.push(Array.from({ length: w }, (_, x) => x === 0 || x === w - 1 || y < 2 || y === h - 1 ? (y === h - 1 && Math.abs(x - (w >> 1)) < 1 ? T.floor : T.wall) : T.floor)); for (let x = 1; x < w - 1; x++) G[2][x] = T.floor; const c = w / 2; entry = [(w >> 1) + 0.5, h - 1.2]; exit = [(w >> 1) + 0.5, h - 0.2]; O.push(['rug_red', c, h * 0.62], ['fireplace', 3.4, 2.4], ['bookshelf', w - 2.4, 2.5], ['window_in', c, 1.5], ['painting', c + 2.4, 1.35], ['bed_blue', 2.1, h - 2], ['table', c, h * 0.55], ['chair', c - 2, h * 0.55], ['plant_pot', w - 1.6, h - 1.4], ['dresser', w - 2.2, h * 0.55]); return { size: [w, h], base: T.wall, grid: G.map(r => r.join('')), objects: O, light: T.light, music: T.music, entry, exit, spots: [[c, h - 3]], theme }; }
+  const open = (x, y) => y >= 0 && y < h && x >= 0 && x < w && G[y][x] !== T.wall && G[y][x] !== T.liq;
+  const walk = (r, ch, from, to) => { let x = from[0], y = from[1], g = 0; while (g++ < 900) { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.hypot(i, j) <= r + 0.3) { const X = Math.round(x) + i, Y = Math.round(y) + j; if (X >= 0 && Y >= 0 && X < w && Y < h) { G[Y][X] = ch; } } if (Math.hypot(to[0] - x, to[1] - y) < 1) break; const a = Math.atan2(to[1] - y, to[0] - x) + (R() - 0.5) * 2.2; x = clampi(x + Math.cos(a), 1 + r, w - 2 - r); y = clampi(y + Math.sin(a), 0, h - 1); } };
+  const a0 = [w >> 1, h - 1], b0 = [Math.round(w * (0.3 + R() * 0.4)), 0]; entry = [a0[0] + 0.5, h - 1.3]; exit = [b0[0] + 0.5, 0.6];
+  if (T.kind === 'cave') { let C = G.map((r, y) => r.map((_, x) => x < 2 || y < 3 || x > w - 3 || y > h - 3 ? 1 : R() < 0.44 ? 1 : 0)); for (let n = 0; n < 5; n++) C = C.map((r, y) => r.map((_, x) => { let s = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) s += (C[y + j] || [])[x + i] === undefined ? 1 : C[y + j][x + i]; return s >= 5 ? 1 : 0; })); C.forEach((r, y) => r.forEach((v, x) => { if (!v) G[y][x] = vnoise(x / 4, y / 4, seed) > 0.68 ? T.alt : T.floor; })); walk(1, T.floor, a0, [w * (0.2 + R() * 0.6) | 0, h * 0.6 | 0]); walk(1, T.floor, [w >> 1, h * 0.6 | 0], b0); walk(1, T.floor, a0, [w >> 1, h * 0.6 | 0]); // 떨어진 방은 메운다
+    const seen = new Set(), q = [a0]; while (q.length) { const [x, y] = q.pop(), K = y * w + x; if (seen.has(K) || !open(x, y)) continue; seen.add(K); q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } G.forEach((r, y) => r.forEach((c, x) => { if (c !== T.wall && !seen.has(y * w + x)) G[y][x] = T.wall; })); for (let y = 1; y < h - 1; y++) for (let x = 0; x < w; x++) if (G[y][x] === T.wall && open(x, y - 1) && open(x, y + 1)) G[y][x] = T.floor; }
+  else if (T.kind === 'rooms') { const rooms = [[(w >> 1) - 3, h - 8, 7, 7]]; for (let n = 0; n < 400 && rooms.length < 8; n++) { const rw = 5 + (R() * 5 | 0), rh = 4 + (R() * 4 | 0), x = 1 + (R() * (w - rw - 2) | 0), y = 3 + (R() * (h - rh - 5) | 0); if (rooms.every(q => x > q[0] + q[2] + 1 || x + rw + 1 < q[0] || y > q[1] + q[3] + 3 || y + rh + 3 < q[1])) rooms.push([x, y, rw, rh]); } rooms.sort((a, b) => b[1] - a[1]); const mid = r => [r[0] + (r[2] >> 1), r[1] + (r[3] >> 1)]; rooms.forEach((r, i) => { if (i) { const [x0, y0] = mid(rooms[i - 1]), [x1, y1] = mid(r); for (let x = Math.min(x0, x1); x <= Math.max(x0, x1) + 1; x++) for (let j = 0; j < 2; j++) G[y0 + j][x] = T.floor; for (let y = Math.min(y0, y1); y <= Math.max(y0, y1) + 1; y++) for (let j = 0; j < 2; j++) G[y][x1 + j] = T.floor; } }); rooms.forEach((r, i) => { for (let y = 0; y < r[3]; y++) for (let x = 0; x < r[2]; x++) G[r[1] + y][r[0] + x] = i % 2 && x > 0 && y > 0 && x < r[2] - 1 && y < r[3] - 1 ? T.alt : T.floor; }); const top = rooms[rooms.length - 1]; for (let y = h - 2; y < h; y++) for (let x = -1; x < 2; x++) G[y][(w >> 1) + x] = T.floor; exit = [top[0] + top[2] / 2, top[1] + 1.2]; O.push(['stairs_up', exit[0], exit[1] + 0.7]); used.push([exit[0], exit[1], 2.5]); }
+  else { const lim = T.liqAmt || 0.7; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const n = vnoise(x / 6, y / 6, seed), q = vnoise(x / 5, y / 4, seed + 9); if (n > 0.66) G[y][x] = T.alt; if (q > lim + 0.05 && x > 1 && x < w - 2 && y > 2 && y < h - 3) G[y][x] = T.liq; } const m = [Math.round(w * (0.25 + R() * 0.5)), h * 0.5 | 0]; walk(1, T.path, a0, m); walk(1, T.path, m, b0);
+    const done = new Set(); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (G[y][x] !== T.liq || done.has(y * w + x)) continue; const q = [[x, y]], blob = []; while (q.length) { const [a, b] = q.pop(), K = b * w + a; if (a < 0 || b < 0 || a >= w || b >= h || done.has(K) || G[b][a] !== T.liq) continue; done.add(K); blob.push([a, b]); q.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); } if (blob.length < 6) for (const [a, b] of blob) G[b][a] = T.base; } } // 너무 작은 물웅덩이는 메운다
+  const pathN = (x, y, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const c = (G[y + j] || [])[x + i]; if (c === T.path) return true; } return false; };
+  if (!T.kind) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = G[y][x], edge = x < 2 || x > w - 3 || y < 1 || y > h - 2; if (c === T.liq || pathN(x, y, 1)) continue; let wet = false; for (const [i, j] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) if ((G[y + j] || [])[x + i] === T.liq) wet = true; if (wet) continue; const px0 = x + 0.5 + (R() - 0.5) * 0.7, py = y + 0.8 + (R() - 0.5) * 0.4, q = R(); if (q < (edge ? 0.75 : T.dens * (0.5 + vnoise(x / 5, y / 5, seed + 4))) && far(px0, py, edge ? 1.6 : 2.2)) put1(pick(T.trees), px0, py, 1.5); else if (q > 0.93 && far(px0, py, 1.4)) put1(pick(T.small), px0, py, 1.1); }
+  else { for (let y = 2; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { if (!open(x, y)) continue; const wallUp = G[y - 1][x] === T.wall && G[y - 2] && G[y - 2][x] === T.wall; if (wallUp && R() < 0.24 && far(x + 0.5, y - 0.35, 3.2)) { if (T.lightObj === 'torch') put1('torch', x + 0.5, y - 0.3, 2); else if (open(x, y + 1) && open(x + 1, y) && open(x - 1, y)) put1(T.lightObj, x + 0.5, y + 0.8, 2.4); continue; } let op = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) op += open(x + i, y + j) ? 1 : 0; if (R() < 0.08 && op === 9 && far(x + 0.5, y + 0.7, 2.2) && Math.hypot(x - entry[0], y - entry[1]) > 3) put1(pick(T.small), x + 0.5, y + 0.8, 1.8); } }
+  const spots = []; for (let n = 0; n < 700 && spots.length < 16; n++) { const x = 2 + R() * (w - 4), y = 3 + R() * (h - 8); let ok = far(x, y, 1.7) && spots.every(s => Math.hypot(s[0] - x, s[1] - y) > 3); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (!open((x | 0) + i, (y | 0) + j)) ok = false; if (ok) spots.push([+x.toFixed(1), +y.toFixed(1)]); }
+  return { size: [w, h], base: T.base || T.wall, grid: G.map(r => r.join('')), objects: O, light: T.light || 'outdoor', weather: T.weather, music: T.music, entry, exit, spots, theme };
+}
+/* ───────── 손으로 만든 맵: 등불 마을 ───────── */
+const U16 = l => l.map(([k, x, y]) => [k, x / 16, y / 16]);
+const MAPS = {
+  village: {
+    name: '등불 마을', size: [30, 40], base: '.', weather: 'petal', music: 'town',
+    features: [{ type: 'path', ter: 'cobble', w: 2.1, pts: [[15, 11.3], [15, 28]] }, { type: 'path', ter: 'cobble', w: 1.8, pts: [[15, 31.7], [15, 40]] }, { type: 'path', ter: 'cobble', w: 1.4, pts: [[4.1, 10.8], [4.5, 16.4], [11.9, 18]] }, { type: 'path', ter: 'cobble', w: 1.4, pts: [[24.5, 10], [23.7, 12.4], [19.4, 16.6]] }, { type: 'path', ter: 'cobble', w: 1.4, pts: [[24.1, 20.5], [18.7, 19.5]] }, { type: 'path', ter: 'cobble', w: 1.2, pts: [[15, 35], [20.6, 35.4]] }, { type: 'disc', ter: 'plaza', x: 15, y: 18.5, rx: 5.75, ry: 4.75 }, { type: 'rect', ter: 'farm', x: 2.6, y: 19.2, w: 5.2, h: 4 }, { type: 'stream', ter: 'water', y: 28.2, h: 2.9 }, { type: 'rect', ter: 'bridge', x: 13.9, y: 27.6, w: 2.25, h: 4.6 }],
+    objects: [...U16([['cottage_blue', 66, 170], ['gable_red', 392, 158], ['cottage_thatch', 398, 326], ['shop', 240, 176], ['fountain', 240, 311],
+      ...[[176, 246], [304, 246], [168, 350], [312, 350], [212, 440], [268, 524], [106, 196], [346, 194], [352, 372], [206, 584]].map(p => ['lamp', ...p]),
+      ...[['pine1', 14, 40], ['tree2', 50, 30], ['pine2', 92, 42], ['tree3', 130, 28], ['tree4', 170, 44], ['pine3', 206, 30], ['pine1', 250, 40], ['tree1', 290, 28], ['pine2', 330, 44], ['tree2', 368, 30], ['pine3', 410, 42], ['tree3', 452, 34], ['tree4', 128, 92], ['pine1', 150, 126], ['tree1', 318, 104], ['pine2', 334, 140], ['pine3', 460, 96], ['tree2', 14, 94], ['tree3', 16, 230], ['blossom1', 138, 226], ['blossom2', 440, 214], ['pine1', 14, 296], ['blossom3', 154, 398], ['tree1', 330, 420], ['tree2', 20, 412], ['pine3', 58, 432], ['pine1', 462, 402], ['tree4', 420, 428], ['tree3', 462, 262], ['blossom2', 180, 552], ['tree2', 24, 552], ['pine2', 70, 584], ['tree1', 116, 548], ['pine3', 20, 622], ['tree4', 78, 632], ['pine1', 130, 626], ['tree3', 178, 634], ['pine2', 306, 632], ['tree2', 344, 636], ['pine3', 392, 628], ['tree1', 436, 636], ['pine1', 466, 584], ['tree4', 422, 568], ['blossom1', 372, 540], ['tree3', 460, 536]],
+      ...[[118, 172], [14, 172], [338, 160], [444, 162], [176, 182], [306, 182], [446, 330], [36, 440], [100, 434], [366, 440], [290, 412], [190, 424], [140, 526], [320, 528], [60, 536], [410, 532], [280, 600], [26, 356]].map((p, i) => ['bush' + (i % 4 + 1), ...p]),
+      ...[40, 56, 104, 120].map(x => ['fence1', x, 300]), ...[40, 56, 72, 88, 104, 120].map(x => ['fence2', x, 380]), ...[316, 332, 348, 364, 380].flatMap(y => [['fence_v', 33, y], ['fence_v', 130, y]]), ...[280, 296, 312, 328].map(x => ['fence3', x, 540]),
+      ...Array.from({ length: 24 }, (_, i) => ['crop' + ((i / 6 | 0) % 3 + 1), 50 + (i % 6) * 13, 319 + (i / 6 | 0) * 16]),
+      ['crate_apple', 194, 190], ['crate_grain', 211, 191], ['barrel', 296, 187], ['crate_apple', 280, 191], ['barrel', 350, 300], ['barrel', 120, 164], ['bench', 158, 300], ['bench', 322, 300], ['well', 196, 100], ['mailbox', 118, 190], ['noticeboard', 196, 218]])]
+  }
+};
+/* ───────── 소리 엔진 ─────────
+   악기 소리를 미리 계산해 샘플로 만들고(피아노·하프·현악·플루트·금관·합창·첼레스타…),
+   멜로디와 코드 진행만 적으면 화음·반주·베이스·타악기를 붙여 연주한다. 모두 울림(리버브)을 거친다 */
+let ac = null, sndOn = true, musOn = true; const VOL = { music: 0.8, sfx: 0.9, amb: 0.7 }, AU = {};
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function audioGraph(c) { // 마스터 → 압축기, 공용 리버브
+  const o = { c }, comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3.5; comp.attack.value = 0.008; comp.release.value = 0.22; o.master = c.createGain(); o.master.gain.value = 0.8; const lim = c.createWaveShaper(), cv = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = (i / 512 - 1) * 1.5, a = Math.abs(x); cv[i] = Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.27 * Math.tanh((a - 0.7) / 0.27)); } lim.curve = cv; const pre = c.createGain(); pre.gain.value = 1 / 1.5; o.master.connect(comp).connect(pre).connect(lim).connect(c.destination);
+  const L = Math.floor(c.sampleRate * 2.6), ir = c.createBuffer(2, L, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0, sd = 9871 + ch * 777; for (let i = 0; i < L; i++) { sd = (sd * 16807) % 2147483647; const t = i / L, n = sd / 1073741823.5 - 1, k = 0.75 - t * 0.62; lp += (n - lp) * k; d[i] = lp * Math.pow(1 - t, 2.4) * Math.exp(-t * 3.2) * (i < c.sampleRate * 0.012 ? 0 : 1); } for (const [ms, g] of [[17, .5], [29, .38], [43, .3], [61, .22]]) d[Math.floor((ms + ch * 5) * c.sampleRate / 1000)] += g; }
+  o.rev = c.createConvolver(); o.rev.buffer = ir; o.wet = c.createGain(); o.wet.gain.value = 0.5; o.rev.connect(o.wet).connect(o.master); for (const k of ['music', 'sfx', 'amb']) { o[k] = c.createGain(); o[k].gain.value = VOL[k]; o[k].connect(o.master); const s = o[k + 'Rev'] = c.createGain(); s.gain.value = VOL[k]; s.connect(o.rev); } return o;
+}
+function wake() { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); Object.assign(AU, audioGraph(ac)); } catch (e) { ac = null; return; } if (ac.state !== 'running') ac.resume().catch(() => { }); }
+const live = () => ac && ac.state === 'running';
+function setVol(k, v) { VOL[k] = v; if (ac) { AU[k].gain.setTargetAtTime(v, ac.currentTime, 0.05); AU[k + 'Rev'].gain.setTargetAtTime(v, ac.currentTime, 0.05); } }
+
+/* ── 악기: 한 음을 배열로 계산한다 ── */
+const SR = 32000; let rs = 1; const rnd = () => (rs = (rs * 16807) % 2147483647) / 1073741823.5 - 1;
+function table(harm) { const N = 2048, t = new Float32Array(N + 1); harm.forEach((a, h) => { if (!a) return; const w = 6.283185307 * (h + 1) / N, p = h * h * 0.7; for (let i = 0; i <= N; i++) t[i] += a * Math.sin(w * i + p); }); let m = 0; for (const v of t) m = Math.max(m, Math.abs(v)); for (let i = 0; i <= N; i++) t[i] /= m; return t; }
+function ensemble(f, sec, tb, voices, det, vib, atk, seed, bright) { // 여러 명이 함께 내는 소리(스테레오)
+  const n = SR * sec | 0, out = [new Float32Array(n), new Float32Array(n)]; rs = seed; for (let v = 0; v < voices; v++) { const c = (v / (voices - 1 || 1) - 0.5) * 2 * det + rnd() * det * 0.3; let ph = Math.abs(rnd()) * 2048; const vr = vib[0] * (1 + rnd() * 0.12), vp = rnd() * 3, base = f * Math.pow(2, c / 1200) * 2048 / SR, l = 0.5 + (v % 2 ? 0.34 : -0.34) * (0.4 + v / voices), r = 1 - l; for (let i = 0; i < n; i++) { const t = i / SR, k = vib[1] * Math.min(1, Math.max(0, (t - 0.25) * 2)); ph += base * (1 + k * Math.sin(6.2832 * vr * t + vp)); if (ph >= 2048) ph -= 2048; const j = ph | 0, q = ph - j; let s = tb[j] + (tb[j + 1] - tb[j]) * q; if (bright) { const b = Math.min(1, t / bright[1]) * (1 - Math.min(0.45, t * 0.16)); s = s * (1 - b) + (bright[0][j] + (bright[0][j + 1] - bright[0][j]) * q) * b; } out[0][i] += s * l; out[1][i] += s * r; } }
+  const g = 1 / Math.sqrt(voices), a = atk * SR; for (let i = 0; i < n; i++) { const e = g * (i < a ? Math.sin(i / a * 1.5708) : 1) * Math.min(1, (n - i) / (SR * 0.3)); out[0][i] *= e; out[1][i] *= e; } return out;
+}
+function partials(f, sec, P, noise = 0) { const n = SR * sec | 0, o = new Float32Array(n); for (const [r, a, d, det = 0] of P) { const fr = f * r + det; if (fr > SR * 0.45) continue; const w = 6.283185307 * fr / SR, k = 2 * Math.cos(w), dc = Math.exp(-1 / (d * SR)); let y1 = -Math.sin(w), y2 = -Math.sin(2 * w), e = a; for (let i = 0; i < n; i++) { const y = k * y1 - y2; y2 = y1; y1 = y; o[i] += y * e; e *= dc; } } if (noise) { let lp = 0; rs = 77; for (let i = 0; i < SR * 0.03; i++) { lp += (rnd() - lp) * 0.35; o[i] += lp * noise * (1 - i / (SR * 0.03)); } } for (let i = 0; i < 90; i++) o[i] *= i / 90; for (let i = 0; i < 1500; i++) o[n - 1 - i] *= i / 1500; return [o]; }
+function string(f, sec, damp, bright, body) { // 뜯는 현 (카플러스-스트롱)
+  const n = SR * sec | 0, o = new Float32Array(n), P = SR / f - 0.5, N = Math.floor(P), fr = 1 - (P - N), b = new Float32Array(N + 2); rs = 4242 + N; let lp = 0; for (let i = 0; i <= N; i++) { lp += (rnd() - lp) * bright; b[i] = lp; } const pk = Math.floor(N * 0.18), c = b.slice(); for (let i = 0; i <= N; i++) b[i] = c[i] - 0.75 * c[(i + N + 1 - pk) % (N + 1)]; let i0 = 0, last = 0, b1 = 0, b2 = 0; const L = N + 1; for (let i = 0; i < n; i++) { const j = (i0 + 1) % L, v = b[i0] * (1 - fr) + b[j] * fr, y = damp * (0.5 * v + 0.5 * last); last = v; b[i0] = y; i0 = j; b1 += (v - b1) * 0.09; b2 += (b1 - b2) * 0.05; o[i] = v + (b1 - b2) * body; } let m = 0; for (let i = 0; i < 6000; i++) m = Math.max(m, Math.abs(o[i])); for (let i = 0; i < n; i++) o[i] *= 0.8 / m * Math.min(1, (n - i) / 2000); return [o];
+}
+const HM = (n, f) => Array.from({ length: n }, (_, i) => f(i + 1)); const cap = (f, n) => Math.max(2, Math.min(n, Math.floor(14000 / f)));
+const formant = (f, F) => HM(cap(f, 40), h => { let a = 0; for (const [c, w, g] of F) a += g * Math.exp(-(((h * f - c) / w) ** 2)); return a / Math.pow(h, 0.35) + (h === 1 ? 0.25 : 0); });
+/* 이름: [만드는 법, 음 간격(반음), 음량, 울림, 지속 악기 여부, 놓을 때 길이] */
+const INST = {
+  piano: { n: '피아노', step: 4, vol: 0.55, rev: 0.28, rel: 0.35, make: f => { const P = [], B = 0.00035, k = Math.pow(220 / f, 0.45); for (let h = 1; h < cap(f, 13); h++) { const r = h * Math.sqrt(1 + B * h * h), a = Math.pow(h, -1.15) * (h % 7 === 0 ? 0.3 : 1), d = 2.1 * k / (1 + h * 0.34); P.push([r, a * 0.6, d, 0.12 * h], [r, a * 0.4, d * 1.8, -0.17 * h]); } return partials(f, Math.min(3.4, 2.6 * k + 0.8), P, 0.35).map(o => { for (let i = 0; i < o.length; i++) o[i] *= 0.5; return o; }); } },
+  epiano: { n: '전기 피아노', step: 4, vol: 0.5, rev: 0.3, rel: 0.3, make: f => { const n = SR * 2.6 | 0, o = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / SR, e = Math.exp(-t * 1.5); o[i] = Math.sin(6.2832 * f * t + 1.5 * Math.exp(-t * 3) * Math.sin(6.2832 * f * t)) * e * 0.7 + Math.sin(6.2832 * f * 14 * t) * Math.exp(-t * 22) * (f < 900 ? 0.05 : 0); if (i < 80) o[i] *= i / 80; } return [o]; } },
+  harp: { n: '하프', step: 3, vol: 0.62, rev: 0.45, rel: 0.9, make: f => string(f, 2.8, f > 500 ? 0.9985 : 0.997, 0.42, 1.2) },
+  guitar: { n: '기타', step: 3, vol: 0.6, rev: 0.25, rel: 0.25, make: f => string(f, 2.4, 0.9955, 0.62, 2.6) },
+  oud: { n: '우드', step: 3, vol: 0.62, rev: 0.28, rel: 0.2, make: f => string(f, 1.5, 0.988, 0.8, 3.2) },
+  celesta: { n: '첼레스타', step: 4, vol: 0.36, rev: 0.5, rel: 0.8, make: f => partials(f, 2.6, [[1, .8, .75], [2.003, .16, .5], [3.98, .22, .28], [6.7, .06, .1]], 0.08) },
+  bell: { n: '종', step: 5, vol: 0.3, rev: 0.65, rel: 1.4, make: f => partials(f, 3.8, [[0.5, .25, 1.6], [1, .6, 1.3], [1.19, .28, .9], [1.51, .2, .8], [2.01, .35, .7], [2.74, .16, .4], [4.1, .1, .2]], 0.05) },
+  flute: { n: '플루트', step: 4, vol: 0.42, rev: 0.42, rel: 0.14, hold: 1, make: f => { const o = ensemble(f, 4, table([1, .42, .16, .07, .03, .015]), 1, 0, [5.1, 0.0052], 0.06, 91); let a = 0, b = 0; rs = 313; const w = Math.min(0.6, f / SR * 5); for (let i = 0; i < o[0].length; i++) { const x = rnd(); a += (x - a) * w; b += (a - b) * w; const n = (a - b) * (0.16 + 0.5 * Math.exp(-i / 1400)); o[0][i] = o[0][i] * 1.3 + n; o[1][i] = o[1][i] * 1.3 + n; } return o; } },
+  ocarina: { n: '오카리나', step: 4, vol: 0.44, rev: 0.45, rel: 0.12, hold: 1, make: f => ensemble(f, 4, table([1, .08, .12, .02, .03]), 1, 0, [4.7, 0.006], 0.045, 17) },
+  violin: { n: '바이올린', step: 4, vol: 0.34, rev: 0.42, rel: 0.2, hold: 1, make: f => ensemble(f, 4, table(HM(cap(f, 26), h => Math.pow(h, -1.05) * (1 + 0.9 * Math.exp(-(((h * f - 1100) / 500) ** 2)) + 0.8 * Math.exp(-(((h * f - 2800) / 700) ** 2))))), 2, 5, [5.6, 0.0062], 0.09, 29) },
+  strings: { n: '현악 합주', step: 5, vol: 0.34, rev: 0.5, rel: 0.5, hold: 1, make: f => ensemble(f, 4.6, table(HM(cap(f, 18), h => Math.pow(h, -1.35) * (1 + 0.5 * Math.exp(-(((h * f - 900) / 600) ** 2))))), 6, 11, [5.1, 0.0035], 0.22, 53) },
+  cello: { n: '첼로', step: 5, vol: 0.42, rev: 0.4, rel: 0.25, hold: 1, make: f => ensemble(f, 4.4, table(HM(cap(f, 24), h => Math.pow(h, -1.15) * (1 + 1.1 * Math.exp(-(((h * f - 420) / 230) ** 2)) + 0.6 * Math.exp(-(((h * f - 1500) / 500) ** 2))))), 2, 4, [5.0, 0.0055], 0.11, 61) },
+  brass: { n: '금관', step: 4, vol: 0.34, rev: 0.45, rel: 0.16, hold: 1, make: f => ensemble(f, 3.6, table(HM(cap(f, 7), h => Math.pow(h, -1.7))), 3, 7, [5, 0.0028], 0.045, 71, [table(HM(cap(f, 20), h => Math.pow(h, -0.85) * (1 + Math.exp(-(((h * f - 1200) / 700) ** 2))))), 0.09]) },
+  choir: { n: '합창', step: 5, vol: 0.34, rev: 0.65, rel: 0.6, hold: 1, make: f => ensemble(f, 4.6, table(formant(f, [[620, 190, 1], [1080, 230, .55], [2650, 420, .2]])), 6, 14, [5.0, 0.005], 0.3, 83) },
+  bass: { n: '콘트라베이스', step: 4, vol: 0.8, rev: 0.12, rel: 0.12, make: f => { const o = string(f, 2.2, 0.9945, 0.3, 2.2)[0], w = 6.2832 * f / SR; for (let i = 0; i < o.length; i++) o[i] = o[i] * 0.45 + Math.sin(w * i) * Math.exp(-i / SR * 1.7) * 0.6 * Math.min(1, i / 160); return [o]; } }
+};
+/* 타악기 */
+const burst = (sec, fn) => { const n = SR * sec | 0, o = new Float32Array(n); rs = 1234; for (let i = 0; i < n; i++) o[i] = fn(i / SR, i); for (let i = 0; i < 400; i++) o[n - 1 - i] *= i / 400; return [o]; }; const hp = c => { let l = 0; return x => { l += (x - l) * c; return x - l; }; }, lpf = c => { let l = 0; return x => l += (x - l) * c; }; const boomv = (f0, f1, d, s) => t => Math.sin(6.2832 * (f1 * t + (f0 - f1) * s * (1 - Math.exp(-t / s)))) * Math.exp(-t / d);
+const DRUM = { kick: [.5, 0.75, () => { const b = boomv(130, 46, .16, .03); return burst(.5, t => b(t) + rnd() * Math.exp(-t * 400) * .25); }], snare: [.3, .4, () => { const h = hp(.25), b = boomv(260, 180, .06, .02); return burst(.32, t => h(rnd()) * Math.exp(-t * 15) * .6 + b(t) * .5); }], hat: [.12, .2, () => { const h = hp(.75); return burst(.09, t => h(rnd()) * Math.exp(-t * 60)); }], shaker: [.1, .2, () => { const h = hp(.6); return burst(.11, t => h(rnd()) * Math.sin(Math.min(1, t * 22) * 3.14) * .8); }], timpani: [.5, .8, () => { const a = boomv(82, 73.4, .8, .05), b = boomv(120, 110, .4, .05), l = lpf(.08); return burst(1.7, t => a(t) * .8 + b(t) * .35 + l(rnd()) * Math.exp(-t * 40)); }], dum: [.3, .6, () => { const a = boomv(150, 88, .2, .025), l = lpf(.2); return burst(.6, t => a(t) + l(rnd()) * Math.exp(-t * 90) * .7); }], tak: [.3, .4, () => { const a = boomv(520, 400, .035, .01), h = hp(.3); return burst(.16, t => a(t) * .6 + h(rnd()) * Math.exp(-t * 70) * .5); }], tamb: [.3, .2, () => { const h = hp(.8); return burst(.28, t => h(rnd()) * (Math.exp(-t * 14) * .5 + Math.exp(-t * 90)) * (.7 + .3 * Math.sin(t * 900))); }], cymbal: [.6, .35, () => { const h = hp(.55); return burst(2.2, t => h(rnd()) * Math.exp(-t * 2.2) * Math.min(1, t * 60) * .7); }], tom: [.4, .6, () => { const a = boomv(190, 105, .19, .04); return burst(.6, t => a(t)); }], block: [.35, .35, () => { const a = boomv(1250, 1080, .03, .01), b = boomv(1900, 1800, .015, .01); return burst(.12, t => a(t) + b(t) * .4); }] };
+const smp = {}; // 만들어 둔 샘플
+const toBuf = (c, A2) => { const b = c.createBuffer(A2.length, A2[0].length, SR); A2.forEach((d, i) => b.copyToChannel(d, i)); return b; };
+function zoneOf(inst, m) { const s = INST[inst].step; return Math.round(m / s) * s; }
+function getSmp(c, key) { if (smp[key]) return smp[key]; const [i, z] = key.split(':'); return smp[key] = toBuf(c, z === undefined ? DRUM[i][2]() : INST[i].make(mtof(+z))); }
+/* 한 음 연주: bus = {dry, wet} */
+function playNote(o, bus, inst, m, at, dur, vel, pan = 0) { const I = INST[inst], z = zoneOf(inst, m), key = inst + ':' + z, buf = smp[key] || (o.sync ? getSmp(o.c, key) : null); if (!buf) return; const c = o.c, s = c.createBufferSource(), g = c.createGain(), t = Math.max(at, c.currentTime); s.buffer = buf; s.playbackRate.value = Math.pow(2, (m - z) / 12); const v = I.vol * vel, end = t + dur; g.gain.setValueAtTime(v, t); if (I.hold) { g.gain.setValueAtTime(v, Math.max(t, end - 0.03)); g.gain.linearRampToValueAtTime(0, end + I.rel); } else { g.gain.setValueAtTime(v, end + I.rel * 0.4); g.gain.linearRampToValueAtTime(0, end + I.rel * 0.4 + I.rel); } let out = g; s.connect(g); if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; } out.connect(bus.dry); const w = c.createGain(); w.gain.value = I.rev; out.connect(w).connect(bus.wet); s.start(t); s.stop(end + I.rel * 1.5 + 0.05); }
+function playDrum(o, bus, k, at, vel, rate = 1, pan = 0) { const buf = smp[k] || (o.sync ? getSmp(o.c, k) : null); if (!buf) return; const c = o.c, s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.playbackRate.value = rate; g.gain.value = DRUM[k][1] * vel; let out = g; s.connect(g); if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; } out.connect(bus.dry); const w = c.createGain(); w.gain.value = DRUM[k][0]; out.connect(w).connect(bus.wet); s.start(Math.max(at, c.currentTime)); }
+
+/* ── 악보 ──
+   멜로디: 한 글자 = 8분음표, 띄어쓰기 = 마디. 1~7 음계, ' 위 옥타브, , 아래 옥타브, # 반음 올림, - 이어짐, . 쉼표
+   코드: 마디마다 음계 번호. M을 붙이면 장화음 */
+const SC = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10], hij: [0, 1, 4, 5, 7, 8, 10] };
+const BGM = {
+  town: { name: '등불 마을', bpm: 98, root: 62, sc: 'maj', A: ['1 5 6 3 4 1 2 5', "5-3-1-35 5---4-32 3-1-6,-13 5---3--- 6-6-1'-65 5-3---12 4-4-6-54 2-----5,-"], B: ['4 5 3 6 2 5 1 1', "1'---7-6- 7---5-5- 5-4-3-5- 1'---6--- 6-6-5-4- 5-4-3-2- 1---3-2- 1-------"], lead: ['flute', 'violin'], arp: ['guitar', 'pick'], pad: 'strings', bass: 'half', drum: 'soft' },
+  town_night: { from: 'town', name: '등불 마을의 밤', bpm: 76, lead: ['celesta', 'ocarina'], arp: ['harp', 'slow'], pad: 'choir', bass: 'long', drum: null },
+  field: { name: '들길', bpm: 126, root: 60, sc: 'maj', A: ['1 1 4 1 6 4 2 5', "1--35--- 3--23--- 4--56-5- 5---3--- 6--71'--- 6-5-4--- 4--32-4- 5-------"], B: ['6 4 1 5 6 4 5 1', "1'---7-6- 6---5-4- 5-3-5-1'- 7-----5- 1'---2'-1'- 6-4-6-1'- 7-5-6-7- 1'-------"], lead: ['ocarina', 'brass'], arp: ['guitar', 'strum'], pad: 'strings', bass: 'walk', drum: 'march' },
+  forest: { name: '깊은 숲', bpm: 80, root: 57, sc: 'dor', A: ['1 4 1 4 3 7 4 1', "5---3-4- 4---6--- 5-4-3-1- 1---4--- 3---5-7- 2'---7--- 6-5-4-6- 5-------"], B: ['3 4 1 7 3 4 5 1', "7---5-3- 6---4--- 5---3-1- 2-4-7--- 5-7-3'--- 1'---6--- 5-4-2--- 1-------"], lead: ['flute', 'cello'], arp: ['harp', 'roll'], pad: 'strings', bass: 'long', drum: 'shake' },
+  cave: { name: '물방울 동굴', bpm: 64, root: 52, sc: 'min', A: ['1 6 1 6 4 6 5 5', "5-----3- 3-----1- 5-----7- 6------- 4-----1'- 3'---1'--- 2'------- 7-------"], B: ['4 1 6 5 4 3 5 1', "1'---6--- 5---3--- 1---3-6- 5------- 6---4--- 3---5-7- 7---2'--- 1'-------"], lead: ['bell', 'celesta'], oct: 1, arp: ['harp', 'drip'], pad: 'choir', bass: 'long', drum: null },
+  dark: { name: '그늘', bpm: 74, root: 50, sc: 'min', A: ['1 1 6 6 4 4 5M 5M', "1---3--- 2-3-1--- 6---5-3- 1------- 4---6--- 5-4-1--- 5---4-2- 7#,-------"], B: ['6 7 1 1 4 1 5M 1', "3-6-1'--- 2'---7--- 3'---2'-1'- 5------- 4-6-1'--- 5---3--- 7#---2'--- 1'-------"], lead: ['cello', 'violin'], arp: ['strings', 'pulse'], pad: 'choir', bass: 'low', drum: 'timp' },
+  snow: { name: '눈꽃', bpm: 104, root: 65, sc: 'maj', bar: 6, A: ['1 3 4 1 2 5 1 5', "5---3- 7---5- 6---1'- 5----- 4-5-6- 7---5- 3---2- 2-----"], B: ['6 3 4 1 4 3 2 1', "1'---3'- 7---5- 6-7-1'- 5----- 6---4- 5---3- 4---2- 1-----"], lead: ['celesta', 'violin'], arp: ['harp', 'waltz'], pad: 'strings', bass: 'waltz', drum: 'sleigh' },
+  desert: { name: '모래바람', bpm: 104, root: 57, sc: 'hij', A: ['1 1 2 1 1 7 2 1', "1-2-3-43 2-3-1--- 4-5-6-54 3-4-5--- 5-6-5-43 2-4-7-6- 6-5-4-2- 1-------"], B: ['4 1 4 1 2 2 7 1', "1'---6-4- 5---3--- 6-5-4-6- 5------- 2'-1'-6--- 4-6-5-4- 2---4-2- 1-------"], lead: ['oud', 'flute'], arp: ['oud', 'drone'], pad: 'strings', bass: 'half', drum: 'hand' },
+  castle: { name: '왕의 홀', bpm: 90, root: 60, sc: 'maj', A: ['1 4 5 1 6 2 5 1', "1-.15--- 6---4-6- 5-.52'--- 3'-2'-1'--- 1'-.1'6--- 4-5-6-4- 5---7--- 1'-------"], B: ['4 5 3 6 4 5 1 5', "6-.61'--- 7-.75--- 5---3-5- 6---1'--- 6-5-4-6- 5-6-7-2'- 1'------- 5-------"], lead: ['brass', 'violin'], arp: ['strings', 'pulse'], pad: 'strings', bass: 'half', drum: 'royal' },
+  home: { name: '따뜻한 집', bpm: 92, root: 64, sc: 'maj', bar: 6, A: ['1 6 4 5 1 6 2 5', "3---5- 3---1- 4-5-6- 5----- 3-4-5- 1'---6- 4---2- 5-----"], B: ['4 1 2 5 4 1 5 1', "6---1'- 5---3- 4---6- 5---2- 6-7-1'- 5---3- 2---7,- 1-----"], lead: ['piano', 'flute'], arp: ['guitar', 'waltz'], pad: 'strings', bass: 'waltz', drum: null },
+  battle: { name: '격돌', bpm: 152, root: 50, sc: 'min', A: ['1 1 6 7 1 1 4 5M', "1-1-3-5- 5-4-3-1- 6-6-1'-6- 7---2'--- 3'-2'-1'-5- 5-3-4-5- 6-4-6-1'- 7#---5---"], B: ['6 7 1 3 6 7 5M 5M', "1'---3'--- 2'---7--- 1'-5-1'-3'- 5---7--- 6-1'-3'--- 4'---2'--- 7#-5-7#-2'- 5-------"], lead: ['brass', 'violin'], arp: ['strings', 'drive'], pad: 'strings', bass: 'drive', drum: 'battle' },
+  boss: { name: '거대한 그림자', bpm: 144, root: 48, sc: 'min', A: ['1 1 7 7 6 6 5M 5M', "1-5-1'-5- 3'---2'-1'- 2'-7-4-7- 7---2'--- 1'-6-3-6- 3'---1'--- 7#-5-2-5- 7#---2'---"], B: ['4 1 4 1 6 7 5M 1', "4'---1'-6- 5-3'-1'-5- 6-1'-4'--- 3'-2'-1'--- 3'---1'--- 4'---2'--- 5'-4'-2'-7#- 1'-------"], lead: ['brass', 'choir'], arp: ['strings', 'drive'], pad: 'choir', bass: 'drive', drum: 'boss' },
+  sad: { name: '이별', bpm: 66, root: 57, sc: 'min', A: ['1 5 6 3 4 1 4 5M', "5---3-2- 2---7,--- 1-2-3-6- 5------- 4-5-6-4- 5---3--- 6-5-4-3- 2-------"], B: ['6 3 4 1 6 3 5M 1', "1'---7-6- 7---5--- 6-5-4-6- 5------- 3'---2'-1'- 7---5--- 5-4-2-7#,- 1-------"], lead: ['piano', 'cello'], arp: ['piano', 'slow'], pad: 'strings', bass: 'long', drum: null },
+  victory: { name: '승리', bpm: 124, root: 60, sc: 'maj', A: ['1 4 5 1 6 4 5 1', "1-1-3-5- 6---1'--- 7-6-5-7- 1'---5--- 6-1'-3'--- 1'-6-4-6- 5-6-7-2'- 1'-------"], B: ['4 5 1 6 2 5 1 1', "6-6-1'--- 7-5-2'--- 3'---1'-5- 6---1'--- 4-6-2'--- 7---5--- 1'------- 1'-------"], lead: ['brass', 'violin'], arp: ['strings', 'pulse'], pad: 'strings', bass: 'walk', drum: 'royal' },
+  festival: { name: '축제의 밤', bpm: 134, root: 62, sc: 'maj', A: ['1 5 1 4 1 5 5 1', "5-5-3-5- 2-5-7--- 1'-1'-5-3- 4-6-1'--- 5-6-5-3- 2-3-4-2- 5-4-2-7,- 1-------"], B: ['4 1 5 1 4 1 2 5', "6-1'-6-4- 5---3--- 7-6-5-2- 3---5--- 1'-1'-6-4- 5-3-1--- 4-4-6-2- 5-------"], lead: ['violin', 'flute'], arp: ['guitar', 'strum'], pad: 'strings', bass: 'walk', drum: 'dance' },
+  mystery: { name: '별의 비밀', bpm: 72, root: 59, sc: 'dor', A: ['1 4 3 7 1 4 5 1', "1---5--- 4-6-1'--- 7---5-3- 2-------  3---1'--- 6---4--- 2---5-7- 1'-------"], B: ['3 7 4 1 3 4 7 1', "5---7-3'- 2'------- 1'---6-4- 5------- 7---3'--- 1'---6--- 7---2'--- 1'-------"], lead: ['epiano', 'choir'], arp: ['celesta', 'roll'], pad: 'choir', bass: 'long', drum: null }
+};
+/* 반주 모양: [8분음표 자리, 화음에서 몇 번째 음, 세기] */
+const ARP = { pick: [[0, 0, 1], [1, 2, .6], [2, 3, .75], [3, 2, .55], [4, 1, .85], [5, 2, .55], [6, 4, .75], [7, 2, .55]], roll: [[0, 0, 1], [1, 1, .7], [2, 2, .75], [3, 3, .8], [4, 4, .9], [5, 5, .7], [6, 4, .6], [7, 2, .55]], slow: [[0, 0, .9], [2, 2, .7], [4, 3, .8], [6, 4, .6]], strum: [[0, 'c', 1], [2, 'c', .55], [3, 'u', .5], [5, 'u', .55], [6, 'c', .75], [7, 'u', .4]], waltz: [[0, 0, .9], [2, 'c', .6], [4, 'c', .5]], pulse: [[0, 'c', .8], [2, 'c', .55], [4, 'c', .7], [6, 'c', .55]], drive: [[0, 0, 1], [1, 0, .6], [2, 2, .75], [3, 0, .6], [4, 3, .9], [5, 0, .6], [6, 2, .75], [7, 1, .7]], drip: [[1, 4, .7], [4, 5, .5], [6, 3, .55]], drone: [[0, 0, .9], [3, 2, .5], [4, 0, .7], [6, 2, .55], [7, 3, .45]] };
+const BASS = { half: [[0, 0, 3.4, 1], [4, 2, 3.4, .8]], long: [[0, 0, 7.6, .8]], low: [[0, 0, 5, 1], [6, 0, 1.6, .7]], walk: [[0, 0, 1.8, 1], [2, 1, 1.8, .7], [4, 2, 1.8, .85], [6, 1, 1.8, .7]], waltz: [[0, 0, 4, 1]], drive: [[0, 0, .9, 1], [1, 0, .8, .7], [2, 0, .8, .8], [3, 0, .8, .7], [4, 0, .9, .95], [5, 0, .8, .7], [6, 2, .8, .8], [7, 2, .8, .75]] };
+const BEAT = { soft: [[0, 'dum', .45], [2, 'shaker', .6], [3, 'shaker', .35], [4, 'dum', .3], [6, 'shaker', .6], [7, 'shaker', .35]], march: [[0, 'kick', .55], [2, 'snare', .28], [3, 'snare', .16], [4, 'kick', .5], [6, 'snare', .34], [7, 'snare', .18], [0, 'tamb', .3], [4, 'tamb', .3]], shake: [[0, 'dum', .3], [3, 'shaker', .4], [5, 'block', .25], [7, 'shaker', .4]], timp: [[0, 'timpani', .8], [3, 'timpani', .3], [6, 'timpani', .45]], sleigh: [[0, 'tamb', .4], [2, 'tamb', .22], [4, 'tamb', .22]], hand: [[0, 'dum', .8], [1, 'tak', .35], [3, 'tak', .6], [4, 'dum', .65], [6, 'tak', .6], [7, 'tak', .35], [2, 'shaker', .4], [5, 'shaker', .4]], royal: [[0, 'timpani', .55], [2, 'snare', .22], [4, 'timpani', .4], [6, 'snare', .25], [7, 'snare', .18]], battle: [[0, 'kick', .8], [1, 'hat', .4], [2, 'snare', .55], [3, 'hat', .4], [4, 'kick', .75], [5, 'kick', .5], [6, 'snare', .6], [7, 'hat', .5]], boss: [[0, 'timpani', .9], [0, 'kick', .8], [2, 'tom', .5], [3, 'tom', .6], [4, 'snare', .65], [5, 'kick', .6], [6, 'tom', .6], [7, 'tom', .7]], dance: [[0, 'kick', .6], [1, 'tamb', .4], [2, 'snare', .35], [3, 'tamb', .4], [4, 'kick', .55], [5, 'tamb', .4], [6, 'snare', .4], [7, 'block', .4]] };
+function parseTune(s, bar) { const o = [], notes = []; for (const m of s.matchAll(/([1-7])(#?)([',]?)|([-.])/g)) { if (m[1]) { const n = { d: +m[1] - 1, s: m[2] ? 1 : 0, o: m[3] === "'" ? 1 : m[3] === ',' ? -1 : 0, l: 1 }; o.push(n); notes.push(n); } else { if (m[4] === '-' && notes.length && o.length) { let i = o.length - 1; while (i >= 0 && o[i] === 0) i--; if (i >= 0 && o[i]) o[i].l++; } o.push(m[4] === '-' ? 0 : null); } } return o; }
+const GAIN = { town_night: 1.15, field: .82, forest: 1.1, cave: 1.3, dark: .85, battle: .78, boss: .62, sad: 1.25, victory: .8, festival: .82, mystery: 1.25 }; for (const k in GAIN) BGM[k].gain = GAIN[k];
+function prepSong(id) { let b = BGM[id]; if (b.ok) return b; if (b.from) { const f = prepSong(b.from), n = { ...b }; Object.assign(b, { ...f, ...n }); } b.bar = b.bar || 8; b.oct = b.oct || 0; b.sec = ['A', 'B'].map(k => { const [c, m] = b[k]; return { ch: c.trim().split(/\s+/).map(x => ({ d: parseInt(x) - 1, M: x.includes('M') })), m: parseTune(m, b.bar) }; }); b.form = b.form || [0, 0, 1, 0]; b.ok = true; return b; }
+const deg = (b, d, o = 0) => { const n = Math.floor(d / 7); return b.root + SC[b.sc][d - n * 7] + 12 * (n + o); };
+function chordOf(b, c) { const r = deg(b, c.d) - (c.d > 3 ? 12 : 0), T1 = [0, 2, 4].map(i => deg(b, c.d + i) - (c.d > 3 ? 12 : 0)); if (c.M) T1[1] = r + 4, T1[2] = r + 7; return [...T1, T1[0] + 12, T1[1] + 12, T1[2] + 12]; }
+/* 8분음표 한 칸을 예약한다. o = 그래프, bus = 이 곡의 통로 */
+function playStep(o, bus, b, i, at) {
+  const st = 30 / b.bpm, len = b.bar * 8, tot = len * b.form.length, k = i % tot, si = k / len | 0, sec = b.sec[b.form[si]], p = k % len, bi = p / b.bar | 0, q = p % b.bar, ch = chordOf(b, sec.ch[bi]), rep = si, B2 = b.form[si] === 1, hum = () => (Math.random() - 0.5) * 0.014, sw = q % 2 ? (b.swing || 0) * st : 0, t = at + sw, dyn = [0.88, 1, 1.06, 1][si % 4] * (0.94 + 0.12 * Math.sin((bi + q / b.bar) / 8 * 3.14));
+  const n = sec.m[p]; if (n) { const m = deg(b, n.d, n.o + 1 + b.oct) + n.s, I = b.lead[B2 ? 1 : 0], d = st * n.l; playNote(o, bus, I, m, t + hum(), d * 0.96, (q === 0 ? 1 : q % 4 === 0 ? 0.92 : 0.84) * dyn, -0.08); if (rep > 0 && n.l > 1) { let h = null; for (const c of ch) for (const oc of [0, 12, 24]) { const v = c + oc; if (v < m - 2 && v > m - 10 && (h === null || v > h)) h = v; } if (h !== null) playNote(o, bus, rep === 1 ? 'strings' : b.lead[B2 ? 0 : 1], h, t + hum(), d * 0.94, 0.42 * dyn, 0.28); } }
+  if (q === 0 && b.pad) { const v = ch.slice(1, 4); v.forEach((m, j) => playNote(o, bus, b.pad, m, t, st * b.bar * 0.98, (rep === 0 ? 0.42 : 0.56) * dyn, (j - 1) * 0.45)); if (rep === 3 || B2) playNote(o, bus, 'cello', ch[0] - (ch[0] > 55 ? 12 : 0), t, st * b.bar * 0.96, 0.35 * dyn, 0.2); }
+  if (b.arp) for (const [a, x, v] of ARP[b.arp[1]]) if (a === q) { const I = b.arp[0], pn = 0.3, vv = v * 0.62 * dyn, short = b.arp[1] === 'drive' || b.arp[1] === 'pulse' ? st * 0.55 : st * 2; if (x === 'c' || x === 'u') { const L = (x === 'u' ? ch.slice(2, 5).reverse() : ch.slice(0, 4)); L.forEach((m, j) => playNote(o, bus, I, m, t + j * 0.014, short, vv * 0.62, pn)); } else playNote(o, bus, I, ch[x], t + hum(), short, vv, pn); }
+  for (const [a, x, l, v] of BASS[b.bass] || []) if (a === q) { let m = [ch[0], ch[1], ch[2]][x] - 12; while (m > 50) m -= 12; while (m < 33) m += 12; playNote(o, bus, 'bass', m, t, st * l * 0.92, v * 0.8 * dyn); }
+  if (b.drum && !(rep === 0 && bi < 2 && i < len)) { for (const [a, k2, v] of BEAT[b.drum]) if (a === q) playDrum(o, bus, k2, t + hum() * 0.5, v * dyn * (0.9 + Math.random() * 0.2), 1, k2 === 'hat' || k2 === 'shaker' ? 0.35 : k2 === 'tak' || k2 === 'tamb' ? -0.3 : 0); if (bi === 7 && q >= b.bar - 3 && b.drum !== 'timp' && b.drum !== 'sleigh') playDrum(o, bus, { hand: 'tak', battle: 'tom', boss: 'tom', royal: 'snare', march: 'snare' }[b.drum] || 'shaker', t, 0.3 + (q - b.bar + 3) * 0.1); if (p === 0 && i > 0 && /battle|boss|royal|march|dance/.test(b.drum)) playDrum(o, bus, 'cymbal', t, 0.5); }
+}
+function songKeys(id) { const b = prepSong(id), K2 = new Set(), add = (I, m) => K2.add(I + ':' + zoneOf(I, m)); for (const [si, s] of b.sec.entries()) { for (const n of s.m) if (n) { const m = deg(b, n.d, n.o + 1 + b.oct) + n.s; add(b.lead[si], m); for (let k = 3; k < 10; k += 3) { add('strings', m - k); add(b.lead[1 - si], m - k); } } for (const c of s.ch) { const ch = chordOf(b, c); if (b.pad) ch.slice(1, 4).forEach(m => add(b.pad, m)); add('cello', ch[0] - (ch[0] > 55 ? 12 : 0)); if (b.arp) ch.forEach(m => add(b.arp[0], m)); for (const x of ch.slice(0, 3)) { let m = x - 12; while (m > 50) m -= 12; while (m < 33) m += 12; add('bass', m); } } } if (b.drum) { for (const d of BEAT[b.drum]) K2.add(d[1]); for (const d of ['cymbal', 'tom', 'snare', 'shaker', 'tak']) K2.add(d); } return [...K2]; }
+/* ── 곡 바꾸기: 샘플을 틈틈이 만들고, 준비되면 부드럽게 이어 준다 ── */
+const mus = { id: null, cur: null }, songVol = {}; const jobs = []; let jobT = 0;
+function pump() { jobT = 0; if (!ac || !jobs.length) return; const t0 = performance.now(); while (jobs.length && performance.now() - t0 < 5) getSmp(ac, jobs.shift()); if (jobs.length) jobT = setTimeout(pump, 14); }
+const want = (keys, first) => { const n = keys.filter(k => !smp[k] && !jobs.includes(k)); first ? jobs.unshift(...n) : jobs.push(...n); if (!jobT) jobT = setTimeout(pump, 10); };
+function playMusic(id) { if (id && !BGM[id]) id = null; if (mus.id === id) return; mus.id = id; const c = mus.cur; mus.cur = null; if (c) { if (c.el) { let v = c.el.volume; const t = setInterval(() => { v -= 0.08; if (v <= 0) { c.el.pause(); clearInterval(t); } else c.el.volume = v; }, 60); } else if (ac) { for (const g of [c.bus.dry, c.bus.wet]) { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, 0.28); } setTimeout(() => { c.bus.dry.disconnect(); c.bus.wet.disconnect(); }, 2600); } } if (id && BGM[id].file) return; if (id) { prepSong(id); if (ac) { jobs.length = 0; want(songKeys(id), true); } } }
+function startSong() { const b = BGM[mus.id]; if (b.file) { const e = new Audio(b.file); e.loop = true; e.volume = VOL.music * 0.8; e.play().catch(() => { }); mus.cur = { el: e, b }; return; } const bus = { dry: ac.createGain(), wet: ac.createGain() }; for (const g of [bus.dry, bus.wet]) { g.gain.value = 0.0001; g.gain.setTargetAtTime(b.gain || 1, ac.currentTime, 0.35); } bus.dry.connect(AU.music); bus.wet.connect(AU.musicRev); mus.cur = { b, bus, i: 0, t: ac.currentTime + 0.12 }; }
+function tickMusic() { if (!live() || !mus.id) return; if (!musOn) { if (mus.cur && mus.cur.el) mus.cur.el.pause(); return; } const b = BGM[mus.id]; if (!mus.cur) { if (!b.file) { const K2 = songKeys(mus.id), miss = K2.filter(k => !smp[k]); if (miss.length) { want(miss, true); if (miss.length > K2.length * 0.3) return; } } startSong(); } const c = mus.cur; if (c.el) { if (c.el.paused) c.el.play().catch(() => { }); c.el.volume = VOL.music * 0.8; return; } if (c.t < ac.currentTime - 0.4) c.t = ac.currentTime + 0.06; while (c.t < ac.currentTime + 0.35) { playStep(AU, c.bus, c.b, c.i, c.t); c.i++; c.t += 30 / c.b.bpm; } }
+setInterval(tickMusic, 90);
+
+/* ── 효과음: 여러 층을 겹치고 울림을 준다 ── */
+const sbus = () => ({ dry: AU.sfx, wet: AU.sfxRev });
+function tone(f, d, type, v, to, at = 0, wet = 0.2) { if (!live()) return; const o = ac.createOscillator(), g = ac.createGain(), q = ac.createBiquadFilter(), t = ac.currentTime + at; q.type = 'lowpass'; q.frequency.value = Math.min(9000, f * 6 + 600); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(q).connect(g).connect(AU.sfx); if (wet) { const w = ac.createGain(); w.gain.value = wet; g.connect(w).connect(AU.sfxRev); } o.start(t); o.stop(t + d + 0.02); }
+let nbuf = null; const noiseBuf = () => { if (!nbuf) { nbuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const a = nbuf.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; } return nbuf; };
+function noise(d, v, f, at = 0, o = {}) { if (!live()) return; const s = ac.createBufferSource(), g = ac.createGain(), q = ac.createBiquadFilter(), t = ac.currentTime + at; s.buffer = noiseBuf(); s.loop = true; q.type = o.type || 'bandpass'; q.Q.value = o.q || 0.8; q.frequency.setValueAtTime(f, t); if (o.to) q.frequency.exponentialRampToValueAtTime(o.to, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + (o.atk || 0.004)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(q).connect(g).connect(AU.sfx); const w = ac.createGain(); w.gain.value = o.wet === undefined ? 0.22 : o.wet; g.connect(w).connect(AU.sfxRev); s.start(t, Math.random()); s.stop(t + d + 0.02); }
+const N1 = (I, m, at, d, v, p) => { if (live()) { getSmp(ac, I + ':' + zoneOf(I, m)); playNote(AU, sbus(), I, m, ac.currentTime + at, d, v, p); } }, D1x = (k, v, r = 1, at = 0) => { if (live()) { getSmp(ac, k); playDrum(AU, sbus(), k, ac.currentTime + at, v, r); } }, run1 = (I, ms, gap, d, v) => ms.forEach((m, i) => N1(I, m, i * gap, d, v * (0.8 + 0.2 * i / ms.length), (i / ms.length - 0.5) * 0.5));
+const R2 = (a = 0.06) => 1 + (Math.random() - 0.5) * a * 2;
+const SFX = {
+  select: ['선택', () => { D1x('block', .7, 1.25); }], ok: ['확인', () => { D1x('block', .3, 1.1); N1('celesta', 84, 0, .1, .45); N1('celesta', 88, .06, .2, .5); }], cancel: ['취소', () => { D1x('block', .3, .7); N1('epiano', 60, 0, .1, .3); }],
+  swing: ['휘두르기', () => { noise(.2, 1, 700 * R2(), 0, { to: 3200, q: 1.4, atk: .05, wet: .12 }); noise(.12, .16, 5200, .05, { type: 'highpass' }); }], hit: ['타격', () => { D1x('tom', .75, 1.25 * R2()); noise(.09, .9, 1900, 0, { q: .6 }); noise(.2, .3, 420, .01, { type: 'lowpass' }); tone(2300 * R2(), .09, 'triangle', .035); }], hurt: ['피해', () => { D1x('dum', .9, .8); noise(.16, .5, 900, 0, { to: 260 }); N1('cello', 45, 0, .16, .7); }], kill: ['처치', () => { D1x('kick', .8, 1.1); noise(.5, .55, 1500, 0, { to: 180, q: .5, wet: .5 }); N1('harp', 72, .05, .3, .5); N1('harp', 65, .11, .4, .5); }],
+  coin: ['동전', () => { tone(2489, .3, 'sine', .13, 0, 0, .5); tone(3322, .45, 'sine', .15, 0, .07, .5); tone(6640, .12, 'sine', .015, 0, .07); }], item: ['획득', () => { run1('harp', [67, 71, 74, 79, 83, 86], .06, .5, .75); N1('celesta', 91, .36, .8, .6); N1('strings', 67, .02, .9, .5); }], heal: ['회복', () => { run1('harp', [62, 66, 69, 74, 78, 81], .07, .7, .6); N1('choir', 74, .05, .9, .55); noise(.8, .05, 6000, 0, { atk: .3, wet: .6 }); }], level: ['레벨 업', () => { for (const [m, t, d] of [[60, 0, .14], [64, .14, .14], [67, .28, .14], [72, .42, .9]]) { N1('brass', m, t, d, .75); N1('brass', m - 5, t, d, .45); } run1('harp', [72, 76, 79, 84, 88, 91], .05, .6, .5); N1('strings', 64, .42, 1, .6); D1x('timpani', .7, 1.2, .42); D1x('cymbal', .5, 1, .42); }], quest: ['퀘스트', () => { N1('strings', 60, 0, 1.3, .6); N1('strings', 67, 0, 1.3, .5); for (const [m, t] of [[67, 0], [72, .16], [76, .32], [79, .48]]) N1('piano', m, t, .8, .7); N1('bell', 84, .5, 1, .5); }],
+  door: ['문', () => { noise(.35, .28, 260, 0, { q: 7, to: 420, atk: .1 }); D1x('dum', .7, .7, .3); D1x('block', .3, .5, .3); }], chest: ['상자', () => { noise(.25, .2, 320, 0, { q: 6, to: 620, atk: .06 }); D1x('dum', .6, .9, .2); run1('celesta', [79, 83, 86, 91], .08, .6, .5); noise(.7, .05, 7000, .2, { atk: .2, wet: .6 }); }], fire: ['화염', () => { noise(.75, .75, 380, 0, { to: 1500, q: .4, atk: .06, wet: .35 }); noise(.5, .16, 3600, .05, { atk: .12 }); D1x('kick', .5, .8); for (let i = 0; i < 5; i++) noise(.02, .25, 2500 + i * 500, .12 + Math.random() * .4); }], ice: ['얼음', () => { run1('celesta', [96, 91, 98, 88, 95], .035, .5, .55); noise(.35, .28, 6500, 0, { type: 'highpass', wet: .5 }); for (let i = 0; i < 4; i++) tone(2600 + Math.random() * 2600, .14, 'sine', .035, 0, i * .04, .6); }], thunder: ['번개', () => { noise(.06, 1, 4200, 0, { q: .3 }); noise(1.6, .9, 190, .03, { to: 60, type: 'lowpass', wet: .7 }); D1x('timpani', .9, .7, .03); noise(.25, .4, 2200, .08, { q: .4 }); }], boom: ['폭발', () => { D1x('kick', .75, .6); D1x('timpani', .6, .6); noise(1.1, .8, 900, 0, { to: 70, type: 'lowpass', wet: .5 }); noise(.3, .3, 3000); }],
+  jump: ['뛰기', () => { tone(240, .16, 'triangle', .1, 520, 0, .1); noise(.1, .12, 900); }], alert: ['경고', () => { N1('violin', 81, 0, .09, .7); N1('violin', 88, .1, .22, .8); D1x('tak', .5); }], save: ['저장', () => { run1('bell', [72, 79, 84], .16, .9, .6); N1('choir', 67, 0, 1.2, .5); }], warp: ['이동', () => { noise(1, .3, 400, 0, { to: 5000, q: 3, atk: .4, wet: .7 }); run1('harp', [60, 64, 67, 71, 74, 78, 81, 86], .055, .5, .55); N1('choir', 72, .1, .9, .6); }], step: ['발소리', () => footstep('grass')], page: ['책장', () => noise(.16, .6, 2800, 0, { to: 1200, atk: .04, wet: .1 })], drink: ['마시기', () => { for (let i = 0; i < 3; i++) tone(300 + i * 40, .08, 'sine', .3, 520, i * .13, .1); }], rock: ['바위', () => { D1x('tom', .9, .6); noise(.4, .7, 300, 0, { type: 'lowpass', to: 90 }); }], splash: ['물', () => { noise(.4, .45, 1400, 0, { to: 500, atk: .02, wet: .4 }); for (let i = 0; i < 4; i++) tone(500 + Math.random() * 700, .07, 'sine', .05, 1300, .08 + i * .05); }]
+};
+const sfx = k => { if (sndOn && live() && SFX[k]) SFX[k][1](); };
+const FOOT = { grass: [1500, .09, .11], stone: [900, .05, .16], wood: [340, .07, .3], sand: [2600, .1, .08], snow: [3300, .12, .1], water: [1100, .16, .16] };
+function footstep(k) { const [f, d, v] = FOOT[k] || FOOT.grass; noise(d, v * 0.8, f * R2(.15), 0, { q: .7, wet: AU.cave ? .5 : .06, atk: k === 'snow' ? .02 : .004 }); if (k === 'stone' || k === 'wood') D1x('dum', k === 'wood' ? .16 : .09, (k === 'wood' ? 1.3 : 1.9) * R2()); }
+const footKind = id => /snow|ice/.test(id) ? 'snow' : /sand|ash/.test(id) ? 'sand' : /wood|bridge|tatami|carpet/.test(id) ? 'wood' : /shallow/.test(id) ? 'water' : /grass|dirt|farm|mud/.test(id) ? 'grass' : 'stone';
+/* 말소리: 인물마다 높이가 다른 부드러운 소리 */
+function blip(p) { if (!live()) return; const o = ac.createOscillator(), g = ac.createGain(), a = ac.createBiquadFilter(), t = ac.currentTime; o.type = 'sawtooth'; o.frequency.setValueAtTime(p * R2(.05), t); o.frequency.linearRampToValueAtTime(p * R2(.08), t + .05); a.type = 'bandpass'; a.frequency.value = 500 + Math.random() * 900; a.Q.value = 2.2; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.13, t + .012); g.gain.linearRampToValueAtTime(0, t + .06); o.connect(a).connect(g).connect(AU.sfx); o.start(t); o.stop(t + .07); }
+/* ── 환경음: 물소리, 바람, 비, 새, 풀벌레, 불, 물방울 ── */
+const amb = { L: null, t: 0, ev: 0 }; function ambLoop(f, type, q) { const s = ac.createBufferSource(), a = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf(); s.loop = true; a.type = type; a.frequency.value = f; a.Q.value = q || 0.7; g.gain.value = 0; s.connect(a).connect(g).connect(AU.amb); s.start(0, Math.random()); return { g: g.gain, f: a.frequency }; }
+function ambTone(f, d, v, to, at, type = 'sine') { const o = ac.createOscillator(), g = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain(), t = ac.currentTime + at; if (p.pan) p.pan.value = amb.pan; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + d * 0.3); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g).connect(p).connect(AU.amb); const w = ac.createGain(); w.gain.value = 0.6; p.connect(w).connect(AU.ambRev); o.start(t); o.stop(t + d + 0.02); }
+/* s = {water, wind, rain, fire: 0~1, birds, bugs, drips: 참/거짓} */
+function tickAmb(dt, s) { if (!live()) return; if (!amb.L) amb.L = { water: ambLoop(620, 'bandpass', .5), water2: ambLoop(2100, 'bandpass', .8), wind: ambLoop(320, 'lowpass', 1), rain: ambLoop(3800, 'highpass', .3), fire: ambLoop(420, 'lowpass', .6) }; amb.t += dt; const T0 = ac.currentTime, k = 0.4, W0 = Math.sin(amb.t * 0.37) * 0.5 + Math.sin(amb.t * 0.83) * 0.3 + 1, on = sndOn ? 1 : 0, A2 = amb.L; A2.water.g.setTargetAtTime(on * s.water * 0.16 * (0.9 + 0.1 * W0), T0, k); A2.water2.g.setTargetAtTime(on * s.water * 0.045 * W0, T0, k); A2.wind.g.setTargetAtTime(on * s.wind * 0.13 * W0, T0, k); A2.wind.f.setTargetAtTime(240 + 170 * W0, T0, k); A2.rain.g.setTargetAtTime(on * s.rain * 0.1, T0, k); A2.fire.g.setTargetAtTime(on * s.fire * 0.16, T0, k); if (!on) return; if (s.fire > 0.1 && Math.random() < dt * 9 * s.fire) noise(.015, .12 * s.fire, 1800 + Math.random() * 2600, 0, { wet: .05 }); amb.ev -= dt; if (amb.ev > 0) return; amb.pan = Math.random() * 1.6 - 0.8; if (s.birds) { const f = 2300 + Math.random() * 1700, n = 2 + (Math.random() * 4 | 0), up = Math.random() > 0.5 ? 1.25 : 0.8; for (let i = 0; i < n; i++) ambTone(f * R2(.05), .07 + Math.random() * .06, .035, f * up, i * (.1 + Math.random() * .05)); amb.ev = 1.5 + Math.random() * 4.5; } else if (s.bugs) { const f = 4100 + Math.random() * 500; for (let i = 0; i < 4; i++) ambTone(f, .035, .014, f * 1.01, i * .06, 'triangle'); amb.ev = 0.5 + Math.random() * 1.1; } else if (s.drips) { const f = 700 + Math.random() * 900; ambTone(f, .09, .07, f * 2.1, 0); amb.ev = 1.2 + Math.random() * 3.5; } else amb.ev = 1; }
+/* ───────── 광원과 후처리 캐시 ───────── */
+let B, bg, RAW, rg, SH, sg, LM, lg, EM, eg, D1, d1g, D2, d2g, B1, b1g, B2, b2g, RB, rbg, dofMask, vig, rays;
+function radial(r, stops) { const [c, g] = surf(r * 2, r * 2), q = g.createRadialGradient(r, r, 0, r, r, r); for (const [o, k] of stops) q.addColorStop(o, k); g.fillStyle = q; g.fillRect(0, 0, r * 2, r * 2); return c; }
+const LIGHT = radial(72, [[0, 'rgba(255,226,164,1)'], [0.25, 'rgba(255,204,136,.78)'], [0.6, 'rgba(255,168,104,.28)'], [1, 'rgba(255,140,90,0)']]);
+const GLOW = radial(20, [[0, 'rgba(255,196,110,.6)'], [0.3, 'rgba(255,146,56,.26)'], [1, 'rgba(255,130,70,0)']]);
+const FLY = radial(7, [[0, 'rgba(210,255,140,.8)'], [0.35, 'rgba(150,230,110,.25)'], [1, 'rgba(110,200,110,0)']]);
+const HOLE = radial(30, [[0, 'rgba(0,0,0,1)'], [0.65, 'rgba(0,0,0,1)'], [1, 'rgba(0,0,0,0)']]);
+const PUFF = [3, 4, 5, 6].map((r, i) => { const p = new Px(r * 2 + 2, r * 2 + 2); for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const dx = x - r, dy = y - r, d = Math.hypot(dx, dy); if (d < r - 0.2) p.set(x, y, dx + dy < -r * 0.35 ? [250, 244, 236] : dx + dy > r * 0.6 ? [176, 168, 190] : [218, 210, 216]); } return p.canvas(); });
+const CLOUD = (() => { // 이어 붙는 구름 그림자
+  const n = 256, [c, g] = surf(n, n), im = g.createImageData(n, n), P = 4, val = (x, y, f, s) => { const X = Math.floor(x), Y = Math.floor(y), u = x - X, v = y - Y, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), m = q => ((q % f) + f) % f; return (hash(m(X), m(Y), s) * (1 - a) + hash(m(X + 1), m(Y), s) * a) * (1 - b) + (hash(m(X), m(Y + 1), s) * (1 - a) + hash(m(X + 1), m(Y + 1), s) * a) * b; };
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = val(x / n * P, y / n * P, P, 1) * 0.62 + val(x / n * P * 2, y / n * P * 2, P * 2, 2) * 0.26 + val(x / n * P * 5, y / n * P * 5, P * 5, 3) * 0.12, o = (y * n + x) * 4; im.data[o] = 30; im.data[o + 1] = 40; im.data[o + 2] = 90; im.data[o + 3] = clampf((v - 0.52) / 0.1) * 255; }
+  g.putImageData(im, 0, 0); return c;
+})();
+/* ───────── 엔진: 화면 ───────── */
+const $ = id => document.getElementById(id);
+const FX = { grade: 1, lights: 1, shadow: 1, bloom: 1, dof: 1, water: 1, particles: 1, rays: 1, clouds: 1, vignette: 1, leaves: 1 }, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let topPad = 0, view, vg, W = 180, H = 380, SCL = 6, M = null, STO = null, T = 0, mode = 0, flow = !calm, FORE = []; const cam = { x: 0, y: 0, ox: 0, oy: 0, tgt: null, shake: 0 };
+const hueCache = {}; function lightOf(h) { if (!h) return LIGHT; if (hueCache[h]) return hueCache[h]; const c = { lava: '255,120,50', blue: '120,200,255', pink: '255,150,200', teal: '130,255,190', violet: '190,130,255' }[h] || '255,214,150'; return hueCache[h] = radial(72, [[0, `rgba(${c},1)`], [0.25, `rgba(${c},.7)`], [0.6, `rgba(${c},.22)`], [1, `rgba(${c},0)`]]); }
+function buildFore() { FORE = [1, 2].map(s => { const p = new Px(96, 70), h = n => hash(n, s, 77), R = [[16, 38, 48], [24, 58, 60], [34, 80, 66], [48, 104, 68], [78, 134, 70], [118, 164, 78]], bl = []; for (let i = 0; i < 17; i++) { const a = i * 2.4, d = Math.sqrt(i / 17); bl.push([48 + Math.cos(a) * d * 33, 34 + Math.sin(a) * d * 21, 10 + h(i + 40) * 4]); } crown(p, bl, R, s); const src = p.canvas(), [half, hg] = surf(64, 47), [o, og] = surf(96, 70); hg.imageSmoothingEnabled = og.imageSmoothingEnabled = true; hg.drawImage(src, 0, 0, 64, 47); og.drawImage(half, 0, 0, 96, 70); return o; }); }
+function resize() {
+  const dpr = devicePixelRatio || 1, vh = innerHeight, sw = Math.min(innerWidth, Math.round(vh * 0.64)); SCL = Math.max(1, Math.round(sw * dpr / 180)); W = Math.ceil(sw * dpr / SCL); H = Math.min(640, Math.ceil(vh * dpr / SCL)); $('stage').style.width = sw + 'px'; view.width = W; view.height = H; view.style.width = W * SCL / dpr + 'px'; view.style.height = H * SCL / dpr + 'px';
+  [B, bg] = surf(W, H); [RAW, rg] = surf(W, H); [SH, sg] = surf(W, H); [LM, lg] = surf(W, H); [EM, eg] = surf(W, H); [D2, d2g] = surf(W, H); [RB, rbg] = surf(W + 16, H); [D1, d1g] = surf(W >> 1, H >> 1); [B1, b1g] = surf(W >> 2, H >> 2); [B2, b2g] = surf(W >> 3, H >> 3); for (const g of [d1g, d2g, b1g, b2g]) g.imageSmoothingEnabled = true;
+  topPad = Math.round(($('tabs') ? 54 : 0) * dpr / SCL); let g, q; [dofMask, g] = surf(W, H); q = g.createLinearGradient(0, 0, 0, H); for (const [o, a] of [[0, .8], [.1, .6], [.25, 0], [.77, 0], [.92, .6], [1, .8]]) q.addColorStop(o, `rgba(0,0,0,${a})`); g.fillStyle = q; g.fillRect(0, 0, W, H);
+  [vig, g] = surf(W, H); q = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.hypot(W, H) * 0.56); q.addColorStop(0, 'rgba(16,14,44,0)'); q.addColorStop(1, 'rgba(16,14,44,.5)'); g.fillStyle = q; g.fillRect(0, 0, W, H);
+  [rays, g] = surf(W * 2, H); g.transform(1, 0, -0.55, 1, 0, 0); for (let i = 0; i < 9; i++) { const x = i * W * 0.36 + hash(i, 5, 5) * 30, w = 10 + hash(i, 6, 5) * 26, l = H * (0.45 + hash(i, 7, 5) * 0.35); for (let k = 0; k < 4; k++) { q = g.createLinearGradient(0, 0, 0, l); q.addColorStop(0, 'rgba(255,226,170,.16)'); q.addColorStop(1, 'rgba(255,200,140,0)'); g.fillStyle = q; g.fillRect(x + k * 1.5, 0, w - k * 3, l); } }
+}
+/* 시간대: 시각, 곱하기 rgb, 소프트라이트 rgb·a, 등불, 그림자 kx ky a, 블룸, 갓레이, 구름 */
+const KF = [[0, 76, 86, 150, 70, 90, 210, .10, 1, .5, .3, .16, .5, 0, 0], [4.6, 74, 86, 160, 70, 90, 210, .10, 1, .5, .3, .16, .5, 0, 0], [6.2, 220, 180, 196, 255, 150, 130, .22, .35, -1.1, .22, .2, .3, .5, .3], [8, 252, 242, 228, 255, 236, 200, .12, 0, -.7, .26, .3, .16, .55, .8], [12, 255, 254, 250, 255, 244, 214, .10, 0, .3, .24, .34, .14, .3, 1], [15.5, 255, 246, 226, 255, 226, 170, .14, 0, .75, .28, .34, .16, .5, .9], [17.4, 255, 218, 184, 255, 160, 90, .22, .25, 1.15, .28, .34, .26, 1, .5], [18.6, 240, 168, 168, 255, 120, 100, .20, .75, 1.35, .24, .28, .36, .7, .2], [19.8, 142, 116, 176, 170, 90, 170, .20, 1, .9, .28, .2, .46, .12, 0], [21, 82, 92, 154, 70, 90, 210, .10, 1, .5, .3, .16, .5, 0, 0], [24, 76, 86, 150, 70, 90, 210, .10, 1, .5, .3, .16, .5, 0, 0]];
+const FIXED = { indoor: [0, 232, 208, 190, 255, 190, 130, .14, .5, .25, .22, .2, .3, 0, 0], cave: [0, 78, 80, 128, 90, 80, 200, .10, 1, .3, .2, .3, .5, 0, 0], dark: [0, 44, 46, 84, 90, 80, 200, .08, 1, .3, .2, .3, .55, 0, 0] };
+const env = new Float32Array(15); let mulCol = '', softCol = '', envKey = '';
+function setEnv() { const lt = M.def.light || 'outdoor', F0 = FIXED[lt], w = G.weather || M.def.weather, key = F0 ? lt : (hourQ() + '|' + w); if (key === envKey) return; envKey = key; if (F0) for (let i = 0; i < 15; i++) env[i] = F0[i]; else { let i = 0; while (KF[i + 1][0] < G.hour) i++; const a = KF[i], b = KF[i + 1], t = (G.hour - a[0]) / (b[0] - a[0]); for (let k = 0; k < 15; k++) env[k] = a[k] + (b[k] - a[k]) * t; if (w === 'rain' || w === 'fog' || w === 'ash') { env[1] *= w === 'fog' ? .88 : .74; env[2] *= w === 'ash' ? .7 : .82; env[3] *= w === 'ash' ? .72 : .92; env[13] = 0; env[14] = 0; env[11] *= .4; env[8] = Math.max(env[8], .35); } } mulCol = `rgb(${env[1] | 0},${env[2] | 0},${env[3] | 0})`; softCol = `rgb(${env[4] | 0},${env[5] | 0},${env[6] | 0})`; }
+const hourQ = () => Math.round(G.hour * 40), hourName = h => h < 4.8 || h >= 19.6 ? '밤' : h < 7 ? '새벽' : h < 16.6 ? '낮' : '노을';
+const wrap = (v, m) => ((v % m) + m) % m;
+/* 입자 */
+const NP = 60, px = new Float32Array(NP), py = new Float32Array(NP), pv = new Float32Array(NP), pp = new Float32Array(NP); for (let i = 0; i < NP; i++) { px[i] = hash(i, 1, 5) * 260; py[i] = hash(i, 2, 5) * 460; pv[i] = 0.6 + hash(i, 3, 5) * 0.8; pp[i] = hash(i, 4, 5) * 7; }
+const PCOL = { petal: ['#fff0e4', '#f9c3c6', '#e693a9'], leaf: ['#f2b254', '#dc7f45', '#b4503f'], snow: ['#ffffff', '#eef7f8', '#d0e2ee'], ash: ['#8c7a7c', '#ff9a5a', '#6b5a68'], spark: ['#d8f2f4', '#f5e6ff', '#fff7c4'] };
+/* 풀: 이펙트, 투사체, 숫자 */
+const fxs = Array.from({ length: 24 }, () => ({ on: false, id: '', x: 0, y: 0, t: 0, s: null, fo: null })), shots = Array.from({ length: 48 }, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, k: '', dmg: 0, mine: false, t: 0, c: null })), nums = Array.from({ length: 24 }, () => ({ on: false, x: 0, y: 0, t: 0, s: '', c: null }));
+function playFx(id, x, y, fo) { if (!FXD[id]) return; if (id === 'dust') y -= 13; let f = fxs[0]; for (const q of fxs) if (!q.on) { f = q; break; } f.on = true; f.id = id; f.x = x; f.y = y; f.t = 0; f.s = fxSheet(id); f.fo = fo || null; }
+function popNum(v, x, y, col, big) { let f = nums[0]; for (const q of nums) if (!q.on) { f = q; break; } f.on = true; f.s = String(v); f.x = x; f.y = y; f.t = 0; f.c = digits(col); f.big = !!big; }
+/* 그리기 */
+let drawList = []; const actors = []; let hero = null;
+function sortList() { const a = drawList; for (let i = 1; i < a.length; i++) { const e = a[i], k = e.sy; let j = i - 1; while (j >= 0 && a[j].sy > k) { a[j + 1] = a[j]; j--; } a[j + 1] = e; } }
+const colOf = a => a.sheet.n > 6 || a.anim !== 'attack' && a.anim !== 'hit' ? COL0[a.anim] + a.fr : COL0.idle;
+function sprPos(a) { if (a.kind === 2) { a.sx = (MCOL[a.anim][0] + a.fr) * a.sheet.w; a.syy = a.row * a.sheet.h; } else { a.sx = colOf(a) * CW; a.syy = a.row * CH; } }
+function drawActor(g, a) {
+  if (a.hidden || a.inv > 0 && (T * 16 | 0) & 1 && a.hp > 0) return; const w = a.sheet.w, h = a.sheet.h, x = Math.round(a.x) - (w >> 1) - cam.x, y = Math.round(a.y) - h + 1 - cam.y - (a.z | 0); sprPos(a); const wp = a.kind === 1 && a.anim === 'attack' && a.sheet.n > 6 ? WEAPON[a.row * 4 + a.fr] : null;
+  const q = a.q || 0, dw = q ? Math.round(w * (1 + q * 0.75)) : w, dh = q ? Math.round(h * (1 - q)) : h; a.dw = dw; a.dh = dh; const X = x + ((w - dw) >> 1), Y = y + h - dh;
+  if (wp && a.row === 1) g.drawImage(wp, x - 12, y - 10); g.drawImage(a.sheet.c, a.sx, a.syy, w, h, X, Y, dw, dh); if (wp && a.row !== 1) g.drawImage(wp, x - 12, y - 10);
+  if (a.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, a.flash * 5); g.drawImage(a.sheet.c, a.sx, a.syy, w, h, X, Y, dw, dh); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+}
+function drawWater(g, full) {
+  if (!M.liq) return; if (!full || !FX.water) { g.drawImage(M.liq, -16 - cam.x, -cam.y); return; }
+  const rf = M.hasWater; if (rf) { rbg.setTransform(1, 0, 0, 1, 0, 0); rbg.globalCompositeOperation = 'copy'; rbg.drawImage(M.refl, 8 - cam.x, -cam.y); rbg.globalCompositeOperation = 'source-over'; for (const a of actors) { if (a.hidden || a.kind === 3) continue; const ax = M.axis(a.x, a.y); if (ax < 0) continue; sprPos(a); const w = a.sheet.w, h = a.sheet.h, fy = 2 * ax - Math.round(a.y) - 4 - cam.y; if (fy > H + 40 || fy < -40) continue; rbg.setTransform(1, 0, 0, -1, 0, 0); rbg.drawImage(a.sheet.c, a.sx, a.syy, w, h, Math.round(a.x) - (w >> 1) - cam.x + 8, -(fy + h - 1), w, h); } rbg.setTransform(1, 0, 0, 1, 0, 0); }
+  for (let r = Math.max(0, -cam.y); r < H; r++) { const y = r + cam.y; if (y >= M.H) break; if (!M.row[y]) continue; const dx = Math.round(Math.sin(y * 0.55 + T * 1.9) * 1.1 + Math.sin(y * 0.21 - T * 1.1) * 1.2); g.drawImage(M.liq, 0, y, M.W + 32, 1, -16 - cam.x - dx, r, M.W + 32, 1); if (rf) { g.globalAlpha = 0.4; g.drawImage(RB, 8 + Math.round(Math.sin(y * 0.8 + T * 2.6) * 1.1), r, W, 1, 0, r, W, 1); g.globalAlpha = 1; } }
+  const dusk = FX.grade && !FIXED[M.def.light] ? clampf(1 - Math.abs(G.hour - 18.3) / 1.6) : 0; if (dusk > 0 && rf) { g.globalAlpha = dusk * 0.32; g.fillStyle = '#ffacb4'; g.globalCompositeOperation = 'source-atop'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+  g.fillStyle = dusk > 0.3 ? '#ffe3b0' : '#dff7ea'; for (let i = 0; i < 90; i++) { const s = Math.sin(T * (0.7 + (i % 5) * 0.16) + i * 2.4); if (s < 0.35) continue; const wx = wrap(hash(i, 1, 201) * M.W + T * 3, M.W), wy = hash(i, 2, 201) * M.H | 0, l = TID[M.ids[wy * M.W + (wx | 0)]].liquid; if (l !== 1) continue; const w = 1 + s * (2 + i % 4) | 0; g.globalAlpha = (s - 0.35) * 0.8; g.fillRect(wx - (w >> 1) - cam.x | 0, wy - cam.y, w, 1); } g.globalAlpha = 1;
+}
+function shadowVec(a) { let kx = env[9], ky = env[10], ka = env[11]; const n = FX.lights ? env[8] : 0; if (n > 0.2) { let b = 1e9, l = null; for (const q of M.lamps) { const d = Math.hypot(q.x - a.x, (q.y - a.y) * 1.3) * 72 / q.r; if (d < b) { b = d; l = q; } } if (b < 88) { const f = (1 - b / 88) * n, m = Math.min(1, f * 2.2), dx = (a.x - l.x) / (b + 8), dy = (a.y - l.y) / (b + 8), len = 0.45 + b / 80; kx += (dx * len - kx) * m; ky += (dy * len * 0.75 - ky) * m; ka += (0.42 * f + 0.12 - ka) * m; } } a.kx += (kx - a.kx) * 0.18; a.ky += (ky - a.ky) * 0.18; a.ka = ka; if (Math.abs(a.ky) < 0.08) a.ky = a.ky < 0 ? -0.08 : 0.08; }
+function drawShadows(g) {
+  sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'source-over'; sg.clearRect(0, 0, W, H); sg.fillStyle = '#000'; const kx = env[9], ky = env[10], sun = env[11] > 0.05;
+  if (sun) for (const e of drawList) { if (e.kind || !e.sh || e.x > cam.x + W + 70 || e.x + e.w < cam.x - 70 || e.by < cam.y - 40 || e.by - 30 > cam.y + H) continue; if (e.sh === 1) { const s = 0.8; sg.setTransform(1, 0, -kx * s, -ky * s, e.x - cam.x + e.h * kx * s, e.by - 1 - cam.y + e.h * ky * s); sg.drawImage(silOf(e.o), 0, 0); } else { sg.setTransform(1, 0, 0, 1, 0, 0); const h = 44, sd = kx > 0 ? 1 : -1, x = e.bx - cam.x, y = e.by - cam.y, r = x + sd * e.foot / 2, l = x - sd * e.foot / 2, ox = h * kx, oy = h * ky; sg.beginPath(); sg.moveTo(l, y); sg.lineTo(l + ox, y + oy); sg.lineTo(r + ox, y + oy); sg.lineTo(r + ox, y - 36 + oy); sg.lineTo(r, y - 36); sg.lineTo(r, y); sg.fill(); } }
+  for (const a of actors) { if (a.hidden) continue; const w = a.sheet.w, h = a.sheet.h; if (a.x < cam.x - 60 || a.x > cam.x + W + 60 || a.y < cam.y - 40 || a.y > cam.y + H + 60) continue; if (a.kind === 3 || a.z > 6 || a.fly) { sg.setTransform(1, 0, 0, 1, 0, 0); const x = Math.round(a.x) - cam.x, y = Math.round(a.y) - cam.y, r = a.kind === 3 ? 4 : w >> 2; sg.fillRect(x - r + 2, y - 2, r * 2 - 4, 4); sg.fillRect(x - r, y - 1, r * 2, 2); continue; } shadowVec(a); sprPos(a); const s = 0.9, hh = h - 2; sg.setTransform(1, 0, -a.kx * s, -a.ky * s, Math.round(a.x) - (w >> 1) - cam.x + hh * a.kx * s, Math.round(a.y) - 1 - cam.y + hh * a.ky * s); sg.globalAlpha = Math.min(1, a.ka / Math.max(0.1, env[11])); sg.drawImage(a.sheet.sil, a.sx, a.syy, w, hh, 0, 0, w, hh); sg.globalAlpha = 1; }
+  sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#1b1c52'; sg.fillRect(0, 0, W, H); g.globalAlpha = Math.min(0.6, Math.max(0.2, env[11]) * 1.15); g.drawImage(SH, 0, 0); g.globalAlpha = 1;
+}
+function drawScene(g, full) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#0e0c1c'; g.clearRect(0, 0, W, H); drawWater(g, full); g.drawImage(M.ground, -cam.x, -cam.y); g.globalCompositeOperation = 'destination-over'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+  let i0 = 0; for (; i0 < drawList.length && drawList[i0].sy < 0; i0++) { const e = drawList[i0]; if (!e.hidden) g.drawImage(e.o.frames ? e.o.frames[(T * e.rate | 0) % e.o.frames.length] : e.o.c, e.x - cam.x, e.y - cam.y); }
+  if (full && FX.shadow) drawShadows(g); else { g.fillStyle = 'rgba(27,28,82,.32)'; for (const a of actors) { if (a.hidden) continue; const r = a.sheet.w >> 2, x = Math.round(a.x) - cam.x, y = Math.round(a.y) - cam.y; g.fillRect(x - r, y - 3, r * 2, 4); g.fillRect(x - r - 2, y - 2, r * 2 + 4, 2); } }
+  const em = full && FX.lights && env[8] > 0.02; if (em) { eg.globalCompositeOperation = 'source-over'; eg.clearRect(0, 0, W, H); }
+  drawTrails(g);
+  for (let i = i0; i < drawList.length; i++) { const e = drawList[i]; if (e.hidden) continue;
+    if (e.kind) { const x = Math.round(e.x) - cam.x, y = Math.round(e.y) - cam.y; if (x < -40 || x > W + 40 || y < -20 || y > H + 70) continue; drawActor(g, e); if (em) { eg.globalCompositeOperation = 'destination-out'; eg.drawImage(e.sheet.sil, e.sx, e.syy, e.sheet.w, e.sheet.h, x - (e.sheet.w >> 1), y - e.sheet.h + 1 - (e.z | 0), e.sheet.w, e.sheet.h); } continue; }
+    const x = e.x - cam.x + (e.jig > 0 ? ((T * 30 | 0) & 1) * 2 - 1 : 0), y = e.y - cam.y; if (x > W || y > H || x + e.w < 0 || y + e.h < 0) continue; const o = e.o, f = o.frames ? (T * e.rate | 0) % o.frames.length : 0; if (e.a < 1) g.globalAlpha = e.a; g.drawImage(o.frames ? o.frames[f] : o.c, x, y); g.globalAlpha = 1;
+    if (em) { eg.globalCompositeOperation = 'destination-out'; eg.drawImage(silOf(o), x, y); const gl = o.glow ? o.glow[f] : o.g; if (gl) { eg.globalCompositeOperation = 'source-over'; eg.drawImage(gl, x, y); } } }
+  for (const s of shots) if (s.on) g.drawImage(s.c, ((T * 10 | 0) & 1) * 12, 0, 12, 12, Math.round(s.x) - 6 - cam.x, Math.round(s.y) - 6 - cam.y, 12, 12);
+  if (!full) drawFx(g);
+}
+function drawFx(g) { for (const f of fxs) if (f.on) { const x = (f.fo ? f.fo.x : f.x) - 24 - cam.x, y = (f.fo ? f.fo.y - 14 : f.y) - 26 - cam.y; g.drawImage(f.s, Math.min(FN - 1, f.t * FXD[f.id].fps | 0) * 48, 0, 48, 48, Math.round(x), Math.round(y), 48, 48); } }
+function lit(i, s) { return calm ? 1 : 0.95 + 0.05 * Math.sin(T * 9 + s * 3.1 + i) * Math.sin(T * 5.3 + i * 1.7); }
+const vis = (x, y, r) => x > -r && x < W + r && y > -r && y < H + r;
+function post(g) {
+  const n = env[8], out = !FIXED[M.def.light], w = G.weather || M.def.weather;
+  if (FX.particles) for (let i = 0; i < M.smokes.length * 9; i++) { const c = M.smokes[i % M.smokes.length], l = (T * 0.17 + i / (M.smokes.length * 9)) % 1, s = Math.min(3, l * 4.4 | 0), x = c[0] + Math.sin(l * 5 + i) * 3 + l * 22 - cam.x, y = c[1] - l * 46 - cam.y; g.globalAlpha = 0.42 * Math.min(1, l * 6) * (1 - l); g.drawImage(PUFF[s], Math.round(x) - s - 3, Math.round(y) - s - 3); } g.globalAlpha = 1;
+  if (FX.clouds && env[14] > 0.02) { g.globalAlpha = env[14] * 0.2; for (let y = Math.round(-wrap(cam.y + T * 2.2, 256)); y < H; y += 256) for (let x = Math.round(-wrap(cam.x + T * 5, 256)); x < W; x += 256) g.drawImage(CLOUD, x, y); g.globalAlpha = 1; }
+  if (FX.leaves && out && M.def.fore !== false && M.leafy) { g.globalAlpha = 0.9; for (let i = 0; i < 10; i++) { const left = i & 1, x = (left ? -72 : W - 30) + Math.round((left ? 0 : M.W * 0.55) - cam.x * (left ? 0.5 : 0.55) + (left ? 24 : 6)), y = Math.round(i * 104 - 60 - cam.y * 1.45 + Math.sin(T * 0.8 + i) * 1.5); if (y <= H && y > -70 && x <= W && x > -96) g.drawImage(FORE[i % 2], x, y); } g.globalAlpha = 1; }
+  if (FX.grade) {
+    if (FX.lights && n > 0.02) { lg.globalCompositeOperation = 'source-over'; lg.globalAlpha = 1; lg.fillStyle = mulCol; lg.fillRect(0, 0, W, H);
+      const L = M.lamps; for (let i = 0; i < L.length; i++) { const q = L[i], x = q.x - cam.x, y = q.y - cam.y, r = q.r; if (!vis(x, y, r + 10)) continue; lg.globalAlpha = Math.min(1, n * 0.88 * q.k * lit(i, 1)); lg.drawImage(lightOf(q.hue), x - r, y - r * 0.86, r * 2, r * 1.64); } for (let i = 0; i < M.windows.length; i++) { const q = M.windows[i], x = q[0] - cam.x, y = q[1] - cam.y; if (!vis(x, y, 50)) continue; lg.globalAlpha = n * 0.5 * lit(i, 2); lg.drawImage(LIGHT, x - 38, y - 26, 76, 72); }
+      const lv = lightOf('lava'); for (let i = 0; i < M.lava.length; i++) { const x = M.lava[i][0] - cam.x, y = M.lava[i][1] - cam.y; if (!vis(x, y, 50)) continue; lg.globalAlpha = n * 0.6; lg.drawImage(lv, x - 46, y - 40, 92, 80); }
+      const hx = Math.round(hero.x) - cam.x, hy = Math.round(hero.y) - cam.y, big = G.items.lantern ? 72 : out ? 44 : 58; lg.globalAlpha = n * (G.items.lantern ? 0.62 : out ? 0.36 : 0.5); lg.drawImage(LIGHT, hx - big, hy - 14 - big * 0.88, big * 2, big * 1.76);
+      for (const s of shots) if (s.on && s.k !== 'rock' && s.k !== 'web') { lg.globalAlpha = n * 0.6; lg.drawImage(LIGHT, s.x - cam.x - 26, s.y - cam.y - 26, 52, 52); } for (const f of fxs) if (f.on && FXD[f.id].light) { const k = 1 - f.t * FXD[f.id].fps / FN; lg.globalAlpha = Math.max(0, n * 0.8 * k); lg.drawImage(LIGHT, (f.fo ? f.fo.x : f.x) - cam.x - 56, (f.fo ? f.fo.y - 14 : f.y) - cam.y - 52, 112, 104); }
+      g.globalCompositeOperation = 'multiply'; g.drawImage(LM, 0, 0);
+    } else { g.globalCompositeOperation = 'multiply'; g.fillStyle = mulCol; g.fillRect(0, 0, W, H); }
+    g.globalCompositeOperation = 'soft-light'; g.globalAlpha = env[7]; g.fillStyle = softCol; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+  if (FX.lights && n > 0.02) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = n * 0.86; g.drawImage(EM, 0, 0); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; drawFx(g); g.globalCompositeOperation = 'lighter';
+  if (FX.lights && n > 0.02) { g.globalAlpha = n * 0.12; g.drawImage(EM, 0, 0); for (let i = 0; i < M.lamps.length; i++) { const q = M.lamps[i], x = q.x - cam.x, y = q.ly - cam.y; if (q.hue || !vis(x, y, 60)) continue; g.globalAlpha = n * 0.75 * q.k * lit(i, 1); g.drawImage(GLOW, x - 20, y - 20); if (M.hasWater && FX.water) { if (q.ax === undefined) q.ax = M.axis(q.x, q.y); if (q.ax >= 0) { g.fillStyle = '#ffb868'; for (let r = 0; r < 26; r++) { const yy = q.ax + 6 + r - cam.y; if (yy > H) break; if (yy + cam.y >= M.H || TID[M.ids[(yy + cam.y) * M.W + q.x]].liquid !== 1) break; const w2 = 3 + Math.sin(r * 1.3 + T * 4) * 2.4; g.globalAlpha = n * 0.42 * (1 - r / 26); g.fillRect(Math.round(x + Math.sin(r * 0.9 + T * 3) * 1.6 - w2 / 2), yy, Math.round(w2), 1); } } } } }
+  if (FX.particles && out && n > 0.6 && w !== 'rain' && w !== 'snow' && w !== 'ash' && M.leafy) for (let i = 0; i < 44; i++) { const b = Math.sin(T * 1.6 * pv[i] + pp[i] * 3); if (b < 0) continue; const x = wrap(px[i] + Math.sin(T * 0.5 * pv[i] + pp[i]) * 16 - cam.x, W + 40) - 20 | 0, y = wrap(py[i] + Math.cos(T * 0.4 + pp[i] * 2) * 10 - cam.y, H + 40) - 20 | 0; g.globalAlpha = b * (n - 0.6) * 2.2; g.drawImage(FLY, x - 7, y - 7); g.fillStyle = '#eaffb0'; g.fillRect(x, y, 1, 1); }
+  if (FX.rays && env[13] > 0.02) { g.globalCompositeOperation = 'screen'; g.globalAlpha = env[13] * (0.62 + 0.12 * Math.sin(T * 0.6)); g.drawImage(rays, wrap(cam.x * 0.4 + T * 1.5, W * 0.72) | 0, 0, W, H, 0, 0, W, H); }
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  if (FX.bloom) { const a = B1.width, b = B1.height; b1g.globalCompositeOperation = 'copy'; b1g.drawImage(B, 0, 0, a, b); b1g.globalCompositeOperation = 'multiply'; b1g.drawImage(B1, 0, 0); b1g.drawImage(B1, 0, 0); b2g.globalCompositeOperation = 'copy'; b2g.drawImage(B1, 0, 0, B2.width, B2.height); b1g.globalCompositeOperation = 'lighter'; b1g.drawImage(B2, 0, 0, a, b); b2g.drawImage(B1, 0, 0, B2.width, B2.height); b1g.globalCompositeOperation = 'copy'; b1g.drawImage(B2, 0, 0, a, b); g.imageSmoothingEnabled = true; g.globalCompositeOperation = 'lighter'; g.globalAlpha = env[12] * (M.bright ? 0.3 : 0.55); g.drawImage(B1, 0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; }
+  if (FX.dof) { d1g.globalCompositeOperation = 'copy'; d1g.drawImage(B, 0, 0, D1.width, D1.height); d2g.globalCompositeOperation = 'copy'; d2g.drawImage(D1, 0, 0, W, H); d2g.globalCompositeOperation = 'destination-in'; d2g.drawImage(dofMask, 0, 0); d2g.globalCompositeOperation = 'destination-out'; d2g.drawImage(HOLE, Math.round(hero.x) - cam.x - 30, Math.round(hero.y) - cam.y - 46); g.drawImage(D2, 0, 0); }
+  if (FX.particles && out) weatherFx(g, w, n); if (FX.vignette) g.drawImage(vig, 0, 0);
+}
+function weatherFx(g, w, n) {
+  if (w === 'rain') { g.fillStyle = '#bfe0ee'; for (let i = 0; i < NP; i++) { const x = wrap(px[i] * 1.3 - T * 40 - cam.x, W + 20) - 10 | 0, y = wrap(py[i] + T * 330 * pv[i] - cam.y, H + 20) - 10 | 0; g.globalAlpha = 0.45; g.fillRect(x, y, 1, 4); g.fillRect(x - 1, y + 4, 1, 3); if (i % 3 === 0) { g.globalAlpha = 0.4; const k = (T * 6 + i) % 3 | 0, X = wrap(px[i] * 7 - cam.x, W) | 0, Y = wrap(py[i] * 5 - cam.y, H) | 0; g.fillRect(X - k, Y, 1 + k * 2, 1); } } }
+  else if (w === 'fog') { g.fillStyle = '#c8d8cc'; for (let i = 0; i < 9; i++) { const y = wrap(i * 61 - cam.y * 1.05, H + 60) - 30 | 0; for (let k = 0; k < 7; k++) { g.globalAlpha = 0.028 * (1 + Math.sin(T * 0.4 + i)); g.fillRect(0, y + k * 3, W, 26 - k * 3); } } }
+  else if (PCOL[w] && (w !== 'petal' && w !== 'leaf' || n < 0.7)) { const c = PCOL[w], fall = { petal: 13, leaf: 17, snow: 20, ash: 9, spark: -7 }[w], side = { petal: 11, leaf: 15, snow: 5, ash: 8, spark: 2 }[w], N = w === 'snow' ? 60 : 30; for (let i = 0; i < N; i++) { const x = wrap(px[i] + T * side * pv[i] + Math.sin(T * pv[i] + pp[i]) * 9 - cam.x, W + 20) - 10 | 0, y = wrap(py[i] + T * fall * pv[i] - cam.y, H + 20) - 10 | 0, f = (T * 5 * pv[i] + pp[i]) % 3 | 0; g.globalAlpha = w === 'spark' ? 0.5 + 0.5 * Math.sin(T * 3 + i) : 0.9 * (w === 'petal' || w === 'leaf' ? 1 - n : 1); g.fillStyle = c[i % 3]; if (w === 'snow' || w === 'ash' || w === 'spark') g.fillRect(x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2); else if (f === 0) g.fillRect(x, y, 2, 1); else if (f === 1) { g.fillRect(x, y, 1, 1); g.fillRect(x + 1, y + 1, 1, 1); } else g.fillRect(x, y, 1, 2); } }
+  g.globalAlpha = 1;
+}
+function overlay(g) { // 숫자, 감정 표시, 체력 막대: 언제나 선명하게
+  for (const a of actors) { if (a.hidden) continue; const x = Math.round(a.x) - cam.x, y = Math.round(a.y) - cam.y - a.sheet.h; if (a.emoT > 0) g.drawImage(emoCanvas(a.emo), x - 8, y - 13 + (a.id === 'kid' ? 8 : 0) - Math.max(0, Math.round((a.emoT - a.emoD + 0.15) * 20))); if (a.kind === 2 && a.hp < a.max && !a.boss) { g.fillStyle = '#1c1430'; g.fillRect(x - 9, y + 4, 18, 4); g.fillStyle = '#e0503a'; g.fillRect(x - 8, y + 5, Math.max(1, Math.round(16 * a.hp / a.max)), 2); } }
+  for (const f of nums) if (f.on) { const y = Math.round(f.y - cam.y - Math.sin(Math.min(1, f.t * 2.4) * 1.57) * 13), k = f.big ? (f.t < 0.05 ? 3 : 2) : f.t < 0.06 ? 2 : 1, x0 = Math.round(f.x - cam.x - f.s.length * 2 * k); for (let i = 0; i < f.s.length; i++) { const d = f.s[i] === '+' ? 10 : +f.s[i]; g.drawImage(f.c, d * 6, 0, 6, 8, x0 + i * 4 * k, y - 4 * (k - 1), 6 * k, 8 * k); } }
+  if (ev.fade > 0) { g.globalAlpha = ev.fade; g.fillStyle = ev.fadeCol; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+}
+function aimCam(dt) { const t = cam.tgt || hero, ax = Math.round(t.x), ay = Math.round(t.y); let gx = ax - (W >> 1), gy = ay - Math.round(H * 0.55); if (M.W <= W) gx = -((W - M.W) >> 1); else gx = clampi(gx, 0, M.W - W); if (M.H <= H) gy = -Math.round((H - M.H) * 0.42); else gy = clampi(gy, -topPad, M.H - H); if (cam.ease > 0) { cam.fx += (gx - cam.fx) * Math.min(1, dt * 5); cam.fy += (gy - cam.fy) * Math.min(1, dt * 5); if (Math.abs(gx - cam.fx) + Math.abs(gy - cam.fy) < 1 && !cam.tgt) cam.ease = 0; cam.x = Math.round(cam.fx); cam.y = Math.round(cam.fy); } else { cam.x = cam.fx = gx; cam.y = cam.fy = gy; } if (cam.shake > 0) { cam.shake -= dt; cam.x += Math.round((Math.random() - 0.5) * cam.amp * 2); cam.y += Math.round((Math.random() - 0.5) * cam.amp * 2); } if (cam.kick > 0) { cam.kick -= dt; const k = Math.round(cam.kick * 26 * calmK()); cam.x += Math.round(cam.kx * k); cam.y += Math.round(cam.ky * k); } }
+function render(dt) {
+  setEnv(); aimCam(dt); for (const e of drawList) if (e.tall && !e.kind) { const hx = hero.x - e.x, hy = hero.y - 12 - e.y, m = e.w * 0.1, hid = hero.y < e.sy && hx > m && hx < e.w - m && hy > 4 && hy < e.h - 8; e.a += ((hid ? 0.62 : 1) - e.a) * 0.15; if (e.a > 0.98) e.a = 1; }
+  sortList(); if (mode < 2) { drawScene(bg, true); post(bg); overlay(bg); } if (mode > 0) { drawScene(rg, false); overlay(rg); } vg.drawImage(mode === 2 ? RAW : B, 0, 0); if (mode === 1) { const h = W >> 1; vg.drawImage(RAW, 0, 0, h, H, 0, 0, h, H); vg.fillStyle = '#fff3d8'; vg.fillRect(h, 0, 1, H); }
+}
+/* ───────── 개발자 설정 SYS ─────────
+   STORY.system 으로 덮어쓴다. 장비 칸, 능력치, 메뉴, HUD, 색, 계산식, 움직임 세기를 모두 바꿀 수 있다 */
+const sysBase = () => ({
+  stats: { maxhp: { name: '최대 HP', base: 30, grow: 6, hide: true }, maxmp: { name: '최대 MP', base: 12, grow: 2, hide: true }, atk: { name: '공격', base: 3, grow: 1.5 }, mat: { name: '마법', base: 3, grow: 1.5 }, def: { name: '방어', base: 0, grow: 0.5 }, spd: { name: '속도', base: 0, grow: 0 }, crit: { name: '치명타', base: 8, grow: 0, unit: '%' } },
+  slots: { weapon: '무기', shield: '방패', head: '머리', body: '몸', acc: '장신구' },
+  menu: ['bag', 'stat', 'quest', 'save'],                       // { id, name, draw(box, g) } 를 넣으면 새 탭
+  text: { bag: '가방', stat: '능력', quest: '퀘스트', save: '저장', hp: 'HP', mp: 'MP', gold: '골드', level: 'Lv', attack: '베기', talk: '대화', next: '다음' },
+  bag: { view: 'grid', filter: true }, equip: { view: 'doll' },
+  hud: { level: true, mp: true, gold: true, quest: true, extra: null }, // extra: g => ['글자', …]
+  theme: { panel: '#1b3b41', deep: '#0f262c', bg: '#12292f', ink: '#fff3d8', dim: '#b5cdc6', hot: '#ff8f66', on: '#2b1a26', hp: '#e0503a', mp: '#4fa3d8', radius: 14, frame: 'line' },
+  formula: { damage: null, exp: null, levelUp: null },          // damage(atk, def, {crit, skill}) / exp(lv) / levelUp(G, g)
+  screens: {},                                                   // { bag(box, g), stat(box, g), … } 화면을 통째로 다시 그리기
+  motion: 1                                                      // 애니메이션 과장 정도 0~1.5
+});
+let SYS = sysBase(); const KIND = { all: '전체', use: '소모품', equip: '장비', etc: '재료', key: '중요' };
+function setSystem(o = {}) { const b = sysBase(); for (const k in o) { if (k === 'slots' || k === 'menu') b[k] = o[k]; else if (k === 'stats') for (const s in o.stats) { if (o.stats[s] === null) delete b.stats[s]; else b.stats[s] = { ...(b.stats[s] || { name: s, base: 0, grow: 0 }), ...o.stats[s] }; } else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) b[k] = { ...b[k], ...o[k] }; else b[k] = o[k]; } SYS = b; applyTheme(); }
+function applyTheme() { const s = $('play').style, t = SYS.theme; for (const k of ['panel', 'deep', 'bg', 'ink', 'dim', 'hot', 'on', 'hp', 'mp']) s.setProperty('--' + k, t[k]); s.setProperty('--r', t.radius + 'px'); s.setProperty('--fr', { line: '2px solid var(--ink)', plain: '0 solid transparent', bold: '4px double var(--hot)' }[t.frame] || '0 solid transparent'); if (t.font) s.fontFamily = t.font; }
+const statKeys = () => Object.keys(SYS.stats), bonusText = it => statKeys().filter(k => it[k]).map(k => `${SYS.stats[k].name} ${it[k] > 0 ? '+' : ''}${it[k]}${SYS.stats[k].unit || ''}`).join(', ');
+const calcDamage = (atk, def, o = {}) => Math.max(1, Math.round(SYS.formula.damage ? SYS.formula.damage(atk, def, o) : atk - def / 2 + (Math.random() - 0.5) * 2));
+
+/* ───────── 움직임 연출 (애니메이션 12원칙) ─────────
+   찌그러짐·늘어남(스프링), 예비 동작, 타격 멈춤, 느린 화면, 잔상, 먼지, 가감속 */
+const calmK = () => (calm ? 0.35 : 1) * SYS.motion; const FEEL = { stop: 0, slow: 0 };
+function squash(a, q) { a.q = (a.q || 0) + q * 0.55 * calmK(); a.qv = (a.qv || 0) + q * 6 * calmK(); a.q = Math.max(-0.26, Math.min(0.3, a.q)); }           // + 납작, − 길쭉
+function tickSpring(a, dt) { if (!a.q && !a.qv) return; a.qv += (-a.q * 520 - a.qv * 21) * dt; a.q += a.qv * dt; if (a.q > 0.3) a.q = 0.3; if (a.q < -0.26) a.q = -0.26; if (Math.abs(a.q) < 0.004 && Math.abs(a.qv) < 0.05) a.q = a.qv = 0; }
+function hitStop(s) { FEEL.stop = Math.max(FEEL.stop, s * Math.min(1.2, calmK())); } function slowMo(s) { if (calmK() > 0.5) FEEL.slow = s; }
+const trails = Array.from({ length: 14 }, () => ({ t: 0, s: null, sx: 0, sy: 0, x: 0, y: 0 })); function ghost(a) { if (calmK() < 0.4) return; let g0 = trails[0]; for (const q of trails) { if (q.t <= 0) { g0 = q; break; } if (q.t < g0.t) g0 = q; } g0.t = 0.2; g0.s = a.sheet; g0.sx = a.sx || 0; g0.sy = a.syy || 0; g0.x = a.x; g0.y = a.y - (a.z || 0); }
+function drawTrails(g) { for (const q of trails) if (q.t > 0) { g.globalAlpha = q.t * 1.9; g.drawImage(q.s.c, q.sx, q.sy, q.s.w, q.s.h, Math.round(q.x) - (q.s.w >> 1) - cam.x, Math.round(q.y) - q.s.h + 1 - cam.y, q.s.w, q.s.h); } g.globalAlpha = 1; }
+const HOLD = [1.7, 0.5, 0.75, 1.35]; // 공격 네 장의 머무는 시간: 힘 모으기 길게, 휘두르기 짧게, 마무리 여운
+/* ───────── 엔진: 규칙 ───────── */
+let G = null; const ev = { busy: 0, fade: 0, fadeCol: '#0e0c1c', tasks: [] }, inp = { x: 0, y: 0 }, keys = new Set(); let S0 = null, playing = false, paused = false, testMode = false;
+const SKILL = { fire: { name: '화염구', mp: 4, pow: 1.5, fx: 'fire', shot: 'fire', icon: ['staff', 'red'], desc: '앞으로 불덩이를 쏜다' }, ice: { name: '얼음 가시', mp: 5, pow: 1.3, fx: 'ice', area: 54, icon: ['wand', 'blue', 'white'], desc: '주변 적을 얼린다' }, bolt: { name: '낙뢰', mp: 8, pow: 2.4, fx: 'lightning', near: 3, icon: ['wand', 'gold', 'purple'], desc: '가까운 적 셋에게 떨어진다' }, heal: { name: '치유', mp: 5, heal: 1.8, fx: 'heal', icon: ['heart', 'emerald'], desc: 'HP를 회복한다' }, holy: { name: '빛기둥', mp: 12, pow: 3, fx: 'holy', area: 70, icon: ['star', 'gold'], desc: '넓은 범위에 빛을 내린다' }, wind: { name: '돌개바람', mp: 6, pow: 1.4, fx: 'leaves', area: 62, push: 200, icon: ['leaf', 'leaf', 'wood'], desc: '적을 밀쳐 낸다' } };
+const newState = () => { const h = S0.hero || {}; const st = {}; for (const k in SYS.stats) st[k] = h[k] !== undefined ? h[k] : (h.stats && h.stats[k] !== undefined) ? h.stats[k] : SYS.stats[k].base || 0; if (h.hp) st.maxhp = h.hp; if (h.mp) st.maxmp = h.mp; return { ...st, hp: st.maxhp, mp: st.maxmp, lv: 1, exp: 0, gold: h.gold || 0, items: { ...(h.items || {}) }, equip: { ...(h.equip || {}) }, skills: [...(h.skills || [])], skill: (h.skills || [])[0] || null, flags: {}, quests: {}, opened: {}, sprite: h.sprite || 'hero', name: h.name || CHARS[h.sprite || 'hero'].name, hour: S0.start.hour === undefined ? 12 : S0.start.hour, weather: null, map: S0.start.map, x: S0.start.at[0], y: S0.start.at[1], face: S0.start.face || 'down' }; };
+const stat = k => { let v = G[k] || 0; for (const s in G.equip) { if (!SYS.slots[s]) continue; const it = ITEM[G.equip[s]]; if (it && it[k]) v += it[k]; } return v; }, need = lv => SYS.formula.exp ? SYS.formula.exp(lv) : 10 + lv * lv * 6;
+const FACE = { down: 0, up: 1, right: 2, left: 3 }, FACEN = ['down', 'up', 'right', 'left'];
+const face = (a, dx, dy) => { if (a.kind === 2) { if (Math.abs(dx) > 1) a.row = dx < 0 ? 1 : 0; } else a.row = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; };
+const baseActor = o => ({ kind: 1, x: 0, y: 0, sy: 0, row: 0, anim: 'idle', fr: 0, at: Math.random() * 2, vx: 0, vy: 0, z: 0, wait: 1, kx: 0, ky: 0.3, ka: 0.3, hp: 1, inv: 0, flash: 0, emoT: 0, emoD: 1, hidden: false, sheet: null, ...o });
+const mkNpc = n => { const a = baseActor({ id: n.id || n.sprite, def: n, name: n.name || CHARS[n.sprite].name, sheet: charSheet(n.sprite), x: n.at[0] * 16, y: n.at[1] * 16, row: FACE[n.face || 'down'] }); a.home = [a.x, a.y]; a.tx = a.x; a.ty = a.y; a.wait = 1 + Math.random() * 3; return a; };
+const mkMon = (type, x, y, o = {}) => { const D = MON[type]; if (!D) throw new Error('없는 몬스터: ' + type); return baseActor({ kind: 2, id: type, mon: D, boss: !!D.boss, name: D.name, sheet: monSheet(type), x, y, hp: o.hp || D.stat.hp, max: o.hp || D.stat.hp, st: 'roam', cd: 1 + Math.random(), home: [x, y], range: (o.range || 5) * 16, tx: x, ty: y, src: o.src || null, fly: D.fly, tag: o.id || null, sight: (o.sight || (D.boss ? 9 : 5)) * 16 }); };
+function setAnim(a, n) { if (a.anim !== n) { a.anim = n; a.at = 0; } }
+function pass(a, x, y) { if (a.fly) return x > 8 && y > 20 && x < M.W - 8 && y < M.H && !TID[M.ids[(y | 0) * M.W + (x | 0)]].wall; if (!M.free(x, y, a.boss ? 8 : 4)) return false; for (const s of dynSolid) if (Math.abs(x - s[0]) < s[2] / 2 + 4 && y > s[1] - s[3] - 1 && y - 4 < s[1]) return false; return true; }
+let dynSolid = []; const crowd = (a, x, y) => { for (const o of actors) if (o !== a && o.kind === 1 && !o.hidden && Math.abs(o.x - x) < 11 && Math.abs(o.y - y) < 8 && Math.hypot(o.x - x, o.y - y) < Math.hypot(o.x - a.x, o.y - a.y)) return true; return false; };
+function move(a, dx, dy) { let m = false; const nb = a.kind === 1 && !a.ghost; if (dx && pass(a, a.x + dx, a.y) && !(nb && crowd(a, a.x + dx, a.y))) { a.x += dx; m = true; } if (dy && pass(a, a.x, a.y + dy) && !(nb && crowd(a, a.x, a.y + dy))) { a.y += dy; m = true; } if (!m && a === hero) { const s = Math.abs(dx) + Math.abs(dy); if (dx && !dy) { if (pass(a, a.x + dx, a.y - 4)) a.y -= s; else if (pass(a, a.x + dx, a.y + 4)) a.y += s; } else if (dy && !dx) { if (pass(a, a.x - 5, a.y + dy)) a.x -= s; else if (pass(a, a.x + 5, a.y + dy)) a.x += s; } } return m; }
+const RATE = { idle: 1.7, walk: 7, attack: 11, hit: 3 };
+function tickAnim(a, dt) { const cnt = a.kind === 2 ? MCOL[a.anim][1] : ANIMS[a.anim]; a.at += dt * (a.kind === 2 ? (a.anim === 'attack' ? a.boss ? 4 : 6 : a.anim === 'walk' ? 6 : a.fly ? 6 : 2) : a.anim === 'attack' ? RATE.attack / (1 + (HOLD[a.at | 0] - 1) * Math.min(1, SYS.motion)) : a === hero && a.anim === 'walk' ? RATE.walk * (0.55 + 0.45 * (a.pace || 1)) : RATE[a.anim]); tickSpring(a, dt); if ((a.anim === 'attack' || a.anim === 'hit') && a.at >= cnt) { setAnim(a, 'idle'); a.at = 0; } a.fr = Math.floor(a.at) % (a.kind === 2 ? MCOL[a.anim][1] : ANIMS[a.anim]); a.sy = Math.round(a.y); if (a.inv > 0) a.inv -= dt; if (a.flash > 0) a.flash -= dt; if (a.emoT > 0) a.emoT -= dt; }
+
+/* ── 맵 들어가기 ── */
+const built = {}; let mapDef = null;
+const layoutOf = (id, d) => { const l = d.layout || id; if (typeof l !== 'string') return l; if (MAPS[l]) return MAPS[l]; throw new Error(`맵 '${id}'의 layout '${l}'을(를) 찾을 수 없어요`); };
+function dynObj(id, x, y, o = {}) { const D = OBJ[id], r = getObj(id), e = { kind: 0, id, o: r, name: o.id || null, x: Math.round(x - r.w / 2), y: Math.round(y) - r.h + 1, w: r.w, h: r.h, bx: Math.round(x), by: Math.round(y), sy: D.flat ? -1 : Math.round(y), sh: D.sh, tall: !!D.tall, foot: D.solid ? D.solid[0] : 10, a: 1, rate: r.rate || 7, dyn: true }; if (D.solid) dynSolid.push([x, y, D.solid[0], D.solid[1], e]); if (D.light) dynLamps.push({ x: e.bx, y: e.by, ly: e.by - D.light.y, r: D.light.r, k: D.light.k, hue: D.light.hue }); return e; }
+let dynLamps = [], evs = [];
+function swapObj(e, id) { const D = OBJ[id], r = getObj(id); e.id = id; e.o = r; e.w = r.w; e.h = r.h; e.x = Math.round(e.bx - r.w / 2); e.y = e.by - r.h + 1; dynSolid = dynSolid.filter(s => s[4] !== e); if (D.solid) dynSolid.push([e.bx, e.by, D.solid[0], D.solid[1], e]); }
+const ok = c => { try { return !c || c(g); } catch (e) { report(e); return false; } };
+function loadMap(id, at, fc) {
+  mapDef = S0.maps[id]; if (!mapDef) throw new Error('없는 맵: ' + id); const L = layoutOf(id, mapDef); if (!built[id] || built[id].def !== L) { built[id] = new GameMap(L); built[id].baseLamps = built[id].lamps; built[id].leafy = /^(grass|mud)/.test(TID[built[id].base].id); built[id].bright = /snow|sand|ice/.test(TID[built[id].base].id); built[id].defW = L; }
+  M = built[id]; G.map = id; if (at) { G.x = at[0]; G.y = at[1]; } if (fc) G.face = fc; G.weather = mapDef.weather || null; envKey = ''; dynSolid = []; dynLamps = []; evs = []; actors.length = 0; for (const s of shots) s.on = false; for (const s of fxs) s.on = false; for (const s of nums) s.on = false;
+  hero = baseActor({ id: 'hero', name: G.name, sheet: charSheet(G.sprite), x: G.x * 16, y: G.y * 16, row: FACE[G.face], hp: 1 }); actors.push(hero); const dyn = [];
+  for (const n of mapDef.npcs || []) if (ok(n.when)) actors.push(mkNpc(n));
+  for (const m of mapDef.monsters || []) if (ok(m.when) && !(m.once && G.flags['kill:' + id + ':' + (m.id || m.type)])) for (let i = 0; i < (m.count || 1); i++) { let x = m.at[0] * 16, y = m.at[1] * 16; const c = mkMon(m.type, x, y, { ...m, src: m }); for (let k = 0; k < 30 && (i || !pass(c, x, y)); k++) { const a = Math.random() * 6.28, r = Math.random() * (m.range || 4) * 16; const X = m.at[0] * 16 + Math.cos(a) * r, Y = m.at[1] * 16 + Math.sin(a) * r * 0.8; if (pass(c, X, Y)) { x = X; y = Y; break; } } c.x = c.tx = x; c.y = c.ty = y; c.home = [m.at[0] * 16, m.at[1] * 16]; actors.push(c); }
+  (mapDef.chests || []).forEach((c, i) => { if (!ok(c.when)) return; const key = 'chest:' + id + ':' + (c.id || i), base = c.obj || 'chest', o = dynObj(base + (G.opened[key] ? '_open' : ''), c.at[0] * 16, c.at[1] * 16); dyn.push(o); evs.push({ x: o.bx, y: o.by, r: 24, on: 'action', label: '열기', skip: () => G.opened[key], run: async g => { if (c.need && !G.items[c.need]) { sfx('cancel'); await g.say(null, `잠겨 있다. ${ITEM[c.need].name}이(가) 필요하다.`); return; } G.opened[key] = 1; swapObj(o, base + '_open'); sfx('chest'); playFx('sparkle', o.bx, o.by - 8); if (c.gold) g.gold(c.gold); if (c.item) await g.give(c.item, c.count || 1); if (c.run) await c.run(g); } }); });
+  for (const s of mapDef.signs || []) if (ok(s.when)) { if (s.obj) dyn.push(dynObj(s.obj, s.at[0] * 16, s.at[1] * 16)); evs.push({ x: s.at[0] * 16, y: s.at[1] * 16, r: 26, on: 'action', label: '읽기', run: g => g.say(null, s.text) }); }
+  for (const e of mapDef.exits || []) if (ok(e.when)) evs.push({ rect: e.rect.map(v => v * 16), on: 'touch', exit: true, run: g => g.warp(e.to, e.at, e.face) });
+  (mapDef.events || []).forEach((e, i) => { const key = 'once:' + id + ':' + (e.id || i); let o = null; if (e.obj) { o = dynObj(e.obj, e.at[0] * 16, e.at[1] * 16, e); if (ok(e.when)) dyn.push(o); else { dynSolid = dynSolid.filter(s => s[4] !== o); } } evs.push({ x: e.at ? e.at[0] * 16 : 0, y: e.at ? e.at[1] * 16 : 0, r: (e.r || 1.6) * 16, rect: e.rect ? e.rect.map(v => v * 16) : null, on: e.on || (e.rect ? 'touch' : 'action'), label: e.label || '조사', o, skip: () => e.once && G.opened[key] || !ok(e.when), run: async g => { if (e.once) G.opened[key] = 1; await e.run(g, o); } }); });
+  for (const a of actors) if (a.kind === 1 && !(a.def && a.def.fixed) && !pass(a, a.x, a.y)) snap: for (let r = 4; r < 120; r += 4) for (let k = 0; k < 16; k++) { const X = a.x + Math.cos(k * 0.3927) * r, Y = a.y + Math.sin(k * 0.3927) * r; if (pass(a, X, Y)) { a.x = a.tx = X; a.y = a.ty = Y; a.home = [X, Y]; break snap; } } // 막힌 곳이면 가까운 빈 땅으로
+  M.lamps = M.baseLamps.concat(dynLamps); drawList = M.statics.concat(dyn, actors); drawList.sort((a, b) => a.sy - b.sy); for (const e of drawList) if (!e.kind) e.a = 1; cam.tgt = null; cam.ease = 0; for (const e of evs) e.inside = hits(e); playMusic(mapDef.music || L.music || null); ui.place(mapDef.name || L.name || ''); if (mapDef.onEnter) run(mapDef.onEnter);
+}
+const hits = e => e.rect ? hero.x > e.rect[0] && hero.x < e.rect[0] + e.rect[2] && hero.y > e.rect[1] && hero.y <= e.rect[1] + e.rect[3] : Math.hypot(hero.x - e.x, hero.y - e.y) < e.r;
+const addActor = a => { actors.push(a); drawList.push(a); }; const delActor = a => { const i = actors.indexOf(a), j = drawList.indexOf(a); if (i >= 0) actors.splice(i, 1); if (j >= 0) drawList.splice(j, 1); };
+
+/* ── 이벤트 실행: 스토리의 async 함수에 g를 넘긴다 ── */
+function report(e) { console.error(e); ui.error(String(e && e.message || e)); }
+async function run(fn, ...a) { ev.busy++; inp.x = inp.y = 0; try { await fn(g, ...a); } catch (e) { report(e); ui.closeAll(); } finally { ev.busy--; ev.fade = ev.busy ? ev.fade : 0; if (!ev.busy) { cam.tgt = null; if (cam.ease === 0) cam.ease = 1; for (const x of actors) x.scripted = false; } } }
+const task = f => new Promise(res => ev.tasks.push({ f, res })); function tickTasks(dt) { for (let i = ev.tasks.length - 1; i >= 0; i--) { const t = ev.tasks[i]; if (t.f(dt)) { ev.tasks.splice(i, 1); t.res(); } } }
+const who = w => { if (!w || w === 'hero') return hero; if (typeof w === 'object') return w; const a = actors.find(a => a.id === w || a.tag === w); if (!a) throw new Error(`이 맵에 '${w}'이(가) 없어요`); return a; };
+const g = {
+  ask: (text, opts, w) => ui.askWith(w, text, opts),
+  get state() { return G; }, get hero() { return hero; }, get map() { return G.map; }, stat: k => stat(k), squash: (w, q = 0.5) => squash(who(w), q), slow: s => slowMo(s),
+  say(w, text) { const a = typeof w === 'string' ? actors.find(a => a.id === w && a.kind === 1) : w; const spr = w === 'hero' ? G.sprite : a && a.def ? a.def.sprite : typeof w === 'string' && CHARS[w] ? w : null, name = w === 'hero' ? G.name : a ? a.name : typeof w === 'string' ? (CHARS[w] ? CHARS[w].name : w) : ''; return ui.say(name, spr, [].concat(text)); },
+  async give(id, n = 1, quiet) { if (!ITEM[id]) throw new Error('없는 아이템: ' + id); G.items[id] = (G.items[id] || 0) + n; ui.hud(); if (quiet) { ui.toast(`${ITEM[id].name}${n > 1 ? ' ×' + n : ''}`, itemIcon(id)); sfx('coin'); } else { sfx('item'); await ui.got(id, n); } },
+  take(id, n = 1) { if ((G.items[id] || 0) < n) return false; G.items[id] -= n; if (!G.items[id]) { delete G.items[id]; for (const s in G.equip) if (G.equip[s] === id) delete G.equip[s]; } ui.hud(); return true; }, has: (id, n = 1) => (G.items[id] || 0) >= n, count: id => G.items[id] || 0,
+  gold(n) { if (n < 0 && G.gold + n < 0) return false; G.gold += n; if (n > 0) { sfx('coin'); ui.toast(`${n} 골드`, itemIcon('coin')); } ui.hud(); return true; },
+  flag: k => G.flags[k], set(k, v = true) { G.flags[k] = v; }, add(k, n = 1) { return G.flags[k] = (G.flags[k] || 0) + n; },
+  /* 퀘스트: quest(id) 단계 확인(0=없음) / quest(id, 단계) 진행 / questDone(id) 완료와 보상 */
+  quest(id, step) { const D = (S0.quests || {})[id]; if (!D) throw new Error('없는 퀘스트: ' + id); const q = G.quests[id]; if (step === undefined) return q ? (q.done ? 99 : q.step) : 0; if (!q) { G.quests[id] = { step, done: false }; sfx('quest'); ui.toast('새 퀘스트: ' + D.name); } else if (q.step !== step) { q.step = step; sfx('quest'); ui.toast('퀘스트 진행: ' + (D.steps[step - 1] || D.name)); } ui.hud(); return step; },
+  async questDone(id) { const D = S0.quests[id], q = G.quests[id] || (G.quests[id] = { step: 1 }); if (q.done) return; q.done = true; sfx('quest'); ui.toast('퀘스트 완료: ' + D.name); const r = D.reward || {}; if (r.gold) g.gold(r.gold); if (r.exp) gainExp(r.exp); for (const i in r.items || {}) await g.give(i, r.items[i]); ui.hud(); },
+  wait: s => { let t = 0; return task(dt => (t += dt) >= s); },
+  move(w, to, o = {}) { const a = who(w), tx = o.by ? a.x + to[0] * 16 : to[0] * 16, ty = o.by ? a.y + to[1] * 16 : to[1] * 16, sp = (o.speed || 4) * 16; a.scripted = true; let lim = 12; return task(dt => { const dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy); lim -= dt; if (d < sp * dt + 0.5 || lim < 0) { a.x = tx; a.y = ty; setAnim(a, 'idle'); a.scripted = false; if (o.face) a.row = FACE[o.face]; return true; } a.x += dx / d * sp * dt; a.y += dy / d * sp * dt; face(a, dx, dy); setAnim(a, 'walk'); return false; }); },
+  face(w, d) { const a = who(w); if (FACE[d] !== undefined) a.row = a.kind === 2 ? (d === 'left' ? 1 : 0) : FACE[d]; else { const b = who(d); face(a, b.x - a.x, b.y - a.y); } }, place(w, at, f) { const a = who(w); a.x = at[0] * 16; a.y = at[1] * 16; a.home = [a.x, a.y]; a.tx = a.x; a.ty = a.y; if (f) g.face(a, f); }, hide(w) { who(w).hidden = true; }, show(w) { who(w).hidden = false; },
+  spawn(n) { const a = mkNpc(n); addActor(a); return a; }, remove(w) { delActor(who(w)); },
+  emote(w, e, s = 1.1) { const a = who(w); a.emo = EMO[e] ? e : '!'; a.emoT = a.emoD = s; if (e === '!') sfx('alert'); return g.wait(s); }, jump(w, h = 14) { const a = who(w); let t = 0; sfx('jump'); squash(a, -0.5); return task(dt => { t += dt * 2.6; a.z = Math.max(0, Math.sin(Math.min(1, t) * 3.1416) * h); if (t >= 1) { a.z = 0; squash(a, 0.6); playFx('dust', a.x, a.y - 2); return true; } return false; }); }, act(w, an) { const a = who(w); setAnim(a, an); },
+  fx(id, at) { if (Array.isArray(at)) playFx(id, at[0] * 16, at[1] * 16); else { const a = who(at); playFx(id, a.x, a.y - 14, a); } return g.wait(FN / FXD[id].fps * 0.8); }, sound: k => sfx(k), music: k => playMusic(k), shake(p = 3, s = 0.5) { cam.amp = p; cam.shake = s; return g.wait(s); },
+  fade(on, s = 0.4, col = '#0e0c1c') { ev.fadeCol = col; const a = ev.fade, b = on ? 1 : 0; let t = 0; return task(dt => { t += dt / s; ev.fade = a + (b - a) * Math.min(1, t); return t >= 1; }); }, camera(at, s = 1) { cam.ease = 1; cam.tgt = at === null ? null : Array.isArray(at) ? { x: at[0] * 16, y: at[1] * 16 } : who(at); return g.wait(s); },
+  async warp(map, at, f) { sfx('door'); await g.fade(true, 0.25); { let n = 0; await task(() => ++n > 1); } loadMap(map, at, f); ev.fade = 1; await g.fade(false, 0.3); },
+  hour(h) { if (h === undefined) return G.hour; G.hour = h; envKey = ''; ui.time(); }, flow(v) { flow = v; ui.time(); }, weather(w) { G.weather = w || 'none'; envKey = ''; }, heal(hp = 9999, mp = 9999) { G.hp = Math.min(stat('maxhp'), G.hp + hp); G.mp = Math.min(stat('maxmp'), G.mp + mp); sfx('heal'); playFx('heal', hero.x, hero.y - 14, hero); ui.hud(); }, hurt(n) { hurtHero(n, hero.x, hero.y + 8, true); }, exp: n => gainExp(n), learn(id) { if (!G.skills.includes(id)) { G.skills.push(id); if (!G.skill) G.skill = id; sfx('level'); ui.toast('새 기술: ' + SKILL[id].name, drawIcon(...SKILL[id].icon)); ui.hud(); } }, sprite(id) { G.sprite = id; hero.sheet = charSheet(id); },
+  shop: list => ui.shop(list), save: () => ui.save(),
+  /* 전투: battle([['slime',[x,y]],…]) 모두 쓰러뜨릴 때까지 기다린다. 이 동안 조작이 풀린다 */
+  battle(list, o = {}) { const L = list.map(([t, at, q]) => { const m = mkMon(t, at[0] * 16, at[1] * 16, { range: 12, sight: 14, ...(q || {}) }); addActor(m); playFx('poof', m.x, m.y - 12); return m; }); const prev = mus.id; if (o.music !== false) playMusic(o.music || 'battle'); const b = ev.busy; ev.busy = 0; ui.boss(L.find(m => m.boss) || null); return task(() => { if (L.every(m => m.dead)) { ev.busy = b; ui.boss(null); playMusic(prev); return true; } return false; }); },
+  objSwap(o, id) { swapObj(o, id); }, objRemove(o) { dynSolid = dynSolid.filter(s => s[4] !== o); const j = drawList.indexOf(o); if (j >= 0) drawList.splice(j, 1); }, title: t => ui.title(t), end: t => ui.ending(t)
+};
+
+/* ── 전투 ── */
+function gainExp(n) { G.exp += n; while (G.exp >= need(G.lv)) { G.exp -= need(G.lv); G.lv++; for (const k in SYS.stats) G[k] = (G[k] || 0) + (SYS.stats[k].grow || 0); if (SYS.formula.levelUp) SYS.formula.levelUp(G, g); G.hp = stat('maxhp'); G.mp = stat('maxmp'); sfx('level'); playFx('levelup', hero.x, hero.y - 14, hero); squash(hero, -0.7); ui.toast(`레벨 ${G.lv}이 됐어요`); } ui.hud(); }
+function hurtMon(m, dmg, kx, ky, push = 130, crit = false) { if (m.dead) return; dmg = calcDamage(dmg, m.mon.stat.def, { crit }); m.hp -= dmg; m.flash = 0.16; popNum(dmg, m.x, m.y - m.sheet.h * 0.7, crit ? '#ffd766' : '#fff3d8', crit); hitStop(m.hp <= 0 ? 0.1 : crit ? 0.12 : 0.055); squash(m, m.boss ? 0.16 : crit ? 0.75 : 0.5); { const q = Math.hypot(kx, ky) || 1; cam.kick = crit ? 0.16 : 0.09; cam.kx = kx / q; cam.ky = ky / q; } if (crit) push *= 1.4; const d = Math.hypot(kx, ky) || 1; if (!m.boss) { m.vx = kx / d * push; m.vy = ky / d * push; setAnim(m, 'hit'); m.st = 'hurt'; m.cd = 0.25; } else { cam.amp = 1; cam.shake = 0.08; } if (m.hp <= 0) killMon(m); else sfx('hit'); }
+function killMon(m) { m.dead = true; m.dying = m.boss ? 0.9 : 0.24; sfx(m.boss ? 'boom' : 'kill'); if (m.boss) { slowMo(0.8); playFx('explosion', m.x, m.y - m.sheet.h * 0.35); } squash(m, 0.6); if (m.boss) { cam.amp = 4; cam.shake = 0.6; for (let i = 0; i < 4; i++) setTimeout(() => playFx('explosion', m.x + (Math.random() - 0.5) * 40, m.y - Math.random() * 40), i * 160); } const s = m.mon.stat; if (s.gold) drop('gold', s.gold, m.x, m.y); for (const [id, p] of m.mon.drops) if (Math.random() < p) drop(id, 1, m.x, m.y); gainExp(s.exp); G.flags['count:' + m.id] = (G.flags['count:' + m.id] || 0) + 1; if (m.src) { if (m.src.once) G.flags['kill:' + G.map + ':' + (m.src.id || m.src.type)] = true; else if (m.src.respawn !== 0) respawn.push({ t: m.src.respawn || 25, m: m.src, map: G.map }); if (m.src.onKill) run(m.src.onKill); } if (S0.onKill) S0.onKill(g, m.id); }
+const respawn = [], dropSheets = {}; function dropSheet(id) { if (dropSheets[id]) return dropSheets[id]; const o = id === 'gold' ? itemIcon('coin') : itemIcon(id), c = mk(12, 12), h = cx(c); h.imageSmoothingEnabled = false; h.drawImage(o, 0, 0, 16, 16, 0, 0, 12, 12); const s = { c: o, w: 16, h: 16, n: 1 }; s.sil = silOf(s); return dropSheets[id] = s; }
+function drop(id, n, x, y) { const a = baseActor({ kind: 3, id, n, sheet: dropSheet(id), x, y, vx: (Math.random() - 0.5) * 70, vy: (Math.random() - 0.5) * 50, z: 1, vz: 90, life: 25 }); a.sx = a.syy = 0; addActor(a); }
+function hurtHero(dmg, fx0, fy, force) { if (hero.inv > 0 && !force || G.hp <= 0 || ev.busy && !force) return; dmg = calcDamage(dmg, stat('def'), { enemy: true }); G.hp = Math.max(0, G.hp - dmg); popNum(dmg, hero.x, hero.y - 26, '#ff7a66'); squash(hero, 0.55); hitStop(0.07); sfx('hurt'); hero.inv = 0.9; hero.flash = 0.12; const dx = hero.x - fx0, dy = hero.y - fy, d = Math.hypot(dx, dy) || 1; hero.vx = dx / d * 90; hero.vy = dy / d * 90; hero.at = 0; if (hero.sheet.n > 6) hero.anim = 'hit'; hero.kb = 0.22; cam.amp = 2; cam.shake = 0.15; ui.hud(); if (G.hp <= 0) run(S0.onDown || (async g => { playMusic('sad'); await g.fade(true, 0.9, '#2a0f1c'); await g.say(null, '눈앞이 캄캄해졌다…'); G.hp = stat('maxhp'); G.mp = stat('maxmp'); G.gold = Math.floor(G.gold * 0.8); const s = S0.start; loadMap(G.flags.home ? G.flags.home[0] : s.map, G.flags.home ? G.flags.home[1] : s.at, 'down'); ev.fade = 1; await g.fade(false, 0.6); })); }
+function shoot(k, x, y, vx, vy, dmg, mine) { let s = shots[0]; for (const q of shots) if (!q.on) { s = q; break; } s.on = true; s.k = k; s.x = x; s.y = y; s.vx = vx; s.vy = vy; s.dmg = dmg; s.mine = !!mine; s.t = 0; s.c = shotCanvas(k); }
+const HITFX = { fire: 'fire', ice: 'ice', spore: 'poison', poison: 'poison', web: 'poof', rock: 'dust', leaf: 'leaves', bolt: 'lightning' };
+function useItem(id) { const it = ITEM[id], u = it.use; if (!u || !G.items[id]) return false; if (u.bomb) { playFx('explosion', hero.x, hero.y - 12); sfx('boom'); cam.amp = 3; cam.shake = 0.3; for (const m of actors.slice()) if (m.kind === 2 && Math.hypot(m.x - hero.x, m.y - hero.y) < 64) hurtMon(m, u.bomb, m.x - hero.x, m.y - hero.y); } else { if (!u.maxhp && !u.maxmp && (!u.hp || G.hp >= stat('maxhp')) && (!u.mp || G.mp >= stat('maxmp'))) { sfx('cancel'); ui.toast('지금은 필요 없어요'); return false; } G.maxhp += u.maxhp || 0; G.maxmp += u.maxmp || 0; G.hp = Math.min(stat('maxhp'), G.hp + (u.hp || 0)); G.mp = Math.min(stat('maxmp'), G.mp + (u.mp || 0)); playFx('heal', hero.x, hero.y - 14, hero); sfx('heal'); sfx('drink'); squash(hero, -0.3); if (u.hp) popNum('+' + Math.min(u.hp, stat('maxhp')), hero.x, hero.y - 26, '#a8f07a'); } if (it.onUse) run(it.onUse); g.take(id); return true; }
+function castSkill() { wake(); const s = SKILL[G.skill]; if (!s || ev.busy || paused || hero.anim === 'attack' || hero.anim === 'hit') return; if (G.mp < s.mp) { sfx('cancel'); return ui.toast('MP가 부족해요'); } G.mp -= s.mp; ui.hud(); const p = (stat('mat') + 2) * (s.pow || 1); hero.cast = 0.25; sfx({ fire: 'fire', ice: 'ice', lightning: 'thunder', heal: 'heal', holy: 'warp', leaves: 'swing' }[s.fx] || 'fire'); const mons = actors.filter(m => m.kind === 2 && !m.dead);
+  if (s.heal) { const v = Math.round((stat('mat') + 4) * s.heal); G.hp = Math.min(stat('maxhp'), G.hp + v); popNum('+' + v, hero.x, hero.y - 26, '#a8f07a'); playFx('heal', hero.x, hero.y - 14, hero); ui.hud(); } else if (s.shot) { const d = [[0, 1], [0, -1], [1, 0], [-1, 0]][hero.row]; let vx = d[0], vy = d[1], b = 120; for (const m of mons) { const dx = m.x - hero.x, dy = m.y - m.sheet.h * 0.3 - (hero.y - 12), q = Math.hypot(dx, dy); if (q < b && (dx * d[0] + dy * d[1]) / q > 0.6) { b = q; vx = dx / q; vy = dy / q; } } shoot(s.shot, hero.x + d[0] * 10, hero.y - 12 + d[1] * 8, vx * 170, vy * 170, p, true); } else { let L = mons.map(m => [Math.hypot(m.x - hero.x, m.y - hero.y), m]).filter(q => q[0] < (s.area || 110)).sort((a, b) => a[0] - b[0]); if (s.near) L = L.slice(0, s.near); if (!L.length) playFx(s.fx, hero.x + [0, 0, 26, -26][hero.row], hero.y - 12 + [20, -20, 0, 0][hero.row]); for (const [, m] of L) { playFx(s.fx, m.x, m.y - 14); hurtMon(m, p, m.x - hero.x, m.y - hero.y, s.push || 80); } } }
+/* 다가가서 누를 수 있는 것 찾기 */
+function target() { let b = 30, r = null; for (const a of actors) if (a.kind === 1 && a !== hero && !a.hidden && a.def && a.def.talk) { const d = Math.hypot(a.x - hero.x, a.y - hero.y); if (d < b) { b = d; r = { a, label: '대화' }; } } if (r) return r; for (const e of evs) if (e.on === 'action' && hits(e) && !e.skip?.()) { const d = Math.hypot(e.x - hero.x, e.y - hero.y); if (!r || d < b) { b = d; r = { e, label: e.label }; } } return r; }
+function talkTo(a) { face(a, hero.x - a.x, hero.y - a.y); face(hero, a.x - hero.x, a.y - hero.y); setAnim(a, 'idle'); setAnim(hero, 'idle'); a.scripted = true; sfx('select'); run(a.def.talk, a).then(() => { a.scripted = false; a.wait = 1.5; }); }
+function action() { wake(); if (ui.press()) return; if (ev.busy || paused) return; const t = target(); if (t) return t.a ? talkTo(t.a) : (setAnim(hero, 'idle'), run(t.e.run)); if (hero.anim !== 'attack' && hero.anim !== 'hit') { if (hero.sheet.n > 6) setAnim(hero, 'attack'); else { hero.cast = 0.3; playFx('slash', hero.x + [0, 0, 16, -16][hero.row], hero.y - 12 + [12, -14, 0, 0][hero.row]); } hero.struck = false; hero.at = 0; squash(hero, 0.35); sfx('swing'); if (hero.sheet.n <= 6) strike(); } }
+function strike() { hero.struck = true; const d = [[0, 1], [0, -1], [1, 0], [-1, 0]][hero.row]; squash(hero, -0.5); ghost(hero); move(hero, d[0] * 3, d[1] * 3); playFx('dust', hero.x - d[0] * 6, hero.y - 2); for (const m of actors.slice()) if (m.kind === 2 && !m.dead) { const dx = m.x - hero.x, dy = m.y - hero.y, q = Math.hypot(dx, dy), R = m.boss ? 46 : 31; if (q < R && (q < 13 || (dx * d[0] + dy * d[1]) / q > 0.25)) { const cr = Math.random() * 100 < stat('crit'); playFx('hit', m.x, m.y - m.sheet.h * 0.4); hurtMon(m, (stat('atk') + 1) * (cr ? 1.8 : 1), dx, dy, 130, cr); } } for (const e of drawList) if (!e.kind && (e.id === 'dummy' || /^(pot_|barrel|crate$)/.test(e.id)) && Math.hypot(e.bx - hero.x - d[0] * 12, e.by - hero.y - d[1] * 10) < 18) { sfx('hit'); e.jig = 0.25; playFx('hit', e.bx, e.by - 14); if (e.dyn !== undefined && /^pot_/.test(e.id)) { playFx('poof', e.bx, e.by - 8); drop('gold', 1 + (Math.random() * 4 | 0), e.bx, e.by); g.objRemove(e); } } }
+
+/* ── 몬스터 행동 ── */
+function tickMon(m, dt) {
+  const s = m.mon.stat, [ai, sub] = m.mon.ai.split(':'), dx = hero.x - m.x, dy = hero.y - m.y, d = Math.hypot(dx, dy) || 1, sp = s.spd * dt; m.cd -= dt; if (m.boss && ui.bossOf() === m) ui.bossHp(m);
+  if (m.vx || m.vy) { move(m, m.vx * dt, m.vy * dt); const f = Math.max(0, 1 - dt * 9); m.vx *= f; m.vy *= f; if (Math.abs(m.vx) + Math.abs(m.vy) < 4) m.vx = m.vy = 0; } if (m.st === 'hurt') { if (m.cd <= 0) { m.st = 'roam'; m.cd = 0.2; } return; }
+  const see = d < m.sight && G.hp > 0 && !ev.busy, reach = m.boss ? 34 : 17;
+  if (m.st === 'wind') { face(m, dx, 0); move(m, -dx / d * 16 * dt, -dy / d * 16 * dt); if (m.cd <= 0) { m.st = 'dash'; m.cd = 0.55; squash(m, -0.6); playFx('dust', m.x, m.y - 2); m.dx = dx / d; m.dy = dy / d; setAnim(m, 'attack'); } return; }
+  if (m.st === 'dash') { m.gt = (m.gt || 0) - dt; if (m.gt <= 0) { ghost(m); m.gt = 0.055; } if (!move(m, m.dx * 135 * dt, m.dy * 135 * dt) || m.cd <= 0) { m.st = 'rest'; m.cd = 0.9; } setAnim(m, 'walk'); if (d < 18) hurtHero(s.atk * 1.3, m.x, m.y); return; }
+  if (m.st === 'atk') { if (!m.done && m.cd < m.half) { m.done = true; squash(m, -0.45); if (m.act === 'bite') move(m, dx / d * 6, dy / d * 6); if (m.act === 'slam') { playFx('ring', m.x, m.y - 4); sfx('boom'); cam.amp = 3; cam.shake = 0.25; if (d < 52) hurtHero(s.atk, m.x, m.y); } else if (m.act === 'shot') { const n = m.boss ? 5 : 1, a0 = Math.atan2(dy - 6, dx); sfx('fire'); for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.32, v = m.boss ? 95 : 80; shoot(sub, m.x + Math.sign(dx) * m.sheet.w * 0.25, m.y - m.sheet.h * 0.35, Math.cos(a) * v, Math.sin(a) * v, s.atk * 0.85); } } else if (d < reach + 10) hurtHero(s.atk, m.x, m.y); } if (m.cd <= 0) { m.st = 'rest'; m.cd = m.boss ? 0.7 : 0.5; } return; }
+  if (m.st === 'rest') { setAnim(m, 'idle'); if (m.cd <= 0) { m.st = 'roam'; m.cd = 0.4; } return; }
+  const start = (act, t) => { m.st = 'atk'; m.act = act; m.cd = t; m.half = t * 0.5; m.done = false; m.at = 0; m.anim = 'attack'; squash(m, m.boss ? 0.2 : 0.45); face(m, dx, 0); };
+  if (see) {
+    if (!m.seen) { m.seen = true; m.emo = '!'; m.emoT = m.emoD = 0.6; }
+    if (m.boss) { if (d < 40 && m.cd <= 0) return start('slam', 0.9); if (m.cd <= -1.6) { m.cd = 0; return start('shot', 0.8); } }
+    else if (ai === 'charge' && d < 74 && d > 20 && m.cd <= 0) { m.st = 'wind'; m.cd = 0.5; squash(m, 0.55); m.emo = '💢'; m.emoT = m.emoD = 0.45; setAnim(m, 'idle'); return; } else if ((ai === 'shoot' || sub === 'poison') && d < 90 && d > 22 && m.cd <= -0.8) return start('shot', 0.6);
+    if (!m.boss && d < reach && m.cd <= 0) return start('bite', 0.5);
+    if (ai === 'root') { setAnim(m, 'idle'); face(m, dx, 0); return; } let k = 1; if (ai === 'flee') k = -1; if (ai === 'shoot' && d < 46) k = -0.8; if (ai === 'hop') { const ph = (T * 1.6 + m.home[0]) % 1; if (ph > 0.62) { setAnim(m, 'idle'); return; } k *= 1.6; }
+    if (d > reach * 0.7 || k < 0) { const wv = ai === 'fly' ? Math.sin(T * 3 + m.home[0]) * 0.9 : 0; move(m, (dx / d - dy / d * wv) * sp * k, (dy / d + dx / d * wv) * sp * k); face(m, dx * k, 0); setAnim(m, 'walk'); } else setAnim(m, 'idle');
+  } else { m.seen = false; if (ai === 'root') return setAnim(m, 'idle'); const ex = m.tx - m.x, ey = m.ty - m.y, e = Math.hypot(ex, ey); if (e < 3 || m.stuck) { setAnim(m, 'idle'); m.stuck = false; if (m.cd <= 0) { m.cd = 1.2 + Math.random() * 2; const a = Math.random() * 6.28, r = Math.random() * m.range; m.tx = m.home[0] + Math.cos(a) * r; m.ty = m.home[1] + Math.sin(a) * r * 0.7; if (!pass(m, m.tx, m.ty)) { m.tx = m.x; m.ty = m.y; } } } else { setAnim(m, 'walk'); face(m, ex, 0); if (!move(m, ex / e * sp * 0.6, ey / e * sp * 0.6)) { m.tx = m.x; m.ty = m.y; } } }
+}
+function tickNpc(a, dt) { const w = a.def.wander; if (a.scripted || !w || ev.busy) { if (!a.scripted && a.anim === 'walk') setAnim(a, 'idle'); return; } const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy); if (a.wait > 0) { a.wait -= dt; setAnim(a, 'idle'); if (a.wait <= 0) for (let k = 0; k < 12; k++) { const t = Math.random() * 6.283, r = Math.random() * w * 16, x = a.home[0] + Math.cos(t) * r, y = a.home[1] + Math.sin(t) * r * 0.7; if (pass(a, x, y)) { a.tx = x; a.ty = y; break; } } } else if (d < 2) a.wait = 1 + Math.random() * 3; else { const sp = (a.def.speed || 1.4) * 16 * dt; if (Math.abs(Math.abs(dx) - Math.abs(dy)) > 3) face(a, dx, dy); setAnim(a, 'walk'); if (!move(a, dx / d * sp, dy / d * sp)) a.wait = 0.6 + Math.random(); } }
+let curT = null, ambT = 0; const ambS = { water: 0, wind: 0, rain: 0, fire: 0, birds: false, bugs: false, drips: false };
+function ambience(dt) { ambT -= dt; if (ambT <= 0) { ambT = 0.4; const lt = M.def.light || 'outdoor', out = lt === 'outdoor', w = G.weather || M.def.weather, night = G.hour > 19.4 || G.hour < 5; let b = 200; if (M.hasWater) for (let j = -96; j <= 96; j += 12) for (let i = -96; i <= 96; i += 12) if (M.terrainAt(hero.x + i, hero.y + j).liquid === 1) b = Math.min(b, Math.hypot(i, j)); for (const e of drawList) if (e.id === 'fountain') b = Math.min(b, Math.hypot(e.bx - hero.x, e.by - 14 - hero.y) * 0.9); let f = 200; for (const l of M.lamps) if (l.e && /fire|torch|brazier|stove/.test(l.e.id)) f = Math.min(f, Math.hypot(l.x - hero.x, l.y - hero.y)); ambS.water = Math.max(0, 1 - b / 120) ** 1.5; ambS.fire = Math.max(0, 1 - f / 100); ambS.rain = w === 'rain' && out ? 1 : 0; ambS.wind = out ? (w === 'snow' || w === 'ash' ? 0.9 : /sand/.test(TID[M.base].id) ? 0.7 : 0.3) : lt === 'indoor' ? 0 : 0.22; ambS.birds = out && !night && M.leafy && w !== 'rain'; ambS.bugs = out && night && M.leafy && w !== 'rain'; ambS.drips = !out && lt !== 'indoor'; AU.cave = ambS.drips; const base = S0.maps[G.map] ? S0.maps[G.map].music || M.def.music : null; if (!ev.busy && base && !ui.bossM && BGM[base + '_night'] && (mus.id === base || mus.id === base + '_night')) playMusic(out && night ? base + '_night' : base); } tickAmb(dt, ambS); }
+function update(dt) {
+  if (FEEL.stop > 0) { FEEL.stop -= dt; for (const f of nums) if (f.on) f.t += dt; ui.tick(dt, curT); return; } if (FEEL.slow > 0) { FEEL.slow -= dt; dt *= 0.3; } for (const q of trails) if (q.t > 0) q.t -= dt;
+  T += dt; ambience(dt); tickTasks(dt); if (flow && !FIXED[M.def.light] && !ev.busy) { G.hour += dt * 0.05; if (G.hour >= 24) G.hour -= 24; }
+  let ix = inp.x, iy = inp.y; if (keys.size) { ix = (keys.has('ArrowRight') || keys.has('d') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('a') ? 1 : 0); iy = (keys.has('ArrowDown') || keys.has('s') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('w') ? 1 : 0); } const L = Math.hypot(ix, iy); if (hero.cast > 0) hero.cast -= dt;
+  if (hero.kb > 0) { hero.kb -= dt; move(hero, hero.vx * dt, hero.vy * dt); } else if (!ev.busy && !hero.scripted) { if (hero.anim !== 'attack' && hero.anim !== 'hit') { if (L > 0.25 && !(hero.cast > 0)) { const here = M.terrainAt(hero.x, hero.y), pk = Math.min(1, L); if ((hero.pace || 0) < 0.12) { squash(hero, -0.16); playFx('dust', hero.x - ix / L * 5, hero.y - 1); } hero.pace = Math.min(pk, (hero.pace || 0) + dt * (SYS.motion ? 9 : 99)); const v = (62 + stat('spd') * 1) * (0.3 + 0.7 * hero.pace) * pk * dt / L * (here.shallow ? 0.6 : 1); hero.lx = ix / L; hero.ly = iy / L; hero.slide = here.slip ? 0.5 : 0.09; if (!M.terrainAt(hero.x, hero.y).slip || !hero.sl) face(hero, ix, iy * 0.95); move(hero, ix * v, iy * v); setAnim(hero, 'walk'); { const st = Math.floor(hero.at) % 4; if (st !== hero.fs) { hero.fs = st; if (!(st & 1) && sndOn) footstep(footKind(here.id)); } } } else { if (hero.pace > 0) { hero.pace -= dt / hero.slide; const v = 62 * Math.max(0, hero.pace) * dt * (SYS.motion ? 0.8 : 0); if (v > 0) move(hero, hero.lx * v, hero.ly * v); if (hero.pace <= 0) { hero.pace = 0; squash(hero, 0.14); } } setAnim(hero, 'idle'); } } } else if (!hero.scripted && hero.anim === 'walk') setAnim(hero, 'idle');
+  if (hero.anim === 'attack' && hero.at >= 1 && !hero.struck) strike();
+  for (let i = actors.length - 1; i >= 0; i--) { const a = actors[i]; if (!a) continue; if (a.dying > 0) { a.dying -= dt; a.anim = 'hit'; a.fr = 0; a.flash = 0.1; a.q = Math.min(0.42, (a.q || 0) + dt * 1.6); if (a.dying <= 0) { playFx(a.boss ? 'explosion' : 'poof', a.x, a.y - a.sheet.h * 0.3); delActor(a); } continue; } if (a.kind === 3) { if (a.z > 0 || a.vz > 0) { a.z += a.vz * dt; a.vz -= 380 * dt; if (a.z <= 0) { a.z = 0; if (a.vz < -60) { a.vz *= -0.45; a.vx *= 0.5; a.vy *= 0.5; } else { a.vz = 0; a.vx = a.vy = 0; } } if (M.free(a.x + a.vx * dt, a.y + a.vy * dt, 2)) { a.x += a.vx * dt; a.y += a.vy * dt; } } a.sy = Math.round(a.y); a.life -= dt; if (a.z <= 0 && Math.hypot(a.x - hero.x, a.y - hero.y) < 15) { delActor(a); if (a.id === 'gold') { G.gold += a.n; sfx('coin'); popNum('+' + a.n, a.x, a.y - 14, '#ffd766'); ui.hud(); } else g.give(a.id, a.n, true); } else if (a.life < 0) delActor(a); continue; } if (a.kind === 2 && !ev.busy) tickMon(a, dt); else if (a.kind === 2) setAnim(a, 'idle'); else if (a !== hero) tickNpc(a, dt); if (!a.dead) tickAnim(a, dt); }
+  for (const s of shots) if (s.on) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; const X = s.x | 0, Y = (s.y + 8) | 0; let boomed = s.t > 2.4 || X < 0 || Y < 0 || X >= M.W || Y >= M.H || M.solidO[Y * M.W + X] || TID[M.ids[Y * M.W + X]].wall; if (!boomed) { if (s.mine) { for (const m of actors) if (m.kind === 2 && !m.dead && Math.abs(m.x - s.x) < m.sheet.w * 0.36 && Math.abs(m.y - m.sheet.h * 0.35 - s.y) < m.sheet.h * 0.42) { hurtMon(m, s.dmg, s.vx, s.vy); boomed = true; break; } } else if (Math.hypot(hero.x - s.x, hero.y - 12 - s.y) < 11 && hero.inv <= 0 && !ev.busy) { hurtHero(s.dmg, s.x - s.vx, s.y - s.vy + 12); boomed = true; } } if (boomed) { s.on = false; if (s.t < 2.4) playFx(HITFX[s.k] || 'hit', s.x, s.y); } }
+  for (const f of fxs) if (f.on) { f.t += dt; if (f.t * FXD[f.id].fps >= FN) f.on = false; } for (const f of nums) if (f.on) { f.t += dt; if (f.t > 0.9) f.on = false; } for (const e of drawList) if (e.jig > 0) e.jig -= dt;
+  for (let i = respawn.length - 1; i >= 0; i--) { const r = respawn[i]; r.t -= dt; if (r.t <= 0) { respawn.splice(i, 1); if (r.map === G.map) { const m = mkMon(r.m.type, r.m.at[0] * 16, r.m.at[1] * 16, { ...r.m, src: r.m }); if (Math.hypot(m.x - hero.x, m.y - hero.y) > 90) { addActor(m); } else respawn.push({ ...r, t: 5 }); } } }
+  if (!ev.busy) for (const e of evs) if (e.on === 'touch') { const h = hits(e); if (h && !e.inside && !e.skip?.()) { e.inside = true; run(e.run); break; } e.inside = h; }
+  curT = ev.busy ? null : target(); ui.tick(dt, curT);
+}
+/* ── 프레임 감시 ── */
+let last = 0, fAcc = 0, fN = 0, fps = 60, low = 0, grace = 3; const DROP = [['dof', '피사계 심도'], ['bloom', '블룸'], ['water', '물 반사']];
+function watch(ms) { if (ms > 1000) { fAcc = fN = 0; low = 0; return; } fAcc += ms; fN++; if (fAcc < 500) return; fps = fN * 1000 / fAcc; ui.fps(fps); const s = fAcc / 1000; fAcc = fN = 0; if (grace > 0) { grace -= s; return; } low = fps < 29.5 && mode < 2 ? low + s : 0; if (low >= 2) { low = 0; const d = DROP.find(d => FX[d[0]]); if (d) { FX[d[0]] = 0; ui.syncFx(); ui.toast(`30fps 아래로 떨어져 ${d[1]} 효과를 껐어요`); grace = 1; } } }
+function loop(t) { requestAnimationFrame(loop); const ms = t - last; last = t; const dt = Math.min(ms, 60) / 1000; if (window.onKitFrame) window.onKitFrame(Math.min(ms, 100) / 1000); if (!playing) return; watch(ms); if (!paused) update(dt); render(paused ? 0 : dt); }
+function startGame(story, saved) { S0 = story; setSystem(story.system); for (const k in story.music || {}) BGM[k] = { name: k, ...story.music[k] }; for (const id in story.items || {}) itm(id, story.items[id].name, story.items[id].icon, story.items[id]); for (const id in story.chars || {}) { const c = story.chars[id]; recolor(c.base, id, c.name || id, c.role || '', c); } G = saved ? { ...newState(), ...saved } : newState(); ui.abort(); ui.sk = null; ev.busy = 0; ev.fade = 0; ev.tasks.length = 0; respawn.length = 0; loadMap(G.map, [G.x, G.y], G.face); playing = true; paused = false; last = performance.now(); grace = 2; ui.hud(); if (!saved && story.onStart) run(story.onStart); }
+const packState = () => { const s = { ...G, x: hero.x / 16, y: hero.y / 16, face: FACEN[hero.row] }; return JSON.parse(JSON.stringify(s)); };
+/* ───────── 엔진: 대화창, 가방, 상점, 설정 ───────── */
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const copyCv = (src, sx, sy, w, h, k = 1, cls) => { const c = el('canvas', cls); c.width = w; c.height = h; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(src, sx, sy, w, h, 0, 0, w, h); c.style.width = w * k + 'px'; c.style.height = h * k + 'px'; return c; };
+const icoEl = (id, k = 2) => copyCv(itemIcon(id), 0, 0, 16, 16, k, 'px');
+const dlg = { on: false, lines: [], i: 0, n: 0, t: 0, res: null, pitch: 500, choices: null };
+const ui = {
+  /* 대화 */
+  say(name, spr, lines, choices) { return new Promise(res => { Object.assign(dlg, { on: true, lines, i: 0, n: 0, t: 0, res, choices: choices || null }); $('dname').textContent = name || ''; $('dname').hidden = !name; $('dtext').textContent = ''; $('dnext').hidden = true; $('choices').hidden = true; dlg.pitch = spr ? 300 + hash(spr.length, spr.charCodeAt(0), spr.charCodeAt(1) || 0) * 560 : 460; $('dface').hidden = !spr; if (spr) { const s = charSheet(spr), q = $('dface').getContext('2d'); let top = 0; { const c = mk(24, 32), h = cx(c); h.drawImage(s.c, 0, 0, 24, 32, 0, 0, 24, 32); const d = h.getImageData(0, 0, 24, 32).data; while (top < 9 && !d.slice(top * 96, top * 96 + 96).some((v, i) => i % 4 === 3 && v)) top++; } q.imageSmoothingEnabled = false; q.clearRect(0, 0, 24, 24); q.drawImage(s.c, 0, top, 24, 24, 0, 0, 24, 24); } $('dlg').hidden = false; $('pad').classList.add('off'); }); },
+  askWith(w, text, opts) { const a = typeof w === 'string' ? actors.find(a => a.id === w && a.kind === 1) : w; const spr = w === 'hero' ? G.sprite : a && a.def ? a.def.sprite : typeof w === 'string' && CHARS[w] ? w : null; return ui.say(w === 'hero' ? G.name : a ? a.name : typeof w === 'string' ? (CHARS[w] ? CHARS[w].name : w) : '', spr, [].concat(text), opts); },
+  step() { const s = dlg.lines[dlg.i]; if (dlg.n < s.length) { dlg.n = s.length; $('dtext').textContent = s; ui.lineEnd(); return; } if (dlg.i + 1 < dlg.lines.length) { dlg.i++; dlg.n = 0; dlg.t = 0; $('dtext').textContent = ''; $('dnext').hidden = true; sfx('select'); } else if (!dlg.choices) ui.closeDlg(); },
+  lineEnd() { if (dlg.choices && dlg.i === dlg.lines.length - 1) { const c = $('choices'); c.replaceChildren(...dlg.choices.map((t, i) => { const b = el('button', '', t); b.onclick = e => { e.stopPropagation(); sfx('ok'); ui.closeDlg(i); }; return b; })); c.hidden = false; } else $('dnext').hidden = false; },
+  closeDlg(v) { const r = dlg.res; dlg.on = false; dlg.res = null; $('dlg').hidden = true; $('choices').hidden = true; $('pad').classList.remove('off'); if (r) r(v); },
+  tickDlg(dt) { const s = dlg.lines[dlg.i]; if (!dlg.on || dlg.n >= s.length) return; dlg.t += dt; const n = Math.min(s.length, dlg.t * 30 | 0); if (n !== dlg.n) { dlg.n = n; $('dtext').textContent = s.slice(0, n); if (sndOn && n % 2 && !/[\s.…,?!]/.test(s[n - 1])) blip(dlg.pitch * 0.42 * (1 + (s.charCodeAt(n - 1) % 5) * 0.05)); if (n >= s.length) ui.lineEnd(); } },
+  press() { if (dlg.on) { ui.step(); return true; } if (ui.gotRes) { ui.closeGot(); return true; } if (ui.titleRes) return true; return false; },
+  got(id, n) { return new Promise(res => { ui.gotRes = res; $('goti').replaceChildren(icoEl(id, 4)); $('gotn').textContent = ITEM[id].name + (n > 1 ? ' ×' + n : ''); $('gotd').textContent = ITEM[id].desc || ''; $('got').hidden = false; }); }, closeGot() { const r = ui.gotRes; ui.gotRes = null; $('got').hidden = true; if (r) r(); },
+  title(t) { return new Promise(res => { ui.titleRes = true; const gen = ui.gen; $('ttl').textContent = t; $('ttl').hidden = false; $('ttl').classList.add('on'); setTimeout(() => { if (gen !== ui.gen) return; $('ttl').classList.remove('on'); setTimeout(() => { if (gen !== ui.gen) return; $('ttl').hidden = true; ui.titleRes = null; res(); }, 500); }, 2200); }); },
+  ending(t) { return new Promise(res => { $('endt').textContent = t || '끝'; $('end').hidden = false; $('endb').onclick = () => { $('end').hidden = true; res(); }; }); },
+  toastT: 0, toast(s, ico) { const e = $('toast'); e.replaceChildren(...(ico ? [copyCv(ico, 0, 0, 16, 16, 1.5, 'px')] : []), document.createTextNode(s)); e.classList.add('on'); clearTimeout(ui.toastT); ui.toastT = setTimeout(() => e.classList.remove('on'), 2400); }, error(s) { ui.toast('⚠ ' + s); $('err').textContent = s; $('err').hidden = false; },
+  gen: 0, abort() { ui.gen++; dlg.on = false; dlg.res = null; ui.gotRes = null; ui.titleRes = null; ui.boss(null); for (const k of ['dlg', 'choices', 'got', 'ttl', 'end', 'shopp', 'bagp', 'setp']) $(k).hidden = true; $('pad').classList.remove('off'); },
+  closeAll() { if (dlg.on) ui.closeDlg(); if (ui.gotRes) ui.closeGot(); $('shopp').hidden = true; paused = false; },
+  place(n) { const e = $('place'); if (!n) return; e.textContent = n; e.classList.add('on'); clearTimeout(ui.pt); ui.pt = setTimeout(() => e.classList.remove('on'), 2200); },
+  hud() { if (!G) return; const a = stat('maxhp'), b = stat('maxmp'); $('hpb').style.width = 100 * G.hp / a + '%'; $('mpb').style.width = 100 * G.mp / b + '%'; $('hpt').textContent = `${Math.ceil(G.hp)}/${a}`; const hd = SYS.hud; $('lvt').textContent = SYS.text.level + ' ' + G.lv; $('lvt').hidden = !hd.level; $('mpbar').hidden = !hd.mp; $('gold').hidden = !hd.gold; $('gdt').textContent = G.gold; $('hextra').replaceChildren(...(hd.extra ? [].concat(hd.extra(g)).map(t => el('span', '', t)) : [])); const s = $('skill'); s.hidden = !G.skill; if (G.skill && ui.sk !== G.skill) { ui.sk = G.skill; $('skilli').replaceChildren(copyCv(drawIcon(...SKILL[G.skill].icon), 0, 0, 16, 16, 2, 'px')); } $('skillm').textContent = G.skill ? SKILL[G.skill].mp : ''; const q = Object.keys(G.quests).filter(k => !G.quests[k].done).pop(); $('qnow').hidden = !q || !SYS.hud.quest; if (q) $('qnow').textContent = (S0.quests[q].steps[G.quests[q].step - 1] || S0.quests[q].name); },
+  bossM: null, bossOf: () => ui.bossM, boss(m) { ui.bossM = m; $('boss').hidden = !m; if (m) { $('bossn').textContent = m.name; ui.bossHp(m); } }, bossHp(m) { const v = Math.max(0, Math.round(100 * m.hp / m.max)); if (ui.bv !== v) { ui.bv = v; $('bossb').style.width = v + '%'; } },
+  lab: '', tick(dt, t) { ui.tickDlg(dt); const l = dlg.on || ui.gotRes ? SYS.text.next : t ? (t.a ? SYS.text.talk : t.label) : SYS.text.attack; if (l !== ui.lab) { ui.lab = l; $('actL').textContent = l; $('act').classList.toggle('talk', l !== SYS.text.attack); } if (!$('setp').hidden) ui.time(); }, fps(v) { if (!$('fps').hidden) $('fps').textContent = Math.round(v) + ' fps'; },
+  /* 상점 */
+  shop(list) { return new Promise(res => { paused = true; let sell = false; const draw = () => { $('shopg').textContent = G.gold + ' 골드'; for (const b of $('shopt').children) b.setAttribute('aria-pressed', (b.dataset.v === 's') === sell); const ids = sell ? Object.keys(G.items).filter(i => ITEM[i].price > 0 && ITEM[i].kind !== 'key') : list; $('shopl').replaceChildren(...(ids.length ? ids.map(id => { const it = ITEM[id], p = sell ? Math.ceil(it.price / 2) : it.price, b = el('button', 'irow'); b.append(icoEl(id), Object.assign(el('span', 'grow'), { innerHTML: '' })); b.children[1].append(el('b', '', it.name + (G.items[id] ? ` (${G.items[id]})` : '')), el('small', '', it.desc)); b.append(el('i', '', p)); if (!sell && G.gold < p) b.classList.add('dim'); b.onclick = () => { if (sell) { g.take(id); G.gold += p; sfx('coin'); } else { if (G.gold < p) { sfx('cancel'); return ui.toast('골드가 부족해요'); } G.gold -= p; G.items[id] = (G.items[id] || 0) + 1; sfx('coin'); } ui.hud(); draw(); }; return b; }) : [el('p', 'empty', '팔 물건이 없어요')])); }; for (const b of $('shopt').children) b.onclick = () => { sell = b.dataset.v === 's'; draw(); }; $('shopx').onclick = () => { $('shopp').hidden = true; paused = false; last = performance.now(); res(); }; $('shopp').hidden = false; draw(); }); },
+  /* 가방 메뉴: SYS.menu 순서대로 탭을 만들고, SYS.screens에 같은 이름이 있으면 그 화면을 대신 그린다 */
+  menu(tab) { if (ev.busy || !playing) return; paused = true; if ($('bagp').hidden) sfx('page'); ui.mt = tab || ui.mt; ui.drawTabs($('bagt'), t => { sfx('page'); ui.sel = null; ui.menu(t); }); ui.drawMenu($('bagl'), ui.mt); $('bagp').hidden = false; },
+  tabsOf: () => SYS.menu.map(t => typeof t === 'string' ? { id: t, name: SYS.text[t] || t } : t), mt: 'bag', sel: null, bf: 'all',
+  drawTabs(box, on) { const L = ui.tabsOf(); if (!L.some(t => t.id === ui.mt)) ui.mt = L[0].id; box.replaceChildren(...L.map(t => { const b = el('button', '', t.name); b.setAttribute('aria-pressed', t.id === ui.mt); b.onclick = () => on(t.id); return b; })); },
+  drawMenu(box, id) { box.replaceChildren(); const t = ui.tabsOf().find(t => t.id === id), f = SYS.screens[id] || t && t.draw || ui['m_' + id]; try { if (f) f(box, g); else box.append(el('p', 'empty', '빈 화면이에요')); } catch (e) { report(e); } }, redraw() { if (ui.preview) ui.preview(); else ui.menu(); },
+  act(id) { const it = ITEM[id]; if (it.kind === 'use') useItem(id); else if (it.slot) { if (G.equip[it.slot] === id) delete G.equip[it.slot]; else { G.equip[it.slot] = id; squash(hero, -0.3); } sfx('ok'); G.hp = Math.min(G.hp, stat('maxhp')); G.mp = Math.min(G.mp, stat('maxmp')); } ui.hud(); ui.redraw(); },
+  verb(it) { return it.kind === 'use' ? '사용' : it.slot && SYS.slots[it.slot] ? (G.equip[it.slot] === it.id ? '해제' : '장비') : ''; },
+  row(id, right, on) { const it = ITEM[id], b = el('button', 'irow'), m = el('span', 'grow'); b.append(icoEl(id)); m.append(el('b', '', it.name + (G.items[id] > 1 ? ' ×' + G.items[id] : '')), el('small', '', bonusText(it) || it.desc)); b.append(m, el('i', '', right)); b.onclick = on; return b; },
+  m_bag(L) { let ids = Object.keys(G.items).filter(i => G.items[i] > 0 && ITEM[i]); if (SYS.bag.filter) { const f = el('div', 'hs filt'); for (const k in KIND) { const b = el('button', '', KIND[k]); b.setAttribute('aria-pressed', ui.bf === k); b.onclick = () => { ui.bf = k; ui.sel = null; ui.redraw(); }; f.append(b); } L.append(f); if (ui.bf !== 'all') ids = ids.filter(i => (ITEM[i].kind || 'etc') === ui.bf); } if (!ids.length) return L.append(el('p', 'empty', '비어 있어요')); if (SYS.bag.view === 'list') return ids.forEach(id => L.append(ui.row(id, ui.verb(ITEM[id]), () => ui.act(id)))); if (!ids.includes(ui.sel)) ui.sel = ids[0]; const gr = el('div', 'grid'); for (const id of ids) { const b = el('button', 'cell'); b.append(icoEl(id, 2.5)); if (G.items[id] > 1) b.append(el('small', '', G.items[id])); if (Object.values(G.equip).includes(id)) b.append(el('em', '', 'E')); b.setAttribute('aria-pressed', ui.sel === id); b.setAttribute('aria-label', ITEM[id].name); b.onclick = () => { sfx('select'); ui.sel = id; ui.redraw(); }; gr.append(b); } while (gr.children.length % 5) gr.append(el('span', 'cell off')); const it = ITEM[ui.sel], d = el('div', 'detail'), m = el('span', 'grow'), v = ui.verb(it); m.append(el('b', '', it.name), el('small', '', it.desc), el('small', 'bonus', bonusText(it))); d.append(icoEl(ui.sel, 3), m); if (v) { const b = el('button', 'do', v); b.onclick = () => ui.act(ui.sel); d.append(b); } L.append(d, gr); },
+  statRows(box) { for (const [n, v] of [[SYS.text.hp, `${Math.ceil(G.hp)} / ${stat('maxhp')}`], [SYS.text.mp, `${Math.floor(G.mp)} / ${stat('maxmp')}`], ...statKeys().filter(k => !SYS.stats[k].hide).map(k => [SYS.stats[k].name, Math.floor(stat(k)) + (SYS.stats[k].unit || ''), stat(k) - (G[k] || 0)])].map(x => x)) { const r = el('p', 'kv'); r.append(el('span', '', n), el('b', '', v)); box.append(r); } for (const r of box.querySelectorAll('.kv')) { const k = statKeys().find(k => SYS.stats[k].name === r.firstChild.textContent && !SYS.stats[k].hide), d = k ? stat(k) - (G[k] || 0) : 0; if (d) r.append(el('u', '', (d > 0 ? '+' : '') + d)); } },
+  m_stat(L) { const head = el('div', 'who'); head.append(el('b', 'big', G.name), el('span', '', `${SYS.text.level} ${G.lv}`), el('small', '', `다음 레벨까지 ${need(G.lv) - G.exp}`)); L.append(head); const body = copyCv(charSheet(G.sprite).c, 0, 0, 24, 32, 4, 'px'), slotB = k => { const id = G.equip[k], b = el('button', 'slot'); b.append(id && ITEM[id] ? icoEl(id, 2.25) : el('span', 'noico'), el('small', '', SYS.slots[k])); b.setAttribute('aria-pressed', ui.pick === k); b.onclick = () => { sfx('select'); ui.pick = ui.pick === k ? null : k; ui.redraw(); }; return b; }, ks = Object.keys(SYS.slots);
+    if (SYS.equip.view === 'doll') { const d = el('div', 'doll'), a = el('div', 'col'), c = el('div', 'col'); ks.forEach((k, i) => (i % 2 ? c : a).append(slotB(k))); d.append(a, body, c); L.append(d); } else { const d = el('div', 'stats'); d.append(body); const q = el('div', 'grid4'); ks.forEach(k => q.append(slotB(k))); d.append(q); L.append(d); }
+    if (ui.pick && SYS.slots[ui.pick]) { const ids = Object.keys(G.items).filter(i => ITEM[i] && ITEM[i].slot === ui.pick), p = el('div', 'pick'); p.append(el('h3', '', SYS.slots[ui.pick] + ' 고르기')); if (!ids.length) p.append(el('p', 'empty', '가진 장비가 없어요')); const cur = ITEM[G.equip[ui.pick]] || {}; for (const id of ids) { const r = ui.row(id, G.equip[ui.pick] === id ? '해제' : '장비', () => ui.act(id)); if (cur.id !== id) { const df = statKeys().map(k => [k, (ITEM[id][k] || 0) - (cur[k] || 0)]).filter(x => x[1]); const s2 = el('small', 'diff'); df.forEach(([k, v]) => s2.append(el('span', v > 0 ? 'up' : 'dn', `${SYS.stats[k].name} ${v > 0 ? '▲' : '▼'}${Math.abs(v)} `))); r.children[1].append(s2); } p.append(r); } L.append(p); }
+    const st = el('div', 'kvs'); ui.statRows(st); L.append(st); if (G.skills.length) { L.append(el('h3', '', '기술 (누르면 버튼에 올라가요)')); for (const k of G.skills) { const s = SKILL[k], b = el('button', 'irow'), m = el('span', 'grow'); b.append(copyCv(drawIcon(...s.icon), 0, 0, 16, 16, 2, 'px')); m.append(el('b', '', s.name), el('small', '', s.desc)); b.append(m, el('i', '', G.skill === k ? '선택됨' : SYS.text.mp + ' ' + s.mp)); b.onclick = () => { G.skill = k; sfx('ok'); ui.hud(); ui.redraw(); }; L.append(b); } } }, pick: null,
+  m_quest(L) { const ks = Object.keys(G.quests).filter(k => S0.quests && S0.quests[k]); if (!ks.length) L.append(el('p', 'empty', '아직 받은 퀘스트가 없어요')); for (const k of ks.reverse()) { const D = S0.quests[k], q = G.quests[k], r = el('div', 'quest' + (q.done ? ' done' : '')); r.append(el('b', '', D.name + (q.done ? ' (완료)' : ''))); D.steps.forEach((s, i) => { if (i < q.step || q.done) r.append(el('small', i + 1 < q.step || q.done ? 'ok' : '', s)); }); L.append(r); } },
+  m_save(L) { const s = ui.load(); L.append(el('p', 'empty', s ? `저장된 기록: ${(S0.maps[s.map] && (S0.maps[s.map].name || (MAPS[s.map] || {}).name)) || s.map}, ${SYS.text.level} ${s.lv}` : '저장된 기록이 없어요')); const mkb = (t, f) => { const b = el('button', 'wide', t); b.onclick = f; L.append(b); return b; }; mkb('지금 저장', () => { ui.save(); ui.redraw(); }); if (s) mkb('불러오기', () => { ui.closeMenu(); startGame(S0, s); }); mkb('처음부터 다시', () => { ui.closeMenu(); startGame(S0); }); if (testMode) L.append(el('p', 'empty', '시험 플레이 중에는 저장되지 않아요')); },
+  closeMenu() { $('bagp').hidden = true; paused = false; last = performance.now(); },
+  skey: () => 'lantern-kit:' + (S0.id || S0.title || 'game'), save() { if (testMode) { ui.toast('시험 플레이는 저장하지 않아요'); return; } try { localStorage.setItem(ui.skey(), JSON.stringify(packState())); sfx('save'); ui.toast('저장했어요'); } catch (e) { ui.toast('이 화면에서는 저장할 수 없어요'); } }, load() { try { return JSON.parse(localStorage.getItem(ui.skey())); } catch (e) { return null; } },
+  syncFx() { for (const k in FX) if ($('fx-' + k)) $('fx-' + k).checked = !!FX[k]; }, time() { if (!G || !$('tlabel')) return; const m = Math.floor(G.hour * 60), s = `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')} ${hourName(G.hour)}`; if ($('tlabel').textContent !== s) { $('tlabel').textContent = s; $('time').value = G.hour; } $('flow').checked = flow; }
+};
+const FXN = [['grade', '시간대 색보정'], ['lights', '등불·창문 빛'], ['shadow', '기울어지는 그림자'], ['bloom', '블룸'], ['dof', '피사계 심도(DoF)'], ['water', '물결과 반사'], ['particles', '날씨·입자'], ['rays', '갓레이'], ['clouds', '구름 그림자'], ['leaves', '전경 나뭇잎'], ['vignette', '비네트']];
+const PLAY_HTML = `<canvas id="view" aria-label="게임 화면"></canvas><div id="hud"><div class="bars"><b id="lvt"></b><div class="bar hp"><i id="hpb"></i><span id="hpt"></span></div><div class="bar mp" id="mpbar"><i id="mpb"></i></div><div id="hextra"></div></div><span class="gold" id="gold"><span id="gdt"></span></span><button id="bag" aria-label="가방"></button><button id="gear" aria-label="설정"><svg width="22" height="22" viewBox="0 0 11 11" fill="currentColor" shape-rendering="crispEdges"><path d="M4 0h3v2h1V1h2v2H9v1h2v3H9v1h1v2H8V9H7v2H4V9H3v1H1V8h1V7H0V4h2V3H1V1h2v1h1zM4 4v3h3V4z" fill-rule="evenodd"/></svg></button></div><p id="qnow" hidden></p><div id="boss" hidden><b id="bossn"></b><div class="bar hp"><i id="bossb"></i></div></div><div id="fps" hidden></div><div id="split" hidden><span>원본</span><span>리마스터</span></div><div id="place"></div><button id="back" hidden>편집으로 돌아가기</button>
+<div id="pad" aria-label="이동 패드"><div id="nub"></div></div><button id="skill" hidden aria-label="기술"><span id="skilli"></span><small id="skillm"></small></button><button id="act"><span id="actL">베기</span></button>
+<div id="dlg" hidden><canvas id="dface" class="px" width="24" height="24"></canvas><div class="grow"><b id="dname"></b><p id="dtext"></p><div id="choices" hidden></div></div><i id="dnext" hidden></i></div><button id="got" hidden><span id="goti"></span><b id="gotn"></b><small id="gotd"></small></button><div id="ttl" hidden></div><div id="end" hidden><p id="endt"></p><button id="endb">계속하기</button></div>
+<div class="sheet" id="bagp" hidden><header><div class="seg" id="bagt"></div><button id="bagx" class="x">닫기</button></header><div id="bagl" class="list"></div></div>
+<div class="sheet" id="shopp" hidden><header><div class="seg" id="shopt"><button data-v="b">사기</button><button data-v="s">팔기</button></div><b id="shopg"></b><button id="shopx" class="x">나가기</button></header><div id="shopl" class="list"></div></div>
+<div class="sheet" id="setp" hidden><header><b class="big">설정</b><button id="setx" class="x">닫기</button></header><div class="list"><h3>비교</h3><div class="seg"><button data-m="2">원본 도트</button><button data-m="1">반반</button><button data-m="0">리마스터</button></div><h3>시간대 <span id="tlabel"></span></h3><input type="range" id="time" min="0" max="23.95" step="0.05" aria-label="시간대"><div class="seg"><button data-h="12">낮</button><button data-h="18.2">노을</button><button data-h="21.5">밤</button></div><label class="sw"><span>시간 흐르게 하기</span><input type="checkbox" id="flow"></label><h3>날씨</h3><div class="seg" id="wth"></div><h3>소리</h3><label class="vol"><span>배경음악</span><input type="range" id="v-music" min="0" max="1.2" step="0.05"></label><label class="vol"><span>효과음</span><input type="range" id="v-sfx" min="0" max="1.2" step="0.05"></label><label class="vol"><span>환경음</span><input type="range" id="v-amb" min="0" max="1.2" step="0.05"></label><h3>움직임 과장 <span id="motl"></span></h3><input type="range" id="mot" min="0" max="1.5" step="0.1" aria-label="움직임 과장 정도"><h3>효과</h3><div id="fxl"></div><label class="sw"><span>FPS 표시</span><input type="checkbox" id="sfps"></label></div></div>`;
+function mountGame(root) {
+  root.innerHTML = PLAY_HTML; view = $('view'); vg = view.getContext('2d'); $('bag').append(icoEl('bag', 1.75)); $('gold').prepend(icoEl('coin', 1)); buildFore(); resize(); addEventListener('resize', resize); addEventListener('pointerdown', wake, true); addEventListener('touchend', wake, true);
+  $('fxl').innerHTML = FXN.map(([k, n]) => `<label class="sw"><span>${n}</span><input type="checkbox" id="fx-${k}" checked></label>`).join(''); for (const [k] of FXN) $('fx-' + k).onchange = e => { FX[k] = e.target.checked ? 1 : 0; grace = 2; };
+  $('bag').onclick = () => { wake(); $('bagp').hidden ? ui.menu() : ui.closeMenu(); }; $('bagx').onclick = () => ui.closeMenu(); $('gear').onclick = () => { $('setp').hidden = !$('setp').hidden; ui.time(); ui.mo(); }; $('setx').onclick = () => { $('setp').hidden = true; }; $('got').onclick = () => ui.closeGot(); $('dlg').onclick = () => { wake(); ui.step(); };
+  const setMode = m => { mode = m; root.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === m)); $('split').hidden = m !== 1; grace = 1; }; root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setMode(+b.dataset.m)); setMode(0);
+  $('time').oninput = e => { G.hour = +e.target.value; flow = false; envKey = ''; ui.time(); }; $('flow').onchange = e => { flow = e.target.checked; }; root.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { G.hour = +b.dataset.h; flow = false; envKey = ''; ui.time(); }); for (const k of ['music', 'sfx', 'amb']) { $('v-' + k).value = VOL[k]; $('v-' + k).oninput = e => { wake(); setVol(k, +e.target.value); if (k === 'sfx') sfx('ok'); }; } const mo = () => { $('mot').value = SYS.motion; $('motl').textContent = SYS.motion === 0 ? '끔' : Math.round(SYS.motion * 100) + '%'; }; ui.mo = mo; $('mot').oninput = e => { SYS.motion = +e.target.value; mo(); squash(hero, 0.7); }; $('sfps').onchange = e => { $('fps').hidden = !e.target.checked; };
+  for (const [k, n] of [[null, '맵 기본'], ['none', '맑음'], ['petal', '꽃잎'], ['leaf', '낙엽'], ['rain', '비'], ['snow', '눈'], ['fog', '안개'], ['ash', '재'], ['spark', '별가루']]) { const b = el('button', '', n); b.onclick = () => { G.weather = k; envKey = ''; }; $('wth').append(b); }
+  const pad = $('pad'), nub = $('nub'); let id = null; const set = e => { const r = pad.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / (R * 0.62), y = (e.clientY - r.top - R) / (R * 0.62); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } nub.style.transform = `translate(${x * R * 0.5}px,${y * R * 0.5}px)`; if (Math.abs(y) < 0.3 * Math.abs(x)) y = 0; if (Math.abs(x) < 0.3 * Math.abs(y)) x = 0; inp.x = x; inp.y = y; }, end = e => { if (e.pointerId !== id) return; id = null; inp.x = inp.y = 0; nub.style.transform = ''; };
+  pad.addEventListener('pointerdown', e => { e.preventDefault(); wake(); id = e.pointerId; try { pad.setPointerCapture(id); } catch (_) { } set(e); }); pad.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(n, end); addEventListener('blur', () => { id = null; inp.x = inp.y = 0; nub.style.transform = ''; keys.clear(); });
+  $('act').addEventListener('pointerdown', e => { e.preventDefault(); action(); }); $('act').addEventListener('click', e => { if (e.detail === 0) action(); }); $('skill').addEventListener('pointerdown', e => { e.preventDefault(); castSkill(); }); $('skill').addEventListener('click', e => { if (e.detail === 0) castSkill(); });
+  view.addEventListener('pointerdown', e => { wake(); $('setp').hidden = true; if (!$('bagp').hidden) return ui.closeMenu(); if (ui.press() || ev.busy) return; const r = view.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W + cam.x, y = (e.clientY - r.top) / r.height * H + cam.y; for (const a of actors) if (a.kind === 1 && a !== hero && !a.hidden && a.def && a.def.talk && Math.abs(x - a.x) < 15 && y > a.y - 38 && y < a.y + 7) { if (Math.hypot(a.x - hero.x, a.y - hero.y) < 40) talkTo(a); else ui.toast(`${a.name}에게 조금 더 가까이 가세요`); return; } });
+  addEventListener('keydown', e => { if (!playing || e.target.type === 'range' || /^(TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (/^Arrow|^[wasd]$/.test(k)) { keys.add(k); e.preventDefault(); } else if (e.repeat) return; else if ((k === ' ' || k === 'Enter' || k === 'z') && e.target.tagName !== 'BUTTON') { e.preventDefault(); action(); } else if (k === 'x') castSkill(); else if (k === 'i' || k === 'Escape') $('bagp').hidden ? ui.menu() : ui.closeMenu(); }); addEventListener('keyup', e => keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key)); root.addEventListener('contextmenu', e => e.preventDefault());
+  requestAnimationFrame(t => { last = t; loop(t); });
+}
+/* 묶음 그림(아틀라스)과 정보표 */
+function atlas(cat) { const list = []; const S1 = (id, c, w, h, o) => list.push({ id, c, w, h, o }); if (cat === 'chars') for (const id in CHARS) { const s = charSheet(id); S1(id, s.c, s.c.width, 128, { name: CHARS[id].name, frame: [24, 32], rows: ['down', 'up', 'right', 'left'], cols: s.n > 6 ? 'idle2 walk4 attack4 hit1' : 'idle2 walk4' }); } if (cat === 'monsters') for (const id in MON) { const s = monSheet(id); S1(id, s.c, s.c.width, s.c.height, { name: MON[id].name, frame: [s.w, s.h], rows: ['right', 'left'], cols: 'idle2 walk4 attack3 hit1', stat: MON[id].stat }); } if (cat === 'items') for (const id in ITEM) S1(id, itemIcon(id), 16, 16, { name: ITEM[id].name }); if (cat === 'effects') for (const id in FXD) S1(id, fxSheet(id), 384, 48, { name: FXD[id].name, frame: [48, 48], frames: 8, fps: FXD[id].fps }); if (cat === 'objects') for (const id in OBJ) { const o = getObj(id), n = o.frames ? o.frames.length : 1, c = mk(o.w * n, o.h), q = cx(c); for (let i = 0; i < n; i++) q.drawImage(o.frames ? o.frames[i] : o.c, i * o.w, 0); S1(id, c, o.w * n, o.h, { name: OBJ[id].name, frame: [o.w, o.h], frames: n, solid: OBJ[id].solid }); } if (cat === 'terrain') { for (const t of TID) { if (t.id === 'void') continue; const m = new GameMap({ size: [6, 6], base: t.liquid || t.id === 'grass' || t.wall ? (t.wall ? 'd' : t.liquid ? '.' : 'd') : '.', grid: t.wall ? ['', '.' + t.ch.repeat(4), ' '.replace(' ', '.') + t.ch.repeat(4), '.' + t.ch.repeat(4)] : ['', '.' + t.ch.repeat(4), '.' + t.ch.repeat(4), '.' + t.ch.repeat(4), '.' + t.ch.repeat(4)], flowers: 0 }), c = mk(96, 96), q = cx(c); if (m.liq) q.drawImage(m.liq, -16, 0); q.drawImage(m.ground, 0, 0); S1(t.id, c, 96, 96, { name: t.name, char: t.ch, tile: 16, solid: !!t.solid }); } } if (cat === 'extra') { for (const k in EMO) S1('emote ' + k, emoCanvas(k), 16, 14, { name: EMO[k].name }); for (const k in SHOT) S1('shot_' + k, shotCanvas(k), 24, 12, { frames: 2 }); }
+  const maxW = Math.max(512, ...list.map(l => l.w)); let x = 0, y = 0, rh = 0; const pos = list.map(l => { if (x + l.w > maxW) { x = 0; y += rh; rh = 0; } const p = [x, y]; x += l.w; rh = Math.max(rh, l.h); return p; }), c = document.createElement('canvas'); c.width = maxW; c.height = y + rh; const q = c.getContext('2d'), J = {}; list.forEach((l, i) => { q.drawImage(l.c, pos[i][0], pos[i][1]); J[l.id] = { x: pos[i][0], y: pos[i][1], w: l.w, h: l.h, ...l.o }; }); return { canvas: c, json: { image: cat + '.png', sprites: J } }; }
+window.KIT = { who, el, icon: icoEl, get SYS() { return SYS; }, setSystem, INST, squash, CHARS, MON, OBJ, ITEM, TER, FXD, EMO, SKILL, BGM, SFX, MAPS, THEME, RAMP, GameMap, autoMap, start: startGame, mount: mountGame, atlas, g, defMon: (id, name, o) => defMon(id, name, o), defItem: itm, defObj: obj, ui };
+/* 모든 테마를 한 번씩 걸어 볼 수 있는 구경용 맵 */
+{ const tour = {}, maps = {}; Object.keys(THEME).forEach((t, i) => { if (t === 'house') return; let L = null; const get = () => L || (L = autoMap(t, 28, 32, 21 + i)); Object.defineProperty(tour, t, { get, enumerable: true }); maps['tour_' + t] = { name: THEME[t].name, get layout() { return get(); }, get monsters() { return THEME[t].mons.map((m, k) => ({ type: m, at: get().spots[k * 2 + 1] || get().entry, count: 2 })); }, get chests() { return [{ at: get().spots[0], item: ['potion', 'ether', 'apple_gold', 'ruby', 'elixir'][i % 5] }]; }, get events() { return [{ obj: 'portal', at: [get().entry[0] + (get().entry[0] > 15 ? -1.5 : 1.5), get().entry[1] - 1.2], label: '돌아가기', run: async g => { await g.fx('teleport', 'hero'); await g.warp('village', [18, 23], 'down'); } }]; } }; }); KIT.tour = tour; KIT.tourMaps = maps; }
+KIT.boot = root => { mountGame(root); const s = window.STORY(KIT); document.title = s.title || document.title; startGame(s); const v = ui.load(); if (v) startGame(s, v); const l = $('load'); if (l) l.remove(); };
+})();

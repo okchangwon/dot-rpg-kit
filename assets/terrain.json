@@ -1,0 +1,485 @@
+{
+ "image": "terrain.png",
+ "sprites": {
+  "grass": {
+   "x": 0,
+   "y": 0,
+   "w": 96,
+   "h": 96,
+   "name": "풀밭",
+   "char": ".",
+   "tile": 16,
+   "solid": false
+  },
+  "grass_dark": {
+   "x": 96,
+   "y": 0,
+   "w": 96,
+   "h": 96,
+   "name": "숲 바닥",
+   "char": ",",
+   "tile": 16,
+   "solid": false
+  },
+  "grass_dry": {
+   "x": 192,
+   "y": 0,
+   "w": 96,
+   "h": 96,
+   "name": "마른 풀밭",
+   "char": "\"",
+   "tile": 16,
+   "solid": false
+  },
+  "grass_autumn": {
+   "x": 288,
+   "y": 0,
+   "w": 96,
+   "h": 96,
+   "name": "낙엽 바닥",
+   "char": "u",
+   "tile": 16,
+   "solid": false
+  },
+  "grass_magic": {
+   "x": 384,
+   "y": 0,
+   "w": 96,
+   "h": 96,
+   "name": "별빛 풀밭",
+   "char": "m",
+   "tile": 16,
+   "solid": false
+  },
+  "dirt": {
+   "x": 0,
+   "y": 96,
+   "w": 96,
+   "h": 96,
+   "name": "흙길",
+   "char": "d",
+   "tile": 16,
+   "solid": false
+  },
+  "farm": {
+   "x": 96,
+   "y": 96,
+   "w": 96,
+   "h": 96,
+   "name": "밭고랑",
+   "char": "f",
+   "tile": 16,
+   "solid": false
+  },
+  "mud": {
+   "x": 192,
+   "y": 96,
+   "w": 96,
+   "h": 96,
+   "name": "늪 흙",
+   "char": "g",
+   "tile": 16,
+   "solid": false
+  },
+  "sand": {
+   "x": 288,
+   "y": 96,
+   "w": 96,
+   "h": 96,
+   "name": "모래",
+   "char": "s",
+   "tile": 16,
+   "solid": false
+  },
+  "snow": {
+   "x": 384,
+   "y": 96,
+   "w": 96,
+   "h": 96,
+   "name": "눈밭",
+   "char": "n",
+   "tile": 16,
+   "solid": false
+  },
+  "ice": {
+   "x": 0,
+   "y": 192,
+   "w": 96,
+   "h": 96,
+   "name": "얼음판",
+   "char": "i",
+   "tile": 16,
+   "solid": false
+  },
+  "ash": {
+   "x": 96,
+   "y": 192,
+   "w": 96,
+   "h": 96,
+   "name": "화산재",
+   "char": "a",
+   "tile": 16,
+   "solid": false
+  },
+  "lava_rock": {
+   "x": 192,
+   "y": 192,
+   "w": 96,
+   "h": 96,
+   "name": "굳은 용암",
+   "char": "v",
+   "tile": 16,
+   "solid": false
+  },
+  "cave": {
+   "x": 288,
+   "y": 192,
+   "w": 96,
+   "h": 96,
+   "name": "동굴 바닥",
+   "char": "e",
+   "tile": 16,
+   "solid": false
+  },
+  "gravel": {
+   "x": 384,
+   "y": 192,
+   "w": 96,
+   "h": 96,
+   "name": "자갈밭",
+   "char": "k",
+   "tile": 16,
+   "solid": false
+  },
+  "cobble": {
+   "x": 0,
+   "y": 288,
+   "w": 96,
+   "h": 96,
+   "name": "돌길",
+   "char": "p",
+   "tile": 16,
+   "solid": false
+  },
+  "brick": {
+   "x": 96,
+   "y": 288,
+   "w": 96,
+   "h": 96,
+   "name": "벽돌길",
+   "char": "q",
+   "tile": 16,
+   "solid": false
+  },
+  "plaza": {
+   "x": 192,
+   "y": 288,
+   "w": 96,
+   "h": 96,
+   "name": "판석 광장",
+   "char": "t",
+   "tile": 16,
+   "solid": false
+  },
+  "dungeon": {
+   "x": 288,
+   "y": 288,
+   "w": 96,
+   "h": 96,
+   "name": "던전 바닥",
+   "char": "o",
+   "tile": 16,
+   "solid": false
+  },
+  "ruins": {
+   "x": 384,
+   "y": 288,
+   "w": 96,
+   "h": 96,
+   "name": "이끼 낀 유적",
+   "char": "O",
+   "tile": 16,
+   "solid": false
+  },
+  "sandstone": {
+   "x": 0,
+   "y": 384,
+   "w": 96,
+   "h": 96,
+   "name": "사암 바닥",
+   "char": "S",
+   "tile": 16,
+   "solid": false
+  },
+  "marble": {
+   "x": 96,
+   "y": 384,
+   "w": 96,
+   "h": 96,
+   "name": "대리석",
+   "char": "M",
+   "tile": 16,
+   "solid": false
+  },
+  "wood": {
+   "x": 192,
+   "y": 384,
+   "w": 96,
+   "h": 96,
+   "name": "나무 마루",
+   "char": "w",
+   "tile": 16,
+   "solid": false
+  },
+  "wood_dark": {
+   "x": 288,
+   "y": 384,
+   "w": 96,
+   "h": 96,
+   "name": "어두운 마루",
+   "char": "W",
+   "tile": 16,
+   "solid": false
+  },
+  "tile": {
+   "x": 384,
+   "y": 384,
+   "w": 96,
+   "h": 96,
+   "name": "부엌 타일",
+   "char": "c",
+   "tile": 16,
+   "solid": false
+  },
+  "tatami": {
+   "x": 0,
+   "y": 480,
+   "w": 96,
+   "h": 96,
+   "name": "짚자리",
+   "char": "l",
+   "tile": 16,
+   "solid": false
+  },
+  "carpet_red": {
+   "x": 96,
+   "y": 480,
+   "w": 96,
+   "h": 96,
+   "name": "붉은 융단",
+   "char": "r",
+   "tile": 16,
+   "solid": false
+  },
+  "carpet_blue": {
+   "x": 192,
+   "y": 480,
+   "w": 96,
+   "h": 96,
+   "name": "푸른 융단",
+   "char": "b",
+   "tile": 16,
+   "solid": false
+  },
+  "bridge": {
+   "x": 288,
+   "y": 480,
+   "w": 96,
+   "h": 96,
+   "name": "나무다리 (세로)",
+   "char": "H",
+   "tile": 16,
+   "solid": false
+  },
+  "bridge_h": {
+   "x": 384,
+   "y": 480,
+   "w": 96,
+   "h": 96,
+   "name": "나무다리 (가로)",
+   "char": "=",
+   "tile": 16,
+   "solid": false
+  },
+  "stone_bridge": {
+   "x": 0,
+   "y": 576,
+   "w": 96,
+   "h": 96,
+   "name": "돌다리",
+   "char": "x",
+   "tile": 16,
+   "solid": false
+  },
+  "water": {
+   "x": 96,
+   "y": 576,
+   "w": 96,
+   "h": 96,
+   "name": "물",
+   "char": "~",
+   "tile": 16,
+   "solid": true
+  },
+  "shallow": {
+   "x": 192,
+   "y": 576,
+   "w": 96,
+   "h": 96,
+   "name": "얕은 물",
+   "char": "-",
+   "tile": 16,
+   "solid": false
+  },
+  "lava": {
+   "x": 288,
+   "y": 576,
+   "w": 96,
+   "h": 96,
+   "name": "용암",
+   "char": "^",
+   "tile": 16,
+   "solid": true
+  },
+  "swamp": {
+   "x": 384,
+   "y": 576,
+   "w": 96,
+   "h": 96,
+   "name": "늪",
+   "char": "%",
+   "tile": 16,
+   "solid": true
+  },
+  "wall_cave": {
+   "x": 0,
+   "y": 672,
+   "w": 96,
+   "h": 96,
+   "name": "동굴 벽",
+   "char": "#",
+   "tile": 16,
+   "solid": true
+  },
+  "wall_brick": {
+   "x": 96,
+   "y": 672,
+   "w": 96,
+   "h": 96,
+   "name": "벽돌 벽",
+   "char": "B",
+   "tile": 16,
+   "solid": true
+  },
+  "wall_castle": {
+   "x": 192,
+   "y": 672,
+   "w": 96,
+   "h": 96,
+   "name": "성벽",
+   "char": "C",
+   "tile": 16,
+   "solid": true
+  },
+  "wall_dungeon": {
+   "x": 288,
+   "y": 672,
+   "w": 96,
+   "h": 96,
+   "name": "던전 벽",
+   "char": "D",
+   "tile": 16,
+   "solid": true
+  },
+  "wall_house": {
+   "x": 384,
+   "y": 672,
+   "w": 96,
+   "h": 96,
+   "name": "집 안 벽",
+   "char": "P",
+   "tile": 16,
+   "solid": true
+  },
+  "wall_green": {
+   "x": 0,
+   "y": 768,
+   "w": 96,
+   "h": 96,
+   "name": "초록 벽지",
+   "char": "G",
+   "tile": 16,
+   "solid": true
+  },
+  "wall_log": {
+   "x": 96,
+   "y": 768,
+   "w": 96,
+   "h": 96,
+   "name": "통나무 벽",
+   "char": "L",
+   "tile": 16,
+   "solid": true
+  },
+  "cliff": {
+   "x": 192,
+   "y": 768,
+   "w": 96,
+   "h": 96,
+   "name": "풀 절벽",
+   "char": "A",
+   "tile": 16,
+   "solid": true
+  },
+  "cliff_sand": {
+   "x": 288,
+   "y": 768,
+   "w": 96,
+   "h": 96,
+   "name": "모래 절벽",
+   "char": "Y",
+   "tile": 16,
+   "solid": true
+  },
+  "cliff_snow": {
+   "x": 384,
+   "y": 768,
+   "w": 96,
+   "h": 96,
+   "name": "눈 절벽",
+   "char": "N",
+   "tile": 16,
+   "solid": true
+  },
+  "cliff_ash": {
+   "x": 0,
+   "y": 864,
+   "w": 96,
+   "h": 96,
+   "name": "화산 절벽",
+   "char": "V",
+   "tile": 16,
+   "solid": true
+  },
+  "wall_ice": {
+   "x": 96,
+   "y": 864,
+   "w": 96,
+   "h": 96,
+   "name": "얼음 벽",
+   "char": "I",
+   "tile": 16,
+   "solid": true
+  },
+  "hedge": {
+   "x": 192,
+   "y": 864,
+   "w": 96,
+   "h": 96,
+   "name": "생울타리",
+   "char": "J",
+   "tile": 16,
+   "solid": true
+  }
+ }
+}

@@ -1,0 +1,29 @@
+/* ───────── 개발자 설정 SYS ─────────
+   STORY.system 으로 덮어쓴다. 장비 칸, 능력치, 메뉴, HUD, 색, 계산식, 움직임 세기를 모두 바꿀 수 있다 */
+const sysBase = () => ({
+  stats: { maxhp: { name: '최대 HP', base: 30, grow: 6, hide: true }, maxmp: { name: '최대 MP', base: 12, grow: 2, hide: true }, atk: { name: '공격', base: 3, grow: 1.5 }, mat: { name: '마법', base: 3, grow: 1.5 }, def: { name: '방어', base: 0, grow: 0.5 }, spd: { name: '속도', base: 0, grow: 0 }, crit: { name: '치명타', base: 8, grow: 0, unit: '%' } },
+  slots: { weapon: '무기', shield: '방패', head: '머리', body: '몸', acc: '장신구' },
+  menu: ['bag', 'stat', 'quest', 'save'],                       // { id, name, draw(box, g) } 를 넣으면 새 탭
+  text: { bag: '가방', stat: '능력', quest: '퀘스트', save: '저장', hp: 'HP', mp: 'MP', gold: '골드', level: 'Lv', attack: '베기', talk: '대화', next: '다음' },
+  bag: { view: 'grid', filter: true }, equip: { view: 'doll' },
+  hud: { level: true, mp: true, gold: true, quest: true, extra: null }, // extra: g => ['글자', …]
+  theme: { panel: '#1b3b41', deep: '#0f262c', bg: '#12292f', ink: '#fff3d8', dim: '#b5cdc6', hot: '#ff8f66', on: '#2b1a26', hp: '#e0503a', mp: '#4fa3d8', radius: 14, frame: 'line' },
+  formula: { damage: null, exp: null, levelUp: null },          // damage(atk, def, {crit, skill}) / exp(lv) / levelUp(G, g)
+  screens: {},                                                   // { bag(box, g), stat(box, g), … } 화면을 통째로 다시 그리기
+  motion: 1                                                      // 애니메이션 과장 정도 0~1.5
+});
+let SYS = sysBase(); const KIND = { all: '전체', use: '소모품', equip: '장비', etc: '재료', key: '중요' };
+function setSystem(o = {}) { const b = sysBase(); for (const k in o) { if (k === 'slots' || k === 'menu') b[k] = o[k]; else if (k === 'stats') for (const s in o.stats) { if (o.stats[s] === null) delete b.stats[s]; else b.stats[s] = { ...(b.stats[s] || { name: s, base: 0, grow: 0 }), ...o.stats[s] }; } else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) b[k] = { ...b[k], ...o[k] }; else b[k] = o[k]; } SYS = b; applyTheme(); }
+function applyTheme() { const s = $('play').style, t = SYS.theme; for (const k of ['panel', 'deep', 'bg', 'ink', 'dim', 'hot', 'on', 'hp', 'mp']) s.setProperty('--' + k, t[k]); s.setProperty('--r', t.radius + 'px'); s.setProperty('--fr', { line: '2px solid var(--ink)', plain: '0 solid transparent', bold: '4px double var(--hot)' }[t.frame] || '0 solid transparent'); if (t.font) s.fontFamily = t.font; }
+const statKeys = () => Object.keys(SYS.stats), bonusText = it => statKeys().filter(k => it[k]).map(k => `${SYS.stats[k].name} ${it[k] > 0 ? '+' : ''}${it[k]}${SYS.stats[k].unit || ''}`).join(', ');
+const calcDamage = (atk, def, o = {}) => Math.max(1, Math.round(SYS.formula.damage ? SYS.formula.damage(atk, def, o) : atk - def / 2 + (Math.random() - 0.5) * 2));
+
+/* ───────── 움직임 연출 (애니메이션 12원칙) ─────────
+   찌그러짐·늘어남(스프링), 예비 동작, 타격 멈춤, 느린 화면, 잔상, 먼지, 가감속 */
+const calmK = () => (calm ? 0.35 : 1) * SYS.motion; const FEEL = { stop: 0, slow: 0 };
+function squash(a, q) { a.q = (a.q || 0) + q * 0.55 * calmK(); a.qv = (a.qv || 0) + q * 6 * calmK(); a.q = Math.max(-0.26, Math.min(0.3, a.q)); }           // + 납작, − 길쭉
+function tickSpring(a, dt) { if (!a.q && !a.qv) return; a.qv += (-a.q * 520 - a.qv * 21) * dt; a.q += a.qv * dt; if (a.q > 0.3) a.q = 0.3; if (a.q < -0.26) a.q = -0.26; if (Math.abs(a.q) < 0.004 && Math.abs(a.qv) < 0.05) a.q = a.qv = 0; }
+function hitStop(s) { FEEL.stop = Math.max(FEEL.stop, s * Math.min(1.2, calmK())); } function slowMo(s) { if (calmK() > 0.5) FEEL.slow = s; }
+const trails = Array.from({ length: 14 }, () => ({ t: 0, s: null, sx: 0, sy: 0, x: 0, y: 0 })); function ghost(a) { if (calmK() < 0.4) return; let g0 = trails[0]; for (const q of trails) { if (q.t <= 0) { g0 = q; break; } if (q.t < g0.t) g0 = q; } g0.t = 0.2; g0.s = a.sheet; g0.sx = a.sx || 0; g0.sy = a.syy || 0; g0.x = a.x; g0.y = a.y - (a.z || 0); }
+function drawTrails(g) { for (const q of trails) if (q.t > 0) { g.globalAlpha = q.t * 1.9; g.drawImage(q.s.c, q.sx, q.sy, q.s.w, q.s.h, Math.round(q.x) - (q.s.w >> 1) - cam.x, Math.round(q.y) - q.s.h + 1 - cam.y, q.s.w, q.s.h); } g.globalAlpha = 1; }
+const HOLD = [1.7, 0.5, 0.75, 1.35]; // 공격 네 장의 머무는 시간: 힘 모으기 길게, 휘두르기 짧게, 마무리 여운

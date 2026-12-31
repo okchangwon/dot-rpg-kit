@@ -1,0 +1,773 @@
+{
+ "image": "monsters.png",
+ "sprites": {
+  "slime": {
+   "x": 0,
+   "y": 0,
+   "w": 320,
+   "h": 64,
+   "name": "풀 슬라임",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 10,
+    "atk": 4,
+    "def": 0,
+    "spd": 22,
+    "exp": 4,
+    "gold": 3
+   }
+  },
+  "slime_blue": {
+   "x": 320,
+   "y": 0,
+   "w": 320,
+   "h": 64,
+   "name": "물 슬라임",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 14,
+    "atk": 5,
+    "def": 1,
+    "spd": 24,
+    "exp": 6,
+    "gold": 4
+   }
+  },
+  "slime_red": {
+   "x": 0,
+   "y": 64,
+   "w": 320,
+   "h": 64,
+   "name": "불 슬라임",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 20,
+    "atk": 8,
+    "def": 1,
+    "spd": 30,
+    "exp": 10,
+    "gold": 7
+   }
+  },
+  "slime_gold": {
+   "x": 320,
+   "y": 64,
+   "w": 320,
+   "h": 64,
+   "name": "황금 슬라임",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 8,
+    "atk": 3,
+    "def": 6,
+    "spd": 52,
+    "exp": 40,
+    "gold": 60
+   }
+  },
+  "bat": {
+   "x": 0,
+   "y": 128,
+   "w": 320,
+   "h": 64,
+   "name": "동굴 박쥐",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 8,
+    "atk": 5,
+    "def": 0,
+    "spd": 40,
+    "exp": 5,
+    "gold": 3
+   }
+  },
+  "bat_red": {
+   "x": 320,
+   "y": 128,
+   "w": 320,
+   "h": 64,
+   "name": "흡혈 박쥐",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 16,
+    "atk": 9,
+    "def": 1,
+    "spd": 46,
+    "exp": 12,
+    "gold": 8
+   }
+  },
+  "mush": {
+   "x": 0,
+   "y": 192,
+   "w": 320,
+   "h": 64,
+   "name": "갓버섯",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 14,
+    "atk": 5,
+    "def": 1,
+    "spd": 14,
+    "exp": 6,
+    "gold": 4
+   }
+  },
+  "mush_blue": {
+   "x": 320,
+   "y": 192,
+   "w": 320,
+   "h": 64,
+   "name": "파란 갓버섯",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 20,
+    "atk": 7,
+    "def": 2,
+    "spd": 14,
+    "exp": 10,
+    "gold": 6
+   }
+  },
+  "ghost": {
+   "x": 0,
+   "y": 256,
+   "w": 320,
+   "h": 64,
+   "name": "흰 유령",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 16,
+    "atk": 7,
+    "def": 0,
+    "spd": 26,
+    "exp": 9,
+    "gold": 5
+   }
+  },
+  "ghost_dark": {
+   "x": 320,
+   "y": 256,
+   "w": 320,
+   "h": 64,
+   "name": "그늘 유령",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 26,
+    "atk": 11,
+    "def": 1,
+    "spd": 30,
+    "exp": 18,
+    "gold": 12
+   }
+  },
+  "boar": {
+   "x": 0,
+   "y": 320,
+   "w": 320,
+   "h": 64,
+   "name": "멧돼지",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 26,
+    "atk": 8,
+    "def": 2,
+    "spd": 26,
+    "exp": 12,
+    "gold": 6
+   }
+  },
+  "boar_snow": {
+   "x": 320,
+   "y": 320,
+   "w": 320,
+   "h": 64,
+   "name": "눈멧돼지",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 34,
+    "atk": 10,
+    "def": 3,
+    "spd": 28,
+    "exp": 18,
+    "gold": 10
+   }
+  },
+  "wolf": {
+   "x": 0,
+   "y": 384,
+   "w": 320,
+   "h": 64,
+   "name": "회색 늑대",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 20,
+    "atk": 9,
+    "def": 1,
+    "spd": 44,
+    "exp": 12,
+    "gold": 5
+   }
+  },
+  "wolf_dark": {
+   "x": 320,
+   "y": 384,
+   "w": 320,
+   "h": 64,
+   "name": "그림자 늑대",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 32,
+    "atk": 13,
+    "def": 2,
+    "spd": 50,
+    "exp": 22,
+    "gold": 12
+   }
+  },
+  "skeleton": {
+   "x": 0,
+   "y": 448,
+   "w": 320,
+   "h": 64,
+   "name": "해골 병사",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 24,
+    "atk": 9,
+    "def": 3,
+    "spd": 24,
+    "exp": 14,
+    "gold": 10
+   }
+  },
+  "skeleton_gold": {
+   "x": 320,
+   "y": 448,
+   "w": 320,
+   "h": 64,
+   "name": "황금 해골",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 44,
+    "atk": 14,
+    "def": 5,
+    "spd": 28,
+    "exp": 30,
+    "gold": 40
+   }
+  },
+  "beetle": {
+   "x": 0,
+   "y": 512,
+   "w": 320,
+   "h": 64,
+   "name": "투구벌레",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 18,
+    "atk": 7,
+    "def": 6,
+    "spd": 18,
+    "exp": 11,
+    "gold": 7
+   }
+  },
+  "beetle_red": {
+   "x": 320,
+   "y": 512,
+   "w": 320,
+   "h": 64,
+   "name": "용암벌레",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 30,
+    "atk": 11,
+    "def": 8,
+    "spd": 20,
+    "exp": 20,
+    "gold": 14
+   }
+  },
+  "plant": {
+   "x": 0,
+   "y": 576,
+   "w": 320,
+   "h": 64,
+   "name": "덥석풀",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 22,
+    "atk": 9,
+    "def": 1,
+    "spd": 0,
+    "exp": 10,
+    "gold": 6
+   }
+  },
+  "plant_poison": {
+   "x": 320,
+   "y": 576,
+   "w": 320,
+   "h": 64,
+   "name": "독 덥석풀",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 30,
+    "atk": 12,
+    "def": 2,
+    "spd": 0,
+    "exp": 18,
+    "gold": 9
+   }
+  },
+  "goblin": {
+   "x": 0,
+   "y": 640,
+   "w": 320,
+   "h": 64,
+   "name": "고블린",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 22,
+    "atk": 8,
+    "def": 2,
+    "spd": 32,
+    "exp": 12,
+    "gold": 12
+   }
+  },
+  "goblin_red": {
+   "x": 320,
+   "y": 640,
+   "w": 320,
+   "h": 64,
+   "name": "고블린 대장",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 48,
+    "atk": 13,
+    "def": 4,
+    "spd": 36,
+    "exp": 32,
+    "gold": 40
+   }
+  },
+  "spider": {
+   "x": 0,
+   "y": 704,
+   "w": 320,
+   "h": 64,
+   "name": "숲거미",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 16,
+    "atk": 8,
+    "def": 1,
+    "spd": 38,
+    "exp": 10,
+    "gold": 5
+   }
+  },
+  "spider_gold": {
+   "x": 320,
+   "y": 704,
+   "w": 320,
+   "h": 64,
+   "name": "줄무늬 거미",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 26,
+    "atk": 11,
+    "def": 2,
+    "spd": 42,
+    "exp": 16,
+    "gold": 9
+   }
+  },
+  "imp": {
+   "x": 0,
+   "y": 768,
+   "w": 320,
+   "h": 64,
+   "name": "꼬마 악마",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 22,
+    "atk": 10,
+    "def": 1,
+    "spd": 30,
+    "exp": 16,
+    "gold": 12
+   }
+  },
+  "imp_ice": {
+   "x": 320,
+   "y": 768,
+   "w": 320,
+   "h": 64,
+   "name": "서리 악마",
+   "frame": [
+    32,
+    32
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 26,
+    "atk": 11,
+    "def": 2,
+    "spd": 30,
+    "exp": 18,
+    "gold": 12
+   }
+  },
+  "golem": {
+   "x": 0,
+   "y": 832,
+   "w": 640,
+   "h": 128,
+   "name": "이끼 골렘",
+   "frame": [
+    64,
+    64
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 120,
+    "atk": 14,
+    "def": 5,
+    "spd": 16,
+    "exp": 80,
+    "gold": 80
+   }
+  },
+  "golem_lava": {
+   "x": 0,
+   "y": 960,
+   "w": 640,
+   "h": 128,
+   "name": "용암 골렘",
+   "frame": [
+    64,
+    64
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 200,
+    "atk": 20,
+    "def": 8,
+    "spd": 18,
+    "exp": 160,
+    "gold": 150
+   }
+  },
+  "ent": {
+   "x": 0,
+   "y": 1088,
+   "w": 640,
+   "h": 128,
+   "name": "가시숲 왕",
+   "frame": [
+    64,
+    64
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 150,
+    "atk": 13,
+    "def": 3,
+    "spd": 16,
+    "exp": 100,
+    "gold": 100
+   }
+  },
+  "ent_dead": {
+   "x": 0,
+   "y": 1216,
+   "w": 640,
+   "h": 128,
+   "name": "메마른 왕",
+   "frame": [
+    64,
+    64
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 220,
+    "atk": 18,
+    "def": 4,
+    "spd": 20,
+    "exp": 180,
+    "gold": 160
+   }
+  },
+  "dragon": {
+   "x": 0,
+   "y": 1344,
+   "w": 640,
+   "h": 128,
+   "name": "노을 비룡",
+   "frame": [
+    64,
+    64
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 280,
+    "atk": 22,
+    "def": 7,
+    "spd": 24,
+    "exp": 300,
+    "gold": 300
+   }
+  },
+  "dragon_ice": {
+   "x": 0,
+   "y": 1472,
+   "w": 640,
+   "h": 128,
+   "name": "서리 비룡",
+   "frame": [
+    64,
+    64
+   ],
+   "rows": [
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 280,
+    "atk": 22,
+    "def": 7,
+    "spd": 24,
+    "exp": 300,
+    "gold": 300
+   }
+  }
+ }
+}

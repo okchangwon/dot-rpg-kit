@@ -1,0 +1,419 @@
+{
+ "image": "chars.png",
+ "sprites": {
+  "hero": {
+   "x": 0,
+   "y": 0,
+   "w": 264,
+   "h": 128,
+   "name": "라온",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "mage": {
+   "x": 264,
+   "y": 0,
+   "w": 144,
+   "h": 128,
+   "name": "세렌",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4"
+  },
+  "shop": {
+   "x": 0,
+   "y": 128,
+   "w": 144,
+   "h": 128,
+   "name": "보리",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4"
+  },
+  "kid": {
+   "x": 144,
+   "y": 128,
+   "w": 144,
+   "h": 128,
+   "name": "토리",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4"
+  },
+  "guard": {
+   "x": 0,
+   "y": 256,
+   "w": 264,
+   "h": 128,
+   "name": "도윤",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "elder": {
+   "x": 264,
+   "y": 256,
+   "w": 144,
+   "h": 128,
+   "name": "한울",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4"
+  },
+  "healer": {
+   "x": 0,
+   "y": 384,
+   "w": 144,
+   "h": 128,
+   "name": "다온",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4"
+  },
+  "farmer": {
+   "x": 144,
+   "y": 384,
+   "w": 264,
+   "h": 128,
+   "name": "이삭",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "smith": {
+   "x": 0,
+   "y": 512,
+   "w": 144,
+   "h": 128,
+   "name": "강철",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4"
+  },
+  "noble": {
+   "x": 144,
+   "y": 512,
+   "w": 144,
+   "h": 128,
+   "name": "수아",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4"
+  },
+  "rogue": {
+   "x": 0,
+   "y": 640,
+   "w": 264,
+   "h": 128,
+   "name": "하린",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "boy": {
+   "x": 264,
+   "y": 640,
+   "w": 144,
+   "h": 128,
+   "name": "단우",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4"
+  },
+  "hero_red": {
+   "x": 0,
+   "y": 768,
+   "w": 264,
+   "h": 128,
+   "name": "라온 (붉은 옷)",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "hero_black": {
+   "x": 0,
+   "y": 896,
+   "w": 264,
+   "h": 128,
+   "name": "라온 (밤 옷)",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "mage_ice": {
+   "x": 264,
+   "y": 896,
+   "w": 144,
+   "h": 128,
+   "name": "세렌 (얼음)",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4"
+  },
+  "witch": {
+   "x": 0,
+   "y": 1024,
+   "w": 144,
+   "h": 128,
+   "name": "숲의 마녀",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4"
+  },
+  "girl": {
+   "x": 144,
+   "y": 1024,
+   "w": 144,
+   "h": 128,
+   "name": "하루",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4"
+  },
+  "fisher": {
+   "x": 0,
+   "y": 1152,
+   "w": 264,
+   "h": 128,
+   "name": "물결",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "guard_blue": {
+   "x": 0,
+   "y": 1280,
+   "w": 264,
+   "h": 128,
+   "name": "은호",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "sage": {
+   "x": 264,
+   "y": 1280,
+   "w": 144,
+   "h": 128,
+   "name": "현자",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4"
+  },
+  "innkeeper": {
+   "x": 0,
+   "y": 1408,
+   "w": 144,
+   "h": 128,
+   "name": "여울",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4"
+  },
+  "ranger": {
+   "x": 144,
+   "y": 1408,
+   "w": 264,
+   "h": 128,
+   "name": "솔",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "priest": {
+   "x": 0,
+   "y": 1536,
+   "w": 144,
+   "h": 128,
+   "name": "새벽",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4"
+  }
+ }
+}
