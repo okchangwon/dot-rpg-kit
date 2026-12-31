@@ -1,8 +1,8 @@
 <div align="center">
 
-# 등불 게임 키트 · Lantern Kit
+# Dot RPG Kit · 도트 RPG 키트
 
-**이야기만 쓰면 게임이 되는 도트 RPG 제작 키트**
+**쯔꾸르처럼 맵을 그리고, 이야기만 쓰면 게임이 되는 도트 RPG 제작 키트**
 
 그림, 소리, 전투, 상점, 퀘스트, 저장, 함께하기가 모두 들어 있습니다.<br>
 외부 라이브러리도, 이미지 파일도 없이 브라우저에서 바로 돌아갑니다.
@@ -13,7 +13,7 @@
 
 </div>
 
-> *Lantern Kit is a zero-dependency pixel-art RPG maker kit for the browser. Write a story in one JavaScript file; art, sound, combat, shops, saving and co-op are built in. Docs are in Korean.*
+> *Dot RPG Kit is a zero-dependency pixel-art RPG maker kit for the browser. Write a story in one JavaScript file; art, sound, combat, shops, saving and co-op are built in. Docs are in Korean.*
 
 ## 무엇이 들어 있나
 
@@ -31,8 +31,8 @@
 ## 빠른 시작
 
 ```bash
-git clone https://github.com/okchangwon/lantern-kit.git
-cd lantern-kit
+git clone https://github.com/okchangwon/lantern-kit.git dot-rpg-kit
+cd dot-rpg-kit
 ```
 
 설치할 것은 없습니다. 파일을 브라우저로 여세요.
@@ -126,7 +126,7 @@ tools/      빌드, 묶기, 자동 시험
 - 화면은 세로 방향에 맞춰져 있습니다
 - `examples/server`는 출발점입니다. 정식 서비스에 더 필요한 것은 그 폴더의 README에 적어 두었습니다
 
-문제를 발견하면 [이슈](https://github.com/okchangwon/lantern-kit/issues)로 알려 주세요.
+문제를 발견하면 [이슈](../../issues)로 알려 주세요.
 
 ## 라이선스
 

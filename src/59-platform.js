@@ -27,7 +27,7 @@ function mesh(id, post, cb) { const L = new Map(); let my = {}, shut = false; co
 /* ── 서로 나누기 ── */
 const CHANNEL = {
   /* 같은 기기의 다른 탭. 시험용 */
-  tab: (o = {}) => ({ name: '같은 기기의 다른 탭과 시험하기', off: () => typeof BroadcastChannel === 'undefined', async open(cb, info) { const ch = new BroadcastChannel('lantern-kit:' + info.game + ':' + (info.room || '')), m = mesh(rid8('t'), x => ch.postMessage(x), cb); ch.onmessage = e => m.hear(e.data); m.hello(); return m.link(() => ch.close()); }, ...o }),
+  tab: (o = {}) => ({ name: '같은 기기의 다른 탭과 시험하기', off: () => typeof BroadcastChannel === 'undefined', async open(cb, info) { const ch = new BroadcastChannel('dot-rpg-kit:' + info.game + ':' + (info.room || '')), m = mesh(rid8('t'), x => ch.postMessage(x), cb); ch.onmessage = e => m.hear(e.data); m.hello(); return m.link(() => ch.close()); }, ...o }),
   /* 자기 백엔드에 주기적으로 묻기. 화면에서 WebSocket을 못 쓰는 곳(피클 미니앱 등)에 맞다 */
   http: (url, o = {}) => ({ name: '친구와 함께하기', async open(cb, info) { let id = rid8('h'), st = {}, shut = false, bad = 0; const every = o.every || 500, turn = async () => { const r = await postJSON(url, { game: info.game, room: info.room || '', id, st }); bad = 0; if (typeof r.id === 'string') id = tr.id = r.id; if (!shut) cb((r.peers || []).filter(p => p && p.id !== id)); }, loop = async () => { if (shut) return; try { await turn(); } catch (e) { if (++bad > 5) { shut = true; return info.lost(); } } if (!shut) setTimeout(loop, every); }, tr = { id, every, coop: o.coop, send(s) { st = s; }, close() { shut = true; postJSON(url, { game: info.game, room: info.room || '', id, bye: true }).catch(() => { }); } }; await turn(); setTimeout(loop, every); return tr; }, ...o }),
   /* 받은 것을 같은 방 사람에게 그대로 돌려주는 중계 소켓 */

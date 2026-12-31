@@ -4,7 +4,7 @@
 
 ## 고치는 순서
 
-1. `src/`를 고칩니다. `kit.html`, `game/lantern-kit.js`, `game/index.html`, `docs/GUIDE.md`는 만들어지는 파일이라 직접 고치지 않습니다
+1. `src/`를 고칩니다. `kit.html`, `game/dot-rpg-kit.js`, `game/index.html`, `docs/GUIDE.md`는 만들어지는 파일이라 직접 고치지 않습니다
 2. `python3 tools/build.py`
 3. `kit.html`을 열어 확인하고, 관련된 [자동 시험](tools/test/README.md)을 돌립니다
 4. 만들어진 파일까지 함께 커밋합니다

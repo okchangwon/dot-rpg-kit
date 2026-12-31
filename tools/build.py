@@ -1,4 +1,4 @@
-"""src/ → kit.html, game/lantern-kit.js, game/index.html, game/story-sample.js
+"""src/ → kit.html, game/dot-rpg-kit.js, game/index.html, game/story-sample.js
 game/story.js는 직접 쓰는 파일이므로 건드리지 않는다"""
 import html as H, os, re
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -13,7 +13,7 @@ out('kit.html', shell[:i] + '<script id="story">\n' + story + '</script>\n' + sh
 BOOT = """KIT.boot = async root => { const l = $('load'); try { setPlatform(window.PLATFORM); mountGame(root); try { PF.me = await PF.user(); } catch (e) { PF.me = null; } const s = window.STORY(KIT); document.title = s.title || document.title; S0 = s; setSystem(s.system); let n; for (;;) { n = await SAVE.newest(); if (!SAVE.failed || n || SAVE.mode() === 'none') break; const again = await new Promise(res => { const b1 = el('button', '', '다시 시도'), b2 = el('button', '', '새로 시작'), box = el('div', 'retry'); b1.onclick = () => res(true); b2.onclick = () => res(false); box.append(el('p', '', '저장한 기록을 불러오지 못했어요'), el('small', '', SAVE.failed), b1, b2); l.replaceChildren(box); }); l.textContent = '준비하는 중…'; if (!again) break; } startGame(s, n ? n.g : null); if (l) l.remove(); if (location.hash === '#world') saveWorld(); await PF.ready(KIT); } catch (e) { if (l) l.remove(); report(e); } };
 })();
 """
-out('game/lantern-kit.js', '/* 등불 게임 키트 엔진 + 에셋. STORY만 쓰면 됩니다. README.md 참고 */\n(() => {\n"use strict";\n' + eng + BOOT)
+out('game/dot-rpg-kit.js', '/* 도트 RPG 키트 엔진 + 에셋. STORY만 쓰면 됩니다. README.md 참고 */\n(() => {\n"use strict";\n' + eng + BOOT)
 c1 = shell[shell.index('<style>'):shell.index('</style></head>') + 8].replace('--top:calc(56px + env(safe-area-inset-top))', '--top:env(safe-area-inset-top,0px)')
 j = shell.index('<style>\n#play'); c2 = shell[j:shell.index('</style>', j) + 8]
 out('game/index.html', '''<!DOCTYPE html>
@@ -23,7 +23,7 @@ out('game/index.html', '''<!DOCTYPE html>
 </head><body><main id="stage"><section id="play"></section><div id="toast" role="status"></div><div id="err" hidden></div><div id="load">준비하는 중…</div></main>
 <script src="platform.js"></script><!-- 어디서 돌릴지 -->
 <script src="story.js"></script><!-- 이야기 -->
-<script src="lantern-kit.js"></script>
+<script src="dot-rpg-kit.js"></script>
 <script>setTimeout(() => KIT.boot(document.getElementById('play')), 30);</script>
 </body></html>''')
 out('game/story-sample.js', story)

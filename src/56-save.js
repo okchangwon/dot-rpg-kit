@@ -10,7 +10,8 @@
    함께하는 동안에는 무엇을 골랐든 실시간 저장이 강제되고 옛 기록을 불러올 수 없다 (되돌려서 물건을 늘리지 못하게).
    서버 방식에서는 서버가 저장한다. 이벤트나 이벤트 전투 도중의 어중간한 상태는 저장하지 않는다 */
 const STORES = {
-  browser: { load: k => localStorage.getItem('lantern-kit:' + k), save: (k, v) => localStorage.setItem('lantern-kit:' + k, v), remove: k => localStorage.removeItem('lantern-kit:' + k) },
+  /* 'lantern-kit'은 이 키트의 옛 이름. 그때 저장한 기록도 읽고, 새로 저장할 때 옮긴다 */
+  browser: { load: k => localStorage.getItem('dot-rpg-kit:' + k) || localStorage.getItem('lantern-kit:' + k), save(k, v) { localStorage.setItem('dot-rpg-kit:' + k, v); localStorage.removeItem('lantern-kit:' + k); }, remove(k) { for (const p of ['dot-rpg-kit:', 'lantern-kit:']) localStorage.removeItem(p + k); } },
   cloud: { // 아티팩트의 개인 저장 공간: 같은 계정이면 다른 기기에서도 이어진다
     async at() { if (!this.p) this.p = (async () => { if (!window.claude || !claude.use) throw new Error('여기서는 클라우드 저장을 쓸 수 없어요'); const lim = p => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('클라우드가 응답하지 않아요')), 10000))]), db = await lim(claude.use('db')), user = await lim(claude.use('user')), id = user && await user.id(); if (!db || !id) throw new Error('로그인한 화면에서만 클라우드 저장을 쓸 수 있어요'); return { db, id }; })().catch(e => { this.p = null; throw e; }); return this.p; },
     path: (id, k) => `data/users/${id}/${k.replace(/[^a-zA-Z0-9_-]/g, '_')}`,

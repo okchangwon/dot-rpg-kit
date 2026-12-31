@@ -1,4 +1,4 @@
-/* 등불 게임 키트 참고 서버
+/* 도트 RPG 키트 참고 서버
    실행: npm install 후 node server.js --sample (예시 이야기) 또는 node server.js (옆에 둔 world.json)
    기기는 "하고 싶은 일"만 보내고, 이동 속도·벽·공격 거리·재사용 시간·피해·골드·아이템은 모두 여기서 판정합니다.
    규칙(rules.js)과 몬스터 행동(ai.js)은 게임과 같은 파일입니다 */

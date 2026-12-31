@@ -13,7 +13,7 @@ try:
   with sync_playwright() as p:
     b=p.chromium.launch()
     def op(tok):
-        c=b.new_context(viewport={'width':412,'height':800},device_scale_factor=2);pg=c.new_page();pg.on('pageerror',lambda e:print('ERR',e));pg.on('console',lambda m:m.type in('error','warning') and 'AudioContext' not in m.text and print('CON',m.text[:300]));pg.goto('http://127.0.0.1:8091/');pg.evaluate("t=>localStorage.setItem('lantern-kit:token:ws://127.0.0.1:8091',t)",tok);pg.wait_for_timeout(2500)
+        c=b.new_context(viewport={'width':412,'height':800},device_scale_factor=2);pg=c.new_page();pg.on('pageerror',lambda e:print('ERR',e));pg.on('console',lambda m:m.type in('error','warning') and 'AudioContext' not in m.text and print('CON',m.text[:300]));pg.goto('http://127.0.0.1:8091/');pg.evaluate("t=>localStorage.setItem('dot-rpg-kit:token:ws://127.0.0.1:8091',t)",tok);pg.wait_for_timeout(2500)
         pg.evaluate("()=>{window.auto=setInterval(()=>{const $=i=>document.getElementById(i);if(!$('choices').hidden)$('choices').children[0].click();else if(!$('dlg').hidden)$('dlg').click();else if(!$('got').hidden)$('got').click();if(!$('end').hidden)$('endb').click()},60)}");pg.wait_for_timeout(4000);pg.evaluate("()=>KIT.NET.connect('ws://127.0.0.1:8091','시험')");return pg
     B=op(T2);r=[]
     for i in range(24):

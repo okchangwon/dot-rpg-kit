@@ -6,7 +6,7 @@ R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..
 name = sys.argv[1] if len(sys.argv) > 1 else 'local'; story = sys.argv[2] if len(sys.argv) > 2 else 'story.js'
 if not re.fullmatch(r'[a-z0-9_-]+', name): sys.exit('이름은 영어 소문자와 숫자로 적어 주세요')
 rd = lambda f: open(os.path.join(G, f), encoding='utf8').read(); pf = f'platform.{name}.js'
-code = {'platform.js': rd(pf) if os.path.exists(os.path.join(G, pf)) else f"window.PLATFORM = '{name}';", 'story.js': rd(story), 'lantern-kit.js': rd('lantern-kit.js')}
+code = {'platform.js': rd(pf) if os.path.exists(os.path.join(G, pf)) else f"window.PLATFORM = '{name}';", 'story.js': rd(story), 'dot-rpg-kit.js': rd('dot-rpg-kit.js')}
 html = rd('index.html')
 for f, s in code.items():
     tag = f'<script src="{f}"></script>'; assert tag in html, tag

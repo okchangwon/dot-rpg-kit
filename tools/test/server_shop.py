@@ -8,7 +8,7 @@ json.dump(dict(v=1,g=g,x=6.3*16,y=7*16,map='shop_in',done={},opened={},kills={},
 s=subprocess.Popen(['node',K+'server.js','--sample'],env={**os.environ,'DATA':D,'WORLD':D+'/w.json','PORT':'8093'});time.sleep(1.2)
 try:
   with sync_playwright() as p:
-    b=p.chromium.launch();c=b.new_context(viewport={'width':360,'height':640},device_scale_factor=2,has_touch=True);pg=c.new_page();pg.on('pageerror',lambda e:print('ERR',e));pg.goto('http://127.0.0.1:8093/');pg.evaluate("t=>localStorage.setItem('lantern-kit:token:ws://127.0.0.1:8093',t)",T);pg.wait_for_timeout(2500);pg.evaluate("()=>KIT.NET.connect('ws://127.0.0.1:8093','손님')");pg.wait_for_timeout(500)
+    b=p.chromium.launch();c=b.new_context(viewport={'width':360,'height':640},device_scale_factor=2,has_touch=True);pg=c.new_page();pg.on('pageerror',lambda e:print('ERR',e));pg.goto('http://127.0.0.1:8093/');pg.evaluate("t=>localStorage.setItem('dot-rpg-kit:token:ws://127.0.0.1:8093',t)",T);pg.wait_for_timeout(2500);pg.evaluate("()=>KIT.NET.connect('ws://127.0.0.1:8093','손님')");pg.wait_for_timeout(500)
     raw=lambda o:pg.evaluate("o=>KIT.NET.req(o).then(()=>'허용',e=>'거부: '+e.message)",o)
     for n in (-3,1.5,'2',0,1000,None):print('buy n =',n,raw({'t':'buy','id':'potion','n':n}))
     print('shop price',raw({'t':'buy','id':'elixir','n':2}),pg.evaluate("[KIT.g.state.gold,KIT.g.state.items.elixir]"),'(286, 2)');print('key',raw({'t':'sell','id':'key_iron','n':1}));print('too many',raw({'t':'sell','id':'mushroom','n':6}))

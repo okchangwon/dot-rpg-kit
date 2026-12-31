@@ -1,4 +1,4 @@
-/* 등불 게임 키트 엔진 + 에셋. STORY만 쓰면 됩니다. README.md 참고 */
+/* 도트 RPG 키트 엔진 + 에셋. STORY만 쓰면 됩니다. README.md 참고 */
 (() => {
 "use strict";
 /* ───────── 공용 도구: 팔레트, 난수, 도트 도화지 ───────── */
@@ -2751,7 +2751,8 @@ const packState = () => { const s = { ...G, x: hero.x / 16, y: hero.y / 16, face
    함께하는 동안에는 무엇을 골랐든 실시간 저장이 강제되고 옛 기록을 불러올 수 없다 (되돌려서 물건을 늘리지 못하게).
    서버 방식에서는 서버가 저장한다. 이벤트나 이벤트 전투 도중의 어중간한 상태는 저장하지 않는다 */
 const STORES = {
-  browser: { load: k => localStorage.getItem('lantern-kit:' + k), save: (k, v) => localStorage.setItem('lantern-kit:' + k, v), remove: k => localStorage.removeItem('lantern-kit:' + k) },
+  /* 'lantern-kit'은 이 키트의 옛 이름. 그때 저장한 기록도 읽고, 새로 저장할 때 옮긴다 */
+  browser: { load: k => localStorage.getItem('dot-rpg-kit:' + k) || localStorage.getItem('lantern-kit:' + k), save(k, v) { localStorage.setItem('dot-rpg-kit:' + k, v); localStorage.removeItem('lantern-kit:' + k); }, remove(k) { for (const p of ['dot-rpg-kit:', 'lantern-kit:']) localStorage.removeItem(p + k); } },
   cloud: { // 아티팩트의 개인 저장 공간: 같은 계정이면 다른 기기에서도 이어진다
     async at() { if (!this.p) this.p = (async () => { if (!window.claude || !claude.use) throw new Error('여기서는 클라우드 저장을 쓸 수 없어요'); const lim = p => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('클라우드가 응답하지 않아요')), 10000))]), db = await lim(claude.use('db')), user = await lim(claude.use('user')), id = user && await user.id(); if (!db || !id) throw new Error('로그인한 화면에서만 클라우드 저장을 쓸 수 있어요'); return { db, id }; })().catch(e => { this.p = null; throw e; }); return this.p; },
     path: (id, k) => `data/users/${id}/${k.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
@@ -2912,7 +2913,7 @@ function mesh(id, post, cb) { const L = new Map(); let my = {}, shut = false; co
 /* ── 서로 나누기 ── */
 const CHANNEL = {
   /* 같은 기기의 다른 탭. 시험용 */
-  tab: (o = {}) => ({ name: '같은 기기의 다른 탭과 시험하기', off: () => typeof BroadcastChannel === 'undefined', async open(cb, info) { const ch = new BroadcastChannel('lantern-kit:' + info.game + ':' + (info.room || '')), m = mesh(rid8('t'), x => ch.postMessage(x), cb); ch.onmessage = e => m.hear(e.data); m.hello(); return m.link(() => ch.close()); }, ...o }),
+  tab: (o = {}) => ({ name: '같은 기기의 다른 탭과 시험하기', off: () => typeof BroadcastChannel === 'undefined', async open(cb, info) { const ch = new BroadcastChannel('dot-rpg-kit:' + info.game + ':' + (info.room || '')), m = mesh(rid8('t'), x => ch.postMessage(x), cb); ch.onmessage = e => m.hear(e.data); m.hello(); return m.link(() => ch.close()); }, ...o }),
   /* 자기 백엔드에 주기적으로 묻기. 화면에서 WebSocket을 못 쓰는 곳(피클 미니앱 등)에 맞다 */
   http: (url, o = {}) => ({ name: '친구와 함께하기', async open(cb, info) { let id = rid8('h'), st = {}, shut = false, bad = 0; const every = o.every || 500, turn = async () => { const r = await postJSON(url, { game: info.game, room: info.room || '', id, st }); bad = 0; if (typeof r.id === 'string') id = tr.id = r.id; if (!shut) cb((r.peers || []).filter(p => p && p.id !== id)); }, loop = async () => { if (shut) return; try { await turn(); } catch (e) { if (++bad > 5) { shut = true; return info.lost(); } } if (!shut) setTimeout(loop, every); }, tr = { id, every, coop: o.coop, send(s) { st = s; }, close() { shut = true; postJSON(url, { game: info.game, room: info.room || '', id, bye: true }).catch(() => { }); } }; await turn(); setTimeout(loop, every); return tr; }, ...o }),
   /* 받은 것을 같은 방 사람에게 그대로 돌려주는 중계 소켓 */
