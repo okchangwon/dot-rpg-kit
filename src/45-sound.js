@@ -1,7 +1,10 @@
 /* ───────── 소리 엔진 ─────────
    악기 소리를 미리 계산해 샘플로 만들고(피아노·하프·현악·플루트·금관·합창·첼레스타…),
    멜로디와 코드 진행만 적으면 화음·반주·베이스·타악기를 붙여 연주한다. 모두 울림(리버브)을 거친다 */
-let ac = null, sndOn = true, musOn = true; const VOL = { music: 0.8, sfx: 0.9, amb: 0.7 }, AU = {};
+let ac = null, sndOn = true, musOn = true; 
+/* 플레이어가 설정에서 고른 것. 이 기기에 남는다 */
+const PREF = (() => { try { return JSON.parse(localStorage.getItem('dot-rpg-kit-prefs')) || {}; } catch (e) { return {}; } })(), setPref = (k, v) => { PREF[k] = v; try { localStorage.setItem('dot-rpg-kit-prefs', JSON.stringify(PREF)); } catch (e) { } };
+const VOL = { music: 0.8, sfx: 0.9, amb: 0.7, ...PREF.vol }, AU = {};
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 function audioGraph(c) { // 마스터 → 압축기, 공용 리버브
   const o = { c }, comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3.5; comp.attack.value = 0.008; comp.release.value = 0.22; o.master = c.createGain(); o.master.gain.value = 0.8; const lim = c.createWaveShaper(), cv = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = (i / 512 - 1) * 1.5, a = Math.abs(x); cv[i] = Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.27 * Math.tanh((a - 0.7) / 0.27)); } lim.curve = cv; const pre = c.createGain(); pre.gain.value = 1 / 1.5; o.master.connect(comp).connect(pre).connect(lim).connect(c.destination);

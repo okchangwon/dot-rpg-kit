@@ -9,6 +9,7 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 - Party members who follow and fight (`g.party`), human-shaped enemies (`K.defMon`), objective marks and an off-screen arrow (`mark`), `mapDef.tick`, `g.run`
 - `g.battle` options `spare`, `until`, `start`, `tick`, and `guard` on a monster. Battles always start on ground the hero can reach
 - Quests with `main: true` stay in the tracker. Interior light `dim`
+- Settings now show only what players need: language, sound, graphics quality and reduced motion, kept on the device. Time, weather and effect switches moved to a makers' section, shown in `kit.html` or with `#dev` at the end of a game's address. `system.settings` chooses the items
 - Fixed: recoloured heroes had no sword motion and could attack without a pause, autosave could be skipped, the camera could start off the map after loading, exits did not open until the map was reloaded
 
 ## 0.1.0 (2026-12-31)

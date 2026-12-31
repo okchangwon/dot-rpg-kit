@@ -302,6 +302,7 @@ system: {
     levelUp: (G, g) => { if (G.lv === 5) g.learn('holy'); }
   },
   motion: 1.2,                                   // animation strength, 0 to 1.5
+  settings: ['lang', 'sound', 'graphics', 'motion'], // what players can change. Also { id, name, draw(box, g) }
   // add a new tab, or replace a whole screen with screens
   menu: ['bag', 'stat', 'quest', 'save', 'net',
     { id: 'craft', name: 'Craft', draw: (box, g) => {

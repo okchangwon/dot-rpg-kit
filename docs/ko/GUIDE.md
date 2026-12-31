@@ -302,6 +302,7 @@ system: {
     levelUp: (G, g) => { if (G.lv === 5) g.learn('holy'); }
   },
   motion: 1.2,                                   // 움직임 과장 0~1.5
+  settings: ['lang', 'sound', 'graphics', 'motion'], // 플레이어가 바꿀 수 있는 것. { id, name, draw(box, g) }도 가능
   // 새 탭을 더하거나, screens로 기본 화면을 통째로 바꾸기
   menu: ['bag', 'stat', 'quest', 'save', 'net',
     { id: 'craft', name: '제작', draw: (box, g) => {
