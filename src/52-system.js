@@ -5,7 +5,7 @@ const sysBase = () => ({
   slots: { weapon: '무기', shield: '방패', head: '머리', body: '몸', acc: '장신구' },
   menu: ['bag', 'stat', 'quest', 'save', 'net'],                // { id, name, draw(box, g) } 를 넣으면 새 탭
   text: { bag: '가방', stat: '능력', quest: '퀘스트', save: '저장', net: '함께', hp: 'HP', mp: 'MP', gold: '골드', level: 'Lv', attack: '베기', talk: '대화', next: '다음' },
-  bag: { view: 'grid', filter: true }, equip: { view: 'doll' },
+  bag: { view: 'grid', filter: true }, equip: { view: 'doll' }, shop: { view: 'list', sellRate: 0.5 }, // 상점: list|grid, 되파는 값의 비율
   hud: { level: true, mp: true, gold: true, quest: true, extra: null }, // extra: g => ['글자', …]
   theme: { panel: '#1b3b41', deep: '#0f262c', bg: '#12292f', ink: '#fff3d8', dim: '#b5cdc6', hot: '#ff8f66', on: '#2b1a26', hp: '#e0503a', mp: '#4fa3d8', radius: 14, frame: 'line' },
   formula: { damage: null, exp: null, levelUp: null },          // damage(atk, def, {crit, skill}) / exp(lv) / levelUp(G, g)

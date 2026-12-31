@@ -9,6 +9,7 @@ Python과 Playwright(`pip install playwright pillow`, `playwright install chromi
 | `coop.py` | 세 탭으로 협동 사냥과 방장 넘기기 |
 | `server.py` | 두 사람 접속, 속임수 거부, 서버를 껐다 켠 뒤 이어 하기. `world-sample.json`도 다시 만듭니다 |
 | `server_boss.py` | 쓰러짐, 보스, 퀘스트 보상, 부하 |
+| `shop.py`, `server_shop.py` | 상점 수량, 비교, 착용, 되팔기, 이상한 개수 거부 |
 | `docs.py` | 사용법의 예제 코드가 실제로 도는지 |
 
 화면은 `tools/test/shot/`에 남습니다.
