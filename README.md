@@ -11,7 +11,7 @@ No libraries and no image files. It runs straight in the browser.
 
 **English** · [한국어](README.ko.md)
 
-[Quick start](#quick-start) · [Guide](docs/GUIDE.md) · [Run it anywhere](docs/PLATFORM.md) · [Assets](docs/ASSETS.md) · [Contributing](CONTRIBUTING.md) · [License](#license)
+[Quick start](#quick-start) · [Guide](docs/GUIDE.md) · [Run it anywhere](docs/PLATFORM.md) · [Assets](docs/ASSETS.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [License](#license)
 
 </div>
 
@@ -36,7 +36,7 @@ git clone https://github.com/okchangwon/dot-rpg-kit.git
 cd dot-rpg-kit
 ```
 
-There is nothing to install. Open a file in your browser.
+No git? Download the zip from [Releases](../../releases/latest) instead. There is nothing to install. Open a file in your browser.
 
 | File | What it is |
 |---|---|

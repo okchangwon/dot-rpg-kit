@@ -11,7 +11,7 @@
 
 [English](README.md) · **한국어**
 
-[빠른 시작](#빠른-시작) · [사용법](docs/ko/GUIDE.md) · [어디서든 돌리기](docs/ko/PLATFORM.md) · [에셋](docs/ko/ASSETS.md) · [기여하기](CONTRIBUTING.ko.md) · [라이선스](#라이선스)
+[빠른 시작](#빠른-시작) · [사용법](docs/ko/GUIDE.md) · [어디서든 돌리기](docs/ko/PLATFORM.md) · [에셋](docs/ko/ASSETS.md) · [기여하기](CONTRIBUTING.ko.md) · [변경 기록](CHANGELOG.md) · [라이선스](#라이선스)
 
 </div>
 
@@ -36,7 +36,7 @@ git clone https://github.com/okchangwon/dot-rpg-kit.git
 cd dot-rpg-kit
 ```
 
-설치할 것은 없습니다. 파일을 브라우저로 여세요.
+git을 쓰지 않는다면 [릴리스](../../releases/latest)에서 zip을 받으세요. 설치할 것은 없습니다. 파일을 브라우저로 여세요.
 
 | 파일 | 무엇인가 |
 |---|---|

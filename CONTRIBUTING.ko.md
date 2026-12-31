@@ -13,6 +13,10 @@
 
 사용법은 `src/shell.html`에 영어(`d-en`)와 한국어(`d-ko`)로 한 벌씩 있습니다. README 그림은 `python3 tools/pack.py local story-sample.js` 뒤에 `python3 tools/shots.py en`과 `python3 tools/shots.py ko`로 다시 만듭니다.
 
+## 릴리스
+
+`VERSION`을 바꾸고 `CHANGELOG.md`에 그 버전을 적은 뒤 `python3 tools/release.py`를 실행합니다. `dist/`에 생긴 zip을 `v0.1.0`처럼 `v`를 붙인 태그의 GitHub 릴리스에 올립니다.
+
 ## 글과 번역
 
 - 소스의 글은 영어로 쓰고 `tr('…')`로 감쌉니다. 한국어는 `src/09-lang-ko.js`에 적습니다

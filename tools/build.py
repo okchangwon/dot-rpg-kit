@@ -9,8 +9,9 @@ def out(f, s):
     open(os.path.join(R, f), 'w', encoding='utf8', newline='\n').write(s); print(f, len(s.encode()))
 MIT = open(os.path.join(R, 'LICENSE'), encoding='utf8').read().strip()
 # travels with packed games, which is what the MIT notice requires
-BANNER = 'Dot RPG Kit https://github.com/okchangwon/dot-rpg-kit\nArt, sound and map data: CC0 1.0 / Code: MIT License below\n\n' + MIT
-shell, story = src('shell.html'), src('story.js'); eng = ''.join(src(f + '.js') for f in ENGINE)
+VERSION = open(os.path.join(R, 'VERSION')).read().strip()
+BANNER = f'Dot RPG Kit {VERSION} https://github.com/okchangwon/dot-rpg-kit\nArt, sound and map data: CC0 1.0 / Code: MIT License below\n\n' + MIT
+shell, story = src('shell.html'), src('story.js'); eng = ''.join(src(f + '.js') for f in ENGINE).replace('__VERSION__', VERSION)
 i = shell.index('<main id="stage">')
 out('kit.html', shell[:i] + '<script id="story">\n' + story + '</script>\n' + shell[i:] + '\n<script>\n/*\n' + BANNER + '\n*/\n"use strict";\n' + eng + ''.join(src(f + '.js') for f in KIT) + '</script></body></html>\n')
 BOOT = """/* 언어 고르기: 전에 고른 것 → 기기 언어 → 첫 번째. askLanguage면 처음 한 번 물어본다 */
