@@ -2,7 +2,7 @@
    Any text can be a plain string, or { en: '…', ko: '…' } when languages lists more than one:
    players then pick a language in Settings. Making the game in one language? Write languages: ['en'] and plain strings */
 window.STORY = K => {
-  const field = K.autoMap('meadow', 28, 34, 3); // theme, width, height, shape number
+  const field = K.autoMap('meadow', 24, 26, 3); // theme, width, height, shape number
   return {
     id: 'my-game', languages: ['en', 'ko'],
     title: { en: 'My First Game', ko: '나의 첫 게임' },
@@ -15,11 +15,16 @@ window.STORY = K => {
       home: {
         name: { en: 'Starting Meadow', ko: '시작의 들판' }, layout: field,
         monsters: [{ type: 'slime', at: field.spots[1], count: 3, range: 5 }],
+        chests: [{ at: field.spots[0], item: 'potion' }],
+        signs: [{ at: [field.entry[0] - 2, field.entry[1] - 1], obj: 'sign', text: { en: 'Slimes ahead. Swing first!', ko: '앞쪽에 슬라임 있음. 먼저 휘두를 것!' } }],
         npcs: [{ id: 'isak', sprite: 'farmer', at: [field.entry[0], field.entry[1] - 3], talk: async g => {
           if (!g.quest('first')) {
             const a = await g.ask({ en: 'Could you chase off some slimes?', ko: '슬라임 좀 쫓아 줄래?' }, [{ en: 'Sure', ko: '그래' }, { en: 'No', ko: '싫어' }], 'isak');
             if (a === 0) g.quest('first', 1);
-          } else if (g.quest('first') < 99 && await g.questDone('first')) await g.say('isak', { en: 'Thank you!', ko: '고마워!' });
+          } else if (g.quest('first') < 99 && await g.questDone('first')) {
+            await g.say('isak', { en: 'Thank you!', ko: '고마워!' });
+            await g.end({ en: 'The End', ko: '끝' }); // the player can keep walking around afterwards
+          }
           else await g.say('isak', { en: 'How are the jellies coming along?', ko: '젤리는 모았어?' });
         } }]
       }

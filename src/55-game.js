@@ -46,7 +46,7 @@ const questStep = (D, n) => trAll(D.steps)[n - 1] || tr(D.name);
 /* 언어가 바뀌면 이미 나와 있는 이름도 바꾼다 */
 function relabel() { if (!G || !S0) return; const h = (S0.hero || {}).name; if (isL10n(h) && Object.values(h).includes(G.name)) G.name = tr(h); for (const a of actors) { if (a === hero) a.name = G.name; else if (a.kind === 2) a.name = a.mon.name; else if (a.def && a.def.sprite) a.name = tr(a.def.name) || CHARS[a.def.sprite].name; } }
 /* ── 이벤트 실행: 스토리의 async 함수에 g를 넘긴다 ── */
-function report(e) { console.error(e); ui.error(String(e && e.message || e)); }
+function report(e) { if (trial) { trial.push(String(e && e.message || e)); return; } console.error(e); ui.error(String(e && e.message || e)); }
 async function run(fn, ...a) { const gen = ui.gen; ev.depth++; ev.busy++; inp.x = inp.y = 0; try { await fn(g, ...a); } catch (e) { if (!e.quiet) report(e); ui.closeAll(); } finally { if (gen === ui.gen) ev.depth = Math.max(0, ev.depth - 1); NET.story(); ev.busy = Math.max(0, ev.busy - 1); ev.fade = ev.busy ? ev.fade : 0; if (!ev.busy) { cam.tgt = null; if (cam.ease === 0) cam.ease = 1; for (const x of actors) x.scripted = false; } } }
 const task = f => new Promise(res => ev.tasks.push({ f, res })); function tickTasks(dt) { for (let i = ev.tasks.length - 1; i >= 0; i--) { const t = ev.tasks[i]; if (t.f(dt)) { ev.tasks.splice(i, 1); t.res(); } } }
 const who = w => { if (!w || w === 'hero') return hero; if (typeof w === 'object') return w; const a = actors.find(a => a.id === w || a.tag === w); if (!a) throw new Error(tr`There is no '${w}' on this map`); return a; };

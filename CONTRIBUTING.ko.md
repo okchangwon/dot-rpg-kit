@@ -9,7 +9,8 @@
 1. `src/`를 고칩니다. `kit.html`, `game/dot-rpg-kit.js`, `game/index.html`, `game/story-sample.js`, `docs/GUIDE.md`, `docs/ko/GUIDE.md`는 만들어지는 파일이라 직접 고치지 않습니다
 2. `python3 tools/build.py`
 3. `kit.html`을 열어 확인하고, 관련된 [자동 시험](tools/test/README.md)을 돌립니다
-4. 만들어진 파일까지 함께 커밋합니다
+4. 에셋을 더하거나 이름을 바꿨다면 `python3 tools/ids.py`로 `docs/IDS.md`를 새로 만듭니다
+5. 만들어진 파일까지 함께 커밋합니다
 
 사용법은 `src/shell.html`에 영어(`d-en`)와 한국어(`d-ko`)로 한 벌씩 있습니다. README 그림은 `python3 tools/pack.py local story-sample.js` 뒤에 `python3 tools/shots.py en`과 `python3 tools/shots.py ko`로 다시 만듭니다.
 

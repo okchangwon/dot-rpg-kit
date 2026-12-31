@@ -7,6 +7,7 @@ You need Python and Playwright (`pip install playwright pillow`, `playwright ins
 | `play.py` | The sample story from start to end, whether every map can be crossed, the editor, the asset browser |
 | `lang.py` | Starting language, switching, asking the first time, missing translations |
 | `guide.py` | Plays the guide's own code for maps, items, quests and events, in both languages |
+| `agents.py` | The game inside `AGENTS.md`, the starter game and the game checker itself, and whether `docs/IDS.md` is up to date |
 | `docs.py` | Whether the other code in the guide runs |
 | `save.py` | Slots, autosave, save codes, custom storage, the live room (simulated) |
 | `savemode.py` | The four ways of saving, forced live saving in co-op, failures and retries |

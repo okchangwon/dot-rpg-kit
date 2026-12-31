@@ -1,0 +1,100 @@
+# Designing a good small RPG
+
+**English** · [한국어](ko/DESIGN.md)
+
+Well-known ideas from storytelling and game design, each with the way to use it in this kit. Agents: read this before planning. You don't need all of them. Pick one story shape, one level pattern and two or three tricks, and use those well.
+
+## Start from one sentence
+
+*You are **someone** who wants **something**, but **something stands in the way**, and it turns out that **something you didn't expect**.*
+
+> A bell ringer's apprentice wants the village bell back, but a golem in the cave took it, and it turns out the golem was lonely without music.
+
+If the last part changes how the player sees the first part, you have a story. Then choose one feeling (cozy, eerie, bittersweet, silly) and let it decide the theme, the time of day, the music and how people talk.
+
+## Story
+
+| Idea | What it is | In this kit |
+|---|---|---|
+| **Kishōtenketsu** (기승전결) | Introduce, develop, twist, conclude. The twist is a new angle, not necessarily a fight. Works very well for 15-minute games | One map or scene per part. Put the twist in the third |
+| **Three acts** | Setup, confrontation, resolution, with a point of no return between each | Village, wild place, lair. `g.warp` or a locked exit marks the turn |
+| **Hero's journey** (Joseph Campbell) | Leave home, face trials, come back changed | Start and end on the same map, with different music, light and lines |
+| **Want and need** | The hero wants one thing and needs another. The end gives the need | The quest is the want. The final choice is the need |
+| **"Therefore" and "but"** | If scenes connect with "and then", the story is a list. Connect them with "therefore" or "but" | Check your quest steps: each should happen because of the one before |
+| **Chekhov's gun** | Show it early, use it late. Don't show what you won't use | The odd item sold in the first shop solves the last problem |
+| **Show, don't tell** | Let places speak: a table set for two, a small grave with fresh flowers | Objects on the map and one-line signs, before any explaining |
+| **Start late, leave early** | Begin a scene at the last useful moment and cut before it winds down | `onStart` in under 20 seconds. No histories of the kingdom |
+| **Foldback branching** | Choices change the way, then paths meet again. Small games can afford this | `g.set('kind')`, then two or three people mention it later, and the ending changes a line |
+
+**The opponent.** Give them a reason a kind person could understand. A villain who is right about one thing is worth more than a bigger one.
+
+**Dialogue.** One idea per page, two short sentences at most. Each person wants something in every scene. Give each one a habit of speech, not an accent. Let someone be funny. Never explain what the player can see. Read it out loud, and cut.
+
+**Names.** Short, different first letters, easy to say.
+
+## Quests
+
+A quest is a small story, not an errand. Take a plain one and turn it once:
+
+| Plain | Turned once |
+|---|---|
+| Bring 3 mushrooms | …the cook only wanted an excuse to have company |
+| Defeat the wolves | …they were guarding something in the forest |
+| Deliver a letter | …the person it is for doesn't want it. Do you read it? |
+| Find the lost child | …the child is fine. It is the parent who was lost |
+
+- **Vary the verbs.** Fight, find, choose, talk someone round, wait for night, follow a trail, sneak past. Never the same one twice in a row
+- **One clear goal at a time.** Start each step with a verb and name a place: "Ask Dawn about the well". It shows at the top of the screen
+- **Side quests** should echo the main theme, or show another side of someone you already met
+- **Rewards should change play**: a new skill, a better weapon, a shortcut, a person who moves to the village. Gold is the least interesting one
+
+## Level design
+
+| Idea | What it is | In this kit |
+|---|---|---|
+| **Teach, test, twist, finish** | Show something safely, ask for it, change it, then one last big use. Known from Nintendo's level design | One slime alone → three slimes → slimes beside shooting mushrooms → a boss that does both |
+| **Landmarks** ("weenies", as Walt Disney called them) | Something big and visible that pulls people forward | A `windmill`, a statue or a big tree at the far end, a fountain where paths meet |
+| **Breadcrumbs** | Small things that lead the eye along the way | Lamps, flowers, coins of light, a chest at the edge of the screen |
+| **Lock and key** | Show the locked door first, then let them find the key. Now the key means something | `need:` on a chest, `when:` on an exit. The key can be a skill or a friend |
+| **Loops and shortcuts** | Paths that return to a known place feel clever, and spare a long walk back | An exit from the end of the cave to the village, opened with a lever |
+| **Risk and reward** | The better treasure is visible, off the path and guarded | A chest beside a stronger monster, always optional |
+| **Tension and release** | Danger, then calm, then more danger. Constant danger is tiring | A quiet room with a save crystal after each hard fight. Change music and light with it |
+| **The first 30 seconds** | The first screen makes a promise | Person, path and goal visible at once. No enemy in sight |
+
+**Density.** Something worth noticing every 5 to 8 seconds of walking. Small and full beats large and empty: 24×28 tiles is plenty for one map.
+
+**Entrances.** Leave about 5 calm tiles after every arrival.
+
+**Difference.** Change the theme, light, weather or music on each map, so that players can say where they were.
+
+## Fights and balance
+
+- **Easy to read, hard to master.** Each kind of monster asks one question: `chase` asks you to time a swing, `shoot` to close in, `charge` to step aside, `root` to keep your distance. Mix two, not four
+- **Flow** (Mihaly Csikszentmihalyi): stay between boring and frustrating. Raise the difficulty in small steps, and drop it after a peak
+- **Fewer, better fights.** 3 groups on a map is enough. Each should teach, block, guard or surprise
+- **The boss is an exam** on what the maps taught, with one new thing. Give it a line before and a moment after
+- **Money in, money out.** The first shop should sell one thing the player wants and can't quite afford yet
+- **Losing should cost a minute, not an evening.** Save point before anything hard
+
+## Rhythm and feeling
+
+- **Core loop**: explore → find or fight → get something → become able to do more. Each turn takes 2 to 4 minutes
+- **MDA** (Hunicke, LeBlanc, Zubek): you build rules, players feel emotions. Start from the feeling and work back to the rule
+- **Different players** like different things: finishing, exploring, people, fighting. Leave one small treat for each
+- **Quiet moments** make loud ones work. Give the player one place with nothing to do but look and listen
+- **Sound and light do half the work.** `g.hour(19)`, `g.weather('rain')`, `g.music('sad')`, then `g.wait(1)` before the important line
+
+## Three shapes to borrow
+
+**The missing thing** (cozy, 15 minutes). Something the village loves is gone. Follow its trail through one wild place. Whoever took it needed it too. Share it, or take it back.
+
+**The last night** (tense, 20 minutes). At dawn something ends. Every person you help changes who stands beside you at the end. Night falls map by map.
+
+**The kind monster** (bittersweet, 15 minutes). You are sent to defeat something. Everything you find on the way says it isn't what they told you. At the end, you decide.
+
+## Before you call it done
+
+1. Can someone describe your game in one sentence after playing?
+2. What will they remember tomorrow? If nothing, make the twist or the ending stronger
+3. What could you remove without anyone noticing? Remove it
+4. Does the last scene answer the first one?

@@ -1,0 +1,115 @@
+# Built-in names
+
+<!-- Made by tools/ids.py. Do not edit -->
+
+Every id a story can use, with its English and Korean name. To see the pictures, open the **Assets** tab of `kit.html`. Names not on this list do not exist, unless you add them in `STORY.items`, `STORY.chars` or `STORY.music`.
+
+## Characters (`sprite`)
+
+Any of these can be the hero or a person on a map. The name is used when you do not give one.
+
+`hero` Raon (라온), `mage` Seren (세렌), `shop` Bori (보리), `kid` Tori (토리), `guard` Doyun (도윤), `elder` Hanul (한울), `healer` Daon (다온), `farmer` Isak (이삭), `smith` Gangcheol (강철), `noble` Sua (수아), `rogue` Harin (하린), `boy` Danu (단우), `hero_red` Raon (red outfit) (라온 (붉은 옷)), `hero_black` Raon (night outfit) (라온 (밤 옷)), `mage_ice` Seren (ice) (세렌 (얼음)), `witch` Forest witch (숲의 마녀), `girl` Haru (하루), `fisher` Mulgyeol (물결), `guard_blue` Eunho (은호), `sage` Hyeonja (현자), `innkeeper` Yeoul (여울), `ranger` Sol (솔), `priest` Dawn (새벽)
+
+## Monsters (`type`)
+
+From easy to hard. A level 1 hero has 30 HP and about 4 attack plus a weapon. Damage is roughly attack minus half of the defense.
+
+| id | Name | HP | Attack | Defense | Moves | Drops |
+|---|---|---|---|---|---|---|
+| `slime_gold` | Golden Slime (황금 슬라임) | 8 | 3 | 6 | flee | coin |
+| `slime` | Green Slime (풀 슬라임) | 10 | 4 | 0 | hop | jelly |
+| `bat` | Cave Bat (동굴 박쥐) | 8 | 5 | 0 | fly | fang |
+| `slime_blue` | Water Slime (물 슬라임) | 14 | 5 | 1 | hop | jelly, potion |
+| `mush` | Cap Shroom (갓버섯) | 14 | 5 | 1 | shoot:spore | mushroom |
+| `ghost` | White Ghost (흰 유령) | 16 | 7 | 0 | fly | ether |
+| `beetle` | Horned Beetle (투구벌레) | 18 | 7 | 6 | charge | shell |
+| `spider` | Forest Spider (숲거미) | 16 | 8 | 1 | chase | silk |
+| `mush_blue` | Blue Cap Shroom (파란 갓버섯) | 20 | 7 | 2 | shoot:spore | mushroom_blue |
+| `bat_red` | Vampire Bat (흡혈 박쥐) | 16 | 9 | 1 | fly | fang |
+| `slime_red` | Fire Slime (불 슬라임) | 20 | 8 | 1 | hop | ruby |
+| `goblin` | Goblin (고블린) | 22 | 8 | 2 | chase | bread |
+| `wolf` | Gray Wolf (회색 늑대) | 20 | 9 | 1 | chase | fang |
+| `plant` | Snapper Plant (덥석풀) | 22 | 9 | 1 | root | herb |
+| `boar` | Boar (멧돼지) | 26 | 8 | 2 | charge | meat |
+| `skeleton` | Skeleton (해골 병사) | 24 | 9 | 3 | chase | bone |
+| `imp` | Imp (꼬마 악마) | 22 | 10 | 1 | shoot:fire | ruby |
+| `ghost_dark` | Shade Ghost (그늘 유령) | 26 | 11 | 1 | fly | ether |
+| `spider_gold` | Striped Spider (줄무늬 거미) | 26 | 11 | 2 | shoot:web | silk |
+| `imp_ice` | Frost Imp (서리 악마) | 26 | 11 | 2 | shoot:ice | sapphire |
+| `beetle_red` | Lava Beetle (용암벌레) | 30 | 11 | 8 | charge | shell |
+| `boar_snow` | Snow Boar (눈멧돼지) | 34 | 10 | 3 | charge | meat |
+| `plant_poison` | Poison Snapper (독 덥석풀) | 30 | 12 | 2 | root:poison | herb |
+| `wolf_dark` | Shadow Wolf (그림자 늑대) | 32 | 13 | 2 | chase | fang |
+| `skeleton_gold` | Golden Skeleton (황금 해골) | 44 | 14 | 5 | chase | bone, key |
+| `goblin_red` | Goblin Chief (고블린 대장) | 48 | 13 | 4 | chase | bread, sapphire |
+| `golem` | Moss Golem (이끼 골렘) **boss** | 120 | 14 | 5 | boss:rock | sapphire |
+| `ent` | Thornwood King (가시숲 왕) **boss** | 150 | 13 | 3 | boss:leaf | emerald |
+| `ent_dead` | Withered King (메마른 왕) **boss** | 220 | 18 | 4 | boss:leaf | ruby |
+| `golem_lava` | Lava Golem (용암 골렘) **boss** | 200 | 20 | 8 | boss:fire | ruby |
+| `dragon` | Sunset Wyvern (노을 비룡) **boss** | 280 | 22 | 7 | boss:fire | dragon_scale |
+| `dragon_ice` | Frost Wyvern (서리 비룡) **boss** | 280 | 22 | 7 | boss:ice | dragon_scale |
+
+## Items
+
+**Used once**: `potion` Potion (회복 물약) hp+20 12G, `potion_big` Large Potion (큰 회복 물약) hp+60 40G, `ether` Ether (마나 물약) mp+15 18G, `ether_big` Large Ether (큰 마나 물약) mp+40 55G, `elixir` Elixir (엘릭서) hp+999 mp+999 300G, `antidote` Antidote (해독제) hp+8 10G, `wine` Wine (포도주) hp+5 mp+5 20G, `apple` Apple (사과) hp+6 3G, `apple_green` Green Apple (풋사과) hp+5 3G, `apple_gold` Golden Apple (황금 사과) hp+100 200G, `bread` Bread (빵) hp+12 6G, `cheese` Cheese (치즈) hp+14 9G, `meat` Meat (고기) hp+25 14G, `fish` Fish (물고기) hp+15 8G, `fish_red` Red Fish (붉은 물고기) hp+22 16G, `egg` Egg (달걀) hp+7 4G, `cake` Strawberry Cake (딸기 케이크) hp+40 mp+10 45G, `soup` Pumpkin Soup (호박 수프) hp+30 18G, `herb` Herb (약초) hp+8 5G, `carrot` Carrot (당근) hp+5 3G, `heart` Life Shard (생명의 조각) maxhp+10 hp+999 500G, `star` Star Shard (별 조각) maxmp+5 mp+999 500G, `bomb` Bomb (폭탄) bomb+30 25G
+
+**Worn**: `sword_wood` Wooden Sword (나무 검) weapon atk+2 15G, `sword` Iron Sword (철검) weapon atk+5 80G, `sword_gold` Golden Sword (황금 검) weapon atk+9 260G, `sword_ice` Frost Sword (서리 검) weapon atk+13 520G, `sword_fire` Flame Sword (불꽃 검) weapon atk+17 800G, `greatsword` Greatsword (대검) weapon atk+11 380G, `dagger` Dagger (단검) weapon atk+3 35G, `spear` Spear (창) weapon atk+7 140G, `axe` Axe (도끼) weapon atk+8 170G, `hammer` Hammer (망치) weapon atk+9 210G, `bow` Bow (활) weapon atk+6 120G, `staff` Wooden Staff (나무 지팡이) weapon atk+3 mat+4 110G, `staff_fire` Flame Staff (불꽃 지팡이) weapon atk+4 mat+9 380G, `wand` Star Wand (별 지팡이) weapon atk+2 mat+7 260G, `shield` Wooden Shield (나무 방패) shield def+1 40G, `shield_iron` Iron Shield (철 방패) shield def+3 160G, `shield_gold` Royal Shield (왕국 방패) shield def+6 480G, `helm` Helmet (투구) head def+2 110G, `crown` Crown (왕관) head def+5 900G, `armor` Leather Armor (가죽 갑옷) body def+2 90G, `armor_iron` Iron Armor (철 갑옷) body def+5 320G, `robe` Mage Robe (마법사 옷) body def+2 mat+3 220G, `cape` Red Cape (붉은 망토) acc def+1 120G, `boots` Boots (장화) acc spd+10 130G, `glove` Gloves (장갑) acc atk+2 100G, `ring` Ruby Ring (루비 반지) acc atk+3 300G, `ring_blue` Sapphire Ring (사파이어 반지) acc mat+4 300G, `amulet` Necklace (목걸이) acc def+2 200G
+
+**Story items, not for sale**: `key` Key (열쇠), `key_iron` Iron Key (철 열쇠), `key_red` Red Key (붉은 열쇠), `letter` Letter (편지), `map` Area Map (지도), `scroll` Scroll (두루마리) 30G, `book_red` Red Book (붉은 책) 40G, `book_blue` Blue Book (푸른 책) 40G, `lantern` Lantern (등불) 60G, `oil` Oil Lamp (등잔) 80G, `bell` Bell (종) 50G, `flute` Flute (피리) 50G, `hourglass` Hourglass (모래시계) 90G, `orb` Crystal Ball (예언 구슬) 150G, `pickaxe` Pickaxe (곡괭이) 60G, `rod` Fishing Rod (낚싯대) 50G
+
+**Materials**: `mushroom` Cap Shroom (갓버섯) 5G, `mushroom_blue` Blue Mushroom (파란 버섯) 9G, `coin` Old Coin (옛 금화) 50G, `bag` Pouch (주머니) 20G, `ruby` Ruby (루비) 120G, `sapphire` Sapphire (사파이어) 120G, `emerald` Emerald (에메랄드) 140G, `amethyst` Amethyst (자수정) 100G, `diamond` Diamond (다이아몬드) 300G, `ore` Iron Ore (철광석) 12G, `ore_gold` Gold Ore (금광석) 40G, `ingot` Iron Ingot (철괴) 30G, `ingot_gold` Gold Ingot (금괴) 120G, `wood` Firewood (장작) 4G, `feather` Feather (깃털) 6G, `feather_red` Phoenix Feather (불새 깃털) 90G, `bone` Bone (뼈) 4G, `fang` Fang (송곳니) 8G, `shell` Shell (등껍질) 12G, `jelly` Jelly (젤리) 3G, `silk` Spider Silk (거미 실타래) 14G, `leaf` World Tree Leaf (세계수 잎) 60G, `dragon_scale` Dragon Scale (용의 비늘) 400G
+
+## Map themes for `K.autoMap`
+
+| id | Name | Monsters that fit |
+|---|---|---|
+| `meadow` | Meadow (초원) | slime, mush |
+| `forest` | Forest (숲) | mush, boar, spider |
+| `autumn` | Autumn forest (가을 숲) | boar, wolf |
+| `snow` | Snowlands (설원) | boar_snow, imp_ice, wolf |
+| `desert` | Desert (사막) | beetle, skeleton, spider_gold |
+| `swamp` | Swampland (늪지) | plant_poison, slime_blue, ghost |
+| `volcano` | Volcano (화산) | slime_red, beetle_red, imp |
+| `magic` | Starlit field (별빛 들판) | ghost, slime_gold |
+| `cave` | Cave (동굴) | bat, skeleton, slime_blue |
+| `lava_cave` | Lava cave (용암 동굴) | bat_red, imp, beetle_red |
+| `ice_cave` | Ice cave (얼음 동굴) | imp_ice, ghost, bat |
+| `dungeon` | Dungeon (던전) | skeleton, ghost_dark, bat |
+| `castle` | Castle (성) | goblin, skeleton_gold |
+| `house` | House (집 안) |  |
+
+## Objects for `layout.objects`, events and signs
+
+**Nature**: `tree1` Leafy tree 1 (활엽수 1), `tree_autumn1` Maple tree 1 (단풍나무 1), `tree2` Leafy tree 2 (활엽수 2), `tree_autumn2` Maple tree 2 (단풍나무 2), `tree3` Leafy tree 3 (활엽수 3), `tree_autumn3` Maple tree 3 (단풍나무 3), `tree4` Leafy tree 4 (활엽수 4), `tree_autumn4` Maple tree 4 (단풍나무 4), `pine1` Pine tree 1 (침엽수 1), `blossom1` Blossom tree 1 (꽃나무 1), `pine_snow1` Snowy pine 1 (눈 덮인 침엽수 1), `pine2` Pine tree 2 (침엽수 2), `blossom2` Blossom tree 2 (꽃나무 2), `pine_snow2` Snowy pine 2 (눈 덮인 침엽수 2), `pine3` Pine tree 3 (침엽수 3), `blossom3` Blossom tree 3 (꽃나무 3), `pine_snow3` Snowy pine 3 (눈 덮인 침엽수 3), `dead_tree1` Dead tree 1 (고목 1), `dead_tree2` Dead tree 2 (고목 2), `palm1` Palm tree 1 (야자수 1), `palm2` Palm tree 2 (야자수 2), `cactus1` Cactus (선인장), `cactus2` Round cactus (둥근 선인장), `bush1` Bush 1 (덤불 1), `bush2` Bush 2 (덤불 2), `bush3` Bush 3 (덤불 3), `bush4` Bush 4 (덤불 4), `bush_autumn` Autumn bush (단풍 덤불), `bush_snow` Snowy bush (눈 덤불), `rock1` Rock 1 (바위 1), `rock2` Rock 2 (바위 2), `rock3` Boulder (큰 바위), `rock_sand` Sandstone (사암), `rock_ice` Ice rock (얼음 바위), `rock_dark` Black rock (검은 바위), `stump` Stump (그루터기), `log` Log (통나무), `crystal_blue` Blue crystal (푸른 수정), `crystal_pink` Pink crystal (분홍 수정), `crystal_green` Green crystal (녹색 수정), `crystal_violet` Purple crystal (보라 수정), `shroom_red` Giant red mushroom (큰 붉은 버섯), `shroom_blue` Giant blue mushroom (큰 푸른 버섯), `reeds` Reeds (갈대), `lily` Water lily (수련), `tall_grass` Tall grass (키 큰 풀), `flowers` Flower patch (꽃 무더기), `bones` Bone pile (뼈 무더기)
+
+**Buildings**: `cottage_blue` Blue tiled house (파란 기와집), `gable_blue` Blue gabled house (파란 박공집), `cottage_red` Red tiled house (붉은 기와집), `gable_red` Red gabled house (붉은 박공집), `cottage_teal` Green tiled house (초록 기와집), `gable_teal` Green gabled house (초록 박공집), `cottage_violet` Purple tiled house (보라 기와집), `gable_violet` Purple gabled house (보라 박공집), `cottage_thatch` Thatched cottage (초가집), `shop` Shop (상점), `inn` Inn (여관), `smithy` Smithy (대장간), `guild` Adventurers' guild (모험가 조합), `tower` Stone tower (돌탑), `windmill` Windmill (풍차), `tent_red` Red tent (붉은 천막), `tent_blue` Blue tent (파란 천막), `tent_straw` Sandy tent (모래색 천막)
+
+**Props**: `lamp` Street lamp (가로등), `fence1` Fence (across) 1 (울타리 가로 1), `fence2` Fence (across) 2 (울타리 가로 2), `fence3` Fence (across) 3 (울타리 가로 3), `fence_v` Fence (down) (울타리 세로), `barrel` Barrel (나무통), `crate_apple` Apple crate (사과 상자), `crate_grain` Grain crate (곡식 상자), `bench` Bench (벤치), `sign` Signpost (팻말), `dummy` Training dummy (훈련용 허수아비), `post` Post (말뚝), `crop1` Crop: Cabbage (작물 양배추), `crop2` Crop: Carrot (작물 당근), `crop3` Crop: Pumpkin (작물 호박), `fountain` Fountain (분수), `crate` Wooden crate (나무 상자), `chest` Treasure chest (보물상자), `chest_open` Treasure chest (open) (보물상자 (열림)), `chest_red` Red treasure chest (붉은 보물상자), `chest_red_open` Red treasure chest (open) (붉은 보물상자 (열림)), `chest_blue` Blue treasure chest (푸른 보물상자), `chest_blue_open` Blue treasure chest (open) (푸른 보물상자 (열림)), `well` Well (우물), `statue` Goddess statue (여신상), `stall_red` Red market stall (붉은 노점), `stall_blue` Blue market stall (파란 노점), `stall_teal` Green market stall (초록 노점), `cart` Cart (짐수레), `haystack` Haystack (건초 더미), `flag_red` Red banner (붉은 깃발), `flag_blue` Blue banner (파란 깃발), `campfire` Campfire (모닥불), `mailbox` Mailbox (우체통), `noticeboard` Notice board (게시판), `anvil` Anvil (모루), `cauldron` Witch's cauldron (마녀의 솥)
+
+**Dungeon**: `torch` Wall torch (벽 횃불), `brazier` Brazier (화로), `pillar` Stone pillar (돌기둥), `pillar_broken` Broken pillar (부러진 기둥), `grave1` Gravestone (비석), `grave2` Cross gravestone (십자 묘비), `gate` Iron gate (쇠창살 문), `gate_open` Iron gate (open) (쇠창살 문 (열림)), `lever` Lever (레버), `lever_on` Lever (pulled) (레버 (당김)), `plate` Pressure plate (발판), `stairs_down` Stairs down (내려가는 계단), `stairs_up` Stairs up (올라가는 계단), `portal` Portal (차원문), `save_crystal` Memory crystal (기억의 수정), `altar` Altar (제단), `coffin` Coffin (관), `pot_red` Red pot (붉은 항아리), `pot_blue` Pale blue pot (푸른 항아리), `pot_straw` Clay pot (황토 항아리), `spikes` Spike trap (가시 함정), `cobweb` Cobweb (거미줄)
+
+**Indoors**: `bed_red` Red bed (붉은 침대), `bed_blue` Blue bed (파란 침대), `bed_teal` Green bed (초록 침대), `table` Table (탁자), `table_round` Round table (둥근 탁자), `chair` Chair (의자), `stool` Stool (걸상), `bookshelf` Bookshelf (책장), `shelf_potion` Potion shelf (물약 선반), `shelf_food` Pantry shelf (식료품 선반), `dresser` Dresser (서랍장), `counter_wood` Wood counter (나무 계산대), `counter_stone` Stone counter (돌 계산대), `fireplace` Fireplace (벽난로), `stove` Stove (화덕), `plant_pot` Potted plant (화분), `rug_red` Red rug (붉은 깔개), `rug_blue` Blue rug (파란 깔개), `window_in` Indoor window (실내 창문), `painting` Landscape painting (풍경화), `weapon_rack` Weapon rack (무기 거치대)
+
+## Terrain letters for `layout.grid`
+
+`.` grass, `,` grass_dark, `"` grass_dry, `u` grass_autumn, `m` grass_magic, `d` dirt, `f` farm, `g` mud, `s` sand, `n` snow, `i` ice, `a` ash, `v` lava_rock, `e` cave, `k` gravel, `p` cobble, `q` brick, `t` plaza, `o` dungeon, `O` ruins, `S` sandstone, `M` marble, `w` wood, `W` wood_dark, `c` tile, `l` tatami, `r` carpet_red, `b` carpet_blue, `H` bridge, `=` bridge_h, `x` stone_bridge, `~` water (blocks), `-` shallow, `^` lava (blocks), `%` swamp (blocks), `#` wall_cave (blocks), `B` wall_brick (blocks), `C` wall_castle (blocks), `D` wall_dungeon (blocks), `P` wall_house (blocks), `G` wall_green (blocks), `L` wall_log (blocks), `A` cliff (blocks), `Y` cliff_sand (blocks), `N` cliff_snow (blocks), `V` cliff_ash (blocks), `I` wall_ice (blocks), `J` hedge (blocks), ` ` void (blocks)
+
+## Music
+
+`town` Lantern Village (등불 마을), `town_night` Night in Lantern Village (등불 마을의 밤), `field` Country road (들길), `forest` Deep forest (깊은 숲), `cave` Dripping cave (물방울 동굴), `dark` Shade (그늘), `snow` Snowflakes (눈꽃), `desert` Sandstorm (모래바람), `castle` Royal hall (왕의 홀), `home` Warm home (따뜻한 집), `battle` Clash (격돌), `boss` Giant shadow (거대한 그림자), `sad` Farewell (이별), `victory` Victory (승리), `festival` Festival night (축제의 밤), `mystery` Secret of the stars (별의 비밀)
+
+## Skills
+
+`fire` Fireball (화염구) 4 MP, `ice` Ice Spikes (얼음 가시) 5 MP, `bolt` Thunderbolt (낙뢰) 8 MP, `heal` Heal (치유) 5 MP, `holy` Light pillar (빛기둥) 12 MP, `wind` Whirlwind (돌개바람) 6 MP
+
+## Effects for `g.fx`
+
+`slash` Sword slash (칼자국), `slash_fire` Flame slash (불꽃 베기), `slash_dark` Shadow slash (어둠 베기), `claw` Claw (할퀴기), `hit` Impact (타격), `fire` Blaze (화염), `explosion` Explosion (폭발), `fire_pillar` Fire pillar (불기둥), `ice` Ice (얼음), `blizzard` Blizzard (눈보라), `lightning` Lightning (번개), `heal` Heal (치유), `holy` Light pillar (빛기둥), `dark` Darkness (어둠), `poison` Poison (독), `water` Splash (물보라), `wind` Wind (바람), `levelup` Level up (레벨 업), `buff` Power up (강화), `debuff` Weaken (약화), `poof` Puff of smoke (연기 퐁), `dust` Dust (흙먼지), `sparkle` Sparkle (반짝임), `teleport` Teleport (순간이동), `ring` Shockwave (충격파), `leaves` Leaf whirl (낙엽 회오리), `music` Music note (음표), `hearts` Heart (하트)
+
+## Sounds for `g.sound`
+
+`select`, `ok`, `cancel`, `swing`, `hit`, `hurt`, `kill`, `coin`, `item`, `heal`, `level`, `quest`, `door`, `chest`, `fire`, `ice`, `thunder`, `boom`, `jump`, `alert`, `save`, `warp`, `step`, `page`, `drink`, `rock`, `splash`
+
+## Emotes for `g.emote`
+
+`!` `?` `...` `♥` `♪` `zzz` `💧` `💢` `💡` `★` `$`

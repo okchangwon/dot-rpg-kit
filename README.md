@@ -25,6 +25,7 @@ No libraries and no image files. It runs straight in the browser.
 - 🌏 **English and Korean**: make your game in either one, or in both and let players choose
 - 💾 **Your choice of saving**: by the player, automatic, live, or none
 - 👥 **Playing together**: co-op with friends, or grow into an online game where a server decides
+- 🤖 **Ready for AI agents**: rules, design notes and a checker, so a one-line request can become a finished game
 - 📦 **Runs anywhere**: your device, static hosting, a Pickle mini-app, a Muse space, a claude.ai artifact, your own server
 
 <img src="docs/images/worlds.png" alt="The village by day, at sunset and at night, a snowfield and an autumn forest">
@@ -42,6 +43,23 @@ No git? Download the zip from [Releases](../../releases/latest) instead. There i
 |---|---|
 | `kit.html` | Sample game, map editor, look designer, asset browser and guide |
 | `game/index.html` | Your game. It runs the story in `game/story.js` |
+
+## Let an AI agent make it
+
+You don't have to write code. Open this folder in a coding agent (Claude Code, Codex, Cursor and so on) and say what you want:
+
+> Make a cozy 15-minute game about a cat who lost its bell.
+
+> A spooky story in a snowy village. The monster should turn out to be kind.
+
+> Add a side quest about the fisher, and make the boss easier.
+
+The agent finds its instructions in [`AGENTS.md`](AGENTS.md): plan first, use only what exists, then check. Two things help it make something good:
+
+- [**Design notes**](docs/DESIGN.md): story shapes, quest twists, level design patterns and fight balance, each with how to use it here. Worth reading for people too
+- **A checker**: `python3 tools/check.py` finds places that can't be reached, names that don't exist, quests that can't be finished and unfair fights. It then plays every conversation and event, and saves pictures of each map
+
+Without Python, open `game/index.html#check` in a browser for the first part.
 
 ## Your first game
 
@@ -79,6 +97,8 @@ The guide walks through each part, with code you can paste:
 | Give the player something to do | [Making quests](docs/GUIDE.md#making-quests) |
 | Stage scenes, traps and locked doors | [Making events](docs/GUIDE.md#making-events) |
 | Look up a command | [Commands for events](docs/GUIDE.md#commands-for-events) |
+| Look up a name | [Built-in names](docs/IDS.md) |
+| Make the story and maps better | [Design notes](docs/DESIGN.md) |
 
 For a longer example, see [`game/story-sample.js`](game/story-sample.js).
 
@@ -138,9 +158,9 @@ game/       your game (edit story.js and platform.js)
 kit.html    the tools
 src/        source of the engine and assets
 assets/     PNG files and JSON coordinates for use in other engines
-docs/       guide, platforms, asset formats (Korean in docs/ko/)
+docs/       guide, design notes, built-in names, platforms, asset formats (Korean in docs/ko/)
 examples/   example online server (Node.js)
-tools/      build, packing, automated tests
+tools/      build, packing, game checker, automated tests
 ```
 
 After changing `src/`, run `python3 tools/build.py` to rebuild `kit.html` and `game/`.

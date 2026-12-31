@@ -15,6 +15,7 @@ First release.
 - Four ways of saving: by the player, automatic, live, none
 - Playing together, by sharing state or with a server that decides
 - Platforms: device, static hosting, Pickle, Muse, claude.ai artifact, your own server
+- For AI agents: `AGENTS.md`, design notes, a list of every built-in name, and a game checker (`tools/check.py`)
 - Guide in English and Korean
 
 Not tested enough yet: real Android and iOS devices, and the Pickle and Muse apps.

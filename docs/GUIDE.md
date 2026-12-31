@@ -32,6 +32,9 @@ The same text as the Guide tab in `kit.html`.
 2. Tap **Walk it** to walk around right away.
 3. Tap **Code** and paste the result inside `STORY.maps`.
 4. Write dialogue in each character's `talk` and scenes in `events`.
+5. Open `game/index.html#check` to find anything that can't be reached or finished.
+
+Not writing code yourself? Open the kit's folder in an AI coding agent and describe the game you want. It follows `AGENTS.md`.
 
 ## The smallest game
 
