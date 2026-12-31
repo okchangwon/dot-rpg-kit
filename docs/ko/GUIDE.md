@@ -197,6 +197,26 @@ events: [
 exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], when: g => g.flag('gate') }]
 ```
 
+프롤로그와 에필로그입니다. `onStart`는 `STORY`에 바로 적고, 새 게임을 시작할 때 한 번 실행됩니다. 에필로그는 마지막 장면 끝, `g.end` 앞에 적습니다. 화면이 까만 동안에는 체력 바와 버튼이 비켜납니다.
+
+```js
+onStart: async g => {
+  await g.fade(true);                                             // 까만 화면
+  await g.say(null, ['해 질 녘이면 우물은 노래를 했다.', '사흘 전까지는.']);
+  await g.title('조용한 우물');
+  await g.fade(false);                                            // 이다음부터 움직일 수 있다
+}
+```
+
+```js
+// 마지막 장면 끝에
+await g.fade(true); g.hour(9); g.weather('petal');
+await g.say(null, '이듬해 봄.');
+await g.warp('home', [12, 20], 'up'); await g.fade(false);        // 처음의 장소로
+await g.say('isak', g.flag('kind') ? '이제 동굴도 따라 불러.' : '밤마다 노래해.');
+await g.end('조용한 우물');
+```
+
 `when`은 맵에 들어올 때 확인하고, 이벤트는 시작하려는 순간에도 다시 확인합니다. 그 자리에서 바로 나타나거나 사라지게 하려면 `g.spawn`, `g.remove`, `g.warp`를 쓰세요.
 
 ## 언어

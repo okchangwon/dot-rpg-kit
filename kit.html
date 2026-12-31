@@ -105,6 +105,7 @@ window.STORY = K => {
 <main id="stage">
 <nav id="tabs" role="tablist"><button id="t-play" role="tab">Play</button><button id="t-edit" role="tab">Maps</button><button id="t-design" role="tab">Look</button><button id="t-lib" role="tab">Assets</button><button id="t-doc" role="tab">Guide</button><button id="t-lang"></button></nav>
 <style>
+#play.dark #hud,#play.dark #place,#play.dark #qnow,#play.dark #pad,#play.dark #skill{opacity:0;pointer-events:none;transition:opacity .2s .35s}
 #play{color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;top:0}#view{display:block;image-rendering:pixelated;touch-action:none}
 #hud{position:absolute;top:calc(var(--top) + 6px);left:10px;right:8px;display:flex;align-items:center;gap:7px;pointer-events:none}#hud button{pointer-events:auto;width:46px;height:46px;border-radius:13px;background:color-mix(in srgb,var(--bg) 86%,transparent);display:grid;place-items:center;flex:none}
 .bars{width:136px;background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:11px;padding:5px 8px 7px;margin-right:auto}.bars b{font-size:13px;line-height:1.2;display:block}.bar{height:7px;background:#0b1a1e;border-radius:4px;overflow:hidden;position:relative;margin-top:3px}.bar i{display:block;height:100%;transition:width .2s}.bar.hp{height:14px}.bar.hp i{background:var(--hp)}.bar.mp i{background:var(--mp)}#hextra{display:flex;gap:8px;font-size:12.5px;font-weight:700;margin-top:3px;flex-wrap:wrap}#hextra:empty{display:none}.bar span{color:#fff;text-shadow:0 1px 1px #0008;position:absolute;inset:0;font-size:11.5px;line-height:14px;text-align:center;font-weight:700}
@@ -298,6 +299,19 @@ hero: { items: { honey_tea: 1 } }                                // from the beg
   } }
 ],
 exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], when: g =&gt; g.flag('gate') }]</code></pre>
+<p>A prologue and an epilogue. <code>onStart</code> goes directly in <code>STORY</code> and runs once, when a new game begins. The epilogue goes at the end of the last scene, before <code>g.end</code>. The health bar and buttons step aside while the screen stays black.</p>
+<pre><code>onStart: async g =&gt; {
+  await g.fade(true);                                             // black screen
+  await g.say(null, ['The well used to sing at dusk.', 'Until three days ago.']);
+  await g.title('The Quiet Well');
+  await g.fade(false);                                            // the player can move after this
+}</code></pre>
+<pre><code>// at the end of the last scene
+await g.fade(true); g.hour(9); g.weather('petal');
+await g.say(null, 'The next spring.');
+await g.warp('home', [12, 20], 'up'); await g.fade(false);        // back where it all began
+await g.say('isak', g.flag('kind') ? 'The cave sings back now.' : 'It sings every night.');
+await g.end('The Quiet Well');</code></pre>
 <p><code>when</code> is checked when the hero enters the map, and for events also at the moment they would start. If something should appear or vanish right away, use <code>g.spawn</code>, <code>g.remove</code> or <code>g.warp</code>.</p>
 <h2>Languages</h2>
 <p>Pick the language your game is made in with <code>languages</code>. The menus, items and monsters follow along.</p>
@@ -574,6 +588,19 @@ hero: { items: { honey_tea: 1 } }                                // 처음부터
   } }
 ],
 exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], when: g =&gt; g.flag('gate') }]</code></pre>
+<p>프롤로그와 에필로그입니다. <code>onStart</code>는 <code>STORY</code>에 바로 적고, 새 게임을 시작할 때 한 번 실행됩니다. 에필로그는 마지막 장면 끝, <code>g.end</code> 앞에 적습니다. 화면이 까만 동안에는 체력 바와 버튼이 비켜납니다.</p>
+<pre><code>onStart: async g =&gt; {
+  await g.fade(true);                                             // 까만 화면
+  await g.say(null, ['해 질 녘이면 우물은 노래를 했다.', '사흘 전까지는.']);
+  await g.title('조용한 우물');
+  await g.fade(false);                                            // 이다음부터 움직일 수 있다
+}</code></pre>
+<pre><code>// 마지막 장면 끝에
+await g.fade(true); g.hour(9); g.weather('petal');
+await g.say(null, '이듬해 봄.');
+await g.warp('home', [12, 20], 'up'); await g.fade(false);        // 처음의 장소로
+await g.say('isak', g.flag('kind') ? '이제 동굴도 따라 불러.' : '밤마다 노래해.');
+await g.end('조용한 우물');</code></pre>
 <p><code>when</code>은 맵에 들어올 때 확인하고, 이벤트는 시작하려는 순간에도 다시 확인합니다. 그 자리에서 바로 나타나거나 사라지게 하려면 <code>g.spawn</code>, <code>g.remove</code>, <code>g.warp</code>를 쓰세요.</p>
 <h2>언어</h2>
 <p>게임을 만들 언어를 <code>languages</code>로 정합니다. 메뉴, 아이템, 몬스터 이름도 따라갑니다.</p>
@@ -4768,7 +4795,7 @@ const ui = {
   /* 골드가 굴러가며 바뀐다 */
   goldN: null, goldT: 0, roll(v) { const e = $('gdt'), a = ui.goldN; clearInterval(ui.goldT); ui.goldN = v; if (a === null || a === v || calm) { e.textContent = v; return; } let i = 0; ui.goldT = setInterval(() => { i++; e.textContent = i >= 12 ? v : Math.round(a + (v - a) * (1 - (1 - i / 12) ** 2)); if (i >= 12) clearInterval(ui.goldT); }, 30); },
   bossM: null, bossOf: () => ui.bossM, boss(m) { ui.bossM = m; $('boss').hidden = !m; if (m) { $('bossn').textContent = m.mon ? m.mon.name : m.name; ui.bossHp(m); } }, bossHp(m) { const v = Math.max(0, Math.round(100 * m.hp / m.max)); if (ui.bv !== v) { ui.bv = v; $('bossb').style.width = v + '%'; } },
-  lab: '', tick(dt, t) { ui.tickDlg(dt); const l = dlg.on || ui.gotRes ? SYS.text.next : t ? (t.a ? SYS.text.talk : tr(t.label)) : SYS.text.attack; if (l !== ui.lab) { ui.lab = l; $('actL').textContent = l; $('act').classList.toggle('talk', l !== SYS.text.attack); } if (!$('setp').hidden) ui.time(); }, fps(v) { if (!$('fps').hidden) $('fps').textContent = Math.round(v) + ' fps'; },
+  lab: '', tick(dt, t) { ui.tickDlg(dt); const dk = ev.fade > 0.95; if (dk !== ui.dark) { ui.dark = dk; $('play').classList.toggle('dark', dk); } const l = dlg.on || ui.gotRes ? SYS.text.next : t ? (t.a ? SYS.text.talk : tr(t.label)) : SYS.text.attack; if (l !== ui.lab) { ui.lab = l; $('actL').textContent = l; $('act').classList.toggle('talk', l !== SYS.text.attack); } if (!$('setp').hidden) ui.time(); }, fps(v) { if (!$('fps').hidden) $('fps').textContent = Math.round(v) + ' fps'; },
   /* 상점 */
   /* shop(['potion', { id: 'sword', price: 60 }], { who: 'yeoul', name, line }) */
   shop(list, o = {}) {
@@ -4927,6 +4954,7 @@ function checkStory(S = S0) {
   const balance = [], keep = G; try { const p = newState(), avg = f => { let s = 0; for (let i = 0; i < 30; i++) s += f(); return s / 30; }, H = RULE.stat(p, 'maxhp'); for (const id in maps) for (const m of maps[id].monsters || []) { if (!MON[m.type] || balance.some(b => b.map === id && b.monster === m.type)) continue; const K = MON[m.type], hit = Math.ceil((m.hp || K.stat.hp) / avg(() => RULE.damage(RULE.stat(p, 'atk') + 1, K.stat.def, {}))), die = Math.ceil(H / avg(() => RULE.hitPlayer(p, K.stat.atk))), b = { map: id, monster: m.type, steps: dist[id], hitsToWin: hit, hitsToLose: die }; balance.push(b); if (dist[id] <= 1 && !K.boss) { if (die < 4) W.push(`map '${id}': ${m.type} defeats a new hero in ${die} hits, and this map is near the start. Use a weaker monster, or give more hp, def or potions first`); if (hit > 7) W.push(`map '${id}': ${m.type} takes a new hero ${hit} hits. That is slow this early. Use a weaker monster or a better starting weapon`); } } } finally { G = keep; }
   /* 5. text */
   if (src && !/\.end\(/.test(code)) W.push('The story never ends. Call g.end(\'…\') after the last scene so that finishing feels like finishing');
+  if (typeof S.onStart !== 'function') N.push('There is no opening. A prologue of 2 to 4 short lines in onStart sets the mood and gives a reason to go. See Making events in the guide');
   const long = uniq([...code.matchAll(/\bg\.say\([^,]+,\s*(?:_\()?\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map(m => m[2]).filter(t => t.length > (/[가-힣]/.test(t) ? 70 : 130))); if (long.length) N.push(`${long.length} lines of dialogue are long. Split them into pages with an array. First one: "${long[0].slice(0, 50)}…"`);
   for (const x of [...lack].slice(0, 20)) W.push(x); if (L2.length > 1) for (const [k, v] of [['title', S.title], ...Object.entries(maps).map(([i, m]) => [`maps.${i}.name`, m.name]), ...Object.entries(S.quests || {}).map(([i, q]) => [`quests.${i}.name`, q.name])]) if (typeof v === 'string' && !Object.getOwnPropertyDescriptor(maps, k)) { if (!/^maps\.tour_/.test(k)) N.push(`${k} is the same in every language. Write { ${L2.map(l => l + ": '…'").join(', ')} }`); }
   return { errors: uniq(E), warnings: uniq(W), notes: uniq(N), maps: info, balance };
@@ -4939,10 +4967,11 @@ function overview(id) { const D = S0.maps[id], lay = layoutOf(id, D), m = built[
 let trial = null;
 async function tryScenes(o = {}) {
   const res = { played: 0, ended: false, problems: [], skipped: [] }, S = S0, ids = Object.keys(S.maps).filter(k => !o.maps || o.maps.includes(k)), wait = ms => new Promise(r => setTimeout(r, ms)), limit = o.limit || 25000, ran = new Set(), list = [];
+  if (typeof S.onStart === 'function' && !o.maps) list.push([S.start.map, 'open', 0, 'the opening (onStart)']);
   for (const id of ids) { (S.maps[id].npcs || []).forEach((n, i) => n.talk && list.push([id, 'npc', i, `character '${n.id || n.sprite}'`])); (S.maps[id].events || []).forEach((e, i) => list.push([id, 'event', i, `event '${e.id || i + 1}'`])); }
   const states = [['at the start', 0, 0], ['on the first step of every quest, last choice', 1, 9], ['on the last step of every quest', 98, 0], ['after every quest', 99, 0]];
   for (const [when, step, pick] of states) for (const [id, kind, i, nm] of list) {
-    const D = S.maps[id][kind === 'npc' ? 'npcs' : 'events'][i]; ui.abort(); ui.closeAll(); ev.busy = 0; ev.depth = 0; ev.tasks.length = 0; paused = false; playing = true; G = newState(); Object.assign(G, { maxhp: 9999, hp: 9999, maxmp: 999, mp: 999, gold: 999 });
+    if (kind === 'open' && step) continue; const D = kind === 'open' ? { at: S.start.at, run: S.onStart } : S.maps[id][kind === 'npc' ? 'npcs' : 'events'][i]; ui.abort(); ui.closeAll(); ev.busy = 0; ev.depth = 0; ev.tasks.length = 0; paused = false; playing = true; G = newState(); Object.assign(G, { maxhp: 9999, hp: 9999, maxmp: 999, mp: 999, gold: 999 });
     if (step) for (const k in S.quests || {}) { const q = S.quests[k]; G.quests[k] = { step: step === 98 ? Math.max(1, trAll(q.steps || []).length) : 1, done: step === 99 }; if (step < 99) { for (const x in q.need || {}) G.items[x] = Math.max(G.items[x] || 0, q.need[x]); for (const x in q.kill || {}) G.flags['count:' + x] = q.kill[x]; } }
     const at = D.at || [D.rect[0] + D.rect[2] / 2, D.rect[1] + D.rect[3] + 1]; trial = [];
     try { loadMap(id, at, 'down'); for (const e of evs) e.inside = true; if (!ok(D.when)) { trial = null; continue; } const key = `${id} ${nm}`; ran.add(key); let over = false; const obj = kind === 'event' && D.obj ? (evs.find(e => e.o && Math.abs(e.x - D.at[0] * 16) < 1 && Math.abs(e.y - D.at[1] * 16) < 1) || {}).o : undefined;

@@ -197,6 +197,26 @@ events: [
 exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], when: g => g.flag('gate') }]
 ```
 
+A prologue and an epilogue. `onStart` goes directly in `STORY` and runs once, when a new game begins. The epilogue goes at the end of the last scene, before `g.end`. The health bar and buttons step aside while the screen stays black.
+
+```js
+onStart: async g => {
+  await g.fade(true);                                             // black screen
+  await g.say(null, ['The well used to sing at dusk.', 'Until three days ago.']);
+  await g.title('The Quiet Well');
+  await g.fade(false);                                            // the player can move after this
+}
+```
+
+```js
+// at the end of the last scene
+await g.fade(true); g.hour(9); g.weather('petal');
+await g.say(null, 'The next spring.');
+await g.warp('home', [12, 20], 'up'); await g.fade(false);        // back where it all began
+await g.say('isak', g.flag('kind') ? 'The cave sings back now.' : 'It sings every night.');
+await g.end('The Quiet Well');
+```
+
 `when` is checked when the hero enters the map, and for events also at the moment they would start. If something should appear or vanish right away, use `g.spawn`, `g.remove` or `g.warp`.
 
 ## Languages

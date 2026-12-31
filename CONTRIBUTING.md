@@ -10,13 +10,10 @@ Bug reports, new assets and documentation fixes are all welcome.
 2. Run `python3 tools/build.py`
 3. Open `kit.html` to check, and run the related [tests](tools/test/README.md)
 4. If you added or renamed an asset, run `python3 tools/ids.py` to update `docs/IDS.md`
-5. Commit the generated files too
+5. If the change affects people making games, add a line to `CHANGELOG.md`
+6. Commit the generated files too
 
 The guide lives in `src/shell.html`, once in English (`d-en`) and once in Korean (`d-ko`). To remake the README pictures, run `python3 tools/pack.py local story-sample.js` and then `python3 tools/shots.py en` and `python3 tools/shots.py ko`.
-
-## Releasing
-
-Change `VERSION`, add the version to `CHANGELOG.md` and run `python3 tools/release.py`. Attach the zip it makes in `dist/` to a GitHub release with a `v` tag, such as `v0.1.0`.
 
 ## Text and translation
 

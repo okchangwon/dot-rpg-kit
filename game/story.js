@@ -8,6 +8,11 @@ window.STORY = K => {
     title: { en: 'My First Game', ko: '나의 첫 게임' },
     start: { map: 'home', at: field.entry, face: 'up', hour: 10 },
     hero: { sprite: 'rogue', name: { en: 'Harin', ko: '하린' }, hp: 30, mp: 12, atk: 4, items: { sword: 1, potion: 3 }, equip: { weapon: 'sword' }, skills: ['wind'] },
+    onStart: async g => { // the prologue: runs once, when a new game begins
+      await g.fade(true);
+      await g.say(null, { en: ['The slimes came down from the hill last night.', 'Someone has to do something.'], ko: ['간밤에 슬라임들이 언덕에서 내려왔다.', '누군가는 나서야 한다.'] });
+      await g.fade(false);
+    },
     quests: {
       first: { name: { en: 'A first favor', ko: '첫 부탁' }, steps: { en: ['Collect 2 slime jellies, then go back to Isak'], ko: ['슬라임 젤리 2개를 모아 이삭에게 돌아가기'] }, need: { jelly: 2 }, reward: { gold: 50, exp: 15 } }
     },

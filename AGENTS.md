@@ -1,11 +1,11 @@
 # Making a game with Dot RPG Kit
 
-Instructions for AI agents. The person asking may not write code, so you do the designing, the writing and the checking. If you were asked to change the kit itself, read [CONTRIBUTING.md](https://github.com/okchangwon/dot-rpg-kit/blob/main/CONTRIBUTING.md) instead.
+Instructions for AI agents. The person asking may not write code, so you do the designing, the writing and the checking. If you were asked to change the kit itself, read [CONTRIBUTING.md](CONTRIBUTING.md) instead.
 
 ## Work in this order
 
 1. **Understand the request.** If it is one line, fill the gaps yourself. Ask at most two questions, and only when the answer would change the whole game. Use the person's language for the game and for talking to them.
-2. **Plan before writing code.** Read [docs/DESIGN.md](docs/DESIGN.md), then write a short plan: the story in three sentences, the maps, the quest steps, the twist, the last scene. Show it in a few plain lines and carry on, unless they asked to approve it first.
+2. **Plan before writing code.** Read [docs/DESIGN.md](docs/DESIGN.md), then write a short plan: the story in three sentences, the maps, the prologue, the quest steps, the twist, the last scene, the epilogue. Show it in a few plain lines and carry on, unless they asked to approve it first.
 3. **Write `game/story.js`.** Look up commands in [docs/GUIDE.md](docs/GUIDE.md) and every id in [docs/IDS.md](docs/IDS.md). `game/story-sample.js` is a longer example.
 4. **Run `python3 tools/check.py`** and fix everything under FIX. Read LOOK AT and SUGGESTIONS and decide. Run it again until it is clean.
 5. **Look at the pictures** in `dist/check/`: is there something to see on the first screen, is the path clear, are things spread out?
@@ -69,8 +69,10 @@ window.STORY = K => {
       cap: { name: 'Soup for One', steps: ['Bring Isak 2 cap shrooms'], need: { mushroom: 2 }, reward: { items: { sword: 1 } } }
     },
     onStart: async g => {                                                       // the hook, under 20 seconds
-      await g.say(null, 'The well in this village used to sing at dusk.');
-      await g.say('hero', "It's dusk. Why is it so quiet?"); g.quest('well', 1);
+      await g.fade(true);                                                       // prologue on a black screen
+      await g.say(null, ['The well in this village used to sing at dusk.', 'Until three days ago.']);
+      await g.title('The Quiet Well'); await g.fade(false);
+      await g.say('hero', "It's dusk. Still nothing."); g.quest('well', 1);
     },
     maps: {
       home: {                                                                   // 1. a safe place, someone who cares, a reason to go
@@ -84,7 +86,11 @@ window.STORY = K => {
             else if (s === 99) await g.say('priest', 'Listen. It sings again.');
             else if (g.has('well_stone') && await g.questDone('well')) {        // the change, then the ending
               await g.say('priest', g.flag('kind') ? 'You left it a song of its own? Then nobody is lonely tonight.' : 'You brought it home.');
-              g.hour(19); await g.fx('sparkle', 'priest'); await g.say(null, 'The well began to sing.'); await g.end('The Quiet Well');
+              g.hour(19); await g.fx('sparkle', 'priest'); await g.say(null, 'The well began to sing.');
+              await g.fade(true); g.hour(9); g.weather('petal');                // epilogue: later, what changed
+              await g.say(null, 'The next spring.'); await g.warp('home', home.entry, 'up'); await g.fade(false);
+              await g.say('isak', g.flag('kind') ? 'Some nights the cave answers. They take turns.' : 'The children sing back to it now.');
+              await g.end('The Quiet Well');
             } else await g.say('priest', 'Past the trees. Follow the humming.');
           } },
           { id: 'isak', sprite: 'farmer', at: [home.entry[0] + 3, home.entry[1] - 7], wander: 1, talk: async g => {
@@ -132,5 +138,7 @@ window.STORY = K => {
 - [ ] People say different things after the story moves on
 - [ ] There is a surprise in the middle that changes what the goal means
 - [ ] Potions and a save point before the boss
-- [ ] The ending answers the question from the opening, then `g.end` runs
+- [ ] A prologue of 2 to 4 short lines sets the mood and one question, then the player moves
+- [ ] An epilogue shows what changed, and one choice the player made
+- [ ] The ending answers the question from the opening, and `g.end` comes after the epilogue
 - [ ] `python3 tools/check.py` ends with nothing to fix

@@ -6,7 +6,7 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 
 ## 0.1.0 (2026-12-31)
 
-First release.
+First version.
 
 - Assets drawn in code: 23 characters, 32 monsters, 146 objects, 48 terrains, 90 items, 28 effects, 16 music tracks, 27 sound effects
 - Map editor with 14 themes, look designer, asset browser

@@ -37,7 +37,7 @@ git clone https://github.com/okchangwon/dot-rpg-kit.git
 cd dot-rpg-kit
 ```
 
-git을 쓰지 않는다면 [릴리스](../../releases/latest)에서 zip을 받으세요. 설치할 것은 없습니다. 파일을 브라우저로 여세요.
+git을 쓰지 않는다면 [zip으로 받으세요](https://github.com/okchangwon/dot-rpg-kit/archive/refs/heads/main.zip). 설치할 것은 없습니다. 파일을 브라우저로 여세요.
 
 | 파일 | 무엇인가 |
 |---|---|

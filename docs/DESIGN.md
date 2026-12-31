@@ -26,6 +26,10 @@ If the last part changes how the player sees the first part, you have a story. T
 | **Start late, leave early** | Begin a scene at the last useful moment and cut before it winds down | `onStart` in under 20 seconds. No histories of the kingdom |
 | **Foldback branching** | Choices change the way, then paths meet again. Small games can afford this | `g.set('kind')`, then two or three people mention it later, and the ending changes a line |
 
+**Prologue.** Two to four short lines before the player can move. It has three jobs: set the mood, make one promise and leave one question open. Say what is normal, then what broke. Leave the rest for people to tell on the way. Other ways in: start in the middle of the trouble, let the player walk through the "before" for a minute, or open with a line that means something else once the story is over.
+
+**Epilogue.** After the climax, give the player a little time in the world they changed. Jump ahead (the next morning, the next spring), return to a place from the start, and show the change instead of explaining it: a lit window, a new person, a line from someone they helped. Bring back one choice they made. Two or three lines are enough, and the last one should echo the prologue. The code for both is in [Making events](GUIDE.md#making-events).
+
 **The opponent.** Give them a reason a kind person could understand. A villain who is right about one thing is worth more than a bigger one.
 
 **Dialogue.** One idea per page, two short sentences at most. Each person wants something in every scene. Give each one a habit of speech, not an accent. Let someone be funny. Never explain what the player can see. Read it out loud, and cut.
@@ -97,4 +101,4 @@ A quest is a small story, not an errand. Take a plain one and turn it once:
 1. Can someone describe your game in one sentence after playing?
 2. What will they remember tomorrow? If nothing, make the twist or the ending stronger
 3. What could you remove without anyone noticing? Remove it
-4. Does the last scene answer the first one?
+4. Does the epilogue answer the prologue?

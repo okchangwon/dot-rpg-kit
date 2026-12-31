@@ -37,7 +37,7 @@ git clone https://github.com/okchangwon/dot-rpg-kit.git
 cd dot-rpg-kit
 ```
 
-No git? Download the zip from [Releases](../../releases/latest) instead. There is nothing to install. Open a file in your browser.
+No git? [Download the zip](https://github.com/okchangwon/dot-rpg-kit/archive/refs/heads/main.zip) instead. There is nothing to install. Open a file in your browser.
 
 | File | What it is |
 |---|---|

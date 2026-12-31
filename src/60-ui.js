@@ -26,7 +26,7 @@ const ui = {
   /* 골드가 굴러가며 바뀐다 */
   goldN: null, goldT: 0, roll(v) { const e = $('gdt'), a = ui.goldN; clearInterval(ui.goldT); ui.goldN = v; if (a === null || a === v || calm) { e.textContent = v; return; } let i = 0; ui.goldT = setInterval(() => { i++; e.textContent = i >= 12 ? v : Math.round(a + (v - a) * (1 - (1 - i / 12) ** 2)); if (i >= 12) clearInterval(ui.goldT); }, 30); },
   bossM: null, bossOf: () => ui.bossM, boss(m) { ui.bossM = m; $('boss').hidden = !m; if (m) { $('bossn').textContent = m.mon ? m.mon.name : m.name; ui.bossHp(m); } }, bossHp(m) { const v = Math.max(0, Math.round(100 * m.hp / m.max)); if (ui.bv !== v) { ui.bv = v; $('bossb').style.width = v + '%'; } },
-  lab: '', tick(dt, t) { ui.tickDlg(dt); const l = dlg.on || ui.gotRes ? SYS.text.next : t ? (t.a ? SYS.text.talk : tr(t.label)) : SYS.text.attack; if (l !== ui.lab) { ui.lab = l; $('actL').textContent = l; $('act').classList.toggle('talk', l !== SYS.text.attack); } if (!$('setp').hidden) ui.time(); }, fps(v) { if (!$('fps').hidden) $('fps').textContent = Math.round(v) + ' fps'; },
+  lab: '', tick(dt, t) { ui.tickDlg(dt); const dk = ev.fade > 0.95; if (dk !== ui.dark) { ui.dark = dk; $('play').classList.toggle('dark', dk); } const l = dlg.on || ui.gotRes ? SYS.text.next : t ? (t.a ? SYS.text.talk : tr(t.label)) : SYS.text.attack; if (l !== ui.lab) { ui.lab = l; $('actL').textContent = l; $('act').classList.toggle('talk', l !== SYS.text.attack); } if (!$('setp').hidden) ui.time(); }, fps(v) { if (!$('fps').hidden) $('fps').textContent = Math.round(v) + ' fps'; },
   /* 상점 */
   /* shop(['potion', { id: 'sword', price: 60 }], { who: 'yeoul', name, line }) */
   shop(list, o = {}) {
