@@ -375,7 +375,7 @@ system: {
     allow: g => g.map === 'inn' || 'You can only save at the inn', // when slots can be used
     pack: s => { delete s.weather; return s; },                    // add or drop things before saving
     version: 2, migrate: (old, v) => { if (v < 2) old.luck = 5; return old; },
-    export: true,             // export and import save codes
+    export: false,            // true: players can copy a save code and load it elsewhere
     store: 'auto'             // let the platform decide, or use your own
     // store: { load: async key => text, save: async (key, text) => {}, remove: async key => {} }
   }
@@ -435,7 +435,7 @@ Get the world file and use it on your server. A working server is in `examples/s
 
 - Themes for generated maps: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house
 - The numbers shown with monsters are their base stats. You can set `hp` separately on each map.
-- By default saves stay in this device's browser. To move them, use a save code or the cloud in the Save tab.
+- By default saves stay in this device's browser. To move them, turn on save codes with `export: true`, or use the cloud.
 - If you place a character or the hero somewhere blocked, they are moved to the nearest free spot.
 - Mistakes in your story show up in red at the bottom of the screen.
 - The code is MIT. The art, sound and maps are CC0. Games you make are yours, and you can sell them.

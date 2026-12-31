@@ -375,7 +375,7 @@ system: {
     allow: g => g.map === 'inn' || '여관에서만 기록할 수 있어요', // 칸에 저장할 조건
     pack: s => { delete s.weather; return s; },                 // 저장 직전에 빼거나 더하기
     version: 2, migrate: (old, v) => { if (v < 2) old.luck = 5; return old; },
-    export: true,             // 저장 코드로 내보내고 가져오기
+    export: false,            // true면 저장 코드를 복사해 다른 기기에서 불러올 수 있음
     store: 'auto'             // 실행 환경에 맡기기. 직접 만든 저장소도 가능
     // store: { load: async key => 글자, save: async (key, 글자) => {}, remove: async key => {} }
   }
@@ -435,7 +435,7 @@ quests: { lost: { name: '…', steps: ['…'], need: { bell: 1 }, reward: { gold
 
 - 자동 생성 테마: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house
 - 몬스터 그림의 숫자는 기본 능력치입니다. 맵마다 `hp`를 따로 적을 수 있습니다.
-- 기본 저장은 이 기기의 브라우저에만 남습니다. 다른 기기로 옮기려면 저장 탭의 저장 코드나 클라우드를 쓰세요.
+- 기본 저장은 이 기기의 브라우저에만 남습니다. 다른 기기로 옮기려면 `export: true`로 저장 코드를 켜거나 클라우드를 쓰세요.
 - 인물이나 주인공을 막힌 곳에 놓으면 가장 가까운 빈 땅으로 옮겨집니다.
 - 오타가 있으면 화면 아래에 붉은 글씨로 알려 줍니다.
 - 코드는 MIT, 그림과 소리와 맵은 CC0입니다. 만든 게임은 만든 사람의 것이고 상업적으로 써도 됩니다.

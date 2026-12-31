@@ -1,7 +1,7 @@
 /* ───────── 저장 ─────────
    STORY.system.save = {
      mode: 'manual' 플레이어가 칸에 저장 | 'auto' 칸 + 맵 이동·퀘스트 완료 때 자동 | 'live' 하는 대로 계속 저장, 칸 없음 | 'none' 저장 안 함
-     slots: 3, every: 0(분, auto에서), liveSec: 0(초, 0이면 저장소에 맞춰), export: true, version: 1,
+     slots: 3, every: 0(분, auto에서), liveSec: 0(초, 0이면 저장소에 맞춰), export: false(true면 저장 코드), version: 1,
      allow: g => true|'안내 문구'      // 메뉴에서 칸에 저장할 수 있는 조건
      pack: 상태 => 상태                // 저장하기 직전에 빼거나 더하기
      migrate: (옛 상태, 옛 버전) => 새 상태,

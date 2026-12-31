@@ -428,7 +428,7 @@ events: [
     allow: g =&gt; g.map === 'inn' || 'You can only save at the inn', // when slots can be used
     pack: s =&gt; { delete s.weather; return s; },                    // add or drop things before saving
     version: 2, migrate: (old, v) =&gt; { if (v &lt; 2) old.luck = 5; return old; },
-    export: true,             // export and import save codes
+    export: false,            // true: players can copy a save code and load it elsewhere
     store: 'auto'             // let the platform decide, or use your own
     // store: { load: async key =&gt; text, save: async (key, text) =&gt; {}, remove: async key =&gt; {} }
   }
@@ -468,7 +468,7 @@ quests: { lost: { name: '…', steps: ['…'], need: { bell: 1 }, reward: { gold
 <p>Get the world file and use it on your server. A working server is in <code>examples/server</code> of the download.</p>
 <button class="wide dworld">Download the world file for this story</button>
 <h2>Good to know</h2>
-<ul><li>Themes for generated maps: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house</li><li>The numbers shown with monsters are their base stats. You can set <code>hp</code> separately on each map.</li><li>By default saves stay in this device's browser. To move them, use a save code or the cloud in the Save tab.</li><li>If you place a character or the hero somewhere blocked, they are moved to the nearest free spot.</li><li>Mistakes in your story show up in red at the bottom of the screen.</li><li>The code is MIT. The art, sound and maps are CC0. Games you make are yours, and you can sell them.</li></ul>
+<ul><li>Themes for generated maps: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house</li><li>The numbers shown with monsters are their base stats. You can set <code>hp</code> separately on each map.</li><li>By default saves stay in this device's browser. To move them, turn on save codes with <code>export: true</code>, or use the cloud.</li><li>If you place a character or the hero somewhere blocked, they are moved to the nearest free spot.</li><li>Mistakes in your story show up in red at the bottom of the screen.</li><li>The code is MIT. The art, sound and maps are CC0. Games you make are yours, and you can sell them.</li></ul>
 </div>
 <div class="d-ko" lang="ko">
 <h1>이야기만 쓰면 게임이 됩니다</h1>
@@ -718,7 +718,7 @@ events: [
     allow: g =&gt; g.map === 'inn' || '여관에서만 기록할 수 있어요', // 칸에 저장할 조건
     pack: s =&gt; { delete s.weather; return s; },                 // 저장 직전에 빼거나 더하기
     version: 2, migrate: (old, v) =&gt; { if (v &lt; 2) old.luck = 5; return old; },
-    export: true,             // 저장 코드로 내보내고 가져오기
+    export: false,            // true면 저장 코드를 복사해 다른 기기에서 불러올 수 있음
     store: 'auto'             // 실행 환경에 맡기기. 직접 만든 저장소도 가능
     // store: { load: async key =&gt; 글자, save: async (key, 글자) =&gt; {}, remove: async key =&gt; {} }
   }
@@ -758,7 +758,7 @@ quests: { lost: { name: '…', steps: ['…'], need: { bell: 1 }, reward: { gold
 <p>월드 파일을 받아 서버에 넣어 쓰세요. 실행되는 서버 예시는 묶음의 <code>examples/server</code>에 있습니다.</p>
 <button class="wide dworld">지금 이야기의 월드 파일 받기</button>
 <h2>알아 둘 점</h2>
-<ul><li>자동 생성 테마: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house</li><li>몬스터 그림의 숫자는 기본 능력치입니다. 맵마다 <code>hp</code>를 따로 적을 수 있습니다.</li><li>기본 저장은 이 기기의 브라우저에만 남습니다. 다른 기기로 옮기려면 저장 탭의 저장 코드나 클라우드를 쓰세요.</li><li>인물이나 주인공을 막힌 곳에 놓으면 가장 가까운 빈 땅으로 옮겨집니다.</li><li>오타가 있으면 화면 아래에 붉은 글씨로 알려 줍니다.</li><li>코드는 MIT, 그림과 소리와 맵은 CC0입니다. 만든 게임은 만든 사람의 것이고 상업적으로 써도 됩니다.</li></ul>
+<ul><li>자동 생성 테마: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house</li><li>몬스터 그림의 숫자는 기본 능력치입니다. 맵마다 <code>hp</code>를 따로 적을 수 있습니다.</li><li>기본 저장은 이 기기의 브라우저에만 남습니다. 다른 기기로 옮기려면 <code>export: true</code>로 저장 코드를 켜거나 클라우드를 쓰세요.</li><li>인물이나 주인공을 막힌 곳에 놓으면 가장 가까운 빈 땅으로 옮겨집니다.</li><li>오타가 있으면 화면 아래에 붉은 글씨로 알려 줍니다.</li><li>코드는 MIT, 그림과 소리와 맵은 CC0입니다. 만든 게임은 만든 사람의 것이고 상업적으로 써도 됩니다.</li></ul>
 </div>
 </section>
 <div class="fullp" id="cardp" hidden><div style="display:flex"><span class="grow"></span><button id="cx" class="x">Close</button></div><h1 id="ctitle"></h1><p id="csub" style="margin:0;color:var(--dim)"></p><div class="hero"><canvas id="cbig" class="px"></canvas></div><div id="copt"></div><div class="code" id="ccode"></div><div class="seg"><button id="ccopy">Copy code</button><button id="cpng">Save PNG (4×)</button></div><div class="scr" id="csheetw"><canvas id="csheet" class="px"></canvas></div></div>
@@ -4368,7 +4368,7 @@ const sysBase = () => ({
   formula: { damage: null, exp: null, levelUp: null },          // damage(atk, def, {crit, skill}) / exp(lv) / levelUp(G, g)
   settings: ['lang', 'sound', 'graphics', 'motion'],              // 플레이어 설정에 보일 것. { id, name, draw(box, g) } 를 넣으면 새 항목
   screens: {},                                                   // { bag(box, g), stat(box, g), … } 화면을 통째로 다시 그리기
-  save: { mode: 'auto', liveSec: 0, pack: null, slots: 3, auto: true, every: 0, allow: null, export: true, store: 'auto', version: 1, migrate: null }, // 56-save.js 참고
+  save: { mode: 'auto', liveSec: 0, pack: null, slots: 3, auto: true, every: 0, allow: null, export: false, store: 'auto', version: 1, migrate: null }, // 56-save.js 참고
   net: { modes: null, url: '' },                                 // 함께하기: null이면 실행 환경이 주는 방식 모두, []면 끔
   motion: 1                                                      // 애니메이션 과장 정도 0~1.5
 });
@@ -4582,7 +4582,7 @@ const packState = () => { const s = { ...G, x: hero.x / 16, y: hero.y / 16, face
 /* ───────── 저장 ─────────
    STORY.system.save = {
      mode: 'manual' 플레이어가 칸에 저장 | 'auto' 칸 + 맵 이동·퀘스트 완료 때 자동 | 'live' 하는 대로 계속 저장, 칸 없음 | 'none' 저장 안 함
-     slots: 3, every: 0(분, auto에서), liveSec: 0(초, 0이면 저장소에 맞춰), export: true, version: 1,
+     slots: 3, every: 0(분, auto에서), liveSec: 0(초, 0이면 저장소에 맞춰), export: false(true면 저장 코드), version: 1,
      allow: g => true|'안내 문구'      // 메뉴에서 칸에 저장할 수 있는 조건
      pack: 상태 => 상태                // 저장하기 직전에 빼거나 더하기
      migrate: (옛 상태, 옛 버전) => 새 상태,

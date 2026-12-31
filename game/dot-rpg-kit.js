@@ -3598,7 +3598,7 @@ const sysBase = () => ({
   formula: { damage: null, exp: null, levelUp: null },          // damage(atk, def, {crit, skill}) / exp(lv) / levelUp(G, g)
   settings: ['lang', 'sound', 'graphics', 'motion'],              // 플레이어 설정에 보일 것. { id, name, draw(box, g) } 를 넣으면 새 항목
   screens: {},                                                   // { bag(box, g), stat(box, g), … } 화면을 통째로 다시 그리기
-  save: { mode: 'auto', liveSec: 0, pack: null, slots: 3, auto: true, every: 0, allow: null, export: true, store: 'auto', version: 1, migrate: null }, // 56-save.js 참고
+  save: { mode: 'auto', liveSec: 0, pack: null, slots: 3, auto: true, every: 0, allow: null, export: false, store: 'auto', version: 1, migrate: null }, // 56-save.js 참고
   net: { modes: null, url: '' },                                 // 함께하기: null이면 실행 환경이 주는 방식 모두, []면 끔
   motion: 1                                                      // 애니메이션 과장 정도 0~1.5
 });
@@ -3812,7 +3812,7 @@ const packState = () => { const s = { ...G, x: hero.x / 16, y: hero.y / 16, face
 /* ───────── 저장 ─────────
    STORY.system.save = {
      mode: 'manual' 플레이어가 칸에 저장 | 'auto' 칸 + 맵 이동·퀘스트 완료 때 자동 | 'live' 하는 대로 계속 저장, 칸 없음 | 'none' 저장 안 함
-     slots: 3, every: 0(분, auto에서), liveSec: 0(초, 0이면 저장소에 맞춰), export: true, version: 1,
+     slots: 3, every: 0(분, auto에서), liveSec: 0(초, 0이면 저장소에 맞춰), export: false(true면 저장 코드), version: 1,
      allow: g => true|'안내 문구'      // 메뉴에서 칸에 저장할 수 있는 조건
      pack: 상태 => 상태                // 저장하기 직전에 빼거나 더하기
      migrate: (옛 상태, 옛 버전) => 새 상태,
