@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>My game</title>
+<html lang="ko"><head><meta charset="utf-8"><title>눈떠보니 중세 RPG 주인공</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <style>
 :root{color-scheme:dark;--bg:#12292f;--panel:#1b3b41;--deep:#0f262c;--ink:#fff3d8;--dim:#b5cdc6;--hot:#ff8f66;--on:#2b1a26;--hp:#e0503a;--mp:#4fa3d8;--r:14px;--fr:2px solid var(--ink);--top:env(safe-area-inset-top,0px)}
@@ -4473,7 +4473,7 @@ const sysBase = () => ({
   formula: { damage: null, exp: null, levelUp: null },          // damage(atk, def, {crit, skill}) / exp(lv) / levelUp(G, g)
   settings: ['lang', 'sound', 'graphics', 'motion'],              // 플레이어 설정에 보일 것. { id, name, draw(box, g) } 를 넣으면 새 항목
   screens: {},                                                   // { bag(box, g), stat(box, g), … } 화면을 통째로 다시 그리기
-  save: { mode: 'auto', liveSec: 0, pack: null, slots: 3, auto: true, every: 0, allow: null, export: true, store: 'auto', version: 1, migrate: null }, // 56-save.js 참고
+  save: { mode: 'auto', liveSec: 0, pack: null, slots: 3, auto: true, every: 0, allow: null, export: false, store: 'auto', version: 1, migrate: null }, // 56-save.js 참고
   net: { modes: null, url: '' },                                 // 함께하기: null이면 실행 환경이 주는 방식 모두, []면 끔
   motion: 1                                                      // 애니메이션 과장 정도 0~1.5
 });
@@ -4683,11 +4683,11 @@ let last = 0, fAcc = 0, fN = 0, fps = 60, low = 0, grace = 3;
 function watch(ms) { if (ms > 1000) { fAcc = fN = 0; low = 0; return; } fAcc += ms; fN++; if (fAcc < 500) return; fps = fN * 1000 / fAcc; ui.fps(fps); const s = fAcc / 1000; fAcc = fN = 0; if (grace > 0) { grace -= s; return; } low = fps < 29.5 && mode < 2 ? low + s : 0; if (low >= 2) { low = 0; if (gfx > 0) { setGfx(gfx - 1); ui.syncFx(); ui.gfx(); ui.toast(gfx ? tr('The game was running slowly, so graphics are now Medium') : tr('The game was running slowly, so graphics are now Low')); grace = 2; } } }
 function loop(t) { requestAnimationFrame(loop); const ms = Math.max(0, t - last); last = t; const dt = Math.min(ms, 60) / 1000; if (window.onKitFrame) window.onKitFrame(Math.min(ms, 100) / 1000); if (!playing) return; watch(ms); if (!paused || NET.on) update(dt); render(paused && !NET.on ? 0 : dt); ui.tags(dt); }
 function startGame(story, saved) { if (NET.on && (NET.mode === 'server' || story !== S0)) { NET.back = null; NET.leave(true); } S0 = story; setSystem(story.system); for (const k in story.music || {}) BGM[k] = { name: k, ...story.music[k] }; for (const id in story.items || {}) itm(id, story.items[id].name, story.items[id].icon, story.items[id]); for (const id in story.chars || {}) { const c = story.chars[id]; recolor(c.base, id, c.name || id, c.role || '', c); } G = saved ? { ...newState(), ...saved } : newState(); langData(); ui.abort(); ui.sk = null; ev.busy = 0; ev.depth = 0; ev.fade = 0; ev.tasks.length = 0; respawn.length = 0; loadMap(G.map, [G.x, G.y], G.face); playing = true; paused = false; SAVE.want = false; SAVE.last = performance.now(); SAVE.reset(); last = performance.now(); grace = 2; ui.hud(); tell('start', { id: story.id || story.title, fresh: !saved }); if (!saved && story.onStart) run(story.onStart); }
-const packState = () => { const s = { ...G, x: hero.x / 16, y: hero.y / 16, face: FACEN[hero.row] }; return JSON.parse(JSON.stringify(s)); };
+const packState = () => { const s = { ...G, x: hero.x / 16, y: hero.y / 16, face: FACEN[hero.row] }; return JSON.parse(JSON.stringify(s, (k, v) => typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v)); };
 /* ───────── 저장 ─────────
    STORY.system.save = {
      mode: 'manual' 플레이어가 칸에 저장 | 'auto' 칸 + 맵 이동·퀘스트 완료 때 자동 | 'live' 하는 대로 계속 저장, 칸 없음 | 'none' 저장 안 함
-     slots: 3, every: 0(분, auto에서), liveSec: 0(초, 0이면 저장소에 맞춰), export: true, version: 1,
+     slots: 3, every: 0(분, auto에서), liveSec: 0(초, 0이면 저장소에 맞춰), export: false(true면 저장 코드), version: 1,
      allow: g => true|'안내 문구'      // 메뉴에서 칸에 저장할 수 있는 조건
      pack: 상태 => 상태                // 저장하기 직전에 빼거나 더하기
      migrate: (옛 상태, 옛 버전) => 새 상태,
@@ -4709,8 +4709,8 @@ const SAVE = {
   cfg: () => SYS.save, store: () => typeof SYS.save.store === 'object' ? SYS.save.store : SYS.save.store === 'auto' ? PF.storage : STORES[SYS.save.store] || PF.storage, key: s => `${S0.id || S0.title || 'game'}:${s}`, last: 0, slot: 1,
   mode() { const c = SYS.save; return c.mode === 'auto' && c.auto === false && !c.every ? 'manual' : c.mode; }, live: () => !testMode && NET.mode !== 'server' && (SAVE.mode() === 'live' || NET.mode === 'peer'),
   slots() { const m = SAVE.mode(); return m === 'none' ? (NET.mode === 'peer' ? ['live'] : []) : m === 'live' ? ['live'] : ['live', ...(m === 'auto' ? ['auto'] : []), ...Array.from({ length: SYS.save.slots }, (_, i) => i + 1)]; }, label: s => s === 'live' ? (SAVE.mode() === 'live' ? tr('Live save') : tr('Co-op save')) : s === 'auto' ? tr('Autosave') : tr`Slot ${s}`,
-  wrap: () => ({ v: SYS.save.version || 1, t: Date.now(), name: G.name, lv: G.lv, map: G.map, sec: Math.round(G.sec || 0), g: SYS.save.pack ? SYS.save.pack(packState()) : packState() }),
-  open(text) { if (!text) return null; let o = JSON.parse(text); if (!o.g) o = { v: 0, t: 0, name: o.name, lv: o.lv, map: o.map, sec: 0, g: o }; const v = SYS.save.version || 1; if (o.v !== v && SYS.save.migrate) o.g = SYS.save.migrate(o.g, o.v); if (!S0.maps[o.g.map]) { o.g.map = S0.start.map; [o.g.x, o.g.y] = S0.start.at; } return o; },
+  wrap: () => ({ v: SYS.save.version || 1, t: new Date().toISOString(), name: G.name, lv: G.lv, map: G.map, sec: Math.round(G.sec || 0), g: SYS.save.pack ? SYS.save.pack(packState()) : packState() }),
+  open(text) { if (!text) return null; let o = JSON.parse(text); if (!o.g) o = { v: 0, t: 0, name: o.name, lv: o.lv, map: o.map, sec: 0, g: o }; if (typeof o.t === 'string') o.t = Date.parse(o.t) || 0; const v = SYS.save.version || 1; if (o.v !== v && SYS.save.migrate) o.g = SYS.save.migrate(o.g, o.v); if (!S0.maps[o.g.map]) { o.g.map = S0.start.map; [o.g.x, o.g.y] = S0.start.at; } return o; },
   async read(s) { try { let t = await SAVE.store().load(SAVE.key(s)); if (!t && s === 1 && SAVE.store() === STORES.browser) t = localStorage.getItem('lantern-kit:' + (S0.id || S0.title || 'game')); return SAVE.open(t); } catch (e) { console.warn(e); SAVE.failed = String(e.message || e); return null; } },
   async list() { return Promise.all(SAVE.slots().map(async s => ({ slot: s, d: await SAVE.read(s) }))); }, failed: '', async newest() { SAVE.failed = ''; let b = null; for (const { d, slot } of await SAVE.list()) if (d && (!b || d.t > b.t)) { b = d; b.slot = slot; } return b; },
   allowed() { if (testMode) return tr('Test play isn\'t saved'); if (NET.mode === 'server') return tr('The server saves for you'); if (SAVE.live()) return tr('Saving as you play'); if (ev.depth) return tr('You can save once this scene ends'); const r = SYS.save.allow ? SYS.save.allow(g) : true; return r === true ? true : tr(r) || tr('You can\'t save here'); },
