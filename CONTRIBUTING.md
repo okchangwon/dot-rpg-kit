@@ -17,10 +17,10 @@ After changing the art, run `python3 tools/assets.py` to refresh `assets/`. The 
 
 ## Text and translation
 
-- Text in the source is English and is wrapped in `tr('…')`. Its Korean goes in `src/09-lang-ko.js`
+- Text in the source is English and is wrapped in `tr('…')`. Its translations go in `src/09-lang-ko.js`, `09-lang-ja.js` and `09-lang-zh.js`, which must hold the same phrases
 - `python3 tools/test/lang.py` finds text that is missing a translation
-- To add a language, make a table like `src/09-lang-ko.js` and register it with `addLanguage('ja', {…}, '日本語')`
-- Documents come in pairs: `README.md` and `README.ko.md`, `docs/` and `docs/ko/`. If you can only write one of the two, say so in the pull request
+- To add a language, copy `src/09-lang-ja.js`, translate the right side, and add the file to `ENGINE` in `tools/build.py`. Corrections to the Japanese and Chinese are especially welcome
+- Documents come in pairs: `README.md` and `README.ko.md`, `docs/` and `docs/ko/`. `README.ja.md` and `README.zh.md` are shorter, and there is no guide in those languages. If you can only write one of the two, say so in the pull request
 
 ## Rules
 

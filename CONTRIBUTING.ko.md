@@ -17,10 +17,10 @@
 
 ## 글과 번역
 
-- 소스의 글은 영어로 쓰고 `tr('…')`로 감쌉니다. 한국어는 `src/09-lang-ko.js`에 적습니다
+- 소스의 글은 영어로 쓰고 `tr('…')`로 감쌉니다. 번역은 `src/09-lang-ko.js`, `09-lang-ja.js`, `09-lang-zh.js`에 적고, 세 표에는 같은 글이 들어 있어야 합니다
 - `python3 tools/test/lang.py`가 번역이 빠진 글을 찾아 줍니다
-- 언어를 더하려면 `src/09-lang-ko.js` 같은 표를 만들고 `addLanguage('ja', {…}, '日本語')`로 등록합니다
-- 문서는 두 벌입니다: `README.md`와 `README.ko.md`, `docs/`와 `docs/ko/`. 한쪽만 쓸 수 있으면 풀 리퀘스트에 그렇게 적어 주세요
+- 언어를 더하려면 `src/09-lang-ja.js`를 복사해 오른쪽을 옮기고 `tools/build.py`의 `ENGINE`에 더합니다. 일본어와 중국어를 고쳐 주시면 특히 고맙습니다
+- 문서는 두 벌입니다: `README.md`와 `README.ko.md`, `docs/`와 `docs/ko/`. `README.ja.md`와 `README.zh.md`는 조금 짧고, 그 언어로 된 사용법은 없습니다. 한쪽만 쓸 수 있으면 풀 리퀘스트에 그렇게 적어 주세요
 
 ## 지킬 것
 

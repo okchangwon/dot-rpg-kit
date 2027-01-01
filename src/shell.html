@@ -12,15 +12,17 @@ button,input,select,textarea{font:inherit;color:inherit}button{border:0;backgrou
 #stage{position:relative;height:100%;margin:0 auto;overflow:hidden;background:var(--bg)}
 #tabs{position:absolute;z-index:30;top:0;left:0;right:0;display:flex;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;gap:4px;background:var(--bg)}
 #tabs button{flex:1 1 auto;padding:0 2px;min-height:44px;border-radius:11px;font-weight:700;font-size:15px;color:var(--dim);white-space:nowrap}#tabs button[aria-selected=true]{background:var(--ink);color:#12292f}
-#tabs #t-lang{flex:none;min-width:44px;padding:0 6px;font-size:13px;background:var(--deep)}section{position:absolute;inset:var(--top) 0 0}
+#tabs #t-lang{flex:none;width:86px;min-height:40px;border:0;border-radius:10px;padding:0 4px;font-family:inherit;font-weight:700;font-size:13px;color:var(--ink);background:var(--deep)}section{position:absolute;inset:var(--top) 0 0}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1 1 auto;min-height:44px;padding:0 11px;border-radius:calc(var(--r)*.8);background:var(--deep);font-weight:700;font-size:15px;white-space:nowrap}.seg button[aria-pressed=true]{background:var(--hot);color:var(--on)}
 .hs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.hs::-webkit-scrollbar{display:none}.hs button{flex:none}
 .x{min-height:44px;padding:0 12px;font-weight:700;flex:none}
 #toast{position:absolute;z-index:50;left:50%;top:calc(var(--top) + 96px);transform:translate(-50%,-12px);opacity:0;transition:.2s;background:var(--ink);color:#12292f;font-weight:700;font-size:15px;padding:8px 14px;border-radius:11px;pointer-events:none;width:max-content;max-width:90%;word-break:keep-all;display:flex;gap:8px;align-items:center}#toast.on{opacity:1;transform:translate(-50%,0)}
 .retry{display:grid;gap:10px;text-align:center;padding:20px}.retry p{margin:0}.retry small{color:var(--dim)}.retry button{min-height:48px;border-radius:12px;background:var(--panel);font-weight:700;padding:0 24px}#load{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:var(--bg);font-weight:700}#err{position:absolute;z-index:49;left:8px;right:8px;bottom:8px;background:#7f2c4b;padding:8px 12px;border-radius:9px;font-size:14px}
+/* 일본어와 중국어는 띄어쓰기가 없으니 글자 사이에서 줄을 바꾼다. 한자 모양도 그 나라 글꼴로 */
+html:is(:lang(ja),:lang(zh)) body :is(#stage,#doc),html:is(:lang(ja),:lang(zh)) #stage *{word-break:normal;line-break:strict;overflow-wrap:anywhere}html:lang(ja) body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,system-ui,sans-serif}html:lang(zh) body{font-family:"PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif}
 </style></head><body>
 <main id="stage">
-<nav id="tabs" role="tablist"><button id="t-play" role="tab">Play</button><button id="t-edit" role="tab">Maps</button><button id="t-design" role="tab">Look</button><button id="t-lib" role="tab">Assets</button><button id="t-doc" role="tab">Guide</button><button id="t-lang"></button></nav>
+<nav id="tabs" role="tablist"><button id="t-play" role="tab">Play</button><button id="t-edit" role="tab">Maps</button><button id="t-design" role="tab">Look</button><button id="t-lib" role="tab">Assets</button><button id="t-doc" role="tab">Guide</button><select id="t-lang" aria-label="Language"></select></nav>
 <style>
 #play.dark #hud,#play.dark #place,#play.dark #qnow,#play.dark #pad,#play.dark .skbtn{opacity:0;pointer-events:none;transition:opacity .2s .35s}
 #play{color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;top:0}#view{display:block;image-rendering:pixelated;touch-action:none}
@@ -83,7 +85,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{border:0;backgrou
 <div id="ebot"><div class="hs"><span id="etools" style="display:contents"></span><button id="ebr"></button></div><div class="hs" id="ecats"></div><div class="hs" id="epal"></div></div>
 <div class="sheet" id="eopt" hidden><header><b class="big">New map and settings</b><button id="eox" class="x">Close</button></header><div class="list"><h3>Size (tiles, 8–60)</h3><div class="wh"><input id="ew" type="number" inputmode="numeric" aria-label="Width"><span>×</span><input id="eh" type="number" inputmode="numeric" aria-label="Height"><button id="esize" class="eb">Resize this map</button></div><h3>Generate from a theme (different every tap)</h3><div class="seg" id="ethemes"></div><h3>Towns</h3><div class="seg" id="etowns"></div><h3>Start from a blank map</h3><div class="seg" id="ebases"></div><h3>Load a sample</h3><div class="seg"><button id="evill">Lantern Village</button></div><h3>Mood of this map</h3><div class="wh" style="flex-wrap:wrap"><select id="elight" aria-label="Brightness"><option value="outdoor">Outdoors (follows the time of day)</option><option value="indoor">Indoors</option><option value="cave">Cave</option><option value="dark">Pitch dark</option></select><select id="eweather" aria-label="Weather"><option value="">No weather</option><option value="petal">Petals</option><option value="leaf">Falling leaves</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option><option value="ash">Volcanic ash</option><option value="spark">Stardust</option></select><select id="emusic" aria-label="Music"></select></div></div></div></section>
 <style>
-#design{overflow:auto;padding:6px 12px 40px;touch-action:pan-y;user-select:none}#dprev{height:330px;display:flex;flex-direction:column;background:var(--panel);color:var(--ink);border:var(--fr);border-radius:var(--r);padding:10px 12px;margin-bottom:10px}#dprev .seg{margin-bottom:8px;flex-wrap:nowrap}#dprev .seg button{flex:1 1 auto;padding:0 6px}#dsec{position:sticky;top:-6px;z-index:3;background:#12292f;padding:6px 0}#dsec button{min-height:44px;padding:0 13px;border-radius:11px;background:#0f262c;font-weight:700;font-size:15px}#dsec button[aria-pressed=true]{background:#fff3d8;color:#12292f}
+#design{overflow:auto;padding:6px 12px 40px;touch-action:pan-y;user-select:none}#dprev{height:330px;display:flex;flex-direction:column;background:var(--panel);color:var(--ink);border:var(--fr);border-radius:var(--r);padding:10px 12px;margin-bottom:10px}#dprev .seg{margin-bottom:8px;flex-wrap:nowrap;overflow-x:auto}#dprev .seg button{flex:1 0 auto;padding:0 6px}#dsec{position:sticky;top:-6px;z-index:3;background:#12292f;padding:6px 0}#dsec button{min-height:44px;padding:0 13px;border-radius:11px;background:#0f262c;font-weight:700;font-size:15px}#dsec button[aria-pressed=true]{background:#fff3d8;color:#12292f}
 #dbody h3{font-size:14.5px;color:#b5cdc6;margin:16px 0 6px;font-weight:700}.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cols.two{grid-template-columns:1fr 1fr}.fld{display:block;font-size:13.5px;color:#b5cdc6}.fld input,.erow input,.nm{width:100%;min-height:44px;border:0;border-radius:10px;background:#0f262c;color:#fff3d8;padding:0 10px;font-weight:700;font-size:16px}.fld input[type=color]{padding:4px}.erow{display:flex;gap:8px;align-items:center;min-height:52px}.erow small{color:#b5cdc6;width:74px;flex:none;font-size:13px}.erow .fld{width:68px;flex:none}.erow.stat{align-items:end;padding-bottom:8px}.note{font-size:14px;color:#b5cdc6;word-break:keep-all}#dbody .wide{margin-top:12px}#dbody .wide.hot{background:var(--hot);color:var(--on)}.pics button{width:50px;height:50px;border-radius:10px;background:#0f262c;display:grid;place-items:center}.pics button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #ff8f66}.pics i{width:34px;height:34px;border-radius:7px}.nm{max-width:190px}
 </style>
 <section id="design" hidden><div class="seg" style="margin-bottom:8px"><button id="dgo">See in game</button><button id="dcode">Code</button><button id="dreset">Reset</button></div><div id="dprev"><div class="seg" id="dptabs"></div><div class="list" id="dplist"></div></div><div class="hs" id="dsec"></div><div id="dbody"></div></section>
@@ -333,11 +335,11 @@ await g.end('The Quiet Well');</code></pre>
 <h2>Languages</h2>
 <p>Pick the language your game is made in with <code>languages</code>. The menus, items and monsters follow along.</p>
 <pre><code>languages: ['en'],          // English only: write plain strings
-languages: ['ko'],          // Korean only: write plain strings
-languages: ['en', 'ko'],    // both: players choose in Settings
+languages: ['ja'],          // one language: 'en', 'ko', 'ja' or 'zh' (Simplified Chinese)
+languages: ['en', 'ko'],    // several: players choose in Settings
 askLanguage: true,          // ask once on the very first start
 
-// With both, write any text as { en, ko }
+// With several, write any text once for each
 title: { en: 'My First Game', ko: '나의 첫 게임' },
 await g.say('isak', { en: 'Thank you!', ko: '고마워!' });
 await g.ask({ en: 'Will you help?', ko: '도와줄래?' }, [{ en: 'Yes', ko: '응' }, { en: 'No', ko: '아니' }]);
@@ -345,7 +347,7 @@ await g.ask({ en: 'Will you help?', ko: '도와줄래?' }, [{ en: 'Yes', ko: '�
 // A short helper keeps it readable
 const _ = (en, ko) =&gt; ({ en, ko });
 await g.say('isak', _('Thank you!', '고마워!'));</code></pre>
-<p>With several languages, the game starts in the player's device language if it is on your list, or else in the first one. If you forget a translation, the English text is shown. Add another language with <code>K.addLanguage('ja', { Bag: 'かばん' }, '日本語')</code>. The left side is the English text in <code>src/09-lang-ko.js</code>.</p>
+<p>With several languages, the game starts in the player's device language if it is on your list, or else in the first one. If you forget a translation, the English text is shown. Menus, items and monsters are ready in English, Korean, Japanese and Simplified Chinese. <code>tools/pack.py</code> keeps only the ones on your list. Add another language with <code>K.addLanguage('fr', { Bag: 'Sac' }, 'Français')</code>. The left side is the English text in <code>src/09-lang-ja.js</code>.</p>
 <h2>Commands for events</h2>
 <p>They all start with <code>g</code>. Put <code>await</code> in front to wait until one finishes. Targets are character <code>id</code>s, and the hero is <code>'hero'</code>.</p>
 <table>
@@ -736,11 +738,11 @@ await g.end('조용한 우물');</code></pre>
 <h2>언어</h2>
 <p>게임을 만들 언어를 <code>languages</code>로 정합니다. 메뉴, 아이템, 몬스터 이름도 따라갑니다.</p>
 <pre><code>languages: ['ko'],          // 한국어만: 그냥 글자로 적기
-languages: ['en'],          // 영어만: 그냥 글자로 적기
-languages: ['en', 'ko'],    // 둘 다: 플레이어가 설정에서 고르기
+languages: ['ja'],          // 한 가지: 'ko', 'en', 'ja'(일본어), 'zh'(중국어 간체)
+languages: ['en', 'ko'],    // 여러 개: 플레이어가 설정에서 고르기
 askLanguage: true,          // 맨 처음 시작할 때 한 번 물어보기
 
-// 둘 다 지원하면 글자 자리에 { en, ko }를 적습니다
+// 여러 개를 지원하면 글자 자리에 언어마다 적습니다
 title: { en: 'My First Game', ko: '나의 첫 게임' },
 await g.say('isak', { en: 'Thank you!', ko: '고마워!' });
 await g.ask({ en: 'Will you help?', ko: '도와줄래?' }, [{ en: 'Yes', ko: '응' }, { en: 'No', ko: '아니' }]);
@@ -748,7 +750,7 @@ await g.ask({ en: 'Will you help?', ko: '도와줄래?' }, [{ en: 'Yes', ko: '�
 // 짧은 도우미를 만들어 두면 읽기 편합니다
 const _ = (en, ko) =&gt; ({ en, ko });
 await g.say('isak', _('Thank you!', '고마워!'));</code></pre>
-<p>여러 언어를 지원하면 플레이어의 기기 언어로 시작하고, 목록에 없는 언어면 맨 앞의 언어로 시작합니다. 번역을 빠뜨리면 영어가 나옵니다. 다른 언어는 <code>K.addLanguage('ja', { Bag: 'かばん' }, '日本語')</code>로 더합니다. 왼쪽 글자는 <code>src/09-lang-ko.js</code>에 있는 영어 원문입니다.</p>
+<p>여러 언어를 지원하면 플레이어의 기기 언어로 시작하고, 목록에 없는 언어면 맨 앞의 언어로 시작합니다. 번역을 빠뜨리면 영어가 나옵니다. 메뉴, 아이템, 몬스터 이름은 한국어, 영어, 일본어, 중국어 간체로 준비되어 있고, <code>tools/pack.py</code>는 목록에 적은 언어만 넣습니다. 다른 언어는 <code>K.addLanguage('fr', { Bag: 'Sac' }, 'Français')</code>로 더합니다. 왼쪽 글자는 <code>src/09-lang-ko.js</code>에 있는 영어 원문입니다.</p>
 <h2>이벤트에서 쓰는 명령</h2>
 <p><code>g</code>로 시작합니다. 끝날 때까지 기다리려면 앞에 <code>await</code>를 붙이세요. 대상은 인물의 <code>id</code>이고, 주인공은 <code>'hero'</code>입니다.</p>
 <table>

@@ -9,7 +9,7 @@ No libraries and no image files. It runs straight in the browser.
 
 <img src="docs/images/battle.gif" width="600" alt="A silver-haired swordsman fights a dragon by a starlit lake with lightning, ice, a meteor and pillars of light">
 
-**English** · [한국어](README.ko.md)
+**English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh.md)
 
 [Quick start](#quick-start) · [Guide](docs/GUIDE.md) · [Run it anywhere](docs/PLATFORM.md) · [Assets](docs/ASSETS.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [License](#license)
 
@@ -22,7 +22,7 @@ No libraries and no image files. It runs straight in the browser.
 - ⚔️ **Ready-made game systems**: real-time combat, 24 skills, equipment, shops, quests, dialogue, day and night, weather
 - 🎵 **Sound**: 17 music tracks and 41 sound effects, all synthesized live. Write new tunes as text
 - 🪵 **Pixel window skins**: wood, parchment, stone and spellbook, or your own frame
-- 🌏 **English and Korean**: make your game in either one, or in both and let players choose
+- 🌏 **Four languages**: English, Korean, Japanese and Simplified Chinese. Make your game in one, or in several and let players choose
 - 💾 **Your choice of saving**: by the player, automatic, live, or none
 - 👥 **Playing together**: co-op with friends, or grow into an online game where a server decides
 - 🤖 **Ready for AI agents**: rules, design notes and a checker, so a one-line request can become a finished game
@@ -104,18 +104,18 @@ For a longer example, see [`game/story-sample.js`](game/story-sample.js).
 
 <img src="docs/images/tools.png" alt="Map editor, look designer, and the monster and object browsers">
 
-## English, Korean or both
+## Languages
 
 ```js
 languages: ['en'],          // English only. Write plain text
-languages: ['ko'],          // Korean only. Write plain text
-languages: ['en', 'ko'],    // both. The player can switch in Settings
+languages: ['ja'],          // one language: 'en', 'ko', 'ja' or 'zh' (Simplified Chinese)
+languages: ['en', 'ko'],    // several. The player can switch in Settings
 askLanguage: true,          // ask once, the first time the game starts
 
-title: { en: 'My First Game', ko: '나의 첫 게임' },   // with both, give both
+title: { en: 'My First Game', ko: '나의 첫 게임' },   // with several, give each
 ```
 
-Menus, item names and monster names follow along. With both, the game starts in the language of the player's device. More in [Languages](docs/GUIDE.md#languages).
+Menus, item names and monster names follow along. With several, the game starts in the language of the player's device. The Japanese and Chinese have not been read by a native speaker yet, so corrections are very welcome. More in [Languages](docs/GUIDE.md#languages).
 
 ## Make it your own
 

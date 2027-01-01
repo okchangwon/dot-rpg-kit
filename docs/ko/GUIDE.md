@@ -356,11 +356,11 @@ await g.end('조용한 우물');
 
 ```js
 languages: ['ko'],          // 한국어만: 그냥 글자로 적기
-languages: ['en'],          // 영어만: 그냥 글자로 적기
-languages: ['en', 'ko'],    // 둘 다: 플레이어가 설정에서 고르기
+languages: ['ja'],          // 한 가지: 'ko', 'en', 'ja'(일본어), 'zh'(중국어 간체)
+languages: ['en', 'ko'],    // 여러 개: 플레이어가 설정에서 고르기
 askLanguage: true,          // 맨 처음 시작할 때 한 번 물어보기
 
-// 둘 다 지원하면 글자 자리에 { en, ko }를 적습니다
+// 여러 개를 지원하면 글자 자리에 언어마다 적습니다
 title: { en: 'My First Game', ko: '나의 첫 게임' },
 await g.say('isak', { en: 'Thank you!', ko: '고마워!' });
 await g.ask({ en: 'Will you help?', ko: '도와줄래?' }, [{ en: 'Yes', ko: '응' }, { en: 'No', ko: '아니' }]);
@@ -370,7 +370,7 @@ const _ = (en, ko) => ({ en, ko });
 await g.say('isak', _('Thank you!', '고마워!'));
 ```
 
-여러 언어를 지원하면 플레이어의 기기 언어로 시작하고, 목록에 없는 언어면 맨 앞의 언어로 시작합니다. 번역을 빠뜨리면 영어가 나옵니다. 다른 언어는 `K.addLanguage('ja', { Bag: 'かばん' }, '日本語')`로 더합니다. 왼쪽 글자는 `src/09-lang-ko.js`에 있는 영어 원문입니다.
+여러 언어를 지원하면 플레이어의 기기 언어로 시작하고, 목록에 없는 언어면 맨 앞의 언어로 시작합니다. 번역을 빠뜨리면 영어가 나옵니다. 메뉴, 아이템, 몬스터 이름은 한국어, 영어, 일본어, 중국어 간체로 준비되어 있고, `tools/pack.py`는 목록에 적은 언어만 넣습니다. 다른 언어는 `K.addLanguage('fr', { Bag: 'Sac' }, 'Français')`로 더합니다. 왼쪽 글자는 `src/09-lang-ko.js`에 있는 영어 원문입니다.
 
 ## 이벤트에서 쓰는 명령
 

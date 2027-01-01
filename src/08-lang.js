@@ -1,5 +1,6 @@
 /* ───────── Languages ─────────
-   Text in the source is English. Other languages are tables in DICT (see 09-lang-ko.js); add one with KIT.addLanguage('ja', { … }).
+   Text in the source is English. Korean, Japanese and Simplified Chinese are tables in DICT (09-lang-*.js); add another with KIT.addLanguage('fr', { … }).
+   tools/pack.py leaves out the tables a game doesn't use
    tr('Save')            engine text → the current language
    tr`Slot ${n}`         text with values. The table key is 'Slot {0}'
    tr({ en, ko })        story text written in several languages → the current one
@@ -13,7 +14,8 @@ const trAll = x => [].concat(tr(x)).map(s => tr(s));   // one or several lines
 function lz(o, ...ks) { for (const k of ks) { let raw = Object.getOwnPropertyDescriptor(o, k + '$') ? o[k + '$'] : o[k]; if (raw === undefined) continue; Object.defineProperty(o, k + '$', { get: () => raw, enumerable: false, configurable: true }); Object.defineProperty(o, k, { get: () => tr(raw), set: v => { raw = v; }, enumerable: true, configurable: true }); } return o; }
 /* Fixed text on the page: remember the English once, then rewrite it on every change */
 const domText = []; function trDOM(root, skip) { const has = s => { const t = s.trim(); return t && Object.values(DICT).some(D => t in D); }, w = document.createTreeWalker(root, 5, n => n === skip || /^(SCRIPT|STYLE)$/.test(n.nodeName) ? 2 : 1); for (let n = w.nextNode(); n; n = w.nextNode()) { if (n.nodeType === 3) { if (has(n.data)) { const s = n.data; domText.push(() => { n.data = s.replace(s.trim(), () => tr(s.trim())); }); } } else for (const a of ['aria-label', 'placeholder', 'alt']) { const s = n.getAttribute(a); if (s && has(s)) domText.push(() => n.setAttribute(a, tr(s))); } } }
-const storyLangs = s => s && s.languages && s.languages.length ? s.languages : [/[가-힣]/.test(JSON.stringify(s && s.title || '')) ? 'ko' : 'en'];
-function firstLang(list) { let k = null; try { k = localStorage.getItem('dot-rpg-kit-lang'); } catch (e) { } if (list.includes(k)) return k; for (const n of navigator.languages || [navigator.language || 'en']) if (list.includes(n.slice(0, 2))) return n.slice(0, 2); return list[0]; }
-function setLang(l, keep) { LANG = l; document.documentElement.lang = l; for (const f of domText) f(); for (const f of onLang) f(l); if (keep) try { localStorage.setItem('dot-rpg-kit-lang', l); } catch (e) { } }
+const guessLang = t => /[가-힣]/.test(t) ? 'ko' : /[ぁ-んァ-ヶ]/.test(t) ? 'ja' : /[一-鿿]/.test(t) ? 'zh' : 'en';
+const storyLangs = s => s && s.languages && s.languages.length ? s.languages : [guessLang(JSON.stringify(s && s.title || ''))];
+function firstLang(list) { let k = null; try { k = localStorage.getItem('dot-rpg-kit-lang'); } catch (e) { } if (list.includes(k)) return k; for (const n of navigator.languages || [navigator.language || 'en']) { if (list.includes(n)) return n; if (list.includes(n.slice(0, 2))) return n.slice(0, 2); } return list[0]; }
+function setLang(l, keep) { LANG = l; document.documentElement.lang = l === 'zh' ? 'zh-Hans' : l; for (const f of domText) f(); for (const f of onLang) f(l); if (keep) try { localStorage.setItem('dot-rpg-kit-lang', l); } catch (e) { } }
 function addLanguage(id, words, name) { DICT[id] = { ...(DICT[id] || {}), ...words }; if (name) LANGS[id] = name; else if (!LANGS[id]) LANGS[id] = id; }

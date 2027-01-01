@@ -356,11 +356,11 @@ Pick the language your game is made in with `languages`. The menus, items and mo
 
 ```js
 languages: ['en'],          // English only: write plain strings
-languages: ['ko'],          // Korean only: write plain strings
-languages: ['en', 'ko'],    // both: players choose in Settings
+languages: ['ja'],          // one language: 'en', 'ko', 'ja' or 'zh' (Simplified Chinese)
+languages: ['en', 'ko'],    // several: players choose in Settings
 askLanguage: true,          // ask once on the very first start
 
-// With both, write any text as { en, ko }
+// With several, write any text once for each
 title: { en: 'My First Game', ko: '나의 첫 게임' },
 await g.say('isak', { en: 'Thank you!', ko: '고마워!' });
 await g.ask({ en: 'Will you help?', ko: '도와줄래?' }, [{ en: 'Yes', ko: '응' }, { en: 'No', ko: '아니' }]);
@@ -370,7 +370,7 @@ const _ = (en, ko) => ({ en, ko });
 await g.say('isak', _('Thank you!', '고마워!'));
 ```
 
-With several languages, the game starts in the player's device language if it is on your list, or else in the first one. If you forget a translation, the English text is shown. Add another language with `K.addLanguage('ja', { Bag: 'かばん' }, '日本語')`. The left side is the English text in `src/09-lang-ko.js`.
+With several languages, the game starts in the player's device language if it is on your list, or else in the first one. If you forget a translation, the English text is shown. Menus, items and monsters are ready in English, Korean, Japanese and Simplified Chinese. `tools/pack.py` keeps only the ones on your list. Add another language with `K.addLanguage('fr', { Bag: 'Sac' }, 'Français')`. The left side is the English text in `src/09-lang-ja.js`.
 
 ## Commands for events
 

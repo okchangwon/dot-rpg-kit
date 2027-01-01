@@ -2,7 +2,7 @@
 game/story.js and game/platform*.js are yours, so they are never touched"""
 import html as H, os, re
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-ENGINE = '05-core 08-lang 09-lang-ko 10-sprites 12-cast 13-weapon 14-modern-cast 15-monsters 16-monsters-4dir 20-nature-town 22-objects 23-buildings 24-terrain 25-items 26-skill-art 40-map 41-town 42-road 43-modern 44-indoor 45-sound 48-post 50-engine 52-system 53-rules 54-ai 54-skill 55-game 55-cross 56-save 57-net 58-skin 59-platform 60-ui 62-check'.split()
+ENGINE = '05-core 08-lang 09-lang-ko 09-lang-ja 09-lang-zh 10-sprites 12-cast 13-weapon 14-modern-cast 15-monsters 16-monsters-4dir 20-nature-town 22-objects 23-buildings 24-terrain 25-items 26-skill-art 40-map 41-town 42-road 43-modern 44-indoor 45-sound 48-post 50-engine 52-system 53-rules 54-ai 54-skill 55-game 55-cross 56-save 57-net 58-skin 59-platform 60-ui 62-check'.split()
 KIT = '70-library 75-editor 78-designer'.split()
 def src(f): return open(os.path.join(R, 'src', f), encoding='utf8').read()
 def out(f, s):
@@ -11,7 +11,7 @@ MIT = open(os.path.join(R, 'LICENSE'), encoding='utf8').read().strip()
 # travels with packed games, which is what the MIT notice requires
 VERSION = open(os.path.join(R, 'VERSION')).read().strip()
 BANNER = f'Dot RPG Kit {VERSION} https://github.com/okchangwon/dot-rpg-kit\nArt, sound and map data: CC0 1.0 / Code: MIT License below\n\n' + MIT
-shell, story = src('shell.html'), src('story.js'); eng = ''.join(src(f + '.js') for f in ENGINE).replace('__VERSION__', VERSION)
+shell, story = src('shell.html'), src('story.js'); part = lambda f: f'/*<{f[3:]}>*/\n{src(f + ".js")}/*</{f[3:]}>*/\n' if f.startswith('09-lang-') else src(f + '.js'); eng = ''.join(part(f) for f in ENGINE).replace('__VERSION__', VERSION)
 i = shell.index('<main id="stage">')
 out('kit.html', shell[:i] + '<script id="story">\n' + story + '</script>\n' + shell[i:] + '\n<script>\n/*\n' + BANNER + '\n*/\n"use strict";\n' + eng + ''.join(src(f + '.js') for f in KIT) + '</script></body></html>\n')
 BOOT = """/* 언어 고르기: 전에 고른 것 → 기기 언어 → 첫 번째. askLanguage면 처음 한 번 물어본다 */

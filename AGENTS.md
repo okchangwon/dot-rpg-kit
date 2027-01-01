@@ -35,7 +35,7 @@ If you can't run Python or a browser, open `game/index.html#check` where you can
 - Each talking person needs a line for before, during and after the quests that touch them
 - Start a quest with `g.quest('id', 1)`, finish it with `await g.questDone('id')`. It returns false until `need` and `kill` are met, and it gives the reward itself, so don't give it twice
 - Remember things with `g.set('name')`, and read them with `g.flag('name')`
-- Use `languages: ['ko']` or `['en']` with plain strings. Only when they want both, write `{ en, ko }` everywhere
+- Use one language with plain strings: `languages: ['en']`, `['ko']`, `['ja']` or `['zh']` (Simplified Chinese). Menus, items and monsters follow. Only when they want several, write `{ en, ja }` everywhere
 - Never leave the player stuck: anything needed to go on must still be obtainable after a mistake or a defeat
 
 ## A journey, not a menu

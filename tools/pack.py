@@ -19,6 +19,9 @@ def head(js):
     if (m := re.match(r'_\(\s*' + q + r'\s*,\s*' + q, t)): v = [x for x in m.groups() if x is not None]; return first, v[1 if first == 'ko' else 0]
     return first, None
 lang, title = head(code['story.js'])
+# Menu translations the story doesn't list stay out of the file. If the list can't be read, all of them stay
+js = re.sub(r'/\*.*?\*/|(?<!:)//[^\n]*', '', code['story.js'], flags=re.S); used = re.findall(r'\blanguages:\s*\[([^\]]*)\]', js); used = set(re.findall(r'[\'"]([\w-]+)[\'"]', ' '.join(used))) if used else None
+if used: code['dot-rpg-kit.js'] = re.sub(r'/\*<lang-(\w+)>\*/.*?/\*</lang-\1>\*/\n', lambda m: m[0] if m[1] in used else '', code['dot-rpg-kit.js'], flags=re.S)
 html = html.replace('<html lang="en">', f'<html lang="{H.escape(lang)}">', 1)
 if title: html = html.replace('<title>My game</title>', f'<title>{H.escape(title, False)}</title>', 1)
 else: print("Couldn't read the title from the story. Write title: '…' next to languages, or the page is called My game")

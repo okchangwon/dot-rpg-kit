@@ -10,12 +10,14 @@ button,input,select,textarea{font:inherit;color:inherit}button{border:0;backgrou
 #stage{position:relative;height:100%;margin:0 auto;overflow:hidden;background:var(--bg)}
 #tabs{position:absolute;z-index:30;top:0;left:0;right:0;display:flex;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;gap:4px;background:var(--bg)}
 #tabs button{flex:1 1 auto;padding:0 2px;min-height:44px;border-radius:11px;font-weight:700;font-size:15px;color:var(--dim);white-space:nowrap}#tabs button[aria-selected=true]{background:var(--ink);color:#12292f}
-#tabs #t-lang{flex:none;min-width:44px;padding:0 6px;font-size:13px;background:var(--deep)}section{position:absolute;inset:var(--top) 0 0}
+#tabs #t-lang{flex:none;width:86px;min-height:40px;border:0;border-radius:10px;padding:0 4px;font-family:inherit;font-weight:700;font-size:13px;color:var(--ink);background:var(--deep)}section{position:absolute;inset:var(--top) 0 0}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1 1 auto;min-height:44px;padding:0 11px;border-radius:calc(var(--r)*.8);background:var(--deep);font-weight:700;font-size:15px;white-space:nowrap}.seg button[aria-pressed=true]{background:var(--hot);color:var(--on)}
 .hs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.hs::-webkit-scrollbar{display:none}.hs button{flex:none}
 .x{min-height:44px;padding:0 12px;font-weight:700;flex:none}
 #toast{position:absolute;z-index:50;left:50%;top:calc(var(--top) + 96px);transform:translate(-50%,-12px);opacity:0;transition:.2s;background:var(--ink);color:#12292f;font-weight:700;font-size:15px;padding:8px 14px;border-radius:11px;pointer-events:none;width:max-content;max-width:90%;word-break:keep-all;display:flex;gap:8px;align-items:center}#toast.on{opacity:1;transform:translate(-50%,0)}
 .retry{display:grid;gap:10px;text-align:center;padding:20px}.retry p{margin:0}.retry small{color:var(--dim)}.retry button{min-height:48px;border-radius:12px;background:var(--panel);font-weight:700;padding:0 24px}#load{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:var(--bg);font-weight:700}#err{position:absolute;z-index:49;left:8px;right:8px;bottom:8px;background:#7f2c4b;padding:8px 12px;border-radius:9px;font-size:14px}
+/* 일본어와 중국어는 띄어쓰기가 없으니 글자 사이에서 줄을 바꾼다. 한자 모양도 그 나라 글꼴로 */
+html:is(:lang(ja),:lang(zh)) body :is(#stage,#doc),html:is(:lang(ja),:lang(zh)) #stage *{word-break:normal;line-break:strict;overflow-wrap:anywhere}html:lang(ja) body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,system-ui,sans-serif}html:lang(zh) body{font-family:"PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif}
 </style><style>
 #play.dark #hud,#play.dark #place,#play.dark #qnow,#play.dark #pad,#play.dark .skbtn{opacity:0;pointer-events:none;transition:opacity .2s .35s}
 #play{color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;top:0}#view{display:block;image-rendering:pixelated;touch-action:none}

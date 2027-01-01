@@ -6,6 +6,9 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 
 ## Unreleased
 
+- Japanese and Simplified Chinese: menus, items, monsters, skills, the map editor and the other tools, with `languages: ['ja']` or `['zh']`. `README.ja.md` and `README.zh.md` are new. Not yet read by native speakers, so corrections are welcome
+- Japanese and Chinese lines break between characters and use fonts with the right shapes
+- `tools/pack.py` leaves out menu translations the story doesn't list, so packed games are smaller
 - Monster levels: write `lv: 12` on a monster, or in `g.battle`, and its HP, attack, defense, experience and gold fit a hero of that level. Alone, in co-op and on a server. A server of your own needs the new `server.js` and a new world file
 - The story checker guesses the hero's level on every map and measures each fight there, battles inside events too, instead of with the hero as the game begins. `level: 12` on a map corrects the guess
 - 24 skills instead of 6: ice lance, blizzard, chain lightning, meteor, earthquake, leaf blades, tidal wave, poison mist, dark vortex, life drain, spinning slash, dash strike, blink, lullaby, spring rain, barrier, battle cry and tailwind are new. Enemies can be frozen, dizzy, asleep or slowed, and active help shows under the HP bar
