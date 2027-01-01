@@ -6,77 +6,77 @@
    "y": 0,
    "w": 16,
    "h": 14,
-   "name": "놀람"
+   "name": "Surprised"
   },
   "emote ?": {
    "x": 16,
    "y": 0,
    "w": 16,
    "h": 14,
-   "name": "궁금"
+   "name": "Curious"
   },
   "emote ...": {
    "x": 32,
    "y": 0,
    "w": 16,
    "h": 14,
-   "name": "침묵"
+   "name": "Silent"
   },
   "emote ♥": {
    "x": 48,
    "y": 0,
    "w": 16,
    "h": 14,
-   "name": "사랑"
+   "name": "Love"
   },
   "emote ♪": {
    "x": 64,
    "y": 0,
    "w": 16,
    "h": 14,
-   "name": "노래"
+   "name": "Singing"
   },
   "emote zzz": {
    "x": 80,
    "y": 0,
    "w": 16,
    "h": 14,
-   "name": "졸림"
+   "name": "Sleepy"
   },
   "emote 💧": {
    "x": 96,
    "y": 0,
    "w": 16,
    "h": 14,
-   "name": "당황"
+   "name": "Flustered"
   },
   "emote 💢": {
    "x": 112,
    "y": 0,
    "w": 16,
    "h": 14,
-   "name": "화남"
+   "name": "Angry"
   },
   "emote 💡": {
    "x": 128,
    "y": 0,
    "w": 16,
    "h": 14,
-   "name": "깨달음"
+   "name": "Idea"
   },
   "emote ★": {
    "x": 144,
    "y": 0,
    "w": 16,
    "h": 14,
-   "name": "반짝"
+   "name": "Twinkle"
   },
   "emote $": {
    "x": 160,
    "y": 0,
    "w": 16,
    "h": 14,
-   "name": "돈"
+   "name": "Money"
   },
   "shot_fire": {
    "x": 176,

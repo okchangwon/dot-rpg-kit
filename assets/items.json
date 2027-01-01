@@ -6,630 +6,686 @@
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "회복 물약"
+   "name": "Potion"
   },
   "potion_big": {
    "x": 16,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "큰 회복 물약"
+   "name": "Large Potion"
   },
   "ether": {
    "x": 32,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "마나 물약"
+   "name": "Ether"
   },
   "ether_big": {
    "x": 48,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "큰 마나 물약"
+   "name": "Large Ether"
   },
   "elixir": {
    "x": 64,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "엘릭서"
+   "name": "Elixir"
   },
   "antidote": {
    "x": 80,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "해독제"
+   "name": "Antidote"
   },
   "wine": {
    "x": 96,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "포도주"
+   "name": "Wine"
   },
   "apple": {
    "x": 112,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "사과"
+   "name": "Apple"
   },
   "apple_green": {
    "x": 128,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "풋사과"
+   "name": "Green Apple"
   },
   "apple_gold": {
    "x": 144,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "황금 사과"
+   "name": "Golden Apple"
   },
   "bread": {
    "x": 160,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "빵"
+   "name": "Bread"
   },
   "cheese": {
    "x": 176,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "치즈"
+   "name": "Cheese"
   },
   "meat": {
    "x": 192,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "고기"
+   "name": "Meat"
   },
   "fish": {
    "x": 208,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "물고기"
+   "name": "Fish"
   },
   "fish_red": {
    "x": 224,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "붉은 물고기"
+   "name": "Red Fish"
   },
   "egg": {
    "x": 240,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "달걀"
+   "name": "Egg"
   },
   "cake": {
    "x": 256,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "딸기 케이크"
+   "name": "Strawberry Cake"
   },
   "soup": {
    "x": 272,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "호박 수프"
+   "name": "Pumpkin Soup"
   },
   "mushroom": {
    "x": 288,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "갓버섯"
+   "name": "Cap Shroom"
   },
   "mushroom_blue": {
    "x": 304,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "파란 버섯"
+   "name": "Blue Mushroom"
   },
   "herb": {
    "x": 320,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "약초"
+   "name": "Herb"
   },
   "carrot": {
    "x": 336,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "당근"
+   "name": "Carrot"
   },
   "sword_wood": {
    "x": 352,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "나무 검"
+   "name": "Wooden Sword"
   },
   "sword": {
    "x": 368,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "철검"
+   "name": "Iron Sword"
   },
   "sword_gold": {
    "x": 384,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "황금 검"
+   "name": "Golden Sword"
   },
   "sword_ice": {
    "x": 400,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "서리 검"
+   "name": "Frost Sword"
   },
   "sword_fire": {
    "x": 416,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "불꽃 검"
+   "name": "Flame Sword"
   },
   "greatsword": {
    "x": 432,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "대검"
+   "name": "Greatsword"
   },
   "dagger": {
    "x": 448,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "단검"
+   "name": "Dagger"
   },
   "spear": {
    "x": 464,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "창"
+   "name": "Spear"
   },
   "axe": {
    "x": 480,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "도끼"
+   "name": "Axe"
   },
   "hammer": {
    "x": 496,
    "y": 0,
    "w": 16,
    "h": 16,
-   "name": "망치"
+   "name": "Hammer"
   },
   "bow": {
    "x": 0,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "활"
+   "name": "Bow"
   },
   "staff": {
    "x": 16,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "나무 지팡이"
+   "name": "Wooden Staff"
   },
   "staff_fire": {
    "x": 32,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "불꽃 지팡이"
+   "name": "Flame Staff"
   },
   "wand": {
    "x": 48,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "별 지팡이"
+   "name": "Star Wand"
   },
   "shield": {
    "x": 64,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "나무 방패"
+   "name": "Wooden Shield"
   },
   "shield_iron": {
    "x": 80,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "철 방패"
+   "name": "Iron Shield"
   },
   "shield_gold": {
    "x": 96,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "왕국 방패"
+   "name": "Royal Shield"
   },
   "helm": {
    "x": 112,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "투구"
+   "name": "Helmet"
   },
   "crown": {
    "x": 128,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "왕관"
+   "name": "Crown"
   },
   "armor": {
    "x": 144,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "가죽 갑옷"
+   "name": "Leather Armor"
   },
   "armor_iron": {
    "x": 160,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "철 갑옷"
+   "name": "Iron Armor"
   },
   "robe": {
    "x": 176,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "마법사 옷"
+   "name": "Mage Robe"
   },
   "cape": {
    "x": 192,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "붉은 망토"
+   "name": "Red Cape"
   },
   "boots": {
    "x": 208,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "장화"
+   "name": "Boots"
   },
   "glove": {
    "x": 224,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "장갑"
+   "name": "Gloves"
   },
   "ring": {
    "x": 240,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "루비 반지"
+   "name": "Ruby Ring"
   },
   "ring_blue": {
    "x": 256,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "사파이어 반지"
+   "name": "Sapphire Ring"
   },
   "amulet": {
    "x": 272,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "목걸이"
+   "name": "Necklace"
   },
   "key": {
    "x": 288,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "열쇠"
+   "name": "Key"
   },
   "key_iron": {
    "x": 304,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "철 열쇠"
+   "name": "Iron Key"
   },
   "key_red": {
    "x": 320,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "붉은 열쇠"
+   "name": "Red Key"
   },
   "letter": {
    "x": 336,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "편지"
+   "name": "Letter"
   },
   "map": {
    "x": 352,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "지도"
+   "name": "Area Map"
   },
   "scroll": {
    "x": 368,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "두루마리"
+   "name": "Scroll"
   },
   "book_red": {
    "x": 384,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "붉은 책"
+   "name": "Red Book"
   },
   "book_blue": {
    "x": 400,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "푸른 책"
+   "name": "Blue Book"
   },
   "lantern": {
    "x": 416,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "등불"
+   "name": "Lantern"
   },
   "oil": {
    "x": 432,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "등잔"
+   "name": "Oil Lamp"
   },
   "bell": {
    "x": 448,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "종"
+   "name": "Bell"
   },
   "flute": {
    "x": 464,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "피리"
+   "name": "Flute"
   },
   "hourglass": {
    "x": 480,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "모래시계"
+   "name": "Hourglass"
   },
   "orb": {
    "x": 496,
    "y": 16,
    "w": 16,
    "h": 16,
-   "name": "예언 구슬"
+   "name": "Crystal Ball"
   },
   "heart": {
    "x": 0,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "생명의 조각"
+   "name": "Life Shard"
   },
   "star": {
    "x": 16,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "별 조각"
+   "name": "Star Shard"
   },
   "bomb": {
    "x": 32,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "폭탄"
+   "name": "Bomb"
   },
   "coin": {
    "x": 48,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "옛 금화"
+   "name": "Old Coin"
   },
   "bag": {
    "x": 64,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "주머니"
+   "name": "Pouch"
   },
   "ruby": {
    "x": 80,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "루비"
+   "name": "Ruby"
   },
   "sapphire": {
    "x": 96,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "사파이어"
+   "name": "Sapphire"
   },
   "emerald": {
    "x": 112,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "에메랄드"
+   "name": "Emerald"
   },
   "amethyst": {
    "x": 128,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "자수정"
+   "name": "Amethyst"
   },
   "diamond": {
    "x": 144,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "다이아몬드"
+   "name": "Diamond"
   },
   "ore": {
    "x": 160,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "철광석"
+   "name": "Iron Ore"
   },
   "ore_gold": {
    "x": 176,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "금광석"
+   "name": "Gold Ore"
   },
   "ingot": {
    "x": 192,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "철괴"
+   "name": "Iron Ingot"
   },
   "ingot_gold": {
    "x": 208,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "금괴"
+   "name": "Gold Ingot"
   },
   "wood": {
    "x": 224,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "장작"
+   "name": "Firewood"
   },
   "feather": {
    "x": 240,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "깃털"
+   "name": "Feather"
   },
   "feather_red": {
    "x": 256,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "불새 깃털"
+   "name": "Phoenix Feather"
   },
   "bone": {
    "x": 272,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "뼈"
+   "name": "Bone"
   },
   "fang": {
    "x": 288,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "송곳니"
+   "name": "Fang"
   },
   "shell": {
    "x": 304,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "등껍질"
+   "name": "Shell"
   },
   "jelly": {
    "x": 320,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "젤리"
+   "name": "Jelly"
   },
   "silk": {
    "x": 336,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "거미 실타래"
+   "name": "Spider Silk"
   },
   "leaf": {
    "x": 352,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "세계수 잎"
+   "name": "World Tree Leaf"
   },
   "dragon_scale": {
    "x": 368,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "용의 비늘"
+   "name": "Dragon Scale"
   },
   "pickaxe": {
    "x": 384,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "곡괭이"
+   "name": "Pickaxe"
   },
   "rod": {
    "x": 400,
    "y": 32,
    "w": 16,
    "h": 16,
-   "name": "낚싯대"
+   "name": "Fishing Rod"
+  },
+  "phone": {
+   "x": 416,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "name": "Phone"
+  },
+  "cup_noodle": {
+   "x": 432,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "name": "Cup Noodles"
+  },
+  "rice_ball": {
+   "x": 448,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "name": "Rice Triangle"
+  },
+  "energy_drink": {
+   "x": 464,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "name": "Energy Drink"
+  },
+  "earphones": {
+   "x": 480,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "name": "Earphones"
+  },
+  "id_card": {
+   "x": 496,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "name": "ID Card"
+  },
+  "lighter": {
+   "x": 0,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "name": "Lighter"
+  },
+  "flashlight": {
+   "x": 16,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "name": "Flashlight"
   }
  }
 }

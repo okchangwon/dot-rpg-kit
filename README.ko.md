@@ -133,6 +133,10 @@ system: {
 <img src="docs/images/ko/screens.png" alt="대화, 가방, 상태, 상점 화면">
 <img src="docs/images/ko/skins.png" alt="나무, 양피지, 석조, 마법서 스킨">
 
+현대와 다른 세계를 오가는 이야기도 만들 수 있습니다. 현대 옷, 원룸, 밤거리, 그리고 넘어가는 연출 여섯 가지가 들어 있습니다.
+
+<img src="docs/images/modern.png" alt="원룸, 밤거리, 마법진, 같은 거리의 예전 모습">
+
 ## 올리기
 
 이야기는 그대로 두고 올릴 곳만 고릅니다. 결과는 `dist/` 아래 HTML 파일 하나입니다.

@@ -63,7 +63,7 @@ A quest is a small story, not an errand. Take a plain one and turn it once:
 | **Loops and shortcuts** | Paths that return to a known place feel clever, and spare a long walk back | An exit from the end of the cave to the village, opened with a lever |
 | **Risk and reward** | The better treasure is visible, off the path and guarded | A chest beside a stronger monster, always optional |
 | **Tension and release** | Danger, then calm, then more danger. Constant danger is tiring | A quiet room with a save crystal after each hard fight. Change music and light with it |
-| **The first 30 seconds** | The first screen makes a promise | Person, path and goal visible at once. No enemy in sight |
+| **The first 30 seconds** | The first screen makes a promise | Person, path and goal visible at once. No enemy in sight. Lamps, water and fireflies at dusk (`hour: 19`) |
 
 **Density.** Something worth noticing every 5 to 8 seconds of walking. Small and full beats large and empty: 24×28 tiles is plenty for one map, and a road is about two screens long.
 
@@ -99,6 +99,19 @@ A quest is a small story, not an errand. Take a plain one and turn it once:
 | `watch` | Someone who saw it pass |
 
 Two or three stops are enough. Let the land change along the way: fields near home, something darker near the goal. And once the goal is reached, offer a faster way back, because the second walk has nothing new to say.
+
+**Two worlds.** When a story moves between our world and another, the crossing is a cut, not a cause. Pick the look that fits the feeling, and keep the reason for the story.
+
+| `g.cross` | How it feels |
+|---|---|
+| `light` | Chosen, or swept away |
+| `screen` | Pulled into a game, a file, a memory |
+| `sleep` | Nothing happened. And then everything did |
+| `rewind` | A second chance. Goes well with the same map in `era: 'past'` |
+| `circle` | Called by someone |
+| `door` | You opened it yourself, and you can come back |
+
+Make the first modern scene ordinary and specific: one room, one light left on, one thing unfinished. The other world should answer that one thing.
 
 ## Fights and balance
 
