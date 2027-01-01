@@ -4,7 +4,7 @@
 
 - 그림, 소리, 이야기가 모두 `index.html` 안에 들어 있습니다. 바깥 주소를 부르지 않고 백엔드(`app.py`)도 필요 없습니다
 - 저장은 하던 기기에 남습니다. 맵을 옮기거나 퀘스트를 끝낼 때 자동으로 저장하고, 다시 열면 이어집니다
-- 한국어, 혼자 하는 게임, 처음부터 엔딩까지 25분쯤입니다
+- 한국어와 영어(설정에서 고르기), 혼자 하는 게임, 처음부터 엔딩까지 25분쯤입니다
 
 ## 피클에게 부탁할 때
 
@@ -16,6 +16,7 @@
 
 ```bash
 python3 tools/check.py                          # 점검 (Playwright 필요)
+python3 tools/test/awake.py en                  # 영어로 처음부터 엔딩까지, 번역이 빠진 줄 찾기 (ko도 됨)
 python3 tools/pack.py pickle                    # dist/pickle/index.html
 cp dist/pickle/index.html mini-app/index.html
 ```
