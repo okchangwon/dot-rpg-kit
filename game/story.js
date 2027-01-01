@@ -213,7 +213,7 @@ window.STORY = K => {
       은호: 해 지기 전에 전해 주신다고 하셨습니다.
       임시: 해 지기 전이잖아요. 아직 안 졌네.`);
     await g.emote('eun', '...', 1.6); await play(g, '임시: 죄송합니다.'); await g.give('letter');
-    await Promise.all([g.move('yeo', [8, 14.4], { speed: 4 }), g.move('kang', [24, 14.2], { speed: 4 }), g.move('eun', [16.6, 24], { speed: 4 }), g.move('han', [13.2, 18.8], { speed: 3, face: 'right' })]);
+    await Promise.all([g.move('yeo', [8, 14.4], { speed: 4 }), g.move('kang', [25.6, 13], { speed: 4 }), g.move('eun', [16.6, 24], { speed: 4 }), g.move('han', [13.2, 18.8], { speed: 3, face: 'right' })]);
     await refresh(g); goal(g, 2);
     await play(g, '임시: 분명 레벨 47이었는데.\n임시: 12년 서 있으면 근육도 빠지는구나.\n임시: 기술은… 돌개바람 하나 남았네.');
   };
@@ -416,7 +416,7 @@ window.STORY = K => {
         강철: 돌아온 녀석이 있다고?
         임시: 처음으로요.`); await g.emote('kang', '💧', 1.4);
       await play(g, '강철이 코를 훌쩍인다. 연기 때문이라고 한다. 화덕은 꺼져 있다.\n강철: 돌이 어디 있는데. 들어 준다.');
-      g.set('p_kang'); await g.move('kang', [21, 15.4], { speed: 4 }); await joinedNote(g);
+      g.set('p_kang'); await g.move('kang', [7.5, 6.6], { speed: 4 }); await g.move('kang', [7.5, 10.6], { speed: 4 }); g.remove('kang'); await joinedNote(g);
     },
     eun: async g => {
       const a = await ask(g, '은호', '용사님. 편지는 전하셨습니까.', ['네, 전했어요.', '제가 전하면 안 될 것 같아요. 직접 가세요.', '동생분 연봉이 얼마예요?']);
@@ -596,7 +596,8 @@ window.STORY = K => {
       if (p === 5) return joined(g) < 3 ? play(g, '모래: 수정은 만지지 마세요. 마을 거예요.') : persuade.mo(g); if (p <= 8) return play(g, '모래: 다 하고 오세요. 셀 테니까.'); if (p === 9) return; if (p === 10) return last(g); return play(g, '모래: 내일 봐요.');
     },
     yeo: async g => {
-      const p = ph(g), q = g.quest('soup'); if (p >= 10) return play(g, '여울: 어제 손님은 어제 가셨고, 오늘 손님은 오늘 오세요. 이게 되네요.'); if (p >= 6) return play(g, '여울: 마왕님 방은 2층이에요. 혼자, 조식 포함.'); if (p === 5) return g.flag('p_yeo') ? play(g, '여울: 소매 걷었어요. 솥도 드는데 돌을 못 들겠어요.') : persuade.yeo(g);
+      const p = ph(g), q = g.quest('soup'); if (p >= 10) { await play(g, '여울: 어제 손님은 어제 가셨고, 오늘 손님은 오늘 오세요. 이게 되네요.');
+        return void await g.inn({ who: 'yeo', price: 5, hour: HOUR(g), save: false, say: { ask: '2층에 방 하나 남았어요. 5골드, 조식 포함. 주무실래요?', yes: '잘래요', no: '괜찮아요', poor: '외상은 안 돼요. 내일이 있으니까요.', night: '불 꺼 드릴게요. 이런 말도 처음 해 보네요.', morning: '일어나셨어요? 진짜 아침이에요.' }, onNight: async () => { await play(g, '깜깜하다. 아래층에서 누가 코를 곤다.\n임시: …잔다는 게 이런 거였지.'); } }); } if (p >= 6) return play(g, '여울: 마왕님 방은 2층이에요. 혼자, 조식 포함.'); if (p === 5) return g.flag('p_yeo') ? play(g, '여울: 소매 걷었어요. 솥도 드는데 돌을 못 들겠어요.') : persuade.yeo(g);
       if (p === 4) return play(g, '여울: 버섯 세 개만 있으면 수프가 완성돼요. 그 말씀만 12년째 드리네요.\n임시: (처음부터 다시다.)');
       if (q === 99) return play(g, '여울: 이제 빈 그릇이 좀 나오네요. 설거지를 12년 만에 해요.');
       if (g.has('mushroom', 3)) {
@@ -628,7 +629,11 @@ window.STORY = K => {
     },
     kang: async g => {
       const p = ph(g), q = g.quest('sword'); if (p >= 10) return play(g, `강철: ${g.flag('inst') ? '할부 두 달 치 밀렸다.' : '보관료 두 달 치 더 붙었다.'}`); if (p >= 6) return play(g, '강철: 일 끝나면 뭐 하냐고? 자야지. 12년 치를.'); if (p === 5) return g.flag('p_kang') ? play(g, '강철: 돌 들러 가자며. 허리 조심해라.') : persuade.kang(g);
-      if (p === 4) return play(g, '강철: 검 찾으러 왔냐. 보관료부터 내라.\n임시: (검은 이미 등에 있다.)'); if (q === 99) return play(g, '강철: 부러뜨리지 마라. 또 12년 걸린다.');
+      if (p === 4) return play(g, '강철: 검 찾으러 왔냐. 보관료부터 내라.\n임시: (검은 이미 등에 있다.)'); if (q === 99) {
+        if (!g.flag('kang_fix')) { g.set('kang_fix'); await play(g, '강철: 부러뜨리지 마라. 또 12년 걸린다.\n임시: 좀 더 날카롭게는 안 될까요.\n강철: 놓고 가. 오래 걸린다.'); } else await play(g, '강철: 부러뜨리지 마라. 또 12년 걸린다.');
+        if (!g.flag('lit')) { g.set('lit'); await refresh(g); g.sound('fire'); await play(g, '강철이 화로에 불을 붙인다. 12년 만이라면서 한 번에 붙는다.\n임시: 꺼진 지 오래된 거 맞아요?\n강철: 불은 원래 잘 붙어.'); }
+        return g.forge({ who: 'kang', name: '강철의 대장간', line: '손만 좀 볼 거다. 기대하지 마라.', upgrade: { max: 2, only: ['weapon'], gold: [30, 70] }, onUpgrade: async () => { g.toast('벌써요?'); } });
+      }
       if (g.has('ore')) {
         await play(g, '강철이 광석을 받아 주머니에 넣더니, 바로 벽에서 검을 내렸다.\n임시: 벌써요?\n강철: 벌써는 무슨.\n칼집을 열어 보인다. 안쪽에 날짜가 새겨져 있다. 12년 전 그날이다.\n임시: 그날 다 고치셨잖아요.'); await g.emote('kang', '...');
         await play(g, `
@@ -701,7 +706,7 @@ window.STORY = K => {
       soup: { name: '버섯 세 개만 (12년 지남)', steps: ['버섯 3개 모으기: 마을 왼쪽 숲', '여관의 여울에게 버섯 가져다주기'], need: { mushroom: 3 }, reward: { exp: 25, items: { lid: 1 } } },
       sword: { name: '맡긴 검 찾아가기 (12년 지남)', steps: ['강철광석 구하기: 마을 오른쪽 폐광', '대장간의 강철에게 광석 가져다주기'], need: { ore: 1 }, reward: { exp: 25, items: { blade: 1 } } },
       letter: { name: '해 지기 전에 전할 편지 (12년 지남)', steps: ['다리 건너 도윤에게 편지 전하기'], need: { letter: 1 }, reward: { exp: 30, gold: 60 } },
-      main: { name: '마왕을 쓰러뜨리고 집에 가기', steps: ['발밑의 이불 줍기', '여울(왼쪽 위 여관)과 강철(오른쪽 위 대장간) 만나기', '버섯 3개(왼쪽 숲)와 광석(오른쪽 폐광) 구해 주기', '광장의 모래에게 가기', '위쪽 다리로: 은호 만나고 편지 전하기', '다리 건너 도윤에게', '마왕을 쓰러뜨리기: 회랑 끝 계단', '마왕이 하려던 말 듣기: 다리 건너 옆문', '수정을 들 사람 모으기: 여울, 강철, 다리의 은호', '광장의 수정 앞 모래에게 말 걸기', '저장이 끝날 때까지 버티기', '수정에 손 대기'], reward: { exp: 50 } }
+      main: { name: '마왕을 쓰러뜨리고 집에 가기', steps: ['발밑의 이불 줍기', '여울(왼쪽 위 여관)과 강철(오른쪽 위 대장간 안) 만나기', '버섯 3개(왼쪽 숲)와 광석(오른쪽 폐광) 구해 주기', '광장의 모래에게 가기', '위쪽 다리로: 은호 만나고 편지 전하기', '다리 건너 도윤에게', '마왕을 쓰러뜨리기: 회랑 끝 계단', '마왕이 하려던 말 듣기: 다리 건너 옆문', '수정을 들 사람 모으기: 여울, 강철, 다리의 은호', '광장의 수정 앞 모래에게 말 걸기', '저장이 끝날 때까지 버티기', '수정에 손 대기'], reward: { exp: 50 } }
     },
     system: {
       text: { quest: '할 일', attack: '베기' }, net: { modes: [] }, menu: ['bag', 'stat', 'skill', 'quest', 'save'],
@@ -732,11 +737,11 @@ window.STORY = K => {
       oldroom: { name: '고3 때 방', layout: oldroom, outfit: 'hoodie', onEnter: g => { here = g.hero; g.flow(false); g.hour(10); }, events: [{ at: oldroom.console, label: '보기', run: say('고3 때 하던 게임기다.') }] },
       village: {
         name: '끝마을', layout: village, onEnter: enter(g => g.set('home', null)),
-        exits: [door([0, 14, 0.8, 3], 'wood', [wood.entry[0], 29.4], 'up'), door([31.2, 14, 0.8, 3], 'oldroad', oldroad.gates.west.at, 'right'), door([15, 0, 3, 0.8], 'bridge', [12.5, 25.8], 'up'), door([6.2, 11.3, 1.2, 0.8], 'inn', [7.5, 11], 'up')],
+        exits: [door([0, 14, 0.8, 3], 'wood', [wood.entry[0], 29.4], 'up'), door([31.2, 14, 0.8, 3], 'oldroad', oldroad.gates.west.at, 'right'), door([15, 0, 3, 0.8], 'bridge', [12.5, 25.8], 'up'), door([6.2, 11.3, 1.2, 0.8], 'inn', [7.5, 11], 'up'), { ...door([25.2, 11.3, 1.2, 0.8], 'smith', [7.5, 10.4], 'up'), when: g => ph(g) >= 1 && !!g.flag('met') }],
         npcs: [
           man('mo', [19.4, 17.6], { when: g => ph(g) <= 1 && !g.flag('met') || ph(g) === 4 && !g.flag('fallen'), face: 'left' }), man('mo', [14.4, 17.4], { when: g => ph(g) === 1 && !!g.flag('met') || ph(g) === 2 || ph(g) === 3 || ph(g) === 4 && !!g.flag('fallen'), face: 'right' }), man('mo', [13, 15.6], { when: at(5), face: 'down' }), man('mo', [17.6, 17], { when: at(9), face: 'up' }), man('mo', [17.9, 17.2], { when: from(10), face: 'down' }),
           man('han', [13.2, 18.8], { when: from(0, 5), face: 'right' }), man('han', [14, 18.4], { when: at(9), face: 'up' }), man('han', [14.6, 19], { when: from(10), wander: 1.5 }),
-          man('kang', [24.4, 13.4], { when: g => ph(g) >= 1 && ph(g) <= 5 && !g.flag('p_kang') || ph(g) >= 10 }), man('kang', [16.4, 12.8], { when: g => ph(g) === 5 && !!g.flag('p_kang') }), man('yeo', [9.8, 15.2], { when: g => ph(g) === 5 && !!g.flag('p_yeo') }), man('eun', [10.2, 13.2], { when: g => ph(g) === 5 && !!g.flag('p_eun') }), man('do', [11.6, 11.8], { when: g => ph(g) === 5 && !!g.flag('p_eun') }),
+          man('kang', [16.4, 12.8], { when: g => ph(g) === 5 && !!g.flag('p_kang') }), man('yeo', [9.8, 15.2], { when: g => ph(g) === 5 && !!g.flag('p_yeo') }), man('eun', [10.2, 13.2], { when: g => ph(g) === 5 && !!g.flag('p_eun') }), man('do', [11.6, 11.8], { when: g => ph(g) === 5 && !!g.flag('p_eun') }),
           man('yeo', [8.4, 13], { when: at(9), face: 'up' }), man('kang', [22.6, 14.6], { when: at(9), face: 'up' }), man('eun', [19.4, 19], { when: at(9), face: 'right' }), man('do', [20.8, 19], { when: at(9), face: 'left' }), man('king', [11, 14.4], { when: at(9), face: 'up' }),
           man('king', [10.9, 13.7], { when: from(10), face: 'down' }), man('bori', [9, 22.6], { when: g => ph(g) !== 6 && ph(g) !== 7 && ph(g) !== 8 && ph(g) !== 9 }), man('bori', [18.6, 20.2], { when: at(9), face: 'up' }),
           man('v2', [11.6, 17.6], { when: g => ph(g) !== 9, wander: 1.2 }), man('v2', [12.4, 17], { when: at(9), face: 'up' }), man('danu', [20.6, 21.4], { when: g => ph(g) !== 9, wander: 2, speed: 2 }), man('danu', [20.2, 16.6], { when: at(9), face: 'up' })
@@ -762,6 +767,18 @@ window.STORY = K => {
         name: '여관', layout: inn, onEnter: enter(), exits: [door([6.5, 12.1, 2, 0.9], 'village', [6.8, 12.9], 'down')],
         npcs: [man('yeo', [8.6, 4.8], { when: g => ph(g) !== 9 && !(ph(g) === 5 && g.flag('p_yeo')) && (ph(g) < 6 || ph(g) > 8), face: 'down' }), guest('fisher', [2.4, 7.4], 'right', g => ph(g) >= 10 ? '아침 메뉴가 따로 있대요.' : g.quest('soup') === 99 ? '짜지만 맛있습니다.' : '냄새는 좋습니다. 12년째요.'), guest('healer', [12, 7.8], 'left', g => ph(g) >= 10 ? '푹 잤어요. 이게 자는 거였죠.' : g.quest('soup') === 99 ? '한 그릇 더 될까요. 물이랑요.' : '숟가락은 들고만 있어요. 팔이 좀 굵어졌네요.'), guest('ranger', [2.4, 10.8], 'right', g => ph(g) >= 10 ? '오늘은 어디로 갈까요.' : g.quest('soup') === 99 ? '다 먹고도 앉아 있을 겁니다. 여기가 좋아서요.' : '바쁜 건 아닙니다.')],
         events: [thing('stool', [7, 5.6], g => ph(g) >= 10 ? '솥이 비어 있다. 깨끗이 닦여 있다.' : g.quest('soup') === 99 ? '버섯 냄새가 난다. 조금 짜다.' : '수프가 12년째 끓고 있다. 버섯만 없다.', { label: '솥 보기' })]
+      },
+      /* 대장간: 일 느린 척하는 집이라 화로가 꺼져 있다. 검을 찾은 뒤 손을 봐 줄 때만 불이 붙는다 */
+      smith: {
+        ...K.indoor('smithy', { out: ['village', [25.8, 12.9], 'down'], name: '강철의 대장간', without: ['forge', 'barrel'], add: [['stool', 9.2, 9.4], ['rug_blue', 7, 9.4]], keeper: null, goods: null, forge: null }),
+        onEnter: enter(),
+        npcs: [man('kang', [10.4, 5], { when: g => ph(g) >= 1 && ph(g) <= 5 && !g.flag('p_kang') || ph(g) >= 10, face: 'down' })],
+        events: [
+          { id: 'counter', rect: [8.2, 6.25, 4.4, 1.5], on: 'action', label: '대화', when: g => ph(g) >= 1 && ph(g) <= 5 && !g.flag('p_kang') || ph(g) >= 10, run: g => T.kang(g) },
+          thing('forge_cold', [3.4, 4.3], '꺼진 화로다. 재까지 깨끗이 쓸어 담아 두었다. 12년째 바쁜 집치고는.', { id: 'cold', r: 2.4, when: g => !(g.flag('lit') && ph(g) < 4 || ph(g) >= 10) }),
+          thing('forge', [3.4, 4.3], g => ph(g) >= 10 ? '아침부터 불이 붙어 있다. 오늘은 퇴근 시간이 있다.' : '불이 잘도 탄다.', { id: 'hot', r: 2.4, when: g => g.flag('lit') && ph(g) < 4 || ph(g) >= 10 }),
+          { id: 'wall', at: [7.2, 2.6], r: 1.3, label: '보기', run: say(g => g.quest('sword') === 99 ? '검이 걸려 있던 자리에 못만 남아 있다.' : '연장이 크기대로 걸려 있다. 손잡이가 하나같이 반들반들하다.') }
+        ]
       },
       wood: {
         name: '버섯숲', layout: wood, onEnter: enter(camp('wood', [wood.entry[0], 28.6])), exits: [door([wood.entry[0] - 1.5, 31.2, 3, 0.8], 'village', [2.6, 15.5], 'right')],
