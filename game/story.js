@@ -79,18 +79,20 @@ window.STORY = K => {
   const grid = L => L.grid.map(r => [...r]), text = G => G.map(r => r.join('')), fill = (G, x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (G[j] && G[j][i] !== undefined) G[j][i] = c; };
   const near = (o, x, y, d) => Math.hypot(o[1] - x, o[2] - y) < d;
 
-  /* 끝마을: 직접 그림. 광장을 가운데 두고 집 넷 */
+  /* 끝마을: 직접 그림. 길은 마왕성 쪽으로 굽어 오르고, 남쪽은 냇물이 막는다. 마을은 길이 끝나는 마당 둘레에 모여 있다 */
   const village = (() => {
-    const W = 32, H = 30, wild = K.autoMap('meadow', W, H, 6), G = grid(wild).map(r => r.map(c => c === '~' || c === 'w' ? '.' : c));
+    const W = 32, H = 30, wild = K.autoMap('meadow', W, H, 6), G = grid(wild).map(r => r.map(c => c === '~' || c === 'w' || c === 'p' ? '.' : c));
     fill(G, 3, 3, W - 6, H - 6, '.'); for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) if ((x * 7 + y * 13 + (x * y) % 5) % 11 === 0) G[y][x] = ',';
-    fill(G, 0, 14, W, 3, 'p'); fill(G, 15, 0, 3, H, 'p'); fill(G, 10, 11, 13, 10, 'p'); fill(G, 13, 13, 7, 5, 't'); fill(G, 5, 11, 4, 4, 'p'); fill(G, 24, 11, 4, 4, 'p'); fill(G, 6, 20, 5, 3, 'p'); fill(G, 22, 21, 4, 2, 'd'); fill(G, 26, 23, 4, 4, 'f'); fill(G, 0, 13, 3, 5, 'p'); fill(G, W - 3, 13, 3, 5, 'p');
-    [[10, 11], [22, 11], [10, 20], [22, 20]].forEach(([x, y]) => { G[y][x] = '.'; });
-    const edge = wild.objects.filter(o => (o[1] < 2.6 || o[1] > W - 2.6 || o[2] < 3.4 || o[2] > H - 1.6) && Math.abs(o[1] - 16.5) > 3 && Math.abs(o[2] - 15.5) > 3.4 && /tree|bush|blossom|pine/.test(o[0]));
+    const bow = (c, pts, r) => { for (let i = 0; i + 1 < pts.length; i++) { const P = [pts[Math.max(0, i - 1)], pts[i], pts[i + 1], pts[Math.min(pts.length - 1, i + 2)]]; for (let n = 0; n <= 40; n++) { const t = n / 40, f = k => 0.5 * (2 * P[1][k] + (P[2][k] - P[0][k]) * t + (2 * P[0][k] - 5 * P[1][k] + 4 * P[2][k] - P[3][k]) * t * t + (3 * P[1][k] - P[0][k] - 3 * P[2][k] + P[3][k]) * t * t * t), x = Math.floor(f(0)), y = Math.floor(f(1)); for (let b = -Math.ceil(r); b <= r; b++) for (let a = -Math.ceil(r); a <= r; a++) if (Math.hypot(a, b) <= r + 0.3) fill(G, x + a, y + b, 1, 1, c); } } };
+    bow('p', [[16, 0], [16, 3], [20, 6], [18, 9], [16, 12]], 1); bow('p', [[0, 15], [4, 15], [8, 14], [12, 16]], 1); bow('p', [[31, 15], [27, 15], [23, 16], [20, 16]], 1); bow('p', [[14, 19], [12, 21], [9, 22]], 1); bow('d', [[19, 19], [22, 21], [25, 22]], 1);
+    for (let y = 10; y < 22; y++) for (let x = 9; x < 25; x++) { const an = Math.atan2(y + 0.5 - 16, x + 0.5 - 16.5); if (Math.hypot((x + 0.5 - 16.5) / 6.6, (y + 0.5 - 16) / 5) < 1 + Math.sin(an * 3 + 1) * 0.09) G[y][x] = 'p'; if (Math.hypot((x + 0.5 - 16.5) / 3.6, (y + 0.5 - 15.6) / 2.5) < 1) G[y][x] = 't'; }
+    fill(G, 0, 13, 3, 5, 'p'); fill(G, W - 3, 13, 3, 5, 'p'); fill(G, 15, 0, 3, 3, 'p'); fill(G, 5, 11, 4, 3, 'p'); fill(G, 26, 23, 4, 4, 'f'); bow('~', [[0, 25], [4, 26], [9, 25], [12, 27], [13, 30]], 1.2);
+    const edge = wild.objects.filter(o => (o[1] < 2.6 || o[1] > W - 2.6 || o[2] < 3.4 || o[2] > H - 1.6) && Math.abs(o[1] - 16.5) > 3 && Math.abs(o[2] - 15.5) > 3.4 && /tree|bush|blossom|pine/.test(o[0]) && G[Math.min(H - 1, o[2] | 0)][Math.min(W - 1, o[1] | 0)] !== '~');
     return { size: [W, H], base: '.', grid: text(G), music: 'town', entry: [16.5, 27], exit: [16.5, 1], objects: [...edge,
-      ['inn', 6.8, 11.4], ['smithy', 25.8, 11.4], ['shop', 7, 21.6], ['cottage_thatch', 25.6, 21.4], ['fountain', 16.5, 8.4],
-      ['lamp', 11, 11.6], ['lamp', 22, 11.6], ['lamp', 11, 20.4], ['lamp', 22, 20.4], ['lamp', 14.2, 5.4], ['lamp', 18.8, 5.4], ['noticeboard', 20.6, 11.9], ['bench', 12.2, 19.6], ['bench', 20.8, 19.6], ['bench', 9.6, 12.8],
-      ['anvil', 23.2, 13], ['barrel', 28.6, 12], ['crate', 22.4, 11], ['barrel', 10, 11], ['crate_apple', 9.8, 21.2], ['crate_grain', 10.8, 21.9], ['mailbox', 23, 21.6], ['well', 4.6, 17.9], ['haystack', 28.4, 18.6],
-      ['flowers', 13.6, 12.2], ['flowers', 19.4, 12.2], ['flowers', 13, 21.4], ['flowers', 20.4, 21.6], ['flowers', 5, 25], ['bush_autumn', 12, 24], ['bush_autumn', 21, 24.6], ['tree_autumn1', 4.2, 7], ['tree_autumn3', 28.4, 7.2], ['tree_autumn2', 5, 27], ['tree_autumn4', 12.4, 27.4], ['tree_autumn1', 21.6, 27.6], ['blossom1', 10.8, 6.8], ['blossom2', 22, 7],
+      ['inn', 6.8, 11.4], ['smithy', 25.8, 11.4], ['townhouse_red', 6.4, 21.4], ['longhouse', 25.8, 21.2], ['chapel', 10.6, 8.2], ['fountain', 14.8, 9.6],
+      ['lamp', 11, 11.8], ['lamp', 22.4, 12.4], ['lamp', 11, 20.2], ['lamp', 22, 19.6], ['lamp', 13.9, 4.6], ['lamp', 22.6, 6.6], ['noticeboard', 20.6, 11.9], ['bench', 12.2, 19.6], ['bench', 20.8, 19.6],
+      ['anvil', 23.2, 13], ['barrel', 28.6, 12], ['crate', 22.4, 11], ['stall_red', 10.8, 21.4], ['crate_apple', 12.8, 21.6], ['mailbox', 20.4, 22.2], ['well', 4.6, 17.9], ['haystack', 28.4, 17.8],
+      ['flowers', 13.6, 12.2], ['flowers', 20, 13], ['flowers', 14, 22.4], ['flowers', 22.6, 24.6], ['reeds', 3, 24.6], ['reeds', 10.6, 24.6], ['lily', 7, 25.8], ['bush_autumn', 17.4, 24], ['tree_autumn3', 28.4, 7.2], ['tree_autumn4', 20.6, 27.4], ['tree_autumn1', 23.6, 27.8], ['blossom1', 15.4, 27.8], ['blossom2', 23.6, 5.4],
       ...[26.6, 27.6, 28.6, 29.4].flatMap((x, i) => [['crop' + (i % 3 + 1), x, 24.4], ['crop' + ((i + 1) % 3 + 1), x, 26]])] };
   })();
 
