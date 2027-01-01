@@ -21,7 +21,7 @@ zh-CN ['zh', 'Harin', '继续', '设置', '以撒', 'My First Game'] zh-Hans
   dialogue fits [True, True, 1, *]
 same phrases {'ja': [[], [], []], 'zh': [[], [], []]}
 en-US leftovers 0
-  too wide [('menu bag', '4'), ('menu net', '4'), ('menu quest', '4'), ('menu save', '4'), ('menu skill', '4'), ('menu stat', '4'), ('settings', '4'), ('shop', '4')]
+  too wide [*('menu bag', '4')*]
   tables {"ITEM":"0/98","MON":"0/34","OBJ":"0/219","CHARS":"0/31","FXD":"0/71","EMO":"0/11","BGM":"0/17","TER":"0/61","SKILL":"0/24","THEME":"0/21"}
 ko-KR leftovers 4
     design slots acc

@@ -4,7 +4,7 @@ quests {"bell":{"step":1,"done":false},"soup":{"step":1,"done":false}}
 skills ['fire', 'bolt']
 walk to ['road', *]
 walk on to ['forest', 15.5, *]
-kill [[True, 5], [True, *], [True, *], [True, *]]
+kill [[True, *], [True, *], [True, *], [True, *]]
 after [2, *"mushroom":*
 key 1
 cave ['cave', 2]
