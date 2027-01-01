@@ -15,6 +15,8 @@
 
 사용법은 `src/shell.html`에 영어(`d-en`)와 한국어(`d-ko`)로 한 벌씩 있습니다. README 그림은 `python3 tools/pack.py local story-sample.js` 뒤에 `python3 tools/shots.py en`과 `python3 tools/shots.py ko`로 다시 만듭니다. 맨 위 전투 장면은 `python3 tools/hero.py`로 따로 만듭니다.
 
+공개 사이트는 `python3 tools/site.py`가 `site/`, 샘플, `kit.html`, 두 데모 브랜치로 만듭니다. `main`이나 데모 브랜치에 푸시하면 GitHub가 올립니다.
+
 ## 글과 번역
 
 - 소스의 글은 영어로 쓰고 `tr('…')`로 감쌉니다. 번역은 `src/09-lang-ko.js`, `09-lang-ja.js`, `09-lang-zh.js`에 적고, 세 표에는 같은 글이 들어 있어야 합니다

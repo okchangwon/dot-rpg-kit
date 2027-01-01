@@ -9,6 +9,8 @@ No libraries and no image files. It runs straight in the browser.
 
 <img src="docs/images/battle.gif" width="600" alt="A silver-haired swordsman fights a dragon by a starlit lake with lightning, ice, a meteor and pillars of light">
 
+**[▶ Play it now](https://okchangwon.github.io/dot-rpg-kit/)** · [Lantern Village](https://okchangwon.github.io/dot-rpg-kit/lantern/) · [Five Heroes (Korean)](https://okchangwon.github.io/dot-rpg-kit/five/) · [Woke Up as the Hero (Korean)](https://okchangwon.github.io/dot-rpg-kit/awake/) · [Map editor](https://okchangwon.github.io/dot-rpg-kit/kit/)
+
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh.md)
 
 [Quick start](#quick-start) · [Guide](docs/GUIDE.md) · [Run it anywhere](docs/PLATFORM.md) · [Assets](docs/ASSETS.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [License](#license)

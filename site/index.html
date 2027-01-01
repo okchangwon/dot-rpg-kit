@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dot RPG Kit</title>
+<meta name="description" content="Three pixel-art RPGs to play in the browser, and the kit that made them. 브라우저에서 바로 하는 도트 RPG 세 편과 제작 키트">
+<style>
+:root{--night:#15111f;--dusk:#231b33;--line:#43355a;--ink:#f4ead8;--dim:#b9abc4;--lamp:#ffc46b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.in{max-width:1060px;margin:0 auto;padding:0 20px}
+header.in{padding-top:24px;padding-bottom:36px}
+.top{display:flex;justify-content:flex-end}
+button{font:inherit;font-size:15px;color:var(--ink);background:none;border:2px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+h1{font-size:clamp(36px,7vw,60px);line-height:1.1;letter-spacing:-.02em;margin:20px 0 12px}
+header p{margin:0;max-width:34em;color:var(--dim);font-size:19px}
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 22px}
+a{color:inherit}
+.game{display:block;text-decoration:none}
+.game img{display:block;width:100%;height:auto;border:3px solid var(--line);border-radius:6px}
+.game h2{font-size:22px;line-height:1.3;margin:14px 0 4px}
+.game p{margin:0;color:var(--dim);font-size:16px}
+.go{display:inline-block;margin-top:10px;color:var(--lamp);font-weight:700}
+.game:hover img,.kit a:hover img{border-color:var(--lamp)}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px;border-radius:6px}
+.kit{background:var(--dusk);margin-top:64px;padding:48px 0}
+.kit .in{display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:center}
+.kit img{display:block;width:100%;height:auto;border:3px solid var(--line);border-radius:6px}
+.kit h2{font-size:28px;line-height:1.25;margin:0 0 10px}
+.kit p{margin:0 0 8px;color:var(--dim)}
+.kit .go{margin-right:20px;min-height:32px}
+footer.in{padding-top:28px;padding-bottom:48px}footer{color:var(--dim);font-size:15px}
+@media(max-width:720px){.games{grid-template-columns:1fr;gap:26px}.game{display:grid;grid-template-columns:38% 1fr;gap:16px;align-items:center}.game h2{margin-top:0;font-size:20px}.kit .in{grid-template-columns:1fr;gap:24px}.kit img{max-width:300px}.kit{margin-top:44px;padding:36px 0}}
+</style></head><body>
+<header class="in"><div class="top"><button id="lang" type="button">한국어</button></div>
+<h1 data-ko="도트 RPG 키트">Dot RPG Kit</h1>
+<p data-ko="키트로 만든 게임 세 편입니다. 설치 없이 휴대폰과 컴퓨터에서 바로 할 수 있고, 진행은 이 브라우저에 저장됩니다.">Three games made with the kit. Play them on a phone or a computer with nothing to install. Your progress stays in this browser.</p></header>
+<main><div class="in games">
+<a class="game" href="lantern/"><img src="lantern.jpg" width="560" height="804" alt=""><div><h2 data-ko="등불 마을 이야기">A Tale of Lantern Village</h2><p data-ko="사라진 종을 찾아 숲과 동굴로 떠나는 짧은 모험. 기술 24가지를 써 보는 연습장도 있습니다. 한국어·영어">A short trip through a forest and a cave to find a missing bell, with a yard to try all 24 skills. English and Korean</p><span class="go" data-ko="해 보기">Play</span></div></a>
+<a class="game" href="five/"><img src="five.jpg" width="560" height="804" alt=""><div><h2 data-ko="다섯 영웅의 거짓">The Lie of Five Heroes</h2><p data-ko="다섯 장과 종장으로 된 긴 정통 판타지. 되돌릴 수 없는 선택이 다섯 번 나옵니다. 한국어">A long classic fantasy in five chapters and a finale, with five choices you can't take back. Korean only</p><span class="go" data-ko="해 보기">Play</span></div></a>
+<a class="game" href="awake/"><img src="awake.jpg" width="560" height="804" alt=""><div><h2 data-ko="눈떠보니 중세 RPG 주인공">Woke Up as the Hero</h2><p data-ko="밤 열한 시에 퇴근해 잠들었더니 낯선 마을입니다. 25분쯤 걸립니다. 한국어">Home from work at eleven, asleep, then awake in a strange village. About 25 minutes. Korean only</p><span class="go" data-ko="해 보기">Play</span></div></a>
+</div>
+<section class="kit"><div class="in"><a href="kit/" aria-label="Map editor"><img src="kit.jpg" width="600" height="720" alt=""></a>
+<div><h2 data-ko="직접 만들어 보기">Make your own</h2><p data-ko="맵을 그리고, 그 맵을 바로 걸어 보고, 인물과 몬스터와 아이템을 모두 구경할 수 있습니다. 무료 오픈소스입니다.">Draw a map, walk around in it, and browse every character, monster and item. Free and open source.</p>
+<a class="go" href="kit/" data-ko="편집기 열기">Open the editor</a><a class="go" href="https://github.com/okchangwon/dot-rpg-kit" data-ko="GitHub에서 보기">View on GitHub</a></div></div></section></main>
+<footer class="in" data-ko="코드는 MIT, 그림과 소리와 맵은 CC0입니다.">Code is MIT. Art, sound and maps are CC0.</footer>
+<script>
+const T=[...document.querySelectorAll('[data-ko]')],B=document.getElementById('lang');for(const e of T)e.dataset.en=e.textContent;
+let l=/^ko/.test(navigator.language)?'ko':'en';try{l=localStorage.getItem('site-lang')||l}catch(e){}
+const set=()=>{for(const e of T)e.textContent=e.dataset[l];document.documentElement.lang=l;B.textContent=l==='ko'?'English':'한국어'};
+B.onclick=()=>{l=l==='ko'?'en':'ko';try{localStorage.setItem('site-lang',l)}catch(e){}set()};set();
+</script></body></html>
