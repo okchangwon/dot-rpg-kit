@@ -6,7 +6,7 @@ window.STORY = K => {
 
   /* ───── 도우미 ───── */
   const ph = g => g.flag('ph') || 0, go = (g, n) => g.set('ph', n), at = (...n) => g => n.includes(ph(g)), from = (a, b = 99) => g => ph(g) >= a && ph(g) <= b;
-  const WHO = { 임시: 'hero', 모래: 'mo', 마왕: 'king', 여울: 'yeo', 강철: 'kang', 은호: 'eun', 도윤: 'do', 한울: 'han', 보리: 'bori', 단우: 'danu', 이웃: 'v2', 손님: '손님', 골렘: '골렘', 해골: '해골 병사', 해골2: '해골 병사', 다들: '마을 사람들', 비룡: '하얀 비룡' };
+  const WHO = { 임시: 'hero', 모래: 'mo', 마왕: 'king', 여울: 'yeo', 강철: 'kang', 은호: 'eun', 도윤: 'do', 한울: 'han', 보리: 'bori', 단우: 'danu', 이웃: 'v2', 손님: '손님', 골렘: '골렘', 해골: '해골 병사', 해골2: '해골 병사', 광부: 'miner', 다들: '마을 사람들', 비룡: '하얀 비룡' };
   /* 대본을 그대로 읽는다. "이름: 대사"는 그 사람의 말, 나머지는 해설. 같은 사람이 이어 말하면 한 창에서 넘긴다 */
   const play = async (g, text) => {
     let who, page = []; const flush = async () => { if (page.length) await g.say(who, page); page = []; };
@@ -112,6 +112,9 @@ window.STORY = K => {
     const out = m.objects.filter(o => !near(o, 17.5, 5, 3.4) && !near(o, 14.5, 12, 1.8) && !near(o, 14.5, 20.6, 2.6) && !near(o, 20, 6.8, 1.8) && !near(o, 12, 19.4, 1.8) && !near(o, 14, 25, 2.6) && !near(o, 8, 7, 1.5));
     return { ...m, grid: text(G), entry: [14.5, 26.4], objects: [...out, ['cart', 11.8, 21.4], ['post', 13, 23.6], ['post', 16.2, 23.6], ['torch', 7.4, 4.5], ['crate', 17.6, 19], ['crate', 18.6, 19.5], ['barrel', 6, 15.4], ['cart', 11.6, 15.8], ['rock1', 15.9, 11.4], ['brazier', 14.2, 7], ['brazier', 20.4, 7.4], ['bones', 8, 7.2], ['plate', 17.6, 6.2]] };
   })();
+
+  /* 옛 광산길: 마을과 폐광 사이. 서쪽에서 들어와 북쪽의 폐광으로 올라간다 */
+  const oldroad = K.autoRoad('autumn', 0, 0, 5, { from: 'west', to: 'north', stops: ['cart', 'camp'] });
 
   /* 노을 다리: 직접 그림. 마흔 걸음짜리 다리와 나란한 정문, 옆문 */
   const bridge = (() => {
@@ -644,6 +647,24 @@ window.STORY = K => {
     do: async g => { const p = ph(g); if (p >= 10) return play(g, '도윤: 야간 근무요? 어젯밤에 처음 해 봤어요. 진짜 밤이더라고요.'); if (p >= 6) return play(g, '도윤: 저 오늘 저녁 먹고 가요.'); if (p === 5) return play(g, g.flag('p_eun') ? '도윤: 저 지금 근무지 이탈이에요. 처음이에요.' : '도윤: 형이 또 손 흔드네요. 인사성이 참 밝아요.'); if (p === 4) return play(g, '도윤: 용사다! 멈춰라! 마왕님께 가려면 나를….\n임시: 옆문으로 갈게요.\n도윤: …그걸 어떻게 아세요?\n임시: 다음에 쓰라면서요.'); if (p === 3) return play(g, '도윤: 정문 열렸습니다. 신발 털고 들어가세요.'); if (p === 2) return letter(g); },
     king: g => { const p = ph(g); if (p >= 10) return play(g, `마왕: 아침에는 이걸 먹더군. 자네, 이거 알고 있었나?\n달걀을 들여다보고 있다.\n마왕: ${g.flag('c6') === 0 ? '그때 끝까지 들어 줘서 고마웠네.' : '짧게 하라던 건 안 잊었네.'}`); if (p === 8) return play(g, '마왕: 내일 아침에는 뭘 먹나? 저녁 말고 다른 걸 먹어 본 적이 없어서.'); if (p === 5) return play(g, '마왕: 수정을 들고 오게. 나는 대사를 연습하고 있겠네.'); }
   };
+  /* 옛 광산길의 광부: 용사가 "잠깐만" 맡긴 또 한 사람. 안쪽에 골렘이 있다는 것을 미리 들려준다 */
+  const miner = async g => {
+    const p = ph(g), sent = g.flag('miner_off');
+    if (p >= 10) return play(g, '광부: 오늘 첫 퇴근이에요. 하고 보니 어디로 가야 할지 모르겠네요.\n광부: 그래서 일단 여관에 가 보려고요. 아침을 준다면서요.');
+    if (p >= 4) { if (g.flag('miner2')) return play(g, '광부: 처음 뵙는데 왜 자꾸 미안하다고 하세요?'); g.set('miner2'); return play(g, '광부: 어, 혹시 용사님 못 보셨어요? 수레 좀 잠깐만 봐 달라고 하셨는데.\n임시: …그 사람이 미안하대요. 이제 안 봐도 된대요.\n광부: 그래요? 그분 참. 직접 와서 말하지.'); }
+    if (g.flag('miner')) return play(g, sent ? '광부: 안 봐도 된다는데 자꾸 보게 되네요. 12년 봤더니 정들었어요.' : g.quest('sword') === 99 ? '광부: 잠깐 지났나요?\n임시: …조금만 더요.' : '광부: 수레 잘 있어요. 걱정 마세요.');
+    g.set('miner'); await play(g, `
+      광부: 오셨네요. 수레 여기 있어요. 없어진 거 없어요.
+      임시: 저… 무슨 수레요?
+      광부: 용사님이 그러셨잖아요. "이것 좀 잠깐만 봐 주세요."
+      임시: 그게 언제쯤이었죠.
+      광부: 저녁때요. 지금도 저녁이니까 얼마 안 됐죠.
+      임시: (잠깐만을 여기서도 했구나, 내가.)`);
+    const a = await ask(g, '광부', '이제 가 봐도 될까요?', ['네. 정말 고맙습니다. 들어가세요.', '잠깐만 더 봐 주실래요?']);
+    if (a === 0) { g.set('miner_off'); await play(g, '광부: 와. 그 말을 들으니까 갑자기 다리가 아프네요.\n광부: 수레에 있던 건데 가져가세요. 원래 용사님 거예요.'); await g.give('potion', 2); }
+    else { await g.emote('miner', '...'); await play(g, '광부: 잠깐이요? 네. 잠깐이면 뭐.\n임시: (방금 내가 뭐라고 한 거지.)'); }
+    await play(g, '광부: 참, 안쪽에도 한 분 계세요. 저보다 먼저 부탁받으신 분.\n광부: 그분은 계속 서 계시던데.');
+  };
   const who2 = g => { const a = K.actors().find(a => a.id === 'v2'); if (a) a.name = nameOf(g); };
   const guest = (sprite, spot, face, line) => ({ id: 'guest_' + sprite, sprite, at: spot, face, name: '손님', fixed: 1, talk: g => play(g, '손님: ' + (typeof line === 'function' ? line(g) : line)) });
   const man = (id, spot, o = {}) => { const n = { id, sprite: id, at: spot, talk: T[id], ...o }; if (id === 'v2') Object.defineProperty(n, 'name', { enumerable: true, get: () => K.g && K.g.state ? nameOf(K.g) : '마을 사람 2' }); return n; };
@@ -689,7 +710,7 @@ window.STORY = K => {
     maps: hush({
       village: {
         name: '끝마을', layout: village, onEnter: enter(g => g.set('home', null)),
-        exits: [door([0, 14, 0.8, 3], 'wood', [wood.entry[0], 29.4], 'up'), door([31.2, 14, 0.8, 3], 'mine', [14.5, 25.6], 'up'), door([15, 0, 3, 0.8], 'bridge', [12.5, 25.8], 'up'), door([6.2, 11.3, 1.2, 0.8], 'inn', [7.5, 11], 'up')],
+        exits: [door([0, 14, 0.8, 3], 'wood', [wood.entry[0], 29.4], 'up'), door([31.2, 14, 0.8, 3], 'oldroad', oldroad.gates.west.at, 'right'), door([15, 0, 3, 0.8], 'bridge', [12.5, 25.8], 'up'), door([6.2, 11.3, 1.2, 0.8], 'inn', [7.5, 11], 'up')],
         npcs: [
           man('mo', [19.4, 17.6], { when: g => ph(g) <= 1 && !g.flag('met') || ph(g) === 4 && !g.flag('fallen'), face: 'left' }), man('mo', [14.4, 17.4], { when: g => ph(g) === 1 && !!g.flag('met') || ph(g) === 2 || ph(g) === 3 || ph(g) === 4 && !!g.flag('fallen'), face: 'right' }), man('mo', [13, 15.6], { when: at(5), face: 'down' }), man('mo', [17.6, 17], { when: at(9), face: 'up' }), man('mo', [17.9, 17.2], { when: from(10), face: 'down' }),
           man('han', [13.2, 18.8], { when: from(0, 5), face: 'right' }), man('han', [14, 18.4], { when: at(9), face: 'up' }), man('han', [14.6, 19], { when: from(10), wander: 1.5 }),
@@ -731,8 +752,16 @@ window.STORY = K => {
           { id: 'field', obj: 'basket', at: [9.4, 13.2], label: '살펴보기', run: say('다 자란 버섯이 가득하다. 여관에서 쓰는 바구니와 작은 발자국이 있다. 새것이다.\n임시: 버섯이 이렇게 많은데.\n임시: 바구니도 있고, 발자국도 새것이고.\n임시: 여울 씨는 왜 직접 안 캤지?') }
         ]
       },
+      oldroad: {
+        name: '옛 광산길', layout: oldroad, onEnter: enter(camp('oldroad', oldroad.gates.west.at)), exits: [{ ...K.gate(oldroad.gates.west, 'village', { at: [29.2, 15.5], face: 'left' }) }, { ...K.gate(oldroad.gates.north, 'mine', { at: [14.5, 25.6], face: 'up' }) }],
+        npcs: [{ id: 'miner', sprite: 'rogue', name: '광부', at: oldroad.stops.find(s => s.id === 'cart').at, face: 'down', when: g => ph(g) !== 9, talk: miner }],
+        monsters: [{ type: 'slime', at: oldroad.spots[Math.floor(oldroad.spots.length * 0.55)], range: 2 }],
+        chests: [{ id: 'nook', at: oldroad.nook, gold: 40 }],
+        signs: [{ at: oldroad.sign, obj: 'sign', text: '「폐광. 걸어서 5분. 수레 끌고 가면 12년.」 뒷줄은 나중에 누가 덧썼다.' }],
+        events: [{ id: 'fire', at: oldroad.stops.find(s => s.id === 'camp').at, label: '쉬기', run: async g => { g.heal(); await g.fx('heal', 'hero'); await play(g, ph(g) >= 10 ? '몸이 가벼워졌다.\n모닥불이 드디어 밤을 한 번 지냈다. 할 일을 다 해서 불씨가 작다.' : '몸이 가벼워졌다.\n밤이 되면 쓰려고 피운 모닥불이다. 12년째 밤이 안 와서 아무도 못 끄고 있다.'); } }]
+      },
       mine: {
-        name: '폐광', layout: mine, onEnter: enter(camp('mine', [14.5, 24.6])), exits: [door([13, 27.2, 3, 0.8], 'village', [29.2, 15.5], 'left'), door([17, 0, 2, 0.7], 'village', [28, 13.8], 'down')],
+        name: '폐광', layout: mine, onEnter: enter(camp('mine', [14.5, 24.6])), exits: [door([13, 27.2, 3, 0.8], 'oldroad', oldroad.gates.north.at, 'down'), door([17, 0, 2, 0.7], 'village', [28, 13.8], 'down')],
         monsters: [{ type: 'bat', at: [12, 18.6], count: 2, range: 3, respawn: 0 }, { type: 'skeleton', at: [10.4, 10.6], range: 3, hp: 16, respawn: 0 }, { type: 'bat', at: [20, 14.6], range: 2, respawn: 0 }],
         chests: [{ id: 'pot', at: [6, 13.2], item: 'potion', count: 2 }, { id: 'gold', at: [21.4, 9], gold: 60 }],
         signs: [{ at: [12.6, 13.4], obj: 'sign', text: ['「여기 골렘으로 발판 누르고 안쪽 문 열면 됨.」 용사의 글씨다.', '「골렘은 나중에 풀어 줄 것. ← 까먹지 말기」', '…아. 아, 안 돼.'] }],

@@ -65,7 +65,7 @@ A quest is a small story, not an errand. Take a plain one and turn it once:
 | **Tension and release** | Danger, then calm, then more danger. Constant danger is tiring | A quiet room with a save crystal after each hard fight. Change music and light with it |
 | **The first 30 seconds** | The first screen makes a promise | Person, path and goal visible at once. No enemy in sight |
 
-**Density.** Something worth noticing every 5 to 8 seconds of walking. Small and full beats large and empty: 24×28 tiles is plenty for one map.
+**Density.** Something worth noticing every 5 to 8 seconds of walking. Small and full beats large and empty: 24×28 tiles is plenty for one map, and a road is about two screens long.
 
 **Entrances.** Leave about 5 calm tiles after every arrival.
 
@@ -83,6 +83,22 @@ A quest is a small story, not an errand. Take a plain one and turn it once:
 | `walled` | Around the middle, never straight through | Order, rules, a closed gate |
 | `island` | A ring you walk all the way around | Being cut off, everyone knows everyone |
 | `ruins` | Between broken rooms | What was here before, people who came after |
+
+**Roads.** A place feels far away only if you walked there. When a town's edge opens straight into a cave, the world shrinks to a menu. Put a short road between, and give it a reason: what it shows, who is on it, and what the player decides there.
+
+| `K.autoRoad` stop | What it is good for |
+|---|---|
+| `bridge` | A line you cross. After this, you are no longer near home |
+| `camp` | Rest and talk, footprints, embers that are still warm |
+| `cart` | Someone in trouble, a choice to help, a first sign of danger ahead |
+| `shrine` | A quiet moment, a wish that the ending can answer |
+| `ruins` | What was here before, a hint of the truth |
+| `farm` `mill` | Life outside the town, and what it stands to lose |
+| `market` | A last chance to buy, a rumor from the other side |
+| `graves` | The ones who went before you |
+| `watch` | Someone who saw it pass |
+
+Two or three stops are enough. Let the land change along the way: fields near home, something darker near the goal. And once the goal is reached, offer a faster way back, because the second walk has nothing new to say.
 
 ## Fights and balance
 
