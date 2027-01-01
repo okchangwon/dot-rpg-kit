@@ -130,7 +130,7 @@ system: {
 }
 ```
 
-<img src="docs/images/screens.png" alt="Dialogue, bag, stats and shop screens">
+<img src="docs/images/screens.png" alt="Dialogue, bag, status and shop screens">
 <img src="docs/images/skins.png" alt="Wood, parchment, stone and spellbook skins">
 
 ## Publishing

@@ -17,7 +17,7 @@ def gif(fr, f, ms, w=280):
     pal = pal.quantize(128); q = [i.quantize(palette=pal, dither=0) for i in fr]; q[0].save(O + f, save_all=True, append_images=q[1:], duration=ms, loop=0, optimize=True, disposal=1); print(f, os.path.getsize(O + f) // 1024, 'KB')
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_context(locale=LOC, viewport={'width': W, 'height': H}, device_scale_factor=2, has_touch=True).new_page(); pg.goto('file://' + R + '/dist/local/index.html'); ev = pg.evaluate; w = pg.wait_for_timeout
-    w(2500); ev("()=>{const f=()=>{const $=i=>document.getElementById(i);if(!$('dlg').hidden)$('dlg').click()};window.sk=setInterval(f,40)}"); w(4500); ev("clearInterval(sk)")
+    w(2500); ev("()=>{const f=()=>{const $=i=>document.getElementById(i);if(!$('dlg').hidden)$('dlg').click()};window.sk=setInterval(f,40)}"); w(8000); ev("clearInterval(sk)")
     look = lambda m, x, y, hour, weather=None: ev("([m,x,y,h,w])=>KIT.g.warp(m,[x,y],'down').then(()=>{KIT.g.hour(h);KIT.g.weather(w)})", [m, x, y, hour, weather])
     # scenery
     sc = []

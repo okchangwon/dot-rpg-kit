@@ -44,7 +44,7 @@ with sync_playwright() as p:
     S='KIT.g.state';A=op('/plain','a');print('pickle, page only:',A.evaluate("[KIT.platform.name,KIT.ui.tabsOf().map(t=>t.id).join(),KIT.g.map]"),'requests to backend',calls[0]);A.screenshot(path='shot/pk0.png')
     print('save on device',A.evaluate("async()=>{KIT.g.state.gold=77;await KIT.SAVE.write(1,true);return (await KIT.SAVE.read(1)).g.gold}"));A.close()
     A,B=op('/full','a'),op('/full','b');print('backend save',A.evaluate("async()=>{KIT.g.state.gold=88;return KIT.SAVE.write(1,true)}"),{k:json.loads(v)['g']['gold'] for k,v in KV.items() if k[1].endswith(':1')},'other user sees',B.evaluate("KIT.SAVE.read(1)"))
-    A.evaluate("()=>KIT.ui.menu('net')");A.wait_for_timeout(300);A.screenshot(path='shot/pk1.png');print('name from login',A.evaluate("document.querySelector('#bagl input').value"));A.evaluate("()=>KIT.ui.closeMenu()")
+    A.evaluate("()=>KIT.ui.menu('net')");A.wait_for_timeout(300);A.screenshot(path='shot/pk1.png');print('name from login',A.evaluate("document.querySelector('#setd input').value"));A.evaluate("()=>KIT.ui.closeMenu()")
     for x,n in ((A,'가람'),(B,'나래')):x.evaluate("n=>KIT.NET.join('friends',n,{room:'우리방'})",n)
     A.wait_for_timeout(2500);print('peers',[x.evaluate("[KIT.NET.id,[...KIT.NET.peers.values()].map(p=>p.n).join()]") for x in (A,B)])
     for x in (A,B):x.evaluate("()=>KIT.g.warp('forest',[KIT.g.hero.x?14:14,6],'down')")

@@ -8,7 +8,7 @@ with sync_playwright() as p:
     warp="()=>{SAVE.last=-1e9;return run(g=>g.warp('forest',[14,4],'down'))}"
     for m in ('manual','auto','live','none'):
         ev(NEW,m);w(200);ev(warp);w(1200);ev("()=>{G.gold=500}");w(1300);ev("()=>{ui.mt='save';ui.menu('save')}");w(300);pg.screenshot(path=f'shot/sm_{m}.png')
-        print(m,'| saved:',ev(KEYS),'| gold in live:',ev("()=>{const k=Object.keys(mem).find(k=>k.endsWith(':live'));return k&&JSON.parse(mem[k]).g.gold}"),'| tabs',ev("ui.tabsOf().map(t=>t.id).join()"),'| slot buttons',ev("document.querySelectorAll('#bagl .srow').length"));ev("ui.closeMenu()")
+        print(m,'| saved:',ev(KEYS),'| gold in live:',ev("()=>{const k=Object.keys(mem).find(k=>k.endsWith(':live'));return k&&JSON.parse(mem[k]).g.gold}"),'| tabs',ev("ui.tabsOf().map(t=>t.id).join()"),'| slot buttons',ev("document.querySelectorAll('#setd .srow').length"));ev("ui.closeMenu()")
     # 실시간: 가만히 있으면 안 보낸다, 실패 뒤 다시
     ev(NEW,'live');w(1500);ev("()=>{actors.filter(a=>a.kind!==1).forEach(delActor);cnt=0}");w(3000);print('idle writes',ev('cnt'));ev("()=>{fail=1;G.gold=900}");w(1500);print('failing',ev("[SAVE.lv.err>0,ui.liveText()]"));ev("()=>{fail=0}");w(5500);print('recovered',ev("[SAVE.lv.err,JSON.parse(mem[SAVE.key('live')]).g.gold]"))
     ev("()=>{window.hold=run(async g=>{G.gold=1;await g.wait(1.6);G.gold=901})}");w(1000);print('mid-event not saved',ev("JSON.parse(mem[SAVE.key('live')]).g.gold"));w(1800);print('after event',ev("JSON.parse(mem[SAVE.key('live')]).g.gold"))

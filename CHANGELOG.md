@@ -6,6 +6,9 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 
 ## Unreleased
 
+- Two menus instead of one. The bag button opens the bag, status, skills and quests. The menu button (≡) opens saves, co-op, settings and Start over. `system.menu` still decides the tabs and their order: `skill` is new, and your own tab goes to the ≡ side with `group: 'system'`. Without `skill` in the list, skills stay in the status tab as before
+- Shortcuts: tap the HP bar for status, tap the current task for quests, hold the skill button for skills. A red dot marks new items, quests and skills
+- The bag always shows at least 20 slots, so it no longer looks like it holds only five. It has never had a limit
 - `K.autoRoad(theme, 0, 0, number, { from, to, stops })` makes a short road between two places, with two or three stops such as a bridge, a camp or a broken cart
 - The story checker says so when a town's edge opens straight into a cave or dungeon, or when every way out of town is a dead end
 - The lantern village sample has a road between the village and the forest, and `AGENTS.md` explains how to make a journey

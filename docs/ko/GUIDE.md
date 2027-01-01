@@ -326,8 +326,10 @@ system: {
   },
   motion: 1.2,                                   // 움직임 과장 0~1.5
   settings: ['lang', 'sound', 'graphics', 'motion'], // 플레이어가 바꿀 수 있는 것. { id, name, draw(box, g) }도 가능
-  // 새 탭을 더하거나, screens로 기본 화면을 통째로 바꾸기
-  menu: ['bag', 'stat', 'quest', 'save', 'net',
+  // 탭의 순서. 가방 버튼에는 bag, stat, skill, quest와 직접 더한 탭이 들어가고,
+  // ≡ 버튼에는 save, net, settings가 들어간다. 더한 탭에 group: 'system'을 적으면 ≡ 쪽으로 간다.
+  // 기본 화면을 통째로 바꾸려면 screens
+  menu: ['bag', 'stat', 'skill', 'quest', 'save', 'net',
     { id: 'craft', name: '제작', draw: (box, g) => {
         const b = document.createElement('button');
         b.className = 'wide'; b.textContent = '철괴 2개로 검 만들기';
@@ -426,7 +428,7 @@ window.PLATFORM = P => ({
 
 ## 함께하기
 
-가방의 **함께** 탭에서 시작합니다. 실행 환경이 주는 방식만 나오고, 하나도 없으면 탭이 사라집니다.
+≡ 메뉴의 **함께** 탭에서 시작합니다. 실행 환경이 주는 방식만 나오고, 하나도 없으면 탭이 사라집니다.
 
 | 쓰는 법 | 하는 일 |
 |---|---|
