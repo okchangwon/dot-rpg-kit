@@ -9,6 +9,7 @@
 - [만드는 순서](#만드는-순서)
 - [가장 작은 게임](#가장-작은-게임)
 - [맵 그리기](#맵-그리기)
+- [현대 장면](#현대-장면)
 - [아이템 만들기](#아이템-만들기)
 - [퀘스트 만들기](#퀘스트-만들기)
 - [이벤트 만들기](#이벤트-만들기)
@@ -111,6 +112,33 @@ exits: [K.gate(home.gates.north, 'road', road.gates.south)]     // 북쪽으로 
 ```
 
 던전, 성, 집은 `from`, `to`, `path`를 쓰지 않습니다. 맵 탭의 **새 맵·설정**에서 뼈대를 눌러 볼 수 있습니다.
+
+## 현대 장면
+
+우리가 사는 세계에서 시작하거나 그곳으로 돌아오는 이야기에 씁니다. 옷, 방, 거리, 물건은 모두 **에셋** 탭에 있습니다. 밤에 가장 예쁩니다.
+
+```js
+const room = K.autoMap('room', 0, 0, 3), past = K.autoMap('room', 0, 0, 3, { era: 'past' });   // 같은 방의 몇 해 전 모습
+const street = K.autoMap('street', 0, 0, 1);
+
+start: { map: 'room', at: room.places.desk, hour: 22 }, hero: { sprite: 'hoodie' },
+maps: {
+  room: { name: '원룸', layout: room, outfit: 'hoodie',                       // 여기서만 입고, 나가면 되돌린다
+    exits: [K.gate(room.gates.south, 'street', street.gates.west)],
+    events: [{ at: room.places.desk, label: '켜기', run: async g => {
+      g.sound('buzz'); await g.say('hero', '한 판만 더 하고 자야지.');
+      await g.cross('screen', 'village', [15, 20], 'down', { during: async g => { await g.say(null, '불러오는 중…'); } });
+      await g.notice('새로운 세계', ['남은 시간: 7일', '돌아가는 길: ???']);
+    } }] }
+}
+```
+
+| 쓰는 법 | 하는 일 |
+|---|---|
+| `K.autoMap` | `room` 원룸, `street` 밤거리. `era: 'past'`를 적으면 같은 곳의 예전 모습. `places`(침대, 책상, 창, 탁자 앞), `doors`, `crossing`도 돌려줍니다 |
+| `g.cross` | `light` 빛, `screen` 화면 속으로, `sleep` 감기는 눈, `rewind` 되감기, `circle` 마법진, `door` 문. 맵을 안 적으면 화면을 가렸다가 걷습니다. 밝기는 천천히 바뀌고, 움직임 줄이기를 켠 사람에게는 단순하게 나옵니다 |
+| `outfit` | 맵에 적는 인물 id. 그 맵에서만 입고 나가면 되돌립니다. 이름, 레벨, 장비는 그대로입니다 |
+| `g.notice` | 게임 안내처럼 빛나는 창에 제목과 글을 보여 줍니다 |
 
 ## 아이템 만들기
 

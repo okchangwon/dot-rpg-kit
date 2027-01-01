@@ -61,6 +61,27 @@ The easy habit is a cross of roads, a fountain in the middle and four houses in 
 - When you draw a town by hand, don't make it symmetrical, and leave the middle for something that belongs to this story
 - `check.py` says so when two towns have nearly the same layout
 
+## Show the light first
+
+Lamps, lit windows, water that reflects them, fireflies, a campfire. This is what people remember from the first screen, so let them see it before anything else.
+
+- **Open at dusk or night** unless the story needs the sun: `hour: 19` has a warm sky, lit lamps and the first fireflies. 20 to 22 is full night. Fireflies appear by themselves over grass from about 18
+- **Put light where the hero starts**: two lamps, a campfire or a lit window within six tiles, and water close by if the place has any
+- **Let it be seen for two seconds.** Fade in on the prettiest spot, then `await g.camera('hero', 2)`, and show the title over the scene, not over black
+- **Then use it with care.** Day after a long night, or one small light in a dark cave, says more than lamps everywhere
+
+## Modern scenes
+
+Only when the story asks for them: someone carried into another world, someone who wakes up years earlier, someone inside a game they used to play, someone who goes back and forth. Leave modern things out of an ordinary fantasy.
+
+- `K.autoMap('room')` is a small flat at night, `K.autoMap('street')` a street with a store, flats and a small park. `layout.places.desk`, `layout.doors` and `layout.crossing` say where things happen
+- **The same place at another time**: the same number with `{ era: 'past' }`. Everything stands where it stood, but the computer, the TV and the shops are old ones. Let the player notice before anyone explains
+- **`await g.cross('light', 'village', [15, 20], 'down')`** moves between worlds. Choose by how it should look, not by what happened: `light` `screen` `sleep` `rewind` `circle` `door`. Never show an accident or an injury. Light and sound are enough. Words said while the screen is covered go in `{ during: async g => { await g.say(null, '…'); } }`
+- **Clothes**: start in `hoodie`, `uniform`, `suit` (each with `_f`), and change with `g.sprite('hero')` when the story earns it. All of them can fight. If the hero goes back and forth, write `outfit: 'hoodie'` on the modern maps and the clothes change at the door
+- **`await g.notice('Title', ['line', 'line'])`** is a window only the hero can see, for stories about games and rules
+- If modern life is only the opening, keep it to one map and two minutes. If the hero returns, treat it as a real place with its own people and quests
+- **One thing from the modern side must matter on the other side**: a phone at 3%, a song, a habit, a name
+
 ## Fights
 
 | When | Hits to defeat it | Hits until the hero falls |
@@ -84,7 +105,7 @@ window.STORY = K => {
   const wn = order(wood), cn = order(cave), deep = cn[cn.length - 1], well = home.landmark.at, door = home.doors[0].at;
   return {
     id: 'quiet-well', languages: ['en'], title: 'The Quiet Well',
-    start: { map: 'home', at: [well[0], well[1] + 2.4], face: 'up', hour: 16 },
+    start: { map: 'home', at: [well[0], well[1] + 2.4], face: 'up', hour: 19 },
     hero: { sprite: 'ranger', name: 'Mira', hp: 36, mp: 12, atk: 4, items: { sword_wood: 1, potion: 2 }, equip: { weapon: 'sword_wood' }, skills: ['wind'] },
     items: { well_stone: { name: 'Humming Stone', icon: ['gem', 'blue'], kind: 'key', price: 0, desc: 'It hums the tune the well used to sing' } },
     quests: {
@@ -94,7 +115,7 @@ window.STORY = K => {
     onStart: async g => {                                                       // the hook, under 20 seconds
       await g.fade(true);                                                       // prologue on a black screen
       await g.say(null, ['The well in this village used to sing at dusk.', 'Until three days ago.']);
-      await g.title('The Quiet Well'); await g.fade(false);
+      await g.fade(false); await g.title('The Quiet Well');                     // the title over lamps and fireflies
       await g.say('hero', "It's dusk. Still nothing."); g.quest('well', 1);
     },
     maps: {
@@ -109,7 +130,7 @@ window.STORY = K => {
             else if (s === 99) await g.say('priest', 'Listen. It sings again.');
             else if (g.has('well_stone') && await g.questDone('well')) {        // the change, then the ending
               await g.say('priest', g.flag('kind') ? 'You left it a song of its own? Then nobody is lonely tonight.' : 'You brought it home.');
-              g.hour(19); await g.fx('sparkle', 'priest'); await g.say(null, 'The well began to sing.');
+              g.hour(21); await g.fx('sparkle', 'priest'); await g.say(null, 'The well began to sing.');
               await g.fade(true); g.hour(9); g.weather('petal');                // epilogue: later, what changed
               await g.say(null, 'The next spring.'); await g.warp('home', [well[0], well[1] + 2.4], 'up'); await g.fade(false);
               await g.say('isak', g.flag('kind') ? 'Some nights the cave answers. They take turns.' : 'The children sing back to it now.');
@@ -167,6 +188,7 @@ window.STORY = K => {
 ## Checklist before you hand it over
 
 - [ ] Something happens in the first 30 seconds, and the player knows what to do next
+- [ ] The first screen shows light: dusk or night, lamps or a fire near the hero, unless the story needs the sun
 - [ ] Every fight, chest and person has a reason to be there
 - [ ] The first enemy appears alone. Nothing dangerous waits at an entrance
 - [ ] No town opens straight into a cave or dungeon, and every road has something to see, someone to meet and a choice

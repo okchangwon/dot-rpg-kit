@@ -113,6 +113,9 @@ window.STORY = K => {
     return { ...m, grid: text(G), entry: [14.5, 26.4], objects: [...out, ['cart', 11.8, 21.4], ['post', 13, 23.6], ['post', 16.2, 23.6], ['torch', 7.4, 4.5], ['crate', 17.6, 19], ['crate', 18.6, 19.5], ['barrel', 6, 15.4], ['cart', 11.6, 15.8], ['rock1', 15.9, 11.4], ['brazier', 14.2, 7], ['brazier', 20.4, 7.4], ['bones', 8, 7.2], ['plate', 17.6, 6.2]] };
   })();
 
+  /* 현대: 정우의 원룸과, 본가에 남아 있던 고3 때 방. 게임기는 본가의 옛 텔레비전 앞에 있다 */
+  const flat = K.autoMap('room', 0, 0, 3), oldroom = (() => { const m = K.autoMap('room', 0, 0, 5, { era: 'past', hour: 'day' }), tv = m.objects.find(o => o[0] === 'tv_old'), d = tv[1] < m.size[0] / 2 ? 1 : -1, con = [tv[1] + d * 2.3, tv[2] + 0.2]; return { ...m, objects: [...m.objects, ['game_console', con[0], con[1]]], console: con }; })();
+
   /* 옛 광산길: 마을과 폐광 사이. 서쪽에서 들어와 북쪽의 폐광으로 올라간다 */
   const oldroad = K.autoRoad('autumn', 0, 0, 5, { from: 'west', to: 'north', stops: ['cart', 'camp'] });
 
@@ -140,10 +143,17 @@ window.STORY = K => {
   const SPOT = { hero: [16.5, 16], stand: [16.5, 16.15] };
 
   const opening = async g => {                                                          // 0-1, 1-1
-    go(g, 1); g.flow(false); await g.fade(true, 0.01); g.hour(18); g.sound('alert');
-    await g.say('엄마', '네 방 치우다가 고3 때 하던 게임기 나왔다. 버린다?'); await g.say('정우', '어, 잠깐만. 이따 전화할게.');
-    await g.say(null, '퇴근하고 씻지도 않고 누웠다. 이따는 오지 않았다.');
-    await g.title(TITLE); await g.fade(false, 1.2); await g.wait(0.5);
+    g.state.name = '정우'; g.flow(false); g.hour(23); await g.fade(true, 0.01); await g.camera(flat.places.window, 0.05); await g.fade(false, 1.2);
+    await g.camera('hero', 1.8); await g.say(null, '밤 열한 시. 이제야 집이다.'); g.sound('buzz'); await g.emote('hero', '!'); g.sound('buzz');
+    await g.say('엄마', '네 방 치우다가 고3 때 하던 게임기 나왔다. 버린다?'); await g.say('hero', '어, 잠깐만. 이따 전화할게.');
+    await g.camera(null, 0.1); g.fx('sparkle', flat.places.bed); g.toast('씻는 건 내일. 침대로 가자');
+  };
+
+  /* 침대에 눕는 순간 마을로 넘어간다 */
+  const asleep = async g => {
+    await play(g, '씻지도 않고 누웠다. 전화는 이따가. 잠깐만 눈 붙이고.');
+    go(g, 1); g.state.name = '임시'; g.state.skills = ['wind']; g.state.skill = 'wind';
+    await g.cross('sleep', 'village', SPOT.hero, 'down', { during: async g => { g.music(null); await g.say(null, '이따는 오지 않았다.'); await g.title(TITLE); g.music('town'); } }); await g.wait(0.5);
     await play(g, `
       임시: 눈이 부시다. 창문을 열어 놓고 잤나.
       임시: …왜 서 있지.
@@ -526,7 +536,7 @@ window.STORY = K => {
   };
 
   const night = async g => {                                                            // 4-5, 5-1
-    go(g, 9); await g.questDone('main'); await g.fade(true, 1); await g.warp('village', [16.5, 18.6], 'up'); keep(g); await g.wait(1); await g.camera([16.5, 10], 2.4);
+    go(g, 9); await g.questDone('main'); await g.fade(true, 1); await g.warp('village', [16.5, 18.6], 'up'); await g.wait(1); /* 여기서 저장하지 않는다: 이 밤은 한 번에 이어지고, 중간에 끄면 마지막 물음부터 다시 */ await g.camera([16.5, 10], 2.4);
     await play(g, `
       12년 만의 밤이다. 불이 하나씩 켜진다. 아무도 말이 없다. 모두 하늘을 보고 있다.
       보리: 저 점들은 뭐예요? 하늘에 구멍 났어요?
@@ -543,10 +553,11 @@ window.STORY = K => {
     const a = await ask(g, '임시', '뭐라고 하지.', ['잘 있어.', '금방 올게.']); g.set('c7', a);
     await play(g, a === 0 ? '모래: 네. 잘 가요. …이런 말이었구나. 12년 동안 듣고 싶었던 게.' : '모래: 금방이요?\n임시: 응. 이번엔 얼마나 걸리는지도 말해 줄게. 설날.\n모래: 그게 언젠데요?\n임시: 두 달.\n모래: …셀 수 있어요. 그 정도는.');
     await g.emote('mo', 'zzz', 1.6); await g.move('hero', SPOT.hero, { speed: 2, face: 'down' }); g.squash('hero', 0.9);
-    await play(g, '12년 동안 서 있던 자리에 누웠다.\n임시: 지붕 없으니까 별 보인다.\n모래: 거봐요. 떼길 잘했죠.'); await g.fade(true, 2); await g.wait(1.4);
-    g.sound('alert'); await g.say('엄마', '잠깐만이라더니 한 시간이 지났다. 버려, 말아?'); await g.say('정우', ['버리지 마.', '설에 가지러 갈게. 이번엔 진짜로.']); await g.wait(0.8);
-    await g.say(null, ['설날.', '충전기를 찾는 데 40분이 걸렸다.', '전원을 켰다. 「이어하기」를 눌렀다.']);
-    go(g, 10); g.state.name = '임시'; await g.warp('village', [16.5, 25.4], 'up'); g.sound('save'); keep(g);
+    await play(g, '12년 동안 서 있던 자리에 누웠다.\n임시: 지붕 없으니까 별 보인다.\n모래: 거봐요. 떼길 잘했죠.');
+    g.state.name = '정우'; await g.cross('sleep', 'flat', flat.places.bed, 'down', { during: g => g.wait(1) }); g.sound('buzz'); await g.emote('hero', '!'); await g.say('엄마', '잠깐만이라더니 한 시간이 지났다. 버려, 말아?'); await g.say('hero', ['버리지 마.', '설에 가지러 갈게. 이번엔 진짜로.']); await g.wait(0.8);
+    await g.cross('door', 'oldroom', oldroom.entry, 'up', { during: g => g.say(null, '설날.') }); await g.say(null, '엄마는 방을 그대로 두었다. 충전기를 찾는 데 40분이 걸렸다.');
+    await g.move('hero', [oldroom.console[0], oldroom.console[1] + 1.2], { speed: 3, face: 'up' }); g.sound('ok'); await g.fx('sparkle', oldroom.console); await g.say(null, '전원을 켰다. 「이어하기」를 눌렀다.');
+    go(g, 10); g.state.name = '임시'; await g.cross('screen', 'village', [16.5, 25.4], 'up'); g.sound('save'); keep(g);
   };
 
   const last = async g => {                                                             // 5-2
@@ -678,8 +689,8 @@ window.STORY = K => {
 
   return {
     id: 'woke-up-hero', languages: ['ko'], title: TITLE,
-    start: { map: 'village', at: SPOT.hero, face: 'down', hour: 18 },
-    hero: { sprite: 'hero', name: '임시', hp: 34, mp: 14, atk: 4, gold: 20, skills: ['wind'] },
+    start: { map: 'flat', at: [flat.entry[0], flat.entry[1] - 0.2], face: 'up', hour: 23 },
+    hero: { sprite: 'hero', name: '임시', hp: 34, mp: 14, atk: 4, gold: 20 },
     chars: Object.fromEntries([['mo', 'girl', '모래'], ['king', 'hero_black', '마왕'], ['yeo', 'innkeeper', '여울'], ['kang', 'smith', '강철'], ['eun', 'guard_blue', '은호'], ['do', 'guard', '도윤'], ['han', 'elder', '한울'], ['bori', 'shop', '보리'], ['danu', 'boy', '단우'], ['v2', 'farmer', '마을 사람 2']].map(([id, base, name]) => [id, { base, name }])),
     items: {
       pole: { name: '빨랫줄 받침대', icon: ['spear', 'wood'], kind: 'equip', slot: 'weapon', atk: 2, price: 0, desc: '햇볕 냄새가 난다' },
@@ -708,6 +719,17 @@ window.STORY = K => {
     },
 
     maps: hush({
+      flat: {
+        name: '원룸', layout: flat, outfit: 'suit', onEnter: g => { here = g.hero; g.flow(false); },
+        events: [
+          { id: 'bed', at: flat.places.bed, label: '눕기', r: 1.7, when: g => ph(g) === 0, run: asleep },
+          { at: flat.places.desk, label: '보기', r: 1.3, run: say('안 읽은 메일이 세 통. 제목이 전부 「잠깐 시간 되세요?」다.') },
+          { at: flat.places.table, label: '보기', r: 1.3, run: say('컵라면이 불어 있다. 잠깐만 불린다는 게 어제였다.') },
+          { at: flat.places.window, label: '보기', r: 1.2, run: say('건너편에도 불 켜진 집이 많다. 다들 아직 하루가 안 끝났다.') },
+          { at: flat.exit, label: '보기', r: 1.2, run: say('방금 들어왔다. 다시 나갈 기운은 없다.') }
+        ]
+      },
+      oldroom: { name: '고3 때 방', layout: oldroom, outfit: 'hoodie', onEnter: g => { here = g.hero; g.flow(false); g.hour(10); }, events: [{ at: oldroom.console, label: '보기', run: say('고3 때 하던 게임기다.') }] },
       village: {
         name: '끝마을', layout: village, onEnter: enter(g => g.set('home', null)),
         exits: [door([0, 14, 0.8, 3], 'wood', [wood.entry[0], 29.4], 'up'), door([31.2, 14, 0.8, 3], 'oldroad', oldroad.gates.west.at, 'right'), door([15, 0, 3, 0.8], 'bridge', [12.5, 25.8], 'up'), door([6.2, 11.3, 1.2, 0.8], 'inn', [7.5, 11], 'up')],

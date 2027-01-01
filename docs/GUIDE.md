@@ -9,6 +9,7 @@ The same text as the Guide tab in `kit.html`.
 - [How to make one](#how-to-make-one)
 - [The smallest game](#the-smallest-game)
 - [Drawing maps](#drawing-maps)
+- [Modern scenes](#modern-scenes)
 - [Making items](#making-items)
 - [Making quests](#making-quests)
 - [Making events](#making-events)
@@ -111,6 +112,33 @@ exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], face: 'up' }]
 // on the hill: a strip along the bottom edge leads back
 exits: [{ rect: [13, 32, 3, 2], to: 'village', at: [14, 3], face: 'down' }]
 ```
+
+## Modern scenes
+
+For stories that begin in, or return to, our own world. Everything modern is in the **Assets** tab: clothes, rooms, streets, a few items. It looks best at night.
+
+```js
+const room = K.autoMap('room', 0, 0, 3), past = K.autoMap('room', 0, 0, 3, { era: 'past' });   // the same room, years earlier
+const street = K.autoMap('street', 0, 0, 1);
+
+start: { map: 'room', at: room.places.desk, hour: 22 }, hero: { sprite: 'hoodie' },
+maps: {
+  room: { name: 'My flat', layout: room, outfit: 'hoodie',                       // worn here, taken off on leaving
+    exits: [K.gate(room.gates.south, 'street', street.gates.west)],
+    events: [{ at: room.places.desk, label: 'Play', run: async g => {
+      g.sound('buzz'); await g.say('hero', 'Just one more stage.');
+      await g.cross('screen', 'village', [15, 20], 'down', { during: async g => { await g.say(null, 'Loading…'); } });
+      await g.notice('A new world', ['Time left: 7 days', 'Way back: ???']);
+    } }] }
+}
+```
+
+| Code | What it does |
+|---|---|
+| `K.autoMap` | `room` `street`, with `era: 'past'` for the same place in an older time. They give `places` (bed, desk, window, table), `doors` and `crossing` |
+| `g.cross` | `light` `screen` `sleep` `rewind` `circle` `door`. Without a map it covers the screen and clears again. Brightness changes slowly, and a player who turned on reduced motion gets a plain fade |
+| `outfit` | A character id on a map. The hero wears it there and changes back on leaving. Name, level and gear stay the same |
+| `g.notice` | A title and lines in a glowing window, like a message from a game |
 
 ## Making items
 

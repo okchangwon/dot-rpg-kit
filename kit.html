@@ -27,11 +27,11 @@ button,input,select,textarea{font:inherit;color:inherit}button{border:0;backgrou
 window.STORY = K => {
   const _ = (en, ko) => ({ en, ko }); // write both languages side by side. For a single language, just use plain strings
   const forest = K.autoMap('forest', 28, 38, 12), cave = K.autoMap('cave', 28, 36, 5), road = K.autoRoad('meadow', 0, 0, 9, { from: 'north', to: 'south', stops: ['farm', 'cart', 'camp'] }), room = K.autoMap('house', 13, 12, 1), room2 = K.autoMap('house', 11, 11, 2);
-  const goods = ['potion', 'ether', 'bread', 'bomb', 'sword', 'dagger', 'staff', 'shield', 'armor', 'helm', 'boots'], lands = Object.keys(K.THEME).filter(t => t !== 'house');
+  const goods = ['potion', 'ether', 'bread', 'bomb', 'sword', 'dagger', 'staff', 'shield', 'armor', 'helm', 'boots'], lands = Object.keys(K.THEME).filter(t => K.tour[t]);
 
   return {
     id: 'sample-1', languages: ['en', 'ko'], title: _('A Tale of Lantern Village', '등불 마을 이야기'),
-    start: { map: 'village', at: [15, 23], face: 'down', hour: 16.8 },
+    start: { map: 'village', at: [15, 23], face: 'down', hour: 19 },
     hero: { sprite: 'hero', name: _('Raon', '라온'), hp: 30, mp: 14, atk: 3, gold: 30, items: { potion: 2, sword_wood: 1 }, equip: { weapon: 'sword_wood' }, skills: ['fire'] },
 
     /* Quests: steps are the hints shown at each stage, need is handed over at the end, reward is what you get */
@@ -48,7 +48,7 @@ window.STORY = K => {
       warps: [{ from: 'forest', to: 'cave', at: cave.entry, near: [forest.entry[0], 35], need: 'key_iron' }, { from: 'cave', to: 'village', at: [15, 24], kill: { golem: 1 } }, ...lands.flatMap(t => [{ from: 'village', to: 'tour_' + t, at: K.tour[t].entry }, { from: 'tour_' + t, to: 'village', at: [18, 23] }])]
     },
     /* Once, when a new game starts */
-    onStart: async g => { await g.fade(true); await g.say(null, [_('In Lantern Village, a bell rings every evening.', '등불 마을에는 저녁마다 종이 울린다.'), _('When it rings, the lanterns are lit, and nobody goes out after that.', '종이 울리면 등불을 켜고, 그 뒤로는 아무도 밖에 나가지 않는다.')]); await g.fade(false); await g.title(_('A Tale of Lantern Village', '등불 마을 이야기')); await g.say('hero', [_('The evening bell didn\'t ring today.', '오늘따라 저녁 종이 울리지 않네.'), _('I\'ll ask the elder. He should be to the left of the fountain.', '촌장님께 여쭤보자. 분수 왼쪽에 계실 거야.')]); },
+    onStart: async g => { await g.fade(true); await g.say(null, [_('In Lantern Village, a bell rings every evening.', '등불 마을에는 저녁마다 종이 울린다.'), _('When it rings, the lanterns are lit, and nobody goes out after that.', '종이 울리면 등불을 켜고, 그 뒤로는 아무도 밖에 나가지 않는다.')]); await g.camera([15, 31], 0.05); await g.fade(false, 1); await g.camera('hero', 2.2); /* 물에 비친 등불과 반딧불을 먼저 보여 준다 */ await g.title(_('A Tale of Lantern Village', '등불 마을 이야기')); await g.say('hero', [_('The evening bell didn\'t ring today.', '오늘따라 저녁 종이 울리지 않네.'), _('I\'ll ask the elder. He should be to the left of the fountain.', '촌장님께 여쭤보자. 분수 왼쪽에 계실 거야.')]); },
     /* Every time a monster is defeated */
     onKill: (g, id) => { if (g.quest('soup') === 1 && g.has('mushroom', 3)) g.quest('soup', 2); },
 
@@ -139,7 +139,7 @@ window.STORY = K => {
 #skill{position:absolute;right:104px;bottom:calc(98px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:color-mix(in srgb,var(--bg) 76%,transparent);border:2px solid color-mix(in srgb,var(--ink) 50%,transparent);display:grid;place-items:center;touch-action:none}#skill small{position:absolute;right:-3px;bottom:-3px;background:#2f6ea0;color:#fff;border-radius:8px;font-size:12px;line-height:17px;padding:0 5px;font-weight:700}
 #dlg{position:absolute;z-index:6;left:10px;right:10px;bottom:calc(168px + env(safe-area-inset-bottom));display:flex;gap:12px;padding:12px 14px;background:color-mix(in srgb,var(--bg) 95%,transparent);border:var(--fr);border-radius:var(--r);box-shadow:0 0 0 3px var(--bg);cursor:pointer}#dface{width:72px;height:72px;flex:none;background:#47767a;border-radius:9px}#dname{display:block;color:var(--hot);font-weight:800;font-size:14px}#dtext{margin:0;min-height:3em;font-size:16.5px;word-break:keep-all;white-space:pre-line}#dnext{position:absolute;right:14px;bottom:10px;border:7px solid transparent;border-top-color:var(--hot);border-bottom:0;animation:bob .7s steps(2) infinite}@keyframes bob{50%{transform:translateY(4px)}}
 #choices{display:grid;gap:6px;margin-top:8px}#choices button{min-height:44px;border-radius:10px;background:color-mix(in srgb,var(--panel) 80%,var(--ink) 14%);font-weight:700;text-align:left;padding:8px 14px}#choices button:active{background:var(--hot);color:var(--on)}
-#got{position:absolute;z-index:7;left:50%;top:34%;transform:translate(-50%,-50%);background:var(--bg);border:var(--fr);border-radius:var(--r);padding:18px 26px;animation:pop .28s cubic-bezier(.3,1.7,.5,1);display:grid;justify-items:center;gap:4px;min-width:200px}#got b{font-size:18px}#got small{color:var(--dim)}
+#got{position:absolute;z-index:7;left:50%;top:34%;transform:translate(-50%,-50%);background:var(--bg);border:var(--fr);border-radius:var(--r);padding:18px 26px;animation:pop .28s cubic-bezier(.3,1.7,.5,1);display:grid;justify-items:center;gap:4px;min-width:200px}#got.sys,.skin #got.sys{border:1px solid #8ccdf2;border-image:none;border-radius:3px;background:rgba(20,44,104,.86);box-shadow:0 0 0 3px rgba(20,44,104,.5),0 0 26px rgba(110,190,255,.55);color:#eaf7ff;min-width:250px;width:max-content;max-width:88%;padding:16px 22px;word-break:keep-all}#got.sys small{color:#c8ecfb;white-space:pre-line;font-size:14.5px;line-height:1.6}#got.sys b{border-bottom:1px solid #5aa0dc;padding:0 6px 6px;margin-bottom:4px;width:100%;text-align:center}#got.sys #goti{display:none}#got b{font-size:18px}#got small{color:var(--dim)}
 .sheet{position:absolute;z-index:12;left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom));height:66%;display:flex;flex-direction:column;background:var(--panel);border:var(--fr);border-radius:var(--r);padding:10px 12px;user-select:none;animation:rise .22s cubic-bezier(.2,1.3,.4,1)}@keyframes rise{from{transform:translateY(26px);opacity:0}}@keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}.sheet header{display:flex;gap:6px;align-items:center;margin-bottom:8px}.sheet header .seg{flex:1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.sheet header .seg button{flex:1 0 auto}.sheet header>b{margin-right:auto}.list{overflow:auto;flex:1;touch-action:pan-y}.list h3{font-size:14px;color:var(--dim);margin:14px 0 6px}
 .irow{display:flex;width:100%;gap:12px;align-items:center;text-align:left;min-height:54px;padding:6px 4px;border-bottom:1px solid color-mix(in srgb,var(--panel) 82%,var(--ink))}.irow b,.irow small{display:block;line-height:1.35}.irow small{color:var(--dim);font-size:13.5px}.irow i{font-style:normal;font-weight:700;color:var(--hot);flex:none}.irow.dim{opacity:.5}.noico{width:32px;height:32px;border-radius:8px;background:var(--deep)}.empty{color:var(--dim);text-align:center;padding:14px}.wide{display:block;width:100%;min-height:50px;border-radius:12px;background:var(--deep);font-weight:700;margin-bottom:8px}
 .filt{margin-bottom:8px}.filt button{min-height:38px;padding:0 13px;border-radius:calc(var(--r)*.7);background:var(--deep);font-size:14px;font-weight:700}.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -256,6 +256,27 @@ exits: [K.gate(home.gates.north, 'road', road.gates.south)]     // leave by the 
 exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], face: 'up' }]
 // on the hill: a strip along the bottom edge leads back
 exits: [{ rect: [13, 32, 3, 2], to: 'village', at: [14, 3], face: 'down' }]</code></pre>
+<h2>Modern scenes</h2>
+<p>For stories that begin in, or return to, our own world. Everything modern is in the <b>Assets</b> tab: clothes, rooms, streets, a few items. It looks best at night.</p>
+<pre><code>const room = K.autoMap('room', 0, 0, 3), past = K.autoMap('room', 0, 0, 3, { era: 'past' });   // the same room, years earlier
+const street = K.autoMap('street', 0, 0, 1);
+
+start: { map: 'room', at: room.places.desk, hour: 22 }, hero: { sprite: 'hoodie' },
+maps: {
+  room: { name: 'My flat', layout: room, outfit: 'hoodie',                       // worn here, taken off on leaving
+    exits: [K.gate(room.gates.south, 'street', street.gates.west)],
+    events: [{ at: room.places.desk, label: 'Play', run: async g =&gt; {
+      g.sound('buzz'); await g.say('hero', 'Just one more stage.');
+      await g.cross('screen', 'village', [15, 20], 'down', { during: async g =&gt; { await g.say(null, 'Loading…'); } });
+      await g.notice('A new world', ['Time left: 7 days', 'Way back: ???']);
+    } }] }
+}</code></pre>
+<table>
+<tr><td><code>K.autoMap</code></td><td><code>room</code> <code>street</code>, with <code>era: 'past'</code> for the same place in an older time. They give <code>places</code> (bed, desk, window, table), <code>doors</code> and <code>crossing</code></td></tr>
+<tr><td><code>g.cross</code></td><td><code>light</code> <code>screen</code> <code>sleep</code> <code>rewind</code> <code>circle</code> <code>door</code>. Without a map it covers the screen and clears again. Brightness changes slowly, and a player who turned on reduced motion gets a plain fade</td></tr>
+<tr><td><code>outfit</code></td><td>A character id on a map. The hero wears it there and changes back on leaving. Name, level and gear stay the same</td></tr>
+<tr><td><code>g.notice</code></td><td>A title and lines in a glowing window, like a message from a game</td></tr>
+</table>
 <h2>Making items</h2>
 <p>Browse the 90 built-in items in the <b>Assets</b> tab and use their ids as they are. Add your own in <code>STORY.items</code>, or make them by eye in the <b>Look</b> tab. An icon is a shape and two colors.</p>
 <pre><code>items: {
@@ -567,6 +588,27 @@ exits: [K.gate(home.gates.north, 'road', road.gates.south)]     // 북쪽으로 
 // 길에서는: exits: [K.gate(road.gates.south, 'home', home.gates.north), K.gate(road.gates.north, 'wood', wood.gates.south)]
 </code></pre>
 <p>던전, 성, 집은 <code>from</code>, <code>to</code>, <code>path</code>를 쓰지 않습니다. 맵 탭의 <b>새 맵·설정</b>에서 뼈대를 눌러 볼 수 있습니다.</p>
+<h2>현대 장면</h2>
+<p>우리가 사는 세계에서 시작하거나 그곳으로 돌아오는 이야기에 씁니다. 옷, 방, 거리, 물건은 모두 <b>에셋</b> 탭에 있습니다. 밤에 가장 예쁩니다.</p>
+<pre><code>const room = K.autoMap('room', 0, 0, 3), past = K.autoMap('room', 0, 0, 3, { era: 'past' });   // 같은 방의 몇 해 전 모습
+const street = K.autoMap('street', 0, 0, 1);
+
+start: { map: 'room', at: room.places.desk, hour: 22 }, hero: { sprite: 'hoodie' },
+maps: {
+  room: { name: '원룸', layout: room, outfit: 'hoodie',                       // 여기서만 입고, 나가면 되돌린다
+    exits: [K.gate(room.gates.south, 'street', street.gates.west)],
+    events: [{ at: room.places.desk, label: '켜기', run: async g =&gt; {
+      g.sound('buzz'); await g.say('hero', '한 판만 더 하고 자야지.');
+      await g.cross('screen', 'village', [15, 20], 'down', { during: async g =&gt; { await g.say(null, '불러오는 중…'); } });
+      await g.notice('새로운 세계', ['남은 시간: 7일', '돌아가는 길: ???']);
+    } }] }
+}</code></pre>
+<table>
+<tr><td><code>K.autoMap</code></td><td><code>room</code> 원룸, <code>street</code> 밤거리. <code>era: 'past'</code>를 적으면 같은 곳의 예전 모습. <code>places</code>(침대, 책상, 창, 탁자 앞), <code>doors</code>, <code>crossing</code>도 돌려줍니다</td></tr>
+<tr><td><code>g.cross</code></td><td><code>light</code> 빛, <code>screen</code> 화면 속으로, <code>sleep</code> 감기는 눈, <code>rewind</code> 되감기, <code>circle</code> 마법진, <code>door</code> 문. 맵을 안 적으면 화면을 가렸다가 걷습니다. 밝기는 천천히 바뀌고, 움직임 줄이기를 켠 사람에게는 단순하게 나옵니다</td></tr>
+<tr><td><code>outfit</code></td><td>맵에 적는 인물 id. 그 맵에서만 입고 나가면 되돌립니다. 이름, 레벨, 장비는 그대로입니다</td></tr>
+<tr><td><code>g.notice</code></td><td>게임 안내처럼 빛나는 창에 제목과 글을 보여 줍니다</td></tr>
+</table>
 <h2>아이템 만들기</h2>
 <p>들어 있는 아이템 90개는 <b>에셋</b> 탭에서 보고 id를 그대로 쓰면 됩니다. 새 아이템은 <code>STORY.items</code>에 적거나 <b>화면</b> 탭에서 보면서 만듭니다. 그림은 모양 하나와 색 두 개로 정합니다.</p>
 <pre><code>items: {
@@ -1415,6 +1457,102 @@ DICT.ko = {
   'River crossing': '강을 건너는 다리',
   'Camp': '야영지',
   'Broken cart': '부서진 수레',
+  'Jiho': '지호',
+  'Hoodie, short hair': '후드티, 짧은 머리',
+  'Yuna': '유나',
+  'Hoodie, bob': '후드티, 단발',
+  'Siwoo': '시우',
+  'School uniform, short hair': '교복, 짧은 머리',
+  'Arin': '아린',
+  'School uniform, bob': '교복, 단발',
+  'Dohyeon': '도현',
+  'Suit, short hair': '정장, 짧은 머리',
+  'Jimin': '지민',
+  'Suit, bob': '정장, 단발',
+  'Hyeon': '현',
+  'Store clerk': '편의점 직원',
+  'Mr. Bae': '배 과장',
+  'Office worker': '회사원',
+  'Modern': '현대',
+  'Asphalt': '아스팔트',
+  'Distant city': '먼 도시',
+  'Road with a center line': '중앙선이 있는 도로',
+  'Crosswalk': '횡단보도',
+  'Sidewalk': '보도블록',
+  'Curb': '연석',
+  'Yellow paving': '점자 블록',
+  'Concrete': '콘크리트',
+  'Light wood floor': '밝은 마룻바닥',
+  'Store tiles': '가게 타일',
+  'Puddle': '물웅덩이',
+  'Papered wall': '벽지 벽',
+  'Blue low bed': '파란 낮은 침대',
+  'Pink low bed': '분홍 낮은 침대',
+  'Computer desk': '컴퓨터 책상',
+  'Desk with an old computer': '옛 컴퓨터 책상',
+  'Desk chair': '책상 의자',
+  'Fridge': '냉장고',
+  'Kitchen sink': '싱크대',
+  'Washing machine': '세탁기',
+  'Drying rack': '빨래 건조대',
+  'Low table with cup noodles': '컵라면이 놓인 낮은 탁자',
+  'Clothes rail': '옷걸이',
+  'TV': '텔레비전',
+  'Old TV': '옛 텔레비전',
+  'Game console': '게임기',
+  'Backpack': '책가방',
+  'Pile of books': '책 더미',
+  'Poster': '포스터',
+  'Window over the city': '도시가 보이는 창',
+  'Apartment door': '현관문',
+  'Store shelf': '가게 진열대',
+  'Drinks cooler': '음료 냉장고',
+  'Modern street light': '현대 가로등',
+  'Traffic light': '신호등',
+  'Vending machine': '자판기',
+  'Phone booth': '공중전화 부스',
+  'Delivery truck': '배달 트럭',
+  'White car': '흰 자동차',
+  'Taxi': '택시',
+  'Bus stop': '버스 정류장',
+  'Utility pole': '전봇대',
+  'Bicycle': '자전거',
+  'Trash bags': '쓰레기봉투',
+  'Table with a parasol': '파라솔 탁자',
+  'Guard rail': '가드레일',
+  'All-night store': '24시간 편의점',
+  'Apartment block': '아파트',
+  'Small flats above a shop': '상가 원룸 건물',
+  'Old brick flats': '오래된 빌라',
+  'Corner shop': '동네 슈퍼',
+  'Small flat': '원룸',
+  'Night street': '밤거리',
+  'Phone': '휴대폰',
+  'No signal. 3% battery left': '신호 없음. 배터리 3%',
+  'Cup Noodles': '컵라면',
+  'Restores 25 HP. Just add hot water': 'HP 25 회복. 뜨거운 물만 있으면 된다',
+  'Rice Triangle': '삼각김밥',
+  'Restores 18 HP. Open it in order: 1, 2, 3': 'HP 18 회복. 1, 2, 3 순서로 뜯는다',
+  'Energy Drink': '에너지 음료',
+  'Restores 20 MP. Sleep can wait': 'MP 20 회복. 잠은 나중에',
+  'Earphones': '이어폰',
+  'The song in them is still playing': '아직 노래가 흘러나온다',
+  'ID Card': '사원증',
+  'A photo of someone who looks tired': '피곤해 보이는 사람의 사진',
+  'Lighter': '라이터',
+  'Fire without a spell': '주문 없이 켜는 불',
+  'Flashlight': '손전등',
+  'A small moon you can switch on': '켜고 끄는 작은 달',
+  'Phone vibration': '휴대폰 진동',
+  'Car horn': '경적',
+  'Typing': '타자 소리',
+  'Notice window': '안내 창',
+  'Rewind': '되감기',
+  'City after midnight': '자정 넘은 도시',
+  'Light': '빛',
+  'Into the screen': '화면 속으로',
+  'Eyes closing': '감기는 눈',
+  'Magic circle': '마법진',
   'Roadside shrine': '길가의 여신상',
   'Old ruins': '옛 폐허',
   'Small field': '작은 밭',
@@ -3013,7 +3151,7 @@ defChar('boy', 'Danu', 'Rascal', 'kid', [A(`
 { hair: ['#8f86c8', '#5d549c', '#3d3672', '#231f48'], cloth: ['#ffd27a', '#e8934a', '#b0523f', '#5a2740'], trim: ['#fff3d6', '#dcae86'], skin: 'fair', lea: ['#4f8f8a', '#2c5668'] }, { drop: ['pig', 'pigR'] });
 
 /* 색만 바꾼 변형. 옷과 머리색을 바꿔 같은 도트로 다른 마을 사람을 만든다 */
-function recolor(base, id, name, role, c) { const P = { ...CHARS[base].pal }; if (c.hair) 'abcd'.split('').forEach((k, i) => { if (P[k] && c.hair[i]) P[k] = c.hair[i]; }); if (c.cloth) 'klmn'.split('').forEach((k, i) => { if (P[k]) P[k] = c.cloth[i]; }); if (c.skin) 'stu'.split('').forEach((k, i) => P[k] = SKIN[c.skin][i]); if (c.trim) { P.y = c.trim[0]; P.z = c.trim[1]; } CHARS[id] = { ...CHARS[base], from: base, name, role, pal: P }; PARTS[id] = PARTS[base]; POSE[id] = POSE[base]; }
+function recolor(base, id, name, role, c) { const P = { ...CHARS[base].pal }; if (c.hair) 'abcd'.split('').forEach((k, i) => { if (P[k] && c.hair[i]) P[k] = c.hair[i]; }); if (c.cloth) 'klmn'.split('').forEach((k, i) => { if (P[k]) P[k] = c.cloth[i]; }); if (c.skin) 'stu'.split('').forEach((k, i) => P[k] = SKIN[c.skin][i]); if (c.trim) { P.y = c.trim[0]; P.z = c.trim[1]; } if (c.pants) 'efgh'.split('').forEach((k, i) => { if (P[k] && c.pants[i]) P[k] = c.pants[i]; }); if (c.shoes) 'orw'.split('').forEach((k, i) => { if (P[k] && c.shoes[i]) P[k] = c.shoes[i]; }); CHARS[id] = { ...CHARS[base], from: base, name, role, pal: P }; PARTS[id] = PARTS[base]; POSE[id] = POSE[base]; }
 const HAIRS = { black: ['#7a7fa8', '#474a72', '#2c2c50', '#1a1832'], blond: ['#fff0a8', '#eec05e', '#b87b44', '#5c3440'], red: ['#ff9a6a', '#d0503f', '#8f2f42', '#451d3c'], white: ['#ffffff', '#d5d6e6', '#9698bc', '#4c4c78'], green: ['#c4e07a', '#74ab5a', '#3f7356', '#1f3f48'] };
 const CLOTHS = { red: ['#f0937a', '#bf4550', '#7f2c4b', '#451d3c'], green: ['#a5cf72', '#5a9a55', '#356a55', '#1d3d44'], gold: ['#ffe08a', '#d99b48', '#99603f', '#4f2f3e'], navy: ['#7fa0d6', '#47609f', '#2f3f73', '#1a2148'], black: ['#7d7f98', '#4b4a68', '#312f4c', '#1b1932'], white: ['#ffffff', '#d3dbe2', '#94a2bb', '#4a5078'] };
 recolor('hero', 'hero_red', 'Raon (red outfit)', 'Hero variant', { cloth: CLOTHS.red, trim: ['#f6fbf4', '#b9c4d2'] });
@@ -3063,6 +3201,214 @@ const WEAPON = (() => {
   for (let f = 0; f < 4; f++) { const [c2, g] = surf(48, 48); g.setTransform(-1, 0, 0, 1, 48, 0); g.drawImage(out[8 + f], 0, 0); out.push(c2); }
   return out;
 })();
+/* ───────── 현대 옷을 입은 인물 ─────────
+   몸과 동작은 주인공(hero)의 것을 빌려서 칼도 휘두른다. 새 글자: e f g h 바지·치마(밝음→어두움), o r w 신발, v 안경, x 눈동자
+   머리 네 가지와 윗옷 네 가지를 짝지어 만든다 */
+{
+  const H = PARTS.hero, map = (a, m) => a.map(r => [...r].map(c => m[c] || c).join('')), SLEEVE = { p: 'l', q: 'm' };
+  /* 다리: 위는 바지, 아래 두세 줄만 신발. bare면 맨다리와 양말 */
+  const legs = (a, bare, tall) => a.map((r, j) => [...r].map(c => c === '.' ? c : j < (tall || 5) ? (bare ? (j > 2 ? { l: 'i', m: 'i', n: 'j', p: 'i', q: 'j', y: 'i' } : { l: 's', m: 's', n: 't', p: 's', q: 't', y: 's' }) : { l: 'e', m: 'f', n: 'g', p: 'f', q: 'g', y: 'e' })[c] || c : { l: 'o', m: 'r', n: 'w', p: 'r', q: 'w', y: 'o' }[c] || c).join(''));
+  const limb = (bare, cuff) => { const s = cuff ? { p: 'i', q: 'j' } : SLEEVE, o = {}; for (const k of ['armF', 'armFR', 'armS', 'armFwd', 'armBack', 'armUp', 'armFd', 'armX']) o[k] = map(H[k], s); for (const k of ['legF', 'legsSA', 'legsSB', 'legsSP', 'legsSI']) o[k] = legs(H[k], bare); o.legUp = legs(H.legUp, bare, 4); return o; };
+  const HEAD = {
+    /* 짧은 머리 */
+    short: [A(`
+................
+.....abbbc......
+...aabbbbbbc....
+..aabbabbbbbcc..
+.aabbabbbbbbbcc.
+.abbabbbbabbbcc.
+.abbabbabbbabcc.
+.bbcbbscbbscbcc.
+.bcsdcssscddtcc.
+.ccsidssssidtcc.
+.ttsxdssssxdtuc.
+..tssssssssttu..
+....tssssstu....`), A(`
+................
+.....abbbc......
+...aabbbbbbc....
+..aabbabbbbbcc..
+.aabbabbbbbbbcc.
+.abbabbbbabbbcc.
+.abbabbbbabbbcc.
+.abbbabbbabbbcc.
+.bbbbabbbbbbbcc.
+.cbbbbbbbbbbccc.
+.tcbbbbbbbbccct.
+..ccbcbbcbccc...
+....tttttuu.....`), A(`
+................
+.....abbbbc.....
+...aabbbbbbbc...
+..aabbabbbbbbc..
+.aabbabbbbbbbbc.
+.abbabbbbabbbbb.
+.abbbabbbbabbcb.
+.bbbbabbbcbbsbs.
+.bbbbbbccbsssds.
+.cbbbcstcssssid.
+..cbbcuttsssxds.
+...cccuusssssst.
+.......utssstu..`)],
+    /* 단발 */
+    bob: [A(`
+................
+.....abbbbc.....
+...aabbbbbbcc...
+..aabbabbbbbcc..
+.aabbabbbbbbbcc.
+.abbbabbbbabbcc.
+aabbabbabbbabbcc
+abbbcbbsbbbcbbcc
+abbsdcssscddsbcc
+abbsidssssidtbcc
+abbtxdssssxdtbcc
+.bbbssssssttbcc.
+.bcb.tssstu.bcc.`), A(`
+................
+.....abbbbc.....
+...aabbbbbbcc...
+..aabbabbbbbcc..
+.aabbabbbbbbbcc.
+.abbbabbbbabbcc.
+aabbbabbbbabbbcc
+abbbabbbbbabbbcc
+abbbabbbbbabbbcc
+abbbbabbbabbbbcc
+abbbbabbbabbbccc
+.bbbbbbbbbbbccc.
+.bcbbcbbcbbcbc..`), A(`
+................
+.....abbbbc.....
+...aabbbbbbbc...
+..aabbabbbbbbc..
+.aabbabbbbbbbbc.
+.abbabbbbabbbbb.
+aabbbabbbbabbcb.
+abbbbabbbcbbsbs.
+abbbabbbcbsssds.
+abbbabbbcssssid.
+abbbbabbcsssxds.
+.bbbbbbbcssssst.
+.bcbbcbcctsstu..`)]
+  };
+  const BODY = {
+    /* 후드티: 어깨 위로 접힌 후드, 끈 둘, 앞주머니 */
+    hoodie: [[
+'..lkkllllmmm..',
+'.kllmmmmmmlmn.',
+'.mkllimilmmmn.',
+'...klilillmm..',
+'...klilillmm..',
+'...klllllmmm..',
+'...kmmmmmmnm..',
+'...klmlllmnm..',
+'...kmlllllmn..',
+'...mmmmmmnnn..'], [
+'..kkllllllmm..',
+'..klllllllmm..',
+'..kmlllllmmn..',
+'...mmlllmmnm..',
+'...kmmmmmnmm..',
+'...kllllllmm..',
+'...klllllmmm..',
+'...kllllllmm..',
+'...klllllmmm..',
+'...mmmmmmnnn..'], [
+'.kkllllmm...',
+'.klllmmlmm..',
+'.mmmmmlilm..',
+'...klllilm..',
+'...kllllmm..',
+'...kllllmm..',
+'...klmmmmm..',
+'...klmllmm..',
+'...klmllmm..',
+'...mmmmnnn..']],
+    /* 교복: 흰 셔츠, 넥타이, 단추 두 개 재킷 */
+    blazer: [[
+'..kiiiijjmmm..',
+'..kliiyjjlmm..',
+'..kkliyijlmm..',
+'...klizjllm...',
+'...kllyllmm...',
+'...kllzlmmmm..',
+'...klllylmmm..',
+'...kyllllymm..',
+'...klllylmmm..',
+'...mmmmmmnnn..'], [
+'..kiijjjjmmm..',
+'..kkllllllmm..',
+'..klllllllmm..',
+'...kllllllmm..',
+'...klllmllmm..',
+'...klllmllmm..',
+'...klllmllmm..',
+'...klllmllmm..',
+'...klllmllmm..',
+'...mmmmmmnnn..'], [
+'..kkiijjm...',
+'..klliyjm...',
+'...klliym...',
+'...klllzm...',
+'...kllllm...',
+'...klllmm...',
+'...kllyym...',
+'...klllmm...',
+'...kllllmm..',
+'...mmmmnnn..']],
+    /* 편의점 조끼: 셔츠 위에 두 색 조끼와 이름표 */
+    vest: [[
+'..kiiiijjmmm..',
+'.iklliijllmj..',
+'.iklllmllmmj..',
+'...yyyyzzzz...',
+'...klllmlmm...',
+'...kliimlmmm..',
+'...klllmlmmm..',
+'...kmmlmmmnm..',
+'...klllmlmmm..',
+'...mmmmmmnnn..'], [
+'..kiijjjjmmm..',
+'.ikllllllmmj..',
+'.ikllllllmmj..',
+'...yyyyzzzz...',
+'...kllllllmm..',
+'...kllllllmm..',
+'...kllllllmm..',
+'...kllllllmm..',
+'...kllllllmm..',
+'...mmmmmmnnn..'], [
+'..kkiijjm...',
+'..klliijm...',
+'...klllmm...',
+'...yyyzzz...',
+'...klllmm...',
+'...klllim...',
+'...klllmm...',
+'...kmmmmm...',
+'...kllllmm..',
+'...mmmmnnn..']]
+  };
+  /* 치마: 윗옷의 아래 세 줄을 체크무늬 치마로 바꾼다 */
+  const skirt = b => b.map((t, i) => t.slice(0, 7).concat(i < 2 ? ['...efeffgfg...', '..eefeffgfgg..', '..ffgfggfggh..'] : ['...eefffg...', '..eefeffgg..', '..ffgffggh..']));
+  const DK = { e: 'h', f: 'h', g: 'h', h: 'h', o: 'w', r: 'w', w: 'w', v: 'v', x: 'd', i: 'j', j: 'h', y: 'z', z: 'h' }, LT = { ...DK, e: 'g', f: 'g', o: 'r' };
+  const wear = (id, name, role, head, body, c, o = {}) => {
+    const b = o.skirt ? skirt(BODY[body]) : BODY[body], hd = o.glass ? HEAD[head].map((h, i) => i === 1 ? h : h.map((r, j) => i === 0 ? j === 9 ? '.cvidvssvidvcc.' : j === 10 ? '.ttvvsssvvttuc.' : r : j === 9 ? '.cbbbcvvvsvidv.' : j === 10 ? '..cbbcuttssvv..' : r)) : HEAD[head];
+    defChar(id, name, role, 'hero', hd, { ...c, lea: ['#000', '#000'] }, { drop: NOGEAR, parts: { ...limb(o.skirt, body !== 'hoodie'), torsoF: b[0], torsoB: b[1], torsoS: b[2] }, dark: DK, lit: LT, j: c.shirt ? c.shirt[1] : '#b9c4d6' });
+    const P = CHARS[id].pal; P.i = c.shirt ? c.shirt[0] : '#fbfbf6'; 'efgh'.split('').forEach((k, i) => { P[k] = c.pants[i]; }); 'orw'.split('').forEach((k, i) => { P[k] = (c.shoes || ['#ffffff', '#c9d0de', '#565a7c'])[i]; }); P.v = '#22264a'; P.x = c.eye || '#4a5f8c';
+  };
+  const INK = ['#6c7196', '#43466b', '#2b2c4b', '#191a30'], BROWN = ['#b98a66', '#80553f', '#573640', '#33202f'], DENIM = ['#8fb0d8', '#5b7cb0', '#3d5688', '#26325c'], NAVY = ['#7288bd', '#465a92', '#2f3e6d', '#1b2446'], GRAY = ['#c6cad6', '#9196aa', '#646a84', '#3b3f5a'], BLACK2 = ['#747891', '#484b64', '#2f3149', '#1b1c30'], PLAID = ['#e39a8c', '#a8485a', '#5f2f4c', '#2f1c36'], LEA = ['#a5745a', '#6d463f', '#3c2533'];
+  wear('hoodie', 'Jiho', 'Hoodie, short hair', 'short', 'hoodie', { hair: INK, cloth: ['#f6c56a', '#dd9440', '#a8623f', '#5f3440'], trim: ['#fff', '#ccc'], pants: DENIM });
+  wear('hoodie_f', 'Yuna', 'Hoodie, bob', 'bob', 'hoodie', { hair: BROWN, cloth: ['#c9e4e0', '#8fc0c4', '#5f8ea4', '#37527a'], trim: ['#fff', '#ccc'], skin: 'pale', pants: BLACK2, eye: '#7a4f4c' });
+  wear('uniform', 'Siwoo', 'School uniform, short hair', 'short', 'blazer', { hair: BROWN, cloth: NAVY, trim: ['#e0616a', '#a23a52'], pants: GRAY, shoes: LEA, eye: '#6a4a3c' });
+  wear('uniform_f', 'Arin', 'School uniform, bob', 'bob', 'blazer', { hair: INK, cloth: NAVY, trim: ['#e0616a', '#a23a52'], skin: 'pale', pants: PLAID, shoes: LEA }, { skirt: 1 });
+  wear('suit', 'Dohyeon', 'Suit, short hair', 'short', 'blazer', { hair: INK, cloth: BLACK2, trim: ['#6aa0d8', '#3d68a8'], pants: BLACK2, shoes: LEA });
+  wear('suit_f', 'Jimin', 'Suit, bob', 'bob', 'blazer', { hair: INK, cloth: ['#a9adc4', '#767b98', '#505576', '#2e3152'], trim: ['#fbfbf6', '#b9c4d6'], skin: 'pale', pants: ['#a9adc4', '#767b98', '#505576', '#2e3152'], shoes: ['#6a6480', '#3b3a58', '#22203a'], eye: '#6a4a5c' });
+  wear('clerk', 'Hyeon', 'Store clerk', 'short', 'vest', { hair: BROWN, cloth: ['#7fd0a4', '#3fa07c', '#2a6f66', '#1d4450'], trim: ['#fff3d6', '#f0a860'], pants: BLACK2, eye: '#6a4a3c' });
+  wear('office_worker', 'Mr. Bae', 'Office worker', 'short', 'blazer', { hair: ['#b9bccb', '#868aa0', '#5d6079', '#363850'], cloth: ['#b79a84', '#86695c', '#5c4650', '#34283a'], trim: ['#d9b45a', '#a07a40'], skin: 'tan', pants: ['#8a8598', '#5f5a72', '#403c56', '#262338'], shoes: LEA }, { glass: 1 });
+}
 /* ───────── 몬스터: 오른쪽을 보는 도트 + 좌우 반전. 열 = 대기2 이동4 공격3 피격1 ───────── */
 const MCOL = { idle: [0, 2], walk: [2, 4], attack: [6, 3], hit: [9, 1] };
 const MON = {}, MPARTS = {};
@@ -4084,6 +4430,8 @@ T1('boots', '..234...234.../..2345..2345../..cdde..cdde../..2344..2344../..2344.
 T1('apple', '.......a.c..../......abcd..../.....a.cd...../...3334.445.../..33444444 5../..34w4444445../..34w44444 4../..2344444444../..2334444443../...23344433.../...12233322.../....11.221....'.replace(/ /g, '4')); T1('bread', '....333444..../...34555544.../..3455c5c554../.34555c5c5544./.3455c5c55544./.34555555 544./.2345555554 3./.1233444443 2./..1222333332../...11111222..'.replace(/ /g, '4')); T1('cheese', '........4445../......445553../....4455553 ../..445555b532../.4444444444 3./.33333b33333 ./.3bb333333b3 ./.3bb3333b333 ./.23333333333 ./.12222222222 .'.replace(/ /g, '2')); T1('meat', '..........ee../.........edee./........cdde./...3444..cd.../..34w4443c..../.34w444443..../.344444443..../.344444433..../..34444332..../...333322...../....2222......'); T1('fish', '........3...../......3344..3./....33444 5.34/..34w45555434 /.3K44555554 4./.33445555434 4/..334455 43.34/....22333...2./......22......'.replace(/ /g, '4')); T1('shroom', '.....3344...../...33444445.../..34ww444445../..34ww44w44 5./.334444444 44./.2333334444 3./..222cddd222../....ccdde...../....bcdde...../....bccdd...../.....bbcc.....'.replace(/ /g, '4')); T1('herb', '.....45...4.../....445.445.../...3445445..../..34445445.4../...3 4445445../.....34454..../..3.3444...../..3443 45..../...3444 4..../.....2cc...../......b.....'.replace(/ /g, '4')); T1('carrot', '....b..c.d..../.....bccd...../..b.bccd.d..../...bbcddd...../.....2345...../.....23445..../....12344...../....1234 5..../.....2344...../.....1234...../......123...../......12....../.......1......'.replace(/ /g, '4')); T1('egg', '......34....../....344455..../...34455555.../...34w5b555.../..34w55555 5../..3455b555 5../..2345555b54../..2344555554../...23444443.../....122333....'.replace(/ /g, '5')); T1('cake', '.......r....../......rrr...../....wwwww wwe./..wwwwwwwwww../.eeeeeeeeeeee./.344444444444./.3cccccccccc4./.344444444444./.233333333333./.122222222222.'.replace(/r/g, '3').replace(/ /g, 'w')); T1('soup', '....w...w...../.....w...w..../....w...w...../..eeeeeeeeee../.e4454445444e./.d3344544433d./.deeeeeeeeeed./..cddddddddd../..bccddddddc../...bbccccc.../....abbbb.....');
 T1('key', '....3445....../...34..45...../...34..45...../...3445 4...../....334......./.....34......./.....34......./.....34.5....../.....3445....../.....34......./.....34455...../.....23.2......'.replace(/ /g, '4')); T1('coin', '....334455..../...34555554.../..3455555545../..345533555 5./..345535555 5./..345533555 4./..345535554 4./..234555544 3./...2344444 .../....122233....'.replace(/ /g, '4')); T1('bag', '.....2..3...../....23.34...../.....234....../....cdddd...../.....2334...../...22334445.../..2334444 445./..233444dd445./..23344cddc44./..1233344444 ./..11223333 3./....111222....'.replace(/ /g, '4')); T1('gem', '...3344455..../..334445555.../.33344455w55../.222334 44333./..22233444 33./...2223344 3../....22334 3.../.....2234...../......22......'.replace(/ /g, '4')); T1('orb', '....223344..../...23344455.../..23w44444 5../..2w44445544../..23444455 4../..12344445 4../..12334444 3../...1223333 .../....cdddd..../...bccddde...'.replace(/ /g, '4')); T1('ore', '.....bbccd..../...bbcccddd.../..bcc34ccdde../..bc3455cddd../.bbcc33cc34dd./.bbccccc3455d./.abbbcccc33cc./.aabb34bbcccc./..ab334bbbcb../...aabbabb....'); T1('ingot', '....3444445.../...345555544../..3455w5554 3./.33444444433 ./.23333333332 ./.2333333333 2./..222222222...'.replace(/ /g, '2')); T1('logs', '.....cddde..../..cddddddde.../.bcdeedcddde../.bcdeedcccdde./..bccccc33cd../.23322bbc4433./2344333cc3443./2345433ccc333./.23433.bbccc../..222....bb...'); T1('feather', '..........55../........5554../......5545 4../.....5544543../....55445443../....5445443.../...544544 3.../...54 5443..../...4544 3...../...454322....../..3c........../..c.........../.c............'.replace(/ /g, '4')); T1('bone', '..55......4.../.5555....454../.45555..4544../..445555 44..../....45554....../....455 5...../...4455555..../.454..44555.../.4444...4454../..34.....44...'.replace(/ /g, '5')); T1('shell', '.....2333...../...33443344.../..3444344 45../.34443444 445./.2344344345 4./.2233433434 3./..222332332../...1c222c1.../.....ccc......'.replace(/ /g, '4')); T1('fang', '...55......../...4555......./...34555....../....3555....../....34555...../.....3455...../.....23455..../......2345..../.......234..../........23....'); T1('leaf', '.........445../......344 55../....3344554.../...33445544.../..334455 43.../..33455443..../..2344 432..../..23c4322...../..2c222......./..c.........../.c............'.replace(/ /g, '4')); T1('silk', '...2344443..../..cccccccccc../...34w44443.../...2333 3332../...3444w444.../...233333 3.../...34w44443.../...2333 332.../..bcccccccc b./...bbbbbbb....'.replace(/ /g, '3')); T1('jelly', '.....3344...../...33444455.../..34w4444445../..3w44444445../.334444444444./.234444444443./.223444444332./..12233 33322./....1112222...'.replace(/ /g, '3'));
 T1('scroll', '..cdee....de../.cdeeeeeeede../.bcdeeeeeee.../..beeccccee.../...eeeeeee..../...ebbbbee..../...eeeeeee..../..eebbbbeee.../..eeeeeeedee../.cdeeeeeeeed../.bccdddddddc../...bbbbbbb....'); T1('book', '...2333333444./..2334444444 4./..2344dd4444 4./..234deed444 4./..234deed444 4./..2344dd4444 4./..2344444444 4./..2333333333 3./..1eeeeeeeee ./..2wwwwwwwww ./...111111111..'.replace(/ /g, '3')); T1('letter', '............../.eeeeeeeeeeee./.edeeeeeeeede./.eedeeeeeedee./.eeedeeeedeee./.eeeed33deeee./.eeee3443eeee./.eeeee33eeeee./.deeeeeeeeeee./.cddddddddddd.'); T1('map', '..eed..eee..../.eeeed.eeeed../.e3eeddeeeed../.e33edde.4ed../.ee3eddee4ed../.eec.ddec4 d../.eeecddeceed../.eeeddceeeed../.eeedd2eeeed../..ddcc.ddddd../......cc......'.replace(/ 4/g, 'e4').replace(/ /g, 'e')); T1('lantern', '......44....../.....4..4...../....334445..../...33344445.../....c.ee.d..../...ceewweed.../...cewwwwed.../...cewwwwed.../...cdewwed d../....ccddd...../...23344445.../...12223334...'.replace(/ /g, '.')); T1('bomb', '.........de.../........c.wd../.......c..de../.....2233...../....223344..../...22w34444.../...2w344445.../...22344445.../...12333444.../....122333..../.....1122.....'); T1('hourglass', '..cdddddde..../...2.eee4...../...2dddd4...../...22ddd4...../....2dd4....../.....24......./....2.d4....../...2..d.4...../...2.ddd4...../...2dddd4...../..cdddddde..../..bccccccd....'); T1('bell', '......cd....../.....3445...../....334455..../....34w445..../...334w4445.../...33444445.../...33444445.../..2334444445../..2223333334../......bc....../......ab......'); T1('heart', '..334...445.../.34w44.44455../.3w4444444445./.34444444444 ./.23444444444 ./..234444444 ../...2344444 .../....23444 ..../.....234 ...../......2......'.replace(/ /g, '3')); T1('star', '......45....../......45....../.....3445...../.4444445555 5./..3344w4455../...33444 5..../...33444 5..../...334.3455.../..23......34../..2........3..'.replace(/ /g, '5')); T1('flute', '..........44../.........4555./........45c5../.......4555.../......45c5..../.....4555...../....45c5....../...4555......./..dcc........./..cb..........'); T1('lamp_oil', '......33....../..4..3443...../.4.4334454..../.4.33444455 4./..4344w44443../...3344443..../....23 32...../.....33......./....2334......'.replace(/ /g, '3')); T1('crown', '..5...55...5../..54.5445.45../..3444dd4445../..344ddcd444../..3444dc4444../..3334444444../..2222333333../..2c222c222c../..1111222222..'); T1('scale', '.....3455...../...33445544.../..33445w5444../..3344555443../..2334454433../..2233444332../...22334332.../....223332..../.....2232...../......22......');
+/* 현대 물건 */
+T1('phone', '....111111..../...12222221.../...1eeeeee1.../...1edddde1.../...1eddcce1.../...1edcccd1.../...1ecccdd1.../...1eddddd1.../...1eeeeee1.../...1eewwee1.../...1222w221.../....111111....'); T1('cup_food', '...eeeeeeee.../..eddddddede../..eeeeeeeeee../..3444444443../..344ww44ww3../..3wwwwwwww3../..2344444432../..2344ee4432../...23eeee32.../...23344332.../...12333321.../....122221....'); T1('rice', '......ww....../.....wwww...../....wwwwww..../....wwwwwd..../...wwwwwwwd.../...wwwwwwwd.../..wwww11wwwd../..www1221wwd../.wwww1221wwwd./.wwww1221wwdd./.dwww1111wddd./..dddddddddd..'); T1('buds', '.22......22.../.2442....2442../.2443....2443../.2444....2444../..44.....44..../..4......4...../..4......4...../..4.....4....../...4....4....../...4...4......./....4.4...4..../.....4...4.4.../......444...4..'); T1('idcard', '......33....../.....3..3...../....3....3..../...33....33.../..wwwwwwwwww../..w44444444w../..wwwwwwwwww../..wdcdwbbbbw../..wcccwbbbww../..wdcdwbbbbw../..wbbbwbbwww../..wwwwwwwwww..'); T1('lighter', '.....wd......./....wddd....../....ddcd....../.....cb......./....eeeee...../....eddde...../....34445...../....34445...../....344w5...../....34445...../....34445...../....23334...../....11111.....'); T1('can', '....eeeeee..../...edddddeee.../...bcddddcb.../...34444445.../...3444w445.../...344ww445.../...34wwww45.../...344ww445.../...344w4445.../...34444445.../...bcddddcb.../....bbbbbb....'); T1('flashlight', '.........55.../........5w55../.......55w55../......3555455../.....333555.../....1234335..../...123443...../..123443....../.123w43......./.12343......../..123........./...1..........');
 /* 무기는 대각선으로 그린다: u=길이 방향, v=두께 */
 const DW = { sword: (u, v, R, Q) => u > 5.4 && u < 19 && Math.abs(v) < (u > 17 ? (19 - u) * 0.9 : 1.6) ? R[v < 0 ? 5 : 3] : u > 4 && u <= 5.4 && Math.abs(v) < 3.6 ? Q[v < 0 ? 5 : 3] : u > 0.5 && u <= 4 && Math.abs(v) < 1 ? Q[2] : null, great: (u, v, R, Q) => u > 5.4 && u < 20 && Math.abs(v) < (u > 17 ? (20 - u) * 0.9 : 2.5) ? (Math.abs(v) < 0.6 ? R[2] : R[v < 0 ? 5 : 4]) : u > 4 && u <= 5.4 && Math.abs(v) < 4.2 ? Q[v < 0 ? 5 : 3] : u > 0 && u <= 4 && Math.abs(v) < 1 ? Q[2] : null, dagger: (u, v, R, Q) => u > 7 && u < 15 && Math.abs(v) < (u > 12.5 ? (15 - u) * 0.8 : 1.6) ? R[v < 0 ? 5 : 3] : u > 5.6 && u <= 7 && Math.abs(v) < 2.8 ? Q[4] : u > 2 && u <= 5.6 && Math.abs(v) < 1 ? Q[2] : null, spear: (u, v, R, Q) => u > 14.5 && u < 20 && Math.abs(v) < (20 - u) * 0.55 ? R[v < 0 ? 5 : 3] : u > 0 && u <= 14.5 && Math.abs(v) < 0.95 ? Q[v < 0 ? 4 : 2] : null, axe: (u, v, R, Q) => v < -0.8 && v > -6.4 && u > 10.5 + Math.abs(v + 6) * 0.35 && u < 18.6 - Math.abs(v + 6) * 0.3 ? R[v < -5 ? 5 : v < -3 ? 4 : 3] : v > 0.8 && v < 2.8 && u > 13 && u < 16.4 ? R[3] : u > 0 && u < 18 && Math.abs(v) < 0.95 ? Q[v < 0 ? 4 : 2] : null, hammer: (u, v, R, Q) => u > 12.5 && u < 18 && Math.abs(v) < 5 ? R[u > 16.6 ? 5 : v < -3 ? 5 : v < 1 ? 4 : v < 3 ? 3 : 2] : u > 0 && u <= 12.5 && Math.abs(v) < 0.95 ? Q[v < 0 ? 4 : 2] : null, pick: (u, v, R, Q) => Math.abs(Math.hypot(u - 5, v) - 11.5) < 1.5 && u > 8 && Math.abs(v) < 8 ? R[v < -3 ? 5 : v < 3 ? 4 : 3] : u > 0 && u < 16 && Math.abs(v) < 0.95 ? Q[v < 0 ? 4 : 2] : null, staff: (u, v, R, Q) => Math.hypot(u - 16.4, v) < 2.7 ? R[u - v > 17 ? 5 : 4] : Math.hypot(u - 16.4, v) < 3.9 && u < 17.5 ? Q[4] : u > 0 && u < 14 && Math.abs(v) < 0.95 ? Q[v < 0 ? 4 : 2] : null, wand: (u, v, R, Q) => Math.abs(u - 15) + Math.abs(v) < 3.6 ? R[v < 0 ? 5 : 4] : u > 3 && u < 12.6 && Math.abs(v) < 0.95 ? Q[v < 0 ? 5 : 3] : null, bow: (u, v, R, Q) => Math.abs(Math.hypot(u - 10, v - 5) - 8.6) < 1.15 && v < 3 ? R[v < -2 ? 5 : u > 10 ? 4 : 3] : Math.abs(v - 2.4) < 0.5 && u > 2 && u < 18 ? Q[5] : null, rod: (u, v, R, Q) => u > 0 && u < 5 && Math.abs(v) < 1.2 ? Q[2] : u >= 5 && u < 20 && Math.abs(v) < 0.75 ? R[4] : u > 3 && u < 5.5 && v > 0 && v < 3.4 ? Q[4] : null };
 const IRAMP = { ...RAMP, steel: RAMP.iron, gold: RAMP.straw, bronze: RAMP.wood, white: RAMP.snow.slice(1), black: RAMP.ash.map((c, i) => RAMP.iron[Math.max(0, i - 1)]), emerald: RAMP.teal, purple: RAMP.violet, meat: RAMP.red };
@@ -4097,6 +4445,7 @@ const U = (hp, mp) => ({ kind: 'use', use: { hp, mp } });
 ['shield', 'Wooden Shield', 'shield_r', 'wood', 'steel', { kind: 'equip', slot: 'shield', def: 1, price: 40, desc: 'A basic shield' }], ['shield_iron', 'Iron Shield', 'shield_k', 'blue', 'steel', { kind: 'equip', slot: 'shield', def: 3, price: 160, desc: 'Sturdy' }], ['shield_gold', 'Royal Shield', 'shield_k', 'red', 'gold', { kind: 'equip', slot: 'shield', def: 6, price: 480, desc: 'Engraved with a crest' }], ['helm', 'Helmet', 'helm', 'steel', 'gold', { kind: 'equip', slot: 'head', def: 2, price: 110, desc: 'Protects your head' }], ['crown', 'Crown', 'crown', 'gold', 'red', { kind: 'equip', slot: 'head', def: 5, price: 900, desc: 'Heavy and bright' }], ['armor', 'Leather Armor', 'armor', 'wood', 'steel', { kind: 'equip', slot: 'body', def: 2, price: 90, desc: 'Easy to move in' }], ['armor_iron', 'Iron Armor', 'armor', 'steel', 'gold', { kind: 'equip', slot: 'body', def: 5, price: 320, desc: 'Solid' }], ['robe', 'Mage Robe', 'robe', 'purple', 'gold', { kind: 'equip', slot: 'body', def: 2, mat: 3, price: 220, desc: 'Woven with magic' }], ['cape', 'Red Cape', 'cape', 'red', 'gold', { kind: 'equip', slot: 'acc', def: 1, price: 120, desc: 'Flutters in the wind' }], ['boots', 'Boots', 'boots', 'wood', 'steel', { kind: 'equip', slot: 'acc', spd: 10, price: 130, desc: 'Quickens your step' }], ['glove', 'Gloves', 'glove', 'wood', 'steel', { kind: 'equip', slot: 'acc', atk: 2, price: 100, desc: 'Firms up your grip' }], ['ring', 'Ruby Ring', 'ring', 'gold', 'red', { kind: 'equip', slot: 'acc', atk: 3, price: 300, desc: 'Strengthens attacks' }], ['ring_blue', 'Sapphire Ring', 'ring', 'steel', 'blue', { kind: 'equip', slot: 'acc', mat: 4, price: 300, desc: 'Strengthens magic' }], ['amulet', 'Necklace', 'amulet', 'gold', 'teal', { kind: 'equip', slot: 'acc', def: 2, price: 200, desc: 'Keeps you safe' }],
 ['key', 'Key', 'key', 'gold', null, { kind: 'key', price: 0, desc: 'It opens something' }], ['key_iron', 'Iron Key', 'key', 'steel', null, { kind: 'key', price: 0, desc: 'An old key' }], ['key_red', 'Red Key', 'key', 'red', null, { kind: 'key', price: 0, desc: 'Warm to the touch' }], ['letter', 'Letter', 'letter', 'red', 'plas', { kind: 'key', price: 0, desc: 'A sealed letter' }], ['map', 'Area Map', 'map', 'red', 'straw', { kind: 'key', price: 0, desc: 'A map of the area' }], ['scroll', 'Scroll', 'scroll', 'red', 'straw', { kind: 'key', price: 30, desc: 'Covered in old writing' }], ['book_red', 'Red Book', 'book', 'red', 'plas', { kind: 'key', price: 40, desc: 'A storybook' }], ['book_blue', 'Blue Book', 'book', 'blue', 'plas', { kind: 'key', price: 40, desc: 'Magic for beginners' }], ['lantern', 'Lantern', 'lantern', 'steel', 'gold', { kind: 'key', price: 60, desc: 'Lights up the dark' }], ['oil', 'Oil Lamp', 'lamp_oil', 'gold', null, { kind: 'key', price: 80, desc: 'Warm when rubbed' }], ['bell', 'Bell', 'bell', 'gold', 'wood', { kind: 'key', price: 50, desc: 'Rings clearly' }], ['flute', 'Flute', 'flute', 'wood', 'steel', { kind: 'key', price: 50, desc: 'Sounds like the wind' }], ['hourglass', 'Hourglass', 'hourglass', 'white', 'straw', { kind: 'key', price: 90, desc: 'Time flows on' }], ['orb', 'Crystal Ball', 'orb', 'purple', 'wood', { kind: 'key', price: 150, desc: 'Something shimmers inside' }], ['heart', 'Life Shard', 'heart', 'red', null, { kind: 'use', use: { maxhp: 10, hp: 999 }, price: 500, desc: 'Raises max HP by 10' }], ['star', 'Star Shard', 'star', 'gold', null, { kind: 'use', use: { maxmp: 5, mp: 999 }, price: 500, desc: 'Raises max MP by 5' }], ['bomb', 'Bomb', 'bomb', 'black', 'gold', { kind: 'use', use: { bomb: 30 }, price: 25, desc: 'Deals 30 damage to nearby enemies' }],
 ['coin', 'Old Coin', 'coin', 'gold', null, { price: 50, desc: 'Sells for a lot' }], ['bag', 'Pouch', 'bag', 'wood', 'gold', { price: 20, desc: 'Heavy' }], ['ruby', 'Ruby', 'gem', 'red', null, { price: 120, desc: 'A red gem' }], ['sapphire', 'Sapphire', 'gem', 'blue', null, { price: 120, desc: 'A blue gem' }], ['emerald', 'Emerald', 'gem', 'emerald', null, { price: 140, desc: 'A green gem' }], ['amethyst', 'Amethyst', 'gem', 'purple', null, { price: 100, desc: 'A purple gem' }], ['diamond', 'Diamond', 'gem', 'white', null, { price: 300, desc: 'The hardest gem' }], ['ore', 'Iron Ore', 'ore', 'steel', 'wood', { price: 12, desc: 'Smelts into iron' }], ['ore_gold', 'Gold Ore', 'ore', 'gold', 'stone', { price: 40, desc: 'Smelts into gold' }], ['ingot', 'Iron Ingot', 'ingot', 'steel', null, { price: 30, desc: 'For making weapons' }], ['ingot_gold', 'Gold Ingot', 'ingot', 'gold', null, { price: 120, desc: 'Dazzling' }], ['wood', 'Firewood', 'logs', 'straw', 'wood', { price: 4, desc: 'Well dried' }], ['feather', 'Feather', 'feather', 'white', 'wood', { price: 6, desc: 'Weighs nothing' }], ['feather_red', 'Phoenix Feather', 'feather', 'red', 'gold', { price: 90, desc: 'Pleasantly warm' }], ['bone', 'Bone', 'bone', 'plas', null, { price: 4, desc: 'Somebody\'s bone' }], ['fang', 'Fang', 'fang', 'stone', null, { price: 8, desc: 'Sharp' }], ['shell', 'Shell', 'shell', 'blue', 'steel', { price: 12, desc: 'Solid' }], ['jelly', 'Jelly', 'jelly', 'teal', null, { price: 3, desc: 'Squishy' }], ['silk', 'Spider Silk', 'silk', 'white', 'wood', { price: 14, desc: 'Very tough' }], ['leaf', 'World Tree Leaf', 'leaf', 'leaf', 'wood', { price: 60, desc: 'Faintly fragrant' }], ['dragon_scale', 'Dragon Scale', 'scale', 'red', null, { price: 400, desc: 'Fireproof' }], ['pickaxe', 'Pickaxe', 'pick', 'steel', 'wood', { kind: 'key', price: 60, desc: 'Breaks rocks' }], ['rod', 'Fishing Rod', 'rod', 'wood', 'red', { kind: 'key', price: 50, desc: 'For the waterside' }]
+, ['phone', 'Phone', 'phone', 'black', 'blue', { kind: 'key', price: 0, desc: 'No signal. 3% battery left' }], ['cup_noodle', 'Cup Noodles', 'cup_food', 'red', 'plas', { ...U(25), price: 12, desc: 'Restores 25 HP. Just add hot water' }], ['rice_ball', 'Rice Triangle', 'rice', 'black', 'plas', { ...U(18), price: 9, desc: 'Restores 18 HP. Open it in order: 1, 2, 3' }], ['energy_drink', 'Energy Drink', 'can', 'blue', 'steel', { ...U(0, 20), price: 20, desc: 'Restores 20 MP. Sleep can wait' }], ['earphones', 'Earphones', 'buds', 'white', 'steel', { price: 60, desc: 'The song in them is still playing' }], ['id_card', 'ID Card', 'idcard', 'blue', 'wood', { kind: 'key', price: 0, desc: 'A photo of someone who looks tired' }], ['lighter', 'Lighter', 'lighter', 'emerald', 'gold', { price: 30, desc: 'Fire without a spell' }], ['flashlight', 'Flashlight', 'flashlight', 'steel', 'gold', { price: 70, desc: 'A small moon you can switch on' }]
 ].forEach(([id, n, t, a, b, o]) => itm(id, n, [t, a, b], o));
 
 /* ───────── 이펙트: 48×48, 8프레임 ───────── */
@@ -4156,7 +4505,7 @@ class GameMap {
       for (let y = Y0; y < Y1; y++) {
         const o = y * W + x, n = ids[o], T = TID[n], L = x > 0 ? ids[o - 1] : n, Rr = x < W - 1 ? ids[o + 1] : n, U1 = y > 0 ? ids[o - W] : n, D1 = y < H - 1 ? ids[o + W] : n; let c = null, sol = T.solid ? 1 : 0;
         if (T.wall) { since = 0; liqU = -1; under = 0; const wd2 = col[y], hh = T.wall.h; if (wd2 < hh) { c = T.wall.front(x, wd2); if (!TID[L].wall) c = shade(c, 1.12); else if (!TID[Rr].wall) c = shade(c, 0.72); if (wd2 === hh - 1) c = shade(c, 0.8); } else { c = T.wall.top(x, y); if (wd2 < hh + 2) c = shade(TID[n].soft ? c : T.wall.front(x, 12), wd2 === hh ? 1.25 : 1.05); else if (!TID[L].wall || !TID[U1].wall && y > 0) c = shade(T.wall.front(x, 14), 1.15); else if (!TID[Rr].wall) c = shade(c, 0.7); } }
-        else if (T.liquid) { since++; hasL[0] = 1; liqU++; if (liqU < 7 && !T.shallow) { if (under) c = liqU < 4 ? RAMP[T.ramp][0] : null; else { const B2 = TER[T.bank], q = hash((x + (liqU >> 1) * 3) >> 2, y >> 1, 62); c = liqU < 1 ? [54, 40, 66] : q > 0.72 ? RAMP.stone[3] : q > 0.6 ? RAMP.stone[2] : shade(B2.px(x, y), liqU > 4 ? 0.62 : 0.85); } } if (T.shallow && liqU < 2 && !under) c = shade(TER.sand.px(x, y), 0.8); }
+        else if (T.liquid) { since++; hasL[0] = 1; liqU++; if (liqU < 7 && !T.shallow) { if (under) c = liqU < 4 ? RAMP[T.ramp][0] : null; else { const B2 = TER[T.bank], q = hash((x + (liqU >> 1) * 3) >> 2, y >> 1, 62); c = liqU < 1 ? [54, 40, 66] : q > 0.72 ? RAMP.stone[3] : q > 0.6 ? RAMP.stone[2] : shade(B2.px(x, y), liqU > 4 ? 0.62 : 0.85); } } if (T.shallow && liqU < 2 && !under) c = shade(TER[T.edge || 'sand'].px(x, y), 0.8); }
         else {
           const fromL = liqU >= 0; if (fromL) this.lip = y; liqU = -1; under = T.bridge ? 1 : 0; since++;
           if (T.bridge && T.bridge !== 's') { const k = T.bridge === 'v' ? 1 : W, p = T.bridge === 'v' ? x : y, lim = T.bridge === 'v' ? W : H; let a = 0, b = 0; for (let i = 1; i <= 4; i++) { if (!a && p - i >= 0 && ids[o - k * i] !== n) a = i; if (!b && p + i < lim && ids[o + k * i] !== n) b = i; } c = T.px(x, y); const q = T.bridge === 'v' ? y : x, kn = q % 20 < 5; if (a && a < 5 || b && b < 5) { const i = a || b; c = i > 3 ? RAMP.wood[0] : RAMP.wood[kn ? (a ? [0, 5, 4, 3] : [0, 1, 2, 3])[i] : (a ? [0, 5, 3, 1] : [0, 1, 3, 5])[i]]; if (kn && q % 20 === 4) c = RAMP.wood[0]; sol = 1; } }
@@ -4214,8 +4563,8 @@ const THEME = {
 /* o: { from: 'south', to: 'north', path: 'winding' | 'fork' | 'loop' | 'lake' | 'switchback' }
    from, to는 들어오는 쪽과 나가는 쪽(south north west east). path는 길의 모양. 둘 다 없으면 예전과 똑같은 맵이 나온다 */
 const SIDES = ['south', 'north', 'west', 'east'], PATHS = ['winding', 'fork', 'loop', 'lake', 'switchback'];
-function autoMap(theme, w = 28, h = 34, seed = 1, o = null) {
-  const T = THEME[theme]; if (!T) throw new Error(`autoMap: no theme '${theme}'. Use one of ${Object.keys(THEME).join(', ')}`); if (o) { for (const s of [o.from, o.to]) if (s && !SIDES.includes(s)) throw new Error(`autoMap: '${s}' is not a side. Use ${SIDES.join(', ')}`); if (o.path && !PATHS.includes(o.path)) throw new Error(`autoMap: no path '${o.path}'. Use ${PATHS.join(', ')}`); if (T.kind === 'rooms' || T.kind === 'house') o = null; } const fromS = o && o.from || 'south', toS = o && o.to || (fromS === 'north' ? 'south' : 'north'); let extra = null;
+function autoMap(theme, w = 28, h = 34, seed = 1, o = null) { const o0 = o;
+  const T = THEME[theme]; if (!T) throw new Error(`autoMap: no theme '${theme}'. Use one of ${Object.keys(THEME).join(', ')}`); if (o) { for (const s of [o.from, o.to]) if (s && !SIDES.includes(s)) throw new Error(`autoMap: '${s}' is not a side. Use ${SIDES.join(', ')}`); if (o.path && !PATHS.includes(o.path)) throw new Error(`autoMap: no path '${o.path}'. Use ${PATHS.join(', ')}`); if (T.kind === 'rooms' || T.kind === 'house' || T.make) o = null; } if (T.make) return T.make(arguments[1], arguments[2], seed, o0); const fromS = o && o.from || 'south', toS = o && o.to || (fromS === 'north' ? 'south' : 'north'); let extra = null;
   let k = 0; const R = () => hash(k++, seed, 777), pick = a => a[R() * a.length | 0], G = Array.from({ length: h }, () => Array(w).fill(T.base || T.wall)), O = [], used = []; const far = (x, y, d) => used.every(u => Math.hypot(u[0] - x, u[1] - y) >= Math.max(d, u[2])), put1 = (id, x, y, d) => { O.push([id, +x.toFixed(2), +y.toFixed(2)]); used.push([x, y, d]); }; let entry, exit;
   if (T.kind === 'house') { w = Math.min(w, 14); h = Math.min(h, 13); G.length = 0; for (let y = 0; y < h; y++) G.push(Array.from({ length: w }, (_, x) => x === 0 || x === w - 1 || y < 2 || y === h - 1 ? (y === h - 1 && Math.abs(x - (w >> 1)) < 1 ? T.floor : T.wall) : T.floor)); for (let x = 1; x < w - 1; x++) G[2][x] = T.floor; const c = w / 2; entry = [(w >> 1) + 0.5, h - 1.2]; exit = [(w >> 1) + 0.5, h - 0.2]; O.push(['rug_red', c, h * 0.62], ['fireplace', 3.4, 2.4], ['bookshelf', w - 2.4, 2.5], ['window_in', c, 1.5], ['painting', c + 2.4, 1.35], ['bed_blue', 2.1, h - 2], ['table', c, h * 0.55], ['chair', c - 2, h * 0.55], ['plant_pot', w - 1.6, h - 1.4], ['dresser', w - 2.2, h * 0.55]); return { size: [w, h], base: T.wall, grid: G.map(r => r.join('')), objects: O, light: T.light, music: T.music, entry, exit, spots: [[c, h - 3]], theme }; }
   const open = (x, y) => y >= 0 && y < h && x >= 0 && x < w && G[y][x] !== T.wall && G[y][x] !== T.liq;
@@ -4382,6 +4731,104 @@ function autoRoad(theme = 'meadow', w, h, seed = 1, o = {}) {
   const along = p => onRoad(...p)[1]; spots.sort((a, b) => along(a) - along(b)); stops.sort((a, b) => along(a.at) - along(b.at));
   return { size: [w, h], base: T.base, grid: G.map(r => r.join('')), objects: O, light: 'outdoor', weather: T.weather, music: 'field', entry, exit, spots, gates, stops, sign, nook, theme, road: true };
 }
+/* ───────── 현대 ─────────
+   바닥, 물건, 건물, 그리고 K.autoMap('room' | 'street', 가로, 세로, 번호, { era: 'now' | 'past', hour: 'night' })
+   부탁받은 이야기에 현대 장면이 있을 때만 쓴다. 밤에 가장 예쁘다: 모니터, 간판, 자판기, 가로등, 젖은 길에 비친 불빛 */
+RAMP.conc = ['#3a3c58', '#565a76', '#757b92', '#979dac', '#babfc6', '#dde0de', '#f4f4ec'].map(hexRGB); RAMP.asph = ['#20223c', '#2c2f4a', '#383c58', '#454a66', '#555b76', '#6c738c'].map(hexRGB); RAMP.oak = ['#6a4a48', '#9a7058', '#c0936c', '#d9b185', '#ecca9e', '#f8e2bd'].map(hexRGB); RAMP.wallp = ['#6a6c88', '#9b9fb2', '#c3c6ce', '#dcddda', '#eeece2', '#fbf8ec'].map(hexRGB); RAMP.night = ['#141836', '#1b2145', '#232c56', '#2f3c6c', '#4a5f94', '#86a6d0'].map(hexRGB); RAMP.neon = ['#5a2050', '#a8347c', '#e8569c', '#ff8cc0', '#ffc2de', '#ffffff'].map(hexRGB); RAMP.mint = ['#174a52', '#22807c', '#36b49c', '#74dcb8', '#b8f4d6', '#ffffff'].map(hexRGB); RAMP.screen = ['#22386e', '#3568ac', '#5aa0dc', '#8ccdf2', '#c8ecfb', '#ffffff'].map(hexRGB);
+{
+  const asph = (x, y) => { const q = hash(x, y, 301), n = vnoise(x / 18, y / 12, 302); return RAMP.asph[q > 0.95 ? 4 : q < 0.05 ? 1 : n > 0.66 ? 3 : 2]; }, worn = (x, y, s) => hash(x >> 1, y >> 1, s) > 0.965;
+  ter('R', 'asphalt', 'Modern', 'Asphalt', asph, { pr: 3, soft: true });
+  /* 건물 뒤로 보이는 먼 도시. 걸어 들어갈 수 없다 */
+  ter('$', 'skyline', 'Modern', 'Distant city', (x, y) => { const layer = (w, base, amp, s) => { const i = Math.floor(x / w), h = base + hash(i, s, 341) * amp; return y > h ? [i, x - i * w, y - h] : null; }, a = layer(34, 62, 62, 2), b = layer(26, 34, 58, 1); if (a) { const [i, u, v] = a, on = u > 3 && u < 31 && u % 6 > 2 && v > 5 && v % 8 > 4; return on && hash(i * 9 + (u / 6 | 0), v >> 3, 342) > 0.52 ? RAMP.straw[hash(i, v >> 3, 343) > 0.3 ? 4 : 5] : RAMP.night[on ? 1 : u < 2 ? 3 : 2]; } if (b) { const [i, u, v] = b, on = u > 2 && u < 24 && u % 5 > 2 && v > 4 && v % 6 > 3; return on && hash(i * 7 + (u / 5 | 0), v / 6 | 0, 344) > 0.7 ? RAMP.straw[3] : RAMP.night[u < 1 ? 4 : 3]; } if (hash(x, y, 345) > 0.9975) return RAMP.screen[5]; const t = y / 90 + (E2(x, y, 346) - 0.5) * 0.12; return t < 0.35 ? [62, 74, 128] : t < 0.7 ? [84, 92, 148] : [122, 112, 160]; }, { pr: 2, solid: true });
+  ter('F', 'road_line', 'Modern', 'Road with a center line', (x, y) => { const v = y % 16; return (v === 7 || v === 8) && x % 24 < 15 && !worn(x, y, 303) ? RAMP.straw[v === 7 ? 4 : 3] : asph(x, y); }, { pr: 3, soft: true });
+  ter('E', 'crosswalk', 'Modern', 'Crosswalk', (x, y) => x % 12 < 7 && !worn(x, y, 304) ? RAMP.conc[x % 12 === 0 ? 6 : 5] : asph(x, y), { pr: 3 });
+  ter('K', 'sidewalk', 'Modern', 'Sidewalk', slabs(RAMP.conc, 12, 8, 305, { base: 4 }), { pr: 5 });
+  ter('Z', 'curb', 'Modern', 'Curb', (x, y) => { const v = y % 16; return v < 9 ? slabs(RAMP.conc, 12, 8, 305, { base: 4 })(x, y) : RAMP.conc[v === 9 ? 6 : v < 12 ? (x % 20 === 0 ? 2 : 5) : x % 20 === 0 ? 1 : 2]; }, { pr: 5 });
+  ter('T', 'tactile', 'Modern', 'Yellow paving', (x, y) => { const u = x % 16, v = y % 16; return u === 15 || v === 15 ? RAMP.straw[2] : u % 4 === 1 && v % 4 === 1 ? RAMP.straw[5] : RAMP.straw[u % 4 === 2 && v % 4 === 2 ? 2 : 4]; }, { pr: 5 });
+  ter('U', 'concrete', 'Modern', 'Concrete', (x, y) => { const q = hash(x, y, 306), n = vnoise(x / 22, y / 16, 307); return RAMP.conc[q > 0.97 ? 1 : n > 0.68 ? 3 : 2]; }, { pr: 4 });
+  ter('j', 'laminate', 'Modern', 'Light wood floor', planks(RAMP.oak, 308), { pr: 5 });
+  ter('h', 'store_tile', 'Modern', 'Store tiles', (x, y) => { const u = x % 16, v = y % 16; return RAMP.wallp[u === 0 || v === 0 ? 2 : (u + v) % 16 === 9 ? 5 : 4]; }, { pr: 5 });
+  ter('@', 'puddle', 'Modern', 'Puddle', null, { soft: true, pr: 1, liquid: 1, ramp: 'night', shallow: true, bank: 'asphalt', edge: 'asphalt' });
+  wal('Q', 'wall_paper', 'Papered wall', (x, d) => d < 3 ? RAMP.wallp[1] : d < 5 ? RAMP.wallp[5] : RAMP.wallp[x % 12 === 0 ? 3 : 4], (x, y) => RAMP.night[1]);
+}
+{
+  const B0 = '#1f2140', LINE = hexRGB(B0), m2 = (id, name, w, h, fn, o = {}) => obj(id, 'Modern', name, () => { const p = new Px(w, h), g = new Px(w, h), lg = (x, y, a, b, c) => { p.rect(x, y, a, b, c); g.rect(x, y, a, b, c); }; fn(p, g, lg); p.outline(LINE); return { c: p.canvas(), g: g.canvas() }; }, o);
+  const box = (p, x, y, w, h, R, t = 3) => { p.rect(x, y, w, h, R[t]); p.rect(x, y, w, 1, R[Math.min(R.length - 1, t + 2)]); p.rect(x, y, 1, h, R[Math.min(R.length - 1, t + 1)]); p.rect(x + w - 2, y, 2, h, R[t - 1]); p.rect(x, y + h - 1, w, 1, R[t - 2] || R[0]); };
+  const W0 = RAMP.conc, OK = RAMP.oak, SC = RAMP.screen, DIGIT = { 2: ['aaa', '..a', 'aaa', 'a..', 'aaa'], 4: ['a.a', 'a.a', 'aaa', '..a', '..a'], M: ['a...a', 'aa.aa', 'a.a.a', 'a...a', 'a...a'], A: ['.a.', 'a.a', 'aaa', 'a.a', 'a.a'], R: ['aa.', 'a.a', 'aa.', 'a.a', 'a.a'], T: ['aaa', '.a.', '.a.', '.a.', '.a.'], P: ['aaa', 'a.a', 'aaa', 'a..', 'a..'], C: ['aaa', 'a..', 'a..', 'a..', 'aaa'], H: ['a.a', 'a.a', 'aaa', 'a.a', 'a.a'], O: ['aaa', 'a.a', 'a.a', 'a.a', 'aaa'], E: ['aaa', 'a..', 'aa.', 'a..', 'aaa'], N: ['a..a', 'aa.a', 'a.aa', 'a..a', 'a..a'], L: ['a..', 'a..', 'a..', 'a..', 'aaa'], ' ': ['.', '.', '.', '.', '.'] };
+  const word = (p, g, x, y, s, c) => { for (const ch of s) { const r = DIGIT[ch]; p.art(x, y, r, { a: c }); if (g) g.art(x, y, r, { a: c }); x += r[0].length + 1; } };
+
+  /* 방 안 */
+  for (const [r, n] of [['blue', 'Blue'], ['pink', 'Pink']]) m2('bed_low_' + r, n + ' low bed', 32, 46, p => { const R = RAMP[r]; p.rect(2, 2, 28, 7, OK[3]); p.rect(2, 2, 28, 1, OK[5]); p.rect(2, 8, 28, 1, OK[1]); p.rect(3, 9, 26, 31, RAMP.wallp[5]); p.rect(7, 11, 18, 8, RAMP.wallp[4]); p.rect(7, 11, 18, 1, RAMP.wallp[5]); p.rect(7, 18, 18, 1, RAMP.wallp[2]); p.rect(3, 21, 26, 19, R[3]); p.rect(3, 21, 26, 4, R[4]); p.rect(3, 24, 26, 1, R[2]); for (let i = 0; i < 5; i++) { p.rect(5 + i * 5, 27, 1, 12, R[2]); p.rect(6 + i * 5, 27, 1, 12, R[4]); } p.rect(26, 25, 3, 15, R[2]); p.rect(2, 40, 28, 3, OK[2]); p.rect(2, 40, 28, 1, OK[4]); }, { solid: [28, 34], sh: 0 });
+  m2('desk_pc', 'Computer desk', 54, 46, (p, g, lg) => { box(p, 2, 21, 50, 6, OK, 4); p.rect(2, 27, 50, 2, OK[1]); p.rect(3, 29, 3, 15, OK[3]); p.rect(48, 29, 3, 15, OK[2]); box(p, 36, 29, 12, 14, W0, 4); p.rect(38, 33, 8, 1, W0[2]); p.rect(38, 38, 8, 1, W0[2]); p.rect(12, 3, 28, 17, LINE); lg(14, 5, 24, 12, SC[2]); for (const [x, y, w, c] of [[15, 6, 9, 4], [15, 9, 14, 3], [15, 11, 7, 3], [26, 6, 11, 5], [26, 13, 11, 4], [15, 14, 9, 4]]) lg(x, y, w, 1, SC[c]); p.rect(24, 20, 5, 2, W0[2]); p.rect(15, 23, 18, 3, W0[5]); for (let i = 0; i < 8; i++) p.rect(16 + i * 2, 24, 1, 1, W0[2]); p.rect(36, 23, 3, 3, W0[6]); p.rect(44, 16, 4, 6, RAMP.red[4]); p.rect(44, 16, 1, 6, RAMP.red[5] || RAMP.red[4]); lg(6, 14, 2, 1, RAMP.mint[3]); p.rect(4, 12, 6, 10, W0[1]); lg(5, 14, 2, 2, RAMP.mint[3]); }, { solid: [50, 18], sh: 0, light: { y: 32, r: 70, k: 0.95, hue: 'cool' } });
+  m2('desk_old', 'Desk with an old computer', 54, 50, (p, g, lg) => { const C = RAMP.plas; box(p, 2, 25, 50, 6, RAMP.wood, 4); p.rect(2, 31, 50, 2, RAMP.wood[1]); p.rect(3, 33, 3, 15, RAMP.wood[3]); p.rect(48, 33, 3, 15, RAMP.wood[2]); box(p, 34, 33, 14, 14, RAMP.wood, 3); p.rect(39, 37, 4, 1, RAMP.straw[4]); p.rect(39, 43, 4, 1, RAMP.straw[4]); box(p, 11, 2, 26, 21, C, 3); p.rect(13, 4, 20, 15, LINE); lg(15, 6, 16, 11, SC[1]); lg(16, 8, 8, 1, RAMP.mint[4]); lg(16, 10, 12, 1, RAMP.mint[3]); lg(16, 12, 5, 1, RAMP.mint[3]); box(p, 8, 22, 32, 5, C, 2); p.rect(28, 24, 8, 1, C[0]); box(p, 41, 10, 7, 14, C, 3); p.rect(42, 13, 5, 1, C[0]); p.rect(12, 27, 20, 3, C[4]); }, { solid: [50, 18], sh: 0, light: { y: 36, r: 62, k: 0.8, hue: 'teal' } });
+  m2('chair_office', 'Desk chair', 22, 30, p => { p.rect(4, 2, 14, 12, W0[2]); p.rect(4, 2, 14, 2, W0[4]); p.rect(6, 5, 10, 7, W0[1]); p.rect(3, 15, 16, 5, W0[3]); p.rect(3, 15, 16, 1, W0[5]); p.rect(3, 19, 16, 1, W0[1]); p.rect(10, 20, 2, 4, W0[1]); p.rect(4, 24, 14, 2, W0[1]); for (const x of [3, 10, 17]) p.rect(x, 26, 2, 2, W0[0]); }, { solid: [14, 7], sh: 0 });
+  m2('fridge', 'Fridge', 26, 50, p => { box(p, 2, 2, 22, 46, W0, 5); p.rect(2, 18, 22, 1, W0[2]); p.rect(2, 19, 22, 1, W0[6]); p.rect(4, 8, 2, 8, W0[2]); p.rect(4, 22, 2, 12, W0[2]); p.rect(11, 6, 5, 4, RAMP.straw[5]); p.rect(16, 11, 4, 3, RAMP.pink[4]); p.rect(12, 24, 7, 8, RAMP.wallp[5]); for (let i = 0; i < 3; i++) p.rect(13, 26 + i * 2, 5, 1, W0[3]); p.rect(3, 45, 20, 2, W0[1]); }, { solid: [22, 12], sh: 0, tall: 1 });
+  m2('sink', 'Kitchen sink', 50, 48, (p, g, lg) => { box(p, 2, 2, 46, 12, RAMP.wallp, 4); p.rect(24, 3, 1, 10, RAMP.wallp[2]); p.rect(20, 10, 2, 2, W0[2]); p.rect(27, 10, 2, 2, W0[2]); lg(8, 14, 34, 1, RAMP.straw[5]); box(p, 2, 24, 46, 6, W0, 5); p.rect(6, 25, 18, 4, W0[2]); p.rect(6, 25, 18, 1, W0[1]); p.rect(14, 18, 2, 7, W0[4]); p.rect(14, 18, 6, 2, W0[5]); p.rect(30, 22, 12, 6, RAMP.iron[3]); p.rect(30, 22, 12, 1, RAMP.iron[5]); p.rect(41, 23, 5, 2, RAMP.iron[1]); box(p, 2, 30, 46, 16, RAMP.wallp, 3); for (const x of [17, 33]) p.rect(x, 31, 1, 14, RAMP.wallp[1]); for (const x of [13, 20, 36]) p.rect(x, 33, 1, 4, W0[2]); }, { solid: [46, 14], sh: 0, light: { y: 30, r: 44, k: 0.55 } });
+  m2('washer', 'Washing machine', 28, 36, (p, g, lg) => { box(p, 2, 3, 24, 31, W0, 5); p.rect(3, 4, 22, 5, W0[3]); p.rect(5, 5, 8, 3, W0[1]); lg(20, 6, 2, 1, RAMP.mint[3]); for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) { const d = Math.hypot(x, y); if (d < 8.3) p.set(14 + x, 20 + y, d > 6.4 ? W0[x + y < 0 ? 6 : 2] : SC[d > 5 ? 0 : x + y < -4 ? 3 : 1]); } }, { solid: [24, 12], sh: 0 });
+  m2('laundry_rack', 'Drying rack', 46, 36, p => { p.rect(3, 4, 40, 1, W0[5]); p.rect(3, 9, 40, 1, W0[4]); for (const x of [4, 40]) for (let y = 4; y < 34; y++) p.rect(x + (y % 30) * 0.08, y, 2, 1, W0[y & 1 ? 4 : 3]); for (const [x, w, h, R] of [[7, 9, 17, RAMP.wallp], [18, 8, 12, RAMP.blue], [28, 10, 15, RAMP.pink]]) { p.rect(x, 5, w, h, R[3]); p.rect(x, 5, w, 1, R[4]); p.rect(x + w - 2, 6, 2, h - 1, R[2]); p.rect(x + 2, 7, 1, h - 4, R[4]); } }, { solid: [40, 8], sh: 0 });
+  m2('table_low', 'Low table with cup noodles', 36, 24, p => { box(p, 2, 6, 32, 9, OK, 4); p.rect(2, 15, 32, 3, OK[2]); p.rect(4, 18, 3, 4, OK[2]); p.rect(29, 18, 3, 4, OK[1]); p.rect(9, 3, 8, 7, RAMP.red[3]); p.rect(9, 3, 8, 2, RAMP.wallp[5]); p.rect(9, 6, 8, 1, RAMP.straw[5]); p.rect(10, 10, 6, 1, RAMP.red[2]); p.rect(15, 1, 1, 3, OK[1]); p.rect(20, 9, 9, 4, LINE); p.rect(21, 10, 7, 2, SC[2]); p.rect(24, 4, 4, 4, RAMP.mint[2]); p.rect(24, 4, 4, 1, W0[5]); }, { solid: [32, 12], sh: 0 });
+  m2('hanger', 'Clothes rail', 40, 46, p => { p.rect(3, 4, 34, 2, W0[4]); p.rect(3, 4, 2, 40, W0[4]); p.rect(35, 4, 2, 40, W0[2]); p.rect(2, 43, 6, 2, W0[2]); p.rect(33, 43, 6, 2, W0[1]); for (const [x, h, R] of [[7, 24, RAMP.blue], [14, 27, W0], [21, 22, RAMP.red], [27, 25, RAMP.mint]]) { p.rect(x, 8, 7, h, R[2]); p.rect(x, 8, 2, h, R[3]); p.rect(x + 6, 8, 1, h, R[1]); p.rect(x + 3, 5, 1, 3, W0[5]); } p.rect(8, 40, 10, 4, OK[2]); p.rect(8, 40, 10, 1, OK[4]); }, { solid: [34, 8], sh: 0 });
+  m2('tv', 'TV', 46, 38, (p, g, lg) => { p.rect(3, 2, 40, 22, LINE); lg(5, 4, 36, 18, SC[1]); lg(5, 14, 36, 8, RAMP.leaf[3]); lg(5, 10, 14, 5, RAMP.leaf[2]); lg(28, 6, 5, 5, RAMP.straw[5]); lg(18, 12, 6, 7, RAMP.red[3]); p.rect(20, 24, 6, 2, W0[1]); box(p, 2, 26, 42, 10, OK, 3); p.rect(16, 28, 1, 7, OK[1]); p.rect(30, 28, 1, 7, OK[1]); }, { solid: [42, 10], sh: 0, light: { y: 24, r: 60, k: 0.7, hue: 'cool' } });
+  m2('tv_old', 'Old TV', 36, 38, (p, g, lg) => { p.rect(11, 1, 1, 7, W0[3]); p.rect(22, 0, 1, 8, W0[3]); box(p, 3, 7, 30, 20, RAMP.wood, 3); p.rect(6, 9, 19, 15, LINE); lg(8, 11, 15, 11, SC[1]); lg(8, 17, 15, 5, RAMP.leaf[2]); lg(13, 13, 4, 6, RAMP.red[3]); p.rect(27, 11, 3, 3, RAMP.straw[4]); p.rect(27, 16, 3, 3, RAMP.straw[3]); box(p, 5, 27, 26, 9, RAMP.wood, 2); }, { solid: [30, 10], sh: 0, light: { y: 20, r: 50, k: 0.6, hue: 'teal' } });
+  m2('game_console', 'Game console', 26, 14, p => { p.rect(3, 3, 13, 7, W0[4]); p.rect(3, 3, 13, 2, W0[6]); p.rect(6, 1, 7, 3, W0[2]); p.rect(3, 9, 13, 1, W0[2]); p.rect(18, 7, 6, 4, W0[3]); p.rect(19, 8, 1, 1, W0[0]); p.rect(22, 8, 1, 1, RAMP.red[3]); p.rect(15, 11, 4, 1, W0[0]); }, { sh: 0 });
+  m2('backpack', 'Backpack', 22, 24, p => { p.rect(4, 5, 14, 16, RAMP.blue[2]); p.rect(4, 5, 14, 2, RAMP.blue[4]); p.rect(4, 5, 2, 16, RAMP.blue[3]); p.rect(6, 13, 10, 7, RAMP.blue[1]); p.rect(6, 13, 10, 1, RAMP.blue[4]); p.rect(8, 2, 6, 3, RAMP.blue[1]); p.rect(15, 9, 2, 3, RAMP.straw[5]); }, { solid: [12, 6], sh: 0 });
+  m2('books_pile', 'Pile of books', 24, 24, p => { for (const [x, y, w, R] of [[3, 17, 18, RAMP.red], [4, 13, 16, RAMP.blue], [3, 9, 17, RAMP.straw], [5, 5, 14, RAMP.teal]]) { p.rect(x, y, w, 4, R[3]); p.rect(x, y, w, 1, R[4]); p.rect(x + w - 2, y + 1, 2, 2, RAMP.wallp[5]); p.rect(x + 3, y + 1, 1, 2, R[1]); } }, { solid: [16, 6], sh: 0 });
+  m2('poster', 'Poster', 20, 24, p => { p.rect(2, 1, 16, 21, RAMP.violet[1]); p.rect(3, 2, 14, 19, RAMP.violet[2]); p.rect(3, 13, 14, 8, RAMP.night[1]); p.rect(7, 5, 6, 6, RAMP.straw[5]); p.rect(9, 8, 3, 9, RAMP.red[3]); p.rect(8, 11, 5, 2, RAMP.red[4]); p.rect(5, 18, 10, 1, RAMP.wallp[5]); }, { sh: 0 });
+  m2('window_city', 'Window over the city', 50, 30, (p, g, lg) => { p.rect(2, 2, 46, 26, RAMP.wallp[5]); p.rect(2, 26, 46, 2, RAMP.wallp[2]); for (let y = 0; y < 20; y++) for (let x = 0; x < 42; x++) { const c = RAMP.night[y < 6 ? 1 : y < 13 ? 2 : 3]; p.set(4 + x, 4 + y, c); } for (const [x, h] of [[4, 11], [10, 7], [15, 14], [24, 9], [30, 13], [37, 8], [41, 11]]) { const w = Math.min(7, 46 - x); p.rect(x, 24 - h, w, h, RAMP.night[0]); for (let y = 25 - h; y < 23; y += 2) for (let i = 1; i < w - 1; i += 2) if (hash(x + i, y, 311) > 0.45) lg(x + i, y, 1, 1, RAMP.straw[hash(i, y, 312) > 0.3 ? 5 : 4]); } for (const [x, y] of [[9, 6], [21, 5], [34, 7], [43, 5]]) lg(x, y, 1, 1, SC[5]); p.rect(24, 4, 2, 20, RAMP.wallp[5]); for (const x of [2, 43]) for (let y = 0; y < 24; y++) p.rect(x, 2 + y, 5, 1, RAMP.mint[(x + y) % 3 ? 2 : 1]); }, { sh: 0 });
+  m2('door_flat', 'Apartment door', 26, 42, (p, g, lg) => { p.rect(2, 2, 22, 39, W0[2]); box(p, 4, 4, 18, 37, RAMP.teal, 2); p.rect(18, 20, 2, 6, W0[5]); p.rect(12, 11, 2, 2, W0[5]); lg(18, 17, 2, 2, RAMP.mint[3]); }, { sh: 0 });
+  m2('shelf_store', 'Store shelf', 50, 40, p => { box(p, 2, 2, 46, 36, W0, 4); for (let r = 0; r < 3; r++) { const y = 5 + r * 11; p.rect(4, y, 42, 9, W0[1]); p.rect(4, y + 8, 42, 2, W0[6]); for (let i = 0; i < 10; i++) { const R = RAMP[['red', 'straw', 'blue', 'mint', 'pink', 'leaf'][hash(i >> 1, r, 313) * 6 | 0]], h = 4 + (hash(i >> 1, r, 314) * 4 | 0); p.rect(5 + i * 4, y + 8 - h, 3, h, R[3]); p.rect(5 + i * 4, y + 8 - h, 3, 1, R[4]); } } }, { solid: [46, 12], sh: 0 });
+  m2('fridge_drinks', 'Drinks cooler', 50, 54, (p, g, lg) => { box(p, 2, 2, 46, 50, W0, 4); lg(3, 3, 44, 6, RAMP.mint[3]); p.rect(3, 8, 44, 1, RAMP.mint[1]); lg(5, 11, 40, 36, SC[4]); for (let r = 0; r < 4; r++) { for (let i = 0; i < 10; i++) { const R = RAMP[['red', 'leaf', 'blue', 'straw', 'mint', 'violet'][hash(i >> 1, r, 315) * 6 | 0]]; lg(6 + i * 4, 13 + r * 9, 2, 5, R[3]); lg(6 + i * 4, 13 + r * 9, 1, 5, R[4]); } p.rect(5, 18 + r * 9, 40, 1, W0[3]); } p.rect(24, 10, 2, 38, W0[3]); }, { solid: [46, 12], sh: 0, tall: 1, light: { y: 30, r: 66, k: 0.85, hue: 'cool' } });
+
+  /* 거리 */
+  m2('street_light', 'Modern street light', 34, 84, (p, g, lg) => { p.rect(6, 8, 3, 73, W0[2]); p.rect(6, 8, 1, 73, W0[4]); p.rect(4, 76, 7, 6, W0[1]); p.rect(4, 76, 7, 1, W0[3]); p.rect(7, 6, 18, 2, W0[3]); p.rect(20, 5, 11, 3, W0[2]); lg(21, 8, 9, 2, RAMP.straw[5]); }, { solid: [8, 5], tall: 1, light: { y: 72, r: 92, k: 1 } });
+  m2('traffic_light', 'Traffic light', 24, 76, (p, g, lg) => { p.rect(5, 6, 3, 68, W0[2]); p.rect(5, 6, 1, 68, W0[4]); p.rect(3, 70, 7, 5, W0[1]); p.rect(9, 5, 12, 27, W0[0]); p.rect(9, 5, 12, 1, W0[3]); p.rect(12, 8, 6, 6, RAMP.red[1]); p.rect(12, 16, 6, 6, RAMP.straw[1]); lg(12, 24, 6, 6, RAMP.mint[3]); lg(13, 25, 3, 2, RAMP.mint[5]); }, { solid: [8, 5], tall: 1, light: { y: 48, r: 34, k: 0.6, hue: 'teal' } });
+  m2('vending', 'Vending machine', 30, 50, (p, g, lg) => { box(p, 2, 2, 26, 46, RAMP.red, 3); lg(4, 4, 22, 4, RAMP.wallp[5]); word(p, g, 7, 4, 'COOL', RAMP.red[2]); lg(4, 10, 16, 23, SC[4]); for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { const R = RAMP[['blue', 'straw', 'leaf', 'violet', 'red'][(i + r * 2) % 5]]; lg(5 + i * 4, 12 + r * 7, 2, 5, R[3]); lg(5 + i * 4, 12 + r * 7, 1, 2, R[4]); } p.rect(22, 12, 4, 7, W0[1]); lg(23, 13, 2, 2, RAMP.mint[3]); p.rect(6, 37, 16, 7, LINE); p.rect(6, 37, 16, 1, RAMP.red[1]); }, { solid: [26, 10], tall: 1, light: { y: 24, r: 62, k: 0.95, hue: 'cool' } });
+  m2('phone_booth', 'Phone booth', 32, 58, (p, g, lg) => { box(p, 2, 2, 28, 54, RAMP.red, 2); lg(4, 4, 24, 4, RAMP.wallp[5]); word(p, null, 9, 4, 'TEL', RAMP.red[2]); lg(5, 11, 22, 32, SC[3]); p.rect(15, 11, 2, 42, RAMP.red[3]); p.rect(5, 26, 22, 1, RAMP.red[3]); p.rect(19, 18, 6, 12, W0[1]); p.rect(20, 20, 4, 3, W0[4]); p.rect(5, 43, 22, 10, RAMP.red[1]); }, { solid: [28, 12], tall: 1, light: { y: 30, r: 54, k: 0.8, hue: 'cool' } });
+  m2('truck', 'Delivery truck', 104, 62, (p, g, lg) => { box(p, 30, 3, 70, 43, RAMP.wallp, 4); p.rect(31, 24, 68, 6, RAMP.mint[2]); p.rect(31, 24, 68, 1, RAMP.mint[3]); p.rect(30, 46, 70, 4, W0[1]); box(p, 5, 15, 24, 33, RAMP.mint, 2); p.rect(7, 18, 15, 12, SC[1]); p.rect(7, 18, 15, 2, SC[3]); p.rect(9, 20, 2, 9, SC[2]); p.rect(21, 34, 5, 2, W0[5]); lg(3, 37, 4, 5, RAMP.straw[5]); lg(97, 38, 3, 5, RAMP.red[3]); p.rect(3, 45, 27, 4, W0[2]); for (const c of [18, 76, 88]) for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) { const d = Math.hypot(x, y); if (d < 8.4) p.set(c + x, 51 + y, d > 4.4 ? W0[0] : W0[d > 3 ? 2 : 5]); } }, { solid: [98, 20], sh: 2, tall: 1, light: { y: 20, r: 46, k: 0.6 } });
+  for (const [id, n, r] of [['car_white', 'White car', 'wallp'], ['taxi', 'Taxi', 'straw']]) m2(id, n, 74, 42, (p, g, lg) => { const R = RAMP[r]; for (let y = 0; y < 13; y++) { const s = Math.round(y * 0.7); p.rect(23 - s, 5 + y, 28 + s * 1.5, 1, R[y < 2 ? 5 : 3]); } p.rect(18, 8, 14, 9, SC[1]); p.rect(34, 8, 16, 9, SC[1]); p.rect(18, 8, 14, 2, SC[3]); p.rect(34, 8, 16, 2, SC[3]); box(p, 3, 17, 68, 15, R, 3); p.rect(3, 26, 68, 2, R[2]); p.rect(33, 18, 1, 12, R[1]); p.rect(36, 21, 5, 1, W0[2]); lg(3, 19, 4, 4, RAMP.straw[5]); lg(68, 19, 3, 4, RAMP.red[3]); if (id === 'taxi') { lg(31, 1, 12, 4, RAMP.wallp[5]); p.rect(35, 2, 4, 2, RAMP.straw[2]); } for (const c of [18, 56]) for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) { const d = Math.hypot(x, y); if (d < 7.3) p.set(c + x, 32 + y, d > 4 ? W0[0] : W0[d > 2.6 ? 2 : 5]); } }, { solid: [68, 16], sh: 1, light: { y: 14, r: 40, k: 0.5 } });
+  m2('bus_stop', 'Bus stop', 72, 58, (p, g, lg) => { p.rect(3, 4, 66, 5, W0[3]); p.rect(3, 4, 66, 1, W0[5]); lg(6, 9, 60, 1, RAMP.straw[5]); for (const x of [5, 64]) p.rect(x, 9, 3, 47, W0[2]); p.rect(9, 12, 36, 26, RAMP.night[3]); for (let i = 0; i < 26; i++) p.rect(14 + i * 0.6, 12 + i, 3, 1, RAMP.night[4]); lg(47, 12, 15, 30, RAMP.wallp[5]); lg(49, 14, 11, 9, RAMP.pink[3]); lg(49, 25, 11, 1, W0[3]); lg(49, 28, 8, 1, W0[3]); p.rect(11, 42, 32, 3, OK[4]); p.rect(11, 45, 32, 1, OK[1]); p.rect(14, 46, 2, 9, W0[2]); p.rect(38, 46, 2, 9, W0[2]); }, { solid: [66, 10], tall: 1, light: { y: 30, r: 70, k: 0.8 } });
+  m2('utility_pole', 'Utility pole', 44, 128, (p, g, lg) => { p.rect(19, 4, 5, 121, W0[3]); p.rect(19, 4, 1, 121, W0[5]); p.rect(23, 4, 1, 121, W0[1]); for (const y of [10, 20]) { p.rect(4, y, 36, 2, W0[2]); for (const x of [6, 14, 28, 36]) p.rect(x, y - 3, 2, 3, RAMP.wallp[5]); } box(p, 26, 28, 10, 15, W0, 3); for (let y = 96; y < 118; y++) p.rect(19, y, 5, 1, (y >> 2) & 1 ? RAMP.straw[4] : W0[0]); }, { solid: [9, 6], tall: 1 });
+  m2('bicycle', 'Bicycle', 40, 30, p => { for (const c of [10, 30]) for (let a = 0; a < 6.28; a += 0.09) { p.set(c + Math.cos(a) * 7, 20 + Math.sin(a) * 7, W0[a > 3.1 ? 4 : 1]); } const ln = (x, y, X, Y, c) => { const n = Math.ceil(Math.hypot(X - x, Y - y) * 1.5); for (let i = 0; i <= n; i++) p.rect(x + (X - x) * i / n, y + (Y - y) * i / n, 2, 1, c); }; ln(10, 20, 16, 11, RAMP.mint[2]); ln(16, 11, 26, 11, RAMP.mint[3]); ln(18, 20, 26, 11, RAMP.mint[2]); ln(10, 20, 18, 20, RAMP.mint[2]); ln(26, 7, 30, 20, RAMP.mint[3]); p.rect(13, 8, 6, 2, W0[0]); p.rect(24, 6, 5, 1, W0[4]); p.rect(28, 9, 7, 5, OK[3]); }, { solid: [30, 6] });
+  m2('trash_bags', 'Trash bags', 34, 22, p => { for (const [x, y, r, t] of [[10, 13, 7, 2], [22, 14, 7, 1], [16, 9, 6, 3]]) { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.hypot(i, j * 1.1) < r) p.set(x + i, y + j, W0[i + j < -r * 0.6 ? t + 2 : i + j > r * 0.5 ? Math.max(0, t - 1) : t]); p.rect(x - 1, y - r - 1, 3, 2, W0[t + 2]); } }, { solid: [26, 7] });
+  m2('parasol_table', 'Table with a parasol', 52, 56, p => { p.rect(25, 10, 2, 40, W0[4]); for (let y = 0; y < 13; y++) { const w = Math.sqrt(1 - ((12 - y) / 13) ** 2) * 24; for (let x = -w; x <= w; x++) p.set(26 + x, 3 + y, ((x + 60) / 8 | 0) & 1 ? RAMP.wallp[x > 8 ? 3 : 5] : RAMP.mint[x > 8 ? 1 : 2]); } box(p, 12, 33, 28, 6, RAMP.wallp, 4); p.rect(12, 39, 28, 2, RAMP.wallp[1]); p.rect(17, 29, 4, 5, RAMP.red[3]); p.rect(30, 28, 3, 6, RAMP.mint[2]); for (const x of [3, 41]) { box(p, x, 36, 8, 5, RAMP.blue, 3); p.rect(x + 1, 41, 1, 9, RAMP.blue[2]); p.rect(x + 6, 41, 1, 9, RAMP.blue[1]); } p.rect(20, 49, 12, 3, W0[2]); }, { solid: [44, 14], tall: 1 });
+  m2('guard_rail', 'Guard rail', 36, 18, p => { p.rect(1, 4, 34, 4, W0[5]); p.rect(1, 4, 34, 1, W0[6]); p.rect(1, 7, 34, 1, W0[2]); p.rect(1, 10, 34, 2, W0[4]); for (const x of [4, 29]) p.rect(x, 3, 3, 14, W0[3]); }, { solid: [34, 5] });
+
+  /* 건물. 불이 켜진 창은 밤에 빛난다 */
+  const pane = (p, g, x, y, w, h, on, cool) => { p.rect(x - 1, y - 1, w + 2, h + 2, W0[5]); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const bar = i === w >> 1; p.set(x + i, y + j, bar ? W0[3] : on ? (cool ? SC[3] : RAMP.straw[j < h * 0.4 ? 4 : 5]) : RAMP.night[(i + j) % 9 < 2 ? 4 : 2]); if (on && !bar) g.set(x + i, y + j, cool ? SC[j < h / 2 ? 4 : 3] : LITW[j < h * 0.4 ? 1 : 2]); } if (on && hash(x, y, 316) > 0.5) { p.rect(x + 1, y, (w >> 1) - 2, h, RAMP.oak[3]); g.rect(x + 1, y, (w >> 1) - 2, h, RAMP.oak[3]); } };
+  const big = (id, name, w, h, solid, draw, o = {}) => obj(id, 'Buildings', name, () => { const p = new Px(w, h), g = new Px(w, h); draw(p, g, w >> 1, h - 3); p.outline(LINE); return { c: p.canvas(), g: g.canvas() }; }, { solid, sh: 2, tall: 1, modern: 1, ...o }), slab = (p, x, y, w, h, R, seed) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) p.set(x + i, y + j, R[Math.min(R.length - 1, i < 3 ? 5 : i > w - 9 ? 3 : vnoise(i / 9, j / 7, seed) > 0.74 ? 5 : 4)]); };
+  big('store_24', 'All-night store', 148, 92, [136, 38], (p, g, c, b) => {
+    slab(p, 6, 12, 136, 24, W0, 5); p.rect(4, 8, 140, 5, W0[5]); p.rect(4, 12, 140, 1, W0[2]); const lg = (x, y, w, h, k) => { p.rect(x, y, w, h, k); g.rect(x, y, w, h, k); }; lg(6, 18, 136, 16, RAMP.wallp[5]); lg(6, 18, 136, 4, RAMP.mint[2]); lg(6, 30, 136, 4, RAMP.straw[4]); for (let i = 0; i < 2; i++) word(p, g, 22 + i * 72, 23, 'MART 24', RAMP.mint[1]); p.rect(6, 34, 136, 3, W0[1]);
+    p.rect(6, 37, 136, b - 37, W0[2]); for (const [x, w] of [[9, 52], [87, 52]]) { lg(x, 40, w, b - 47, hexRGB('#e6bd72')); lg(x, 40, w, 3, RAMP.straw[5]); for (let r = 0; r < 2; r++) { lg(x + 2, 53 + r * 14, w - 4, 1, W0[4]); for (let i = 0; i < (w - 6) / 4; i++) { const R = RAMP[['red', 'blue', 'mint', 'leaf', 'pink', 'violet'][hash(i >> 1, r + x, 317) * 6 | 0]], h = 4 + (hash(i >> 1, r, 318) * 5 | 0); lg(x + 3 + i * 4, 53 + r * 14 - h, 3, h, R[3]); } } p.rect(x, b - 7, w, 7, W0[3]); p.rect(x, b - 7, w, 1, W0[5]); p.rect(x + (w >> 1), 40, 1, b - 47, W0[5]); }
+    lg(63, 40, 22, b - 40, SC[2]); lg(63, 40, 22, 9, SC[3]); p.rect(73, 40, 2, b - 40, W0[3]); for (const x of [70, 77]) p.rect(x, 62, 1, 9, W0[2]); lg(66, 45, 6, 4, RAMP.red[3]); lg(76, 45, 6, 4, RAMP.mint[2]); p.rect(61, 40, 2, b - 40, W0[5]); p.rect(85, 40, 2, b - 40, W0[5]);
+  }, { win: [[-42, -14], [0, -10], [42, -14], [0, -60]], light: { y: 14, r: 96, k: 0.75 } });
+  big('apartment', 'Apartment block', 132, 176, [120, 42], (p, g, c, b) => { const R = RAMP.wallp; slab(p, 6, 12, 120, b - 12, R, 6); p.rect(4, 8, 124, 5, W0[5]); p.rect(4, 12, 124, 1, W0[1]); box(p, 50, 0, 26, 9, W0, 4); p.rect(6, 12, 9, b - 12, RAMP.teal[3]); p.rect(6, 12, 2, b - 12, RAMP.teal[4]); for (let f = 0; f < 6; f++) { const y = 20 + f * 21; for (let k = 0; k < 3; k++) { const x = 22 + k * 34; pane(p, g, x, y, 24, 11, hash(f, k, 319) > 0.42, hash(f, k, 320) > 0.75); p.rect(x - 3, y + 12, 30, 3, W0[4]); p.rect(x - 3, y + 12, 30, 1, W0[6]); p.rect(x - 3, y + 15, 30, 1, W0[2]); if (hash(f, k, 321) > 0.6) { p.rect(x + 19, y + 7, 7, 5, W0[5]); p.rect(x + 20, y + 8, 5, 3, W0[2]); } } } p.rect(6, b - 24, 120, 24, W0[3]); p.rect(6, b - 24, 120, 2, W0[5]); p.rect(48, b - 27, 36, 3, W0[2]); pane(p, g, 54, b - 21, 24, 21, 1); p.rect(65, b - 21, 2, 21, W0[4]); for (const x of [16, 30, 92, 106]) { p.rect(x, b - 15, 9, 9, W0[2]); p.rect(x, b - 15, 9, 1, W0[1]); } }, { win: [[-30, -60], [6, -90], [34, -40], [0, -8]] });
+  big('flats_shop', 'Small flats above a shop', 98, 164, [88, 40], (p, g, c, b) => { const lg = (x, y, w, h, k) => { p.rect(x, y, w, h, k); g.rect(x, y, w, h, k); }; brickWall(p, 5, 12, 88, b - 46, RAMP.brick, 7); p.rect(3, 8, 92, 5, W0[4]); p.rect(3, 8, 92, 1, W0[6]); p.rect(3, 12, 92, 1, W0[1]); for (let f = 0; f < 4; f++) for (let k = 0; k < 3; k++) pane(p, g, 13 + k * 27, 21 + f * 24, 17, 13, hash(f, k, 322) > 0.45, hash(f, k, 323) > 0.8); p.rect(5, b - 46, 88, 46, W0[2]); lg(5, b - 46, 88, 13, RAMP.night[1]); p.rect(5, b - 46, 88, 1, W0[4]); word(p, g, 16, b - 42, 'PC', RAMP.neon[3]); word(p, g, 30, b - 42, 'ROOM', RAMP.screen[3]); for (let i = 0; i < 88; i += 4) lg(5 + i, b - 34, 2, 1, RAMP.neon[3]); pane(p, g, 11, b - 28, 42, 21, 1, 1); p.rect(11, b - 7, 42, 7, W0[3]); p.rect(61, b - 29, 24, 29, W0[1]); lg(63, b - 27, 20, 2, RAMP.neon[2]); for (let i = 0; i < 6; i++) { p.rect(63, b - 21 + i * 4, 20, 2, W0[3]); p.rect(63, b - 19 + i * 4, 20, 2, W0[1]); } lg(87, b - 74, 8, 26, RAMP.neon[2]); for (const [i, s] of ['P', 'C'].entries()) word(p, g, 89, b - 70 + i * 9, s, RAMP.neon[5]); }, { door: 24, win: [[-18, -14], [-20, -60], [14, -84]], light: { y: 40, r: 86, k: 0.7, hue: 'pink' } });
+  big('villa', 'Old brick flats', 112, 124, [100, 40], (p, g, c, b) => { brickWall(p, 6, 14, 100, b - 14, RAMP.brick, 9); p.rect(4, 9, 104, 6, W0[3]); p.rect(4, 9, 104, 1, W0[5]); for (let f = 0; f < 3; f++) for (let k = 0; k < 2; k++) { const x = 14 + k * 58; if (f === 2 && k) continue; pane(p, g, x, 24 + f * 32, 26, 14, hash(f, k, 324) > 0.3); p.rect(x - 2, 39 + f * 32, 30, 2, W0[4]); for (let i = 0; i < 28; i += 4) p.rect(x - 1 + i, 34 + f * 32, 1, 6, W0[2]); } p.rect(46, 18, 18, b - 46, W0[3]); for (let f = 0; f < 2; f++) pane(p, g, 49, 24 + f * 32, 12, 10, f); p.rect(44, b - 30, 24, 3, W0[4]); p.rect(47, b - 27, 18, 27, RAMP.teal[1]); p.rect(48, b - 26, 16, 26, RAMP.teal[2]); p.rect(55, b - 26, 1, 26, RAMP.teal[1]); p.rect(74, b - 20, 22, 14, W0[2]); for (let i = 0; i < 6; i++) p.rect(75 + (i % 3) * 7, b - 19 + (i / 3 | 0) * 7, 6, 5, W0[4]); }, { win: [[-28, -70], [28, -40], [0, -50]] });
+  big('corner_shop', 'Corner shop', 120, 84, [108, 38], (p, g, c, b) => { const lg = (x, y, w, h, k) => { p.rect(x, y, w, h, k); g.rect(x, y, w, h, k); }; slab(p, 6, 10, 108, b - 10, RAMP.plas, 8); roofEave(p, 2, 2, 116, 14, RAMP.teal, 5, { in: 4 }); p.rect(10, 18, 100, 13, RAMP.red[3]); p.rect(10, 18, 100, 1, RAMP.red[4]); word(p, null, 38, 22, 'CORNER', RAMP.plas[4]); for (let j = 0; j < 11; j++) for (let i = 0; i < 104; i++) p.set(8 + i, 32 + j, ((i / 8 | 0) & 1 ? RAMP.plas : RAMP.blue)[j > 8 ? 2 : 3]); lg(12, 44, 54, 24, RAMP.straw[5]); for (let r = 0; r < 2; r++) for (let i = 0; i < 12; i++) { const R = RAMP[['red', 'leaf', 'straw', 'pink', 'blue'][hash(i, r, 325) * 5 | 0]]; lg(14 + i * 4, 49 + r * 10, 3, 6, R[3]); lg(14 + i * 4, 49 + r * 10, 3, 1, R[4]); } p.rect(12, 68, 54, b - 68, RAMP.wood[3]); p.rect(12, 68, 54, 1, RAMP.wood[5]); pane(p, g, 74, 44, 30, b - 44, 1); }, { door: 29, win: [[-20, -14], [28, -12]] });
+}
+
+/* 물건을 옛것으로 바꾸는 짝. era: 'past'면 자리는 그대로 두고 이것만 바뀐다 */
+const ERA = { desk_pc: 'desk_old', tv: 'tv_old', bed_low_blue: 'bed_low_pink', chair_office: 'chair', hanger: 'bookshelf', table_low: 'books_pile', store_24: 'corner_shop', apartment: 'villa', vending: 'phone_booth', car_white: 'taxi', parasol_table: 'bench' };
+Object.assign(THEME, {
+  room: { name: 'Small flat', kind: 'house', modern: 1, base: 'j', floor: 'j', wall: 'Q', light: 'night', music: 'city', mons: [], make: modernRoom },
+  street: { name: 'Night street', kind: 'street', modern: 1, base: 'U', floor: 'K', wall: ' ', music: 'city', mons: [], make: modernStreet }
+});
+const eraOf = o => { const e = o && o.era || 'now'; if (e !== 'now' && e !== 'past') throw new Error(`autoMap: era is 'now' or 'past', not '${e}'`); return e === 'past' ? L => L.map(q => [ERA[q[0]] || q[0], ...q.slice(1)]) : L => L; };
+function modernRoom(w, h, seed, o) {
+  w = clampi(w || 13, 12, 16); h = clampi(h || 12, 11, 14); const old = eraOf(o), G = Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => x === 0 || x === w - 1 || y < 2 || y === h - 1 ? 'Q' : 'j')), dx = w - 3; G[h - 1][dx - 1] = G[h - 1][dx] = 'j';
+  const f = hash(seed, 1, 331) < 0.5, X = x => f ? w - x : x, door = [dx, h - 0.7], O = [['bed_low_blue', X(2.1), 6], ['window_city', X(3.6), 1.75], ['desk_pc', X(6.4), 3.6], ['chair_office', X(6.2), 5], ['poster', X(8.6), 1.6], ['hanger', X(9.5), 3.6], ['rug_blue', X(6.2), h * 0.7], ['table_low', X(6.2), h * 0.66], ['tv', X(w - 2.1), h * 0.52], ['laundry_rack', X(2.4), h - 1.5]];
+  if (f) O.push(['fridge', 1.9, h - 1.3]); else O.push(['plant_pot', w - 1.7, 3]); const objects = old(O).filter(q => !(Math.abs(q[1] - dx) < 1.6 && q[2] > h - 2.6));
+  const rect = [dx - 1, h - 0.7, 2, 0.7], at = [dx, h - 2]; return { size: [w, h], base: 'Q', grid: G.map(r => r.join('')), objects, light: o && o.hour === 'day' ? 'indoor' : 'night', music: 'city', entry: at.slice(), exit: door, spots: [[X(4.4), h * 0.5], [X(6.2), h * 0.83]], gates: { south: { rect, at, face: 'up' } }, places: { bed: [X(4), 5.2], desk: [X(6.2), 5.6], window: [X(4), 2.9], table: [X(6.2), h * 0.66 + 1.1] }, theme: 'room', era: o && o.era || 'now' };
+}
+function modernStreet(w, h, seed, o) {
+  w = Math.max(w || 44, 40); h = Math.max(h || 34, 30); const old = eraOf(o), past = o && o.era === 'past', G = Array.from({ length: h }, () => Array(w).fill('U')), rect = (x, y, a, b, c) => { for (let j = y; j < y + b; j++) for (let i = x; i < x + a; i++) if (G[j] && G[j][i] !== undefined) G[j][i] = c; }, R = i => hash(i, seed, 333);
+  rect(0, 11, w, 2, 'K'); rect(0, 13, w, 1, 'Z'); rect(0, 14, w, 5, 'R'); rect(0, 16, w, 1, 'F'); rect(0, 19, w, 3, 'K'); rect(0, 22, w, h - 22, '.'); const cw = Math.round(w * (0.44 + R(1) * 0.1)); rect(cw, 14, 4, 5, 'E'); rect(cw, 13, 4, 1, 'T'); rect(cw, 19, 4, 1, 'T'); rect(cw, 22, 3, h - 22, 'K');
+  for (const [x, y, a, b] of [[cw - 7, 14, 5, 2], [cw - 6, 17, 2, 1], [cw + 6, 17, 5, 2], [cw + 8, 14, 3, 1], [4 + (R(2) * 4 | 0), 14, 4, 1], [3 + (R(3) * 3 | 0), 17, 5, 2], [w - 10, 17, 4, 2], [w - 7, 14, 4, 1]]) rect(x, y, a, b, '@');
+  rect(0, 0, w, 10, '$'); const a = 5.2, O = [['apartment', a, 11], ['store_24', a + 9.6, 11], ['flats_shop', a + 18.4, 11], ['villa', a + 25.6, 11], ['flats_shop', a + 33, 11], ['vending', a + 15.3, 11.3], ['parasol_table', a + 4.9, 12.7], ['trash_bags', a + 22.2, 11.4], ['bicycle', a + 21.9, 12.4], ['traffic_light', cw - 0.7, 13.7], ['traffic_light', cw + 4.7, 20.2], ['utility_pole', a + 28.9, 12.9], ['bus_stop', cw + 12, 20.6], ['car_white', w - 8, 15.7], ['bench', 7, 23.4], ['bench', cw - 5, 23.4]];
+  for (let x = 3.5; x < w; x += 9.5) O.push(['street_light', x, 13.6], ['street_light', x + 4.6, 19.9]); for (const [i, x] of [6, 15, cw - 2, cw + 5, w - 12, w - 5].entries()) O.push(['lamp', x, 24.4 + (i % 2) * 4]); O.push(['bench', cw - 7, 29], ['flowers', cw + 5.6, 25.4], ['flowers', cw - 3.6, 27.4], ['tall_grass', 9.5, 27], ['flowers', w - 9, 27.6]); for (let i = 0; i < 7; i++) { const x = 2 + i * w / 7 + R(i + 70) * 2; if (Math.abs(x - cw - 1.5) > 3.4) O.push(['tree' + (1 + (R(i + 80) * 4 | 0)), x, 29.6 + R(i + 90) * 2]); } for (let i = 0; i < 9; i++) { const x = 1.6 + i * w / 9 + R(i + 20) * 2; if (Math.abs(x - cw - 1.5) > 3.4) O.push([R(i + 40) > 0.4 ? 'tree' + (1 + (R(i + 50) * 4 | 0)) : 'blossom' + (1 + (R(i + 60) * 3 | 0)), x, 25.2 + R(i + 30)], ['bush' + (1 + i % 4), x + 1.8, 23.6]); }
+  const c = y => y + 0.5, gates = { west: { rect: [0, 10.8, 0.9, 11.2], at: [2.4, 12.6], face: 'right' }, east: { rect: [w - 0.9, 10.8, 0.9, 11.2], at: [w - 2.4, 12.6], face: 'left' }, south: gateOf('south', c(cw + 1), w, h) };
+  const doors = [{ id: 'home', at: [a, 11.8] }, { id: 'store', at: [a + 9.6, 11.8] }, { id: 'pc_room', at: [a + 19.9, 11.8] }]; return { size: [w, h], base: 'U', grid: G.map(r => r.join('')), objects: old(O), light: 'outdoor', weather: null, music: 'city', flies: [22, 40], entry: gates.west.at.slice(), exit: gates.east.at.slice(), spots: [[a + 13, 12.4], [cw + 1.5, 20.6], [cw - 6, 20.8], [8, 20.8], [w - 6, 20.8], [a + 24, 12.4]], gates, doors, crossing: [cw + 2, 16.5], landmark: { id: past ? 'corner_shop' : 'store_24', at: [a + 9.6, 11.8] }, theme: 'street', era: o && o.era || 'now' };
+}
 /* ───────── 소리 엔진 ─────────
    악기 소리를 미리 계산해 샘플로 만들고(피아노·하프·현악·플루트·금관·합창·첼레스타…),
    멜로디와 코드 진행만 적으면 화음·반주·베이스·타악기를 붙여 연주한다. 모두 울림(리버브)을 거친다 */
@@ -4458,6 +4905,7 @@ const BGM = {
   home: { name: 'Warm home', bpm: 92, root: 64, sc: 'maj', bar: 6, A: ['1 6 4 5 1 6 2 5', "3---5- 3---1- 4-5-6- 5----- 3-4-5- 1'---6- 4---2- 5-----"], B: ['4 1 2 5 4 1 5 1', "6---1'- 5---3- 4---6- 5---2- 6-7-1'- 5---3- 2---7,- 1-----"], lead: ['piano', 'flute'], arp: ['guitar', 'waltz'], pad: 'strings', bass: 'waltz', drum: null },
   battle: { name: 'Clash', bpm: 152, root: 50, sc: 'min', A: ['1 1 6 7 1 1 4 5M', "1-1-3-5- 5-4-3-1- 6-6-1'-6- 7---2'--- 3'-2'-1'-5- 5-3-4-5- 6-4-6-1'- 7#---5---"], B: ['6 7 1 3 6 7 5M 5M', "1'---3'--- 2'---7--- 1'-5-1'-3'- 5---7--- 6-1'-3'--- 4'---2'--- 7#-5-7#-2'- 5-------"], lead: ['brass', 'violin'], arp: ['strings', 'drive'], pad: 'strings', bass: 'drive', drum: 'battle' },
   boss: { name: 'Giant shadow', bpm: 144, root: 48, sc: 'min', A: ['1 1 7 7 6 6 5M 5M', "1-5-1'-5- 3'---2'-1'- 2'-7-4-7- 7---2'--- 1'-6-3-6- 3'---1'--- 7#-5-2-5- 7#---2'---"], B: ['4 1 4 1 6 7 5M 1', "4'---1'-6- 5-3'-1'-5- 6-1'-4'--- 3'-2'-1'--- 3'---1'--- 4'---2'--- 5'-4'-2'-7#- 1'-------"], lead: ['brass', 'choir'], arp: ['strings', 'drive'], pad: 'choir', bass: 'drive', drum: 'boss' },
+  city: { name: 'City after midnight', bpm: 74, root: 65, sc: 'maj', A: ['6 2 5 1 6 2 5 1', "3---5-3- 2---1--- 7,---2-5- 3------- 3---5-6- 1'---6--- 5---3-2- 1-------"], B: ['4 5 3 6 2 5 1 1', "6---5-4- 5---7--- 5---3-1- 6,---1--- 4---6-1'- 7---5--- 3------- --------"], lead: ['epiano', 'flute'], arp: ['piano', 'slow'], pad: 'strings', bass: 'half', drum: 'soft' },
   sad: { name: 'Farewell', bpm: 66, root: 57, sc: 'min', A: ['1 5 6 3 4 1 4 5M', "5---3-2- 2---7,--- 1-2-3-6- 5------- 4-5-6-4- 5---3--- 6-5-4-3- 2-------"], B: ['6 3 4 1 6 3 5M 1', "1'---7-6- 7---5--- 6-5-4-6- 5------- 3'---2'-1'- 7---5--- 5-4-2-7#,- 1-------"], lead: ['piano', 'cello'], arp: ['piano', 'slow'], pad: 'strings', bass: 'long', drum: null },
   victory: { name: 'Victory', bpm: 124, root: 60, sc: 'maj', A: ['1 4 5 1 6 4 5 1', "1-1-3-5- 6---1'--- 7-6-5-7- 1'---5--- 6-1'-3'--- 1'-6-4-6- 5-6-7-2'- 1'-------"], B: ['4 5 1 6 2 5 1 1', "6-6-1'--- 7-5-2'--- 3'---1'-5- 6---1'--- 4-6-2'--- 7---5--- 1'------- 1'-------"], lead: ['brass', 'violin'], arp: ['strings', 'pulse'], pad: 'strings', bass: 'walk', drum: 'royal' },
   festival: { name: 'Festival night', bpm: 134, root: 62, sc: 'maj', A: ['1 5 1 4 1 5 5 1', "5-5-3-5- 2-5-7--- 1'-1'-5-3- 4-6-1'--- 5-6-5-3- 2-3-4-2- 5-4-2-7,- 1-------"], B: ['4 1 5 1 4 1 2 5', "6-1'-6-4- 5---3--- 7-6-5-2- 3---5--- 1'-1'-6-4- 5-3-1--- 4-4-6-2- 5-------"], lead: ['violin', 'flute'], arp: ['guitar', 'strum'], pad: 'strings', bass: 'walk', drum: 'dance' },
@@ -4503,7 +4951,7 @@ const SFX = {
   swing: ['Swing', () => { noise(.2, 1, 700 * R2(), 0, { to: 3200, q: 1.4, atk: .05, wet: .12 }); noise(.12, .16, 5200, .05, { type: 'highpass' }); }], hit: ['Impact', () => { D1x('tom', .75, 1.25 * R2()); noise(.09, .9, 1900, 0, { q: .6 }); noise(.2, .3, 420, .01, { type: 'lowpass' }); tone(2300 * R2(), .09, 'triangle', .035); }], hurt: ['Damage', () => { D1x('dum', .9, .8); noise(.16, .5, 900, 0, { to: 260 }); N1('cello', 45, 0, .16, .7); }], kill: ['Defeat', () => { D1x('kick', .8, 1.1); noise(.5, .55, 1500, 0, { to: 180, q: .5, wet: .5 }); N1('harp', 72, .05, .3, .5); N1('harp', 65, .11, .4, .5); }],
   coin: ['Coin', () => { tone(2489, .3, 'sine', .13, 0, 0, .5); tone(3322, .45, 'sine', .15, 0, .07, .5); tone(6640, .12, 'sine', .015, 0, .07); }], item: ['Obtain', () => { run1('harp', [67, 71, 74, 79, 83, 86], .06, .5, .75); N1('celesta', 91, .36, .8, .6); N1('strings', 67, .02, .9, .5); }], heal: ['Recover', () => { run1('harp', [62, 66, 69, 74, 78, 81], .07, .7, .6); N1('choir', 74, .05, .9, .55); noise(.8, .05, 6000, 0, { atk: .3, wet: .6 }); }], level: ['Level up', () => { for (const [m, t, d] of [[60, 0, .14], [64, .14, .14], [67, .28, .14], [72, .42, .9]]) { N1('brass', m, t, d, .75); N1('brass', m - 5, t, d, .45); } run1('harp', [72, 76, 79, 84, 88, 91], .05, .6, .5); N1('strings', 64, .42, 1, .6); D1x('timpani', .7, 1.2, .42); D1x('cymbal', .5, 1, .42); }], quest: ['Quest chime', () => { N1('strings', 60, 0, 1.3, .6); N1('strings', 67, 0, 1.3, .5); for (const [m, t] of [[67, 0], [72, .16], [76, .32], [79, .48]]) N1('piano', m, t, .8, .7); N1('bell', 84, .5, 1, .5); }],
   door: ['Door', () => { noise(.35, .28, 260, 0, { q: 7, to: 420, atk: .1 }); D1x('dum', .7, .7, .3); D1x('block', .3, .5, .3); }], chest: ['Chest', () => { noise(.25, .2, 320, 0, { q: 6, to: 620, atk: .06 }); D1x('dum', .6, .9, .2); run1('celesta', [79, 83, 86, 91], .08, .6, .5); noise(.7, .05, 7000, .2, { atk: .2, wet: .6 }); }], fire: ['Blaze', () => { noise(.75, .75, 380, 0, { to: 1500, q: .4, atk: .06, wet: .35 }); noise(.5, .16, 3600, .05, { atk: .12 }); D1x('kick', .5, .8); for (let i = 0; i < 5; i++) noise(.02, .25, 2500 + i * 500, .12 + Math.random() * .4); }], ice: ['Ice', () => { run1('celesta', [96, 91, 98, 88, 95], .035, .5, .55); noise(.35, .28, 6500, 0, { type: 'highpass', wet: .5 }); for (let i = 0; i < 4; i++) tone(2600 + Math.random() * 2600, .14, 'sine', .035, 0, i * .04, .6); }], thunder: ['Lightning', () => { noise(.06, 1, 4200, 0, { q: .3 }); noise(1.6, .9, 190, .03, { to: 60, type: 'lowpass', wet: .7 }); D1x('timpani', .9, .7, .03); noise(.25, .4, 2200, .08, { q: .4 }); }], boom: ['Explosion', () => { D1x('kick', .75, .6); D1x('timpani', .6, .6); noise(1.1, .8, 900, 0, { to: 70, type: 'lowpass', wet: .5 }); noise(.3, .3, 3000); }],
-  jump: ['Jump', () => { tone(240, .16, 'triangle', .1, 520, 0, .1); noise(.1, .12, 900); }], alert: ['Alert', () => { N1('violin', 81, 0, .09, .7); N1('violin', 88, .1, .22, .8); D1x('tak', .5); }], save: ['Save', () => { run1('bell', [72, 79, 84], .16, .9, .6); N1('choir', 67, 0, 1.2, .5); }], warp: ['Move', () => { noise(1, .3, 400, 0, { to: 5000, q: 3, atk: .4, wet: .7 }); run1('harp', [60, 64, 67, 71, 74, 78, 81, 86], .055, .5, .55); N1('choir', 72, .1, .9, .6); }], step: ['Footstep', () => footstep('grass')], page: ['Bookshelf', () => noise(.16, .6, 2800, 0, { to: 1200, atk: .04, wet: .1 })], drink: ['Drink', () => { for (let i = 0; i < 3; i++) tone(300 + i * 40, .08, 'sine', .3, 520, i * .13, .1); }], rock: ['Rumble', () => { D1x('tom', .9, .6); noise(.4, .7, 300, 0, { type: 'lowpass', to: 90 }); }], splash: ['Water', () => { noise(.4, .45, 1400, 0, { to: 500, atk: .02, wet: .4 }); for (let i = 0; i < 4; i++) tone(500 + Math.random() * 700, .07, 'sine', .05, 1300, .08 + i * .05); }]
+  jump: ['Jump', () => { tone(240, .16, 'triangle', .1, 520, 0, .1); noise(.1, .12, 900); }], alert: ['Alert', () => { N1('violin', 81, 0, .09, .7); N1('violin', 88, .1, .22, .8); D1x('tak', .5); }], save: ['Save', () => { run1('bell', [72, 79, 84], .16, .9, .6); N1('choir', 67, 0, 1.2, .5); }], warp: ['Move', () => { noise(1, .3, 400, 0, { to: 5000, q: 3, atk: .4, wet: .7 }); run1('harp', [60, 64, 67, 71, 74, 78, 81, 86], .055, .5, .55); N1('choir', 72, .1, .9, .6); }], step: ['Footstep', () => footstep('grass')], page: ['Bookshelf', () => noise(.16, .6, 2800, 0, { to: 1200, atk: .04, wet: .1 })], drink: ['Drink', () => { for (let i = 0; i < 3; i++) tone(300 + i * 40, .08, 'sine', .3, 520, i * .13, .1); }], rock: ['Rumble', () => { D1x('tom', .9, .6); noise(.4, .7, 300, 0, { type: 'lowpass', to: 90 }); }], buzz: ['Phone vibration', () => { for (const t of [0, .32]) { tone(148, .22, 'square', .09, 142, t, .05); noise(.2, .18, 300, t, { q: 3 }); } }], horn: ['Car horn', () => { for (const f of [392, 494]) tone(f, .55, 'sawtooth', .07, f * .985, 0, .5); }], type: ['Typing', () => { for (let i = 0; i < 7; i++) noise(.025, .32, 2400 + Math.random() * 1400, i * .085 + Math.random() * .04, { q: 2 }); }], notice: ['Notice window', () => { N1('celesta', 79, 0, .3, .6); N1('celesta', 86, .09, .5, .7); tone(1760, .25, 'sine', .03, 0, .09, .5); }], rewind: ['Rewind', () => { noise(1.6, .25, 2600, 0, { to: 300, q: 4, atk: .5, wet: .5 }); for (let i = 0; i < 14; i++) D1x('block', .35, 1.5 - i * .05, i * .11); run1('celesta', [91, 88, 84, 79, 76, 72, 67, 64], .17, .35, .5); }], splash: ['Water', () => { noise(.4, .45, 1400, 0, { to: 500, atk: .02, wet: .4 }); for (let i = 0; i < 4; i++) tone(500 + Math.random() * 700, .07, 'sine', .05, 1300, .08 + i * .05); }]
 };
 const sfx = k => { if (sndOn && live() && SFX[k]) SFX[k][1](); };
 const FOOT = { grass: [1500, .09, .11], stone: [900, .05, .16], wood: [340, .07, .3], sand: [2600, .1, .08], snow: [3300, .12, .1], water: [1100, .16, .16] };
@@ -4521,7 +4969,7 @@ let B, bg, RAW, rg, SH, sg, LM, lg, EM, eg, D1, d1g, D2, d2g, B1, b1g, B2, b2g, 
 function radial(r, stops) { const [c, g] = surf(r * 2, r * 2), q = g.createRadialGradient(r, r, 0, r, r, r); for (const [o, k] of stops) q.addColorStop(o, k); g.fillStyle = q; g.fillRect(0, 0, r * 2, r * 2); return c; }
 const LIGHT = radial(72, [[0, 'rgba(255,226,164,1)'], [0.25, 'rgba(255,204,136,.78)'], [0.6, 'rgba(255,168,104,.28)'], [1, 'rgba(255,140,90,0)']]);
 const GLOW = radial(20, [[0, 'rgba(255,196,110,.6)'], [0.3, 'rgba(255,146,56,.26)'], [1, 'rgba(255,130,70,0)']]);
-const FLY = radial(7, [[0, 'rgba(210,255,140,.8)'], [0.35, 'rgba(150,230,110,.25)'], [1, 'rgba(110,200,110,0)']]);
+const FLY = radial(7, [[0, 'rgba(210,255,140,.8)'], [0.35, 'rgba(150,230,110,.25)'], [1, 'rgba(110,200,110,0)']]), FLYB = radial(15, [[0, 'rgba(236,255,170,.95)'], [0.16, 'rgba(200,250,130,.5)'], [0.5, 'rgba(140,220,110,.16)'], [1, 'rgba(110,200,110,0)']]);
 const HOLE = radial(30, [[0, 'rgba(0,0,0,1)'], [0.65, 'rgba(0,0,0,1)'], [1, 'rgba(0,0,0,0)']]);
 const PUFF = [3, 4, 5, 6].map((r, i) => { const p = new Px(r * 2 + 2, r * 2 + 2); for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const dx = x - r, dy = y - r, d = Math.hypot(dx, dy); if (d < r - 0.2) p.set(x, y, dx + dy < -r * 0.35 ? [250, 244, 236] : dx + dy > r * 0.6 ? [176, 168, 190] : [218, 210, 216]); } return p.canvas(); });
 const CLOUD = (() => { // 이어 붙는 구름 그림자
@@ -4535,7 +4983,7 @@ const FX = { grade: 1, lights: 1, shadow: 1, bloom: 1, dof: 1, water: 1, particl
 /* 플레이어용 그래픽 단계: 2 높음, 1 보통, 0 낮음. 등불·날씨·색은 이야기에 쓰이므로 어느 단계에서도 남긴다 */
 const GFX_OFF = [['dof', 'bloom', 'leaves', 'rays', 'clouds', 'water', 'shadow'], ['dof', 'bloom', 'leaves'], []]; let gfx = 2; function setGfx(n) { gfx = n; for (const k of GFX_OFF[0]) FX[k] = GFX_OFF[n].includes(k) ? 0 : 1; } setGfx([0, 1, 2].includes(PREF.gfx) ? PREF.gfx : 2);
 let topPad = 0, view, vg, W = 180, H = 380, SCL = 6, M = null, STO = null, T = 0, mode = 0, flow = !calm, FORE = []; const cam = { x: 0, y: 0, ox: 0, oy: 0, tgt: null, shake: 0 };
-const hueCache = {}; function lightOf(h) { if (!h) return LIGHT; if (hueCache[h]) return hueCache[h]; const c = { lava: '255,120,50', blue: '120,200,255', pink: '255,150,200', teal: '130,255,190', violet: '190,130,255' }[h] || '255,214,150'; return hueCache[h] = radial(72, [[0, `rgba(${c},1)`], [0.25, `rgba(${c},.7)`], [0.6, `rgba(${c},.22)`], [1, `rgba(${c},0)`]]); }
+const hueCache = {}; function lightOf(h) { if (!h) return LIGHT; if (hueCache[h]) return hueCache[h]; const c = { lava: '255,120,50', blue: '120,200,255', pink: '255,150,200', teal: '130,255,190', violet: '190,130,255', cool: '190,225,255', green: '150,255,170' }[h] || '255,214,150'; return hueCache[h] = radial(72, [[0, `rgba(${c},1)`], [0.25, `rgba(${c},.7)`], [0.6, `rgba(${c},.22)`], [1, `rgba(${c},0)`]]); }
 function buildFore() { FORE = [1, 2].map(s => { const p = new Px(96, 70), h = n => hash(n, s, 77), R = [[16, 38, 48], [24, 58, 60], [34, 80, 66], [48, 104, 68], [78, 134, 70], [118, 164, 78]], bl = []; for (let i = 0; i < 17; i++) { const a = i * 2.4, d = Math.sqrt(i / 17); bl.push([48 + Math.cos(a) * d * 33, 34 + Math.sin(a) * d * 21, 10 + h(i + 40) * 4]); } crown(p, bl, R, s); const src = p.canvas(), [half, hg] = surf(64, 47), [o, og] = surf(96, 70); hg.imageSmoothingEnabled = og.imageSmoothingEnabled = true; hg.drawImage(src, 0, 0, 64, 47); og.drawImage(half, 0, 0, 96, 70); return o; }); }
 function resize() {
   const dpr = devicePixelRatio || 1, vh = innerHeight, sw = Math.min(innerWidth, Math.round(vh * 0.64)); SCL = Math.max(1, Math.round(sw * dpr / 180)); W = Math.ceil(sw * dpr / SCL); H = Math.min(640, Math.ceil(vh * dpr / SCL)); $('stage').style.width = sw + 'px'; view.width = W; view.height = H; view.style.width = W * SCL / dpr + 'px'; view.style.height = H * SCL / dpr + 'px';
@@ -4546,7 +4994,7 @@ function resize() {
 }
 /* 시간대: 시각, 곱하기 rgb, 소프트라이트 rgb·a, 등불, 그림자 kx ky a, 블룸, 갓레이, 구름 */
 const KF = [[0, 76, 86, 150, 70, 90, 210, .10, 1, .5, .3, .16, .5, 0, 0], [4.6, 74, 86, 160, 70, 90, 210, .10, 1, .5, .3, .16, .5, 0, 0], [6.2, 220, 180, 196, 255, 150, 130, .22, .35, -1.1, .22, .2, .3, .5, .3], [8, 252, 242, 228, 255, 236, 200, .12, 0, -.7, .26, .3, .16, .55, .8], [12, 255, 254, 250, 255, 244, 214, .10, 0, .3, .24, .34, .14, .3, 1], [15.5, 255, 246, 226, 255, 226, 170, .14, 0, .75, .28, .34, .16, .5, .9], [17.4, 255, 218, 184, 255, 160, 90, .22, .25, 1.15, .28, .34, .26, 1, .5], [18.6, 240, 168, 168, 255, 120, 100, .20, .75, 1.35, .24, .28, .36, .7, .2], [19.8, 142, 116, 176, 170, 90, 170, .20, 1, .9, .28, .2, .46, .12, 0], [21, 82, 92, 154, 70, 90, 210, .10, 1, .5, .3, .16, .5, 0, 0], [24, 76, 86, 150, 70, 90, 210, .10, 1, .5, .3, .16, .5, 0, 0]];
-const FIXED = { indoor: [0, 232, 208, 190, 255, 190, 130, .14, .5, .25, .22, .2, .3, 0, 0], cave: [0, 78, 80, 128, 90, 80, 200, .10, 1, .3, .2, .3, .5, 0, 0], dark: [0, 44, 46, 84, 90, 80, 200, .08, 1, .3, .2, .3, .55, 0, 0] };
+const FIXED = { indoor: [0, 232, 208, 190, 255, 190, 130, .14, .5, .25, .22, .2, .3, 0, 0], cave: [0, 78, 80, 128, 90, 80, 200, .10, 1, .3, .2, .3, .5, 0, 0], night: [0, 112, 112, 168, 110, 120, 214, .12, .86, .25, .22, .24, .5, 0, 0], dark: [0, 44, 46, 84, 90, 80, 200, .08, 1, .3, .2, .3, .55, 0, 0] };
 const env = new Float32Array(15); let mulCol = '', softCol = '', envKey = '';
 function setEnv() { const lt = M.def.light || 'outdoor', F0 = FIXED[lt], w = G.weather || M.def.weather, key = F0 ? lt : (hourQ() + '|' + w); if (key === envKey) return; envKey = key; if (F0) for (let i = 0; i < 15; i++) env[i] = F0[i]; else { let i = 0; while (KF[i + 1][0] < G.hour) i++; const a = KF[i], b = KF[i + 1], t = (G.hour - a[0]) / (b[0] - a[0]); for (let k = 0; k < 15; k++) env[k] = a[k] + (b[k] - a[k]) * t; if (w === 'rain' || w === 'fog' || w === 'ash') { env[1] *= w === 'fog' ? .88 : .74; env[2] *= w === 'ash' ? .7 : .82; env[3] *= w === 'ash' ? .72 : .92; env[13] = 0; env[14] = 0; env[11] *= .4; env[8] = Math.max(env[8], .35); } } mulCol = `rgb(${env[1] | 0},${env[2] | 0},${env[3] | 0})`; softCol = `rgb(${env[4] | 0},${env[5] | 0},${env[6] | 0})`; }
 const hourQ = () => Math.round(G.hour * 40), hourName = h => h < 4.8 || h >= 19.6 ? tr('Night') : h < 7 ? tr('Dawn') : h < 16.6 ? tr('Day') : tr('Sunset');
@@ -4615,7 +5063,8 @@ function post(g) {
     g.globalCompositeOperation = 'soft-light'; g.globalAlpha = env[7]; g.fillStyle = softCol; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
   if (FX.lights && n > 0.02) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = n * 0.86; g.drawImage(EM, 0, 0); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; drawFx(g); g.globalCompositeOperation = 'lighter';
   if (FX.lights && n > 0.02) { g.globalAlpha = n * 0.12; g.drawImage(EM, 0, 0); for (let i = 0; i < M.lamps.length; i++) { const q = M.lamps[i], x = q.x - cam.x, y = q.ly - cam.y; if (q.hue || !vis(x, y, 60)) continue; g.globalAlpha = n * 0.75 * q.k * lit(i, 1); g.drawImage(GLOW, x - 20, y - 20); if (M.hasWater && FX.water) { if (q.ax === undefined) q.ax = M.axis(q.x, q.y); if (q.ax >= 0) { g.fillStyle = '#ffb868'; for (let r = 0; r < 26; r++) { const yy = q.ax + 6 + r - cam.y; if (yy > H) break; if (yy + cam.y >= M.H || TID[M.ids[(yy + cam.y) * M.W + q.x]].liquid !== 1) break; const w2 = 3 + Math.sin(r * 1.3 + T * 4) * 2.4; g.globalAlpha = n * 0.42 * (1 - r / 26); g.fillRect(Math.round(x + Math.sin(r * 0.9 + T * 3) * 1.6 - w2 / 2), yy, Math.round(w2), 1); } } } } }
-  if (FX.particles && out && n > 0.6 && w !== 'rain' && w !== 'snow' && w !== 'ash' && M.leafy) for (let i = 0; i < 44; i++) { const b = Math.sin(T * 1.6 * pv[i] + pp[i] * 3); if (b < 0) continue; const x = wrap(px[i] + Math.sin(T * 0.5 * pv[i] + pp[i]) * 16 - cam.x, W + 40) - 20 | 0, y = wrap(py[i] + Math.cos(T * 0.4 + pp[i] * 2) * 10 - cam.y, H + 40) - 20 | 0; g.globalAlpha = b * (n - 0.6) * 2.2; g.drawImage(FLY, x - 7, y - 7); g.fillStyle = '#eaffb0'; g.fillRect(x, y, 1, 1); }
+  const fl = M.def.flies === undefined ? M.leafy : M.def.flies; /* 반딧불: 풀밭이면 해가 기울 때부터. flies: [위, 아래]면 그 줄 사이에서만, false면 없음 */
+  if (FX.particles && out && n > 0.3 && w !== 'rain' && w !== 'snow' && w !== 'ash' && fl) for (let i = 0; i < 44; i++) { const b = Math.sin(T * 1.6 * pv[i] + pp[i] * 3); if (b < 0) continue; const x = wrap(px[i] + Math.sin(T * 0.5 * pv[i] + pp[i]) * 16 - cam.x, W + 40) - 20 | 0, y = wrap(py[i] + Math.cos(T * 0.4 + pp[i] * 2) * 10 - cam.y, H + 40) - 20 | 0; if (fl.length && (y + cam.y < fl[0] * 16 || y + cam.y > fl[1] * 16)) continue; g.globalAlpha = Math.min(1, b * (n - 0.3) * 1.7); if (i % 3) g.drawImage(FLY, x - 7, y - 7); else g.drawImage(FLYB, x - 15, y - 15); g.fillStyle = '#f4ffcc'; g.fillRect(x, y, i % 3 ? 1 : 2, i % 3 ? 1 : 2); }
   if (FX.rays && env[13] > 0.02) { g.globalCompositeOperation = 'screen'; g.globalAlpha = env[13] * (0.62 + 0.12 * Math.sin(T * 0.6)); g.drawImage(rays, wrap(cam.x * 0.4 + T * 1.5, W * 0.72) | 0, 0, W, H, 0, 0, W, H); }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (FX.bloom) { const a = B1.width, b = B1.height; b1g.globalCompositeOperation = 'copy'; b1g.drawImage(B, 0, 0, a, b); b1g.globalCompositeOperation = 'multiply'; b1g.drawImage(B1, 0, 0); b1g.drawImage(B1, 0, 0); b2g.globalCompositeOperation = 'copy'; b2g.drawImage(B1, 0, 0, B2.width, B2.height); b1g.globalCompositeOperation = 'lighter'; b1g.drawImage(B2, 0, 0, a, b); b2g.drawImage(B1, 0, 0, B2.width, B2.height); b1g.globalCompositeOperation = 'copy'; b1g.drawImage(B2, 0, 0, a, b); g.imageSmoothingEnabled = true; g.globalCompositeOperation = 'lighter'; g.globalAlpha = env[12] * (M.bright ? 0.3 : 0.55); g.drawImage(B1, 0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; }
@@ -4631,7 +5080,7 @@ function weatherFx(g, w, n) {
 function overlay(g) { // 숫자, 감정 표시, 체력 막대: 언제나 선명하게
   for (const a of actors) { if (a.hidden) continue; const x = Math.round(a.x) - cam.x, y = Math.round(a.y) - cam.y - a.sheet.h; if (a.emoT > 0) g.drawImage(emoCanvas(a.emo), x - 8, y - 13 + (a.id === 'kid' ? 8 : 0) - Math.max(0, Math.round((a.emoT - a.emoD + 0.15) * 20))); if (a.kind === 2 && a.hp < a.max && !a.boss) { g.fillStyle = '#1c1430'; g.fillRect(x - 9, y + 4, 18, 4); g.fillStyle = '#e0503a'; g.fillRect(x - 8, y + 5, Math.max(1, Math.round(16 * a.hp / a.max)), 2); } }
   for (const f of nums) if (f.on) { const y = Math.round(f.y - cam.y - Math.sin(Math.min(1, f.t * 2.4) * 1.57) * 13), k = f.big ? (f.t < 0.05 ? 3 : 2) : f.t < 0.06 ? 2 : 1, x0 = Math.round(f.x - cam.x - f.s.length * 2 * k); for (let i = 0; i < f.s.length; i++) { const d = f.s[i] === '+' ? 10 : +f.s[i]; g.drawImage(f.c, d * 6, 0, 6, 8, x0 + i * 4 * k, y - 4 * (k - 1), 6 * k, 8 * k); } }
-  if (ev.fade > 0) { g.globalAlpha = ev.fade; g.fillStyle = ev.fadeCol; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+  if (ev.fade > 0) { g.globalAlpha = ev.fade; g.fillStyle = ev.fadeCol; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } if (ev.cross) ev.cross(g);
 }
 function aimCam(dt) { const t = cam.tgt || hero, ax = Math.round(t.x), ay = Math.round(t.y); let gx = ax - (W >> 1), gy = ay - Math.round(H * 0.55); if (M.W <= W) gx = -((W - M.W) >> 1); else gx = clampi(gx, 0, M.W - W); if (M.H <= H) gy = -Math.round((H - M.H) * 0.42); else gy = clampi(gy, -topPad, M.H - H); if (cam.ease > 0 && cam.fx === cam.fx && cam.fx !== undefined) { cam.fx += (gx - cam.fx) * Math.min(1, dt * 5); cam.fy += (gy - cam.fy) * Math.min(1, dt * 5); if (Math.abs(gx - cam.fx) + Math.abs(gy - cam.fy) < 1 && !cam.tgt) cam.ease = 0; cam.x = Math.round(cam.fx); cam.y = Math.round(cam.fy); } else { cam.x = cam.fx = gx; cam.y = cam.fy = gy; } if (cam.shake > 0 && PREF.calm) cam.shake = 0; if (cam.shake > 0) { cam.shake -= dt; cam.x += Math.round((Math.random() - 0.5) * cam.amp * 2); cam.y += Math.round((Math.random() - 0.5) * cam.amp * 2); } if (cam.kick > 0) { cam.kick -= dt; const k = Math.round(cam.kick * 26 * calmK()); cam.x += Math.round(cam.kx * k); cam.y += Math.round(cam.ky * k); } }
 function render(dt) {
@@ -4730,7 +5179,7 @@ if (typeof module !== 'undefined') module.exports.makeAI = makeAI;
 /* ───────── 엔진: 규칙 ───────── */
 let G = null; const ev = { depth: 0, busy: 0, fade: 0, fadeCol: '#0e0c1c', tasks: [] }, inp = { x: 0, y: 0 }, keys = new Set(); let S0 = null, playing = false, paused = false, testMode = false;
 const SKILL = { fire: { name: 'Fireball', mp: 4, pow: 1.5, fx: 'fire', shot: 'fire', icon: ['staff', 'red'], desc: 'Throws a ball of fire ahead' }, ice: { name: 'Ice Spikes', mp: 5, pow: 1.3, fx: 'ice', area: 54, icon: ['wand', 'blue', 'white'], desc: 'Freezes nearby enemies' }, bolt: { name: 'Thunderbolt', mp: 8, pow: 2.4, fx: 'lightning', near: 3, icon: ['wand', 'gold', 'purple'], desc: 'Strikes the three nearest enemies' }, heal: { name: 'Heal', mp: 5, heal: 1.8, fx: 'heal', icon: ['heart', 'emerald'], desc: 'Restores HP' }, holy: { name: 'Light pillar', mp: 12, pow: 3, fx: 'holy', area: 70, icon: ['star', 'gold'], desc: 'Calls down light over a wide area' }, wind: { name: 'Whirlwind', mp: 6, pow: 1.4, fx: 'leaves', area: 62, push: 200, icon: ['leaf', 'leaf', 'wood'], desc: 'Pushes enemies away' } };
-const newState = () => { const h = S0.hero || {}; const st = {}; for (const k in SYS.stats) st[k] = h[k] !== undefined ? h[k] : (h.stats && h.stats[k] !== undefined) ? h.stats[k] : SYS.stats[k].base || 0; if (h.hp) st.maxhp = h.hp; if (h.mp) st.maxmp = h.mp; return { ...st, hp: st.maxhp, mp: st.maxmp, lv: 1, exp: 0, gold: h.gold || 0, items: { ...(h.items || {}) }, equip: { ...(h.equip || {}) }, skills: [...(h.skills || [])], skill: (h.skills || [])[0] || null, flags: {}, quests: {}, opened: {}, sprite: h.sprite || 'hero', name: tr(h.name) || CHARS[h.sprite || 'hero'].name, hour: S0.start.hour === undefined ? 12 : S0.start.hour, weather: null, map: S0.start.map, x: S0.start.at[0], y: S0.start.at[1], face: S0.start.face || 'down' }; };
+const newState = () => { const h = S0.hero || {}; const st = {}; for (const k in SYS.stats) st[k] = h[k] !== undefined ? h[k] : (h.stats && h.stats[k] !== undefined) ? h.stats[k] : SYS.stats[k].base || 0; if (h.hp) st.maxhp = h.hp; if (h.mp) st.maxmp = h.mp; return { ...st, hp: st.maxhp, mp: st.maxmp, lv: 1, exp: 0, gold: h.gold || 0, items: { ...(h.items || {}) }, equip: { ...(h.equip || {}) }, skills: [...(h.skills || [])], skill: (h.skills || [])[0] || null, flags: {}, quests: {}, opened: {}, sprite: h.sprite || 'hero', name: tr(h.name) || CHARS[h.sprite || 'hero'].name, hour: S0.start.hour === undefined ? 19 : S0.start.hour, weather: null, map: S0.start.map, x: S0.start.at[0], y: S0.start.at[1], face: S0.start.face || 'down' }; };
 const RULE = makeRules({ get items() { return ITEM; }, get mons() { return MON; }, get sys() { return SYS; }, get skills() { return SKILL; } }), stat = k => RULE.stat(G, k), need = lv => RULE.need(lv), quiet = m => Object.assign(new Error(m), { quiet: true });
 const FACE = { down: 0, up: 1, right: 2, left: 3 }, FACEN = ['down', 'up', 'right', 'left'];
 const face = (a, dx, dy) => { const ax = Math.abs(dx), ay = Math.abs(dy); if (a.kind === 2) { if (ax + ay < 0.5) return; const side = a.row > 1 ? ax * 1.35 > ay : ax > ay * 1.35; a.row = side ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; } else a.row = ax > ay ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; };
@@ -4755,7 +5204,7 @@ const ok = c => { try { return !c || c(g); } catch (e) { report(e); return false
 function spawnMons() { (mapDef.monsters || []).forEach((m, si) => { if (ok(m.when) && !(m.once && G.flags['kill:' + G.map + ':' + (m.id || m.type)])) for (let i = 0; i < (m.count || 1); i++) { let x = m.at[0] * 16, y = m.at[1] * 16; const c = mkMon(m.type, x, y, { ...m, src: m, si }); for (let k = 0; k < 30 && (i || !pass(c, x, y)); k++) { const a = Math.random() * 6.28, r = Math.random() * (m.range || 4) * 16; const X = m.at[0] * 16 + Math.cos(a) * r, Y = m.at[1] * 16 + Math.sin(a) * r * 0.8; if (pass(c, X, Y)) { x = X; y = Y; break; } } c.x = c.tx = x; c.y = c.ty = y; c.home = [m.at[0] * 16, m.at[1] * 16]; addActor(c); } }); }
 function loadMap(id, at, fc) {
   mapDef = S0.maps[id]; if (!mapDef) throw new Error(tr('Unknown map: ') + id); const L = layoutOf(id, mapDef); if (!built[id] || built[id].def !== L) { built[id] = new GameMap(L); built[id].baseLamps = built[id].lamps; built[id].leafy = /^(grass|mud)/.test(TID[built[id].base].id); built[id].bright = /snow|sand|ice/.test(TID[built[id].base].id); built[id].defW = L; }
-  M = built[id]; G.map = id; if (at) { G.x = at[0]; G.y = at[1]; } if (fc) G.face = fc; G.weather = mapDef.weather || null; envKey = ''; dynSolid = []; dynLamps = []; evs = []; actors.length = 0; for (const s of shots) s.on = false; for (const s of fxs) s.on = false; for (const s of nums) s.on = false;
+  M = built[id]; G.map = id; if (mapDef.outfit) { if (!G.wear) G.wear = G.sprite; G.sprite = mapDef.outfit; } else if (G.wear) { G.sprite = G.wear; G.wear = null; } /* 맵에 적힌 옷으로 갈아입고, 나가면 되돌린다 */ if (at) { G.x = at[0]; G.y = at[1]; } if (fc) G.face = fc; G.weather = mapDef.weather || null; envKey = ''; dynSolid = []; dynLamps = []; evs = []; actors.length = 0; for (const s of shots) s.on = false; for (const s of fxs) s.on = false; for (const s of nums) s.on = false;
   hero = baseActor({ id: 'hero', name: G.name, sheet: charSheet(G.sprite), x: G.x * 16, y: G.y * 16, row: FACE[G.face], hp: 1 }); actors.push(hero); const dyn = [];
   for (const n of mapDef.npcs || []) if (ok(n.when)) actors.push(mkNpc(n));
   spawnMons();
@@ -4776,7 +5225,7 @@ const questStep = (D, n) => trAll(D.steps)[n - 1] || tr(D.name);
 function relabel() { if (!G || !S0) return; const h = (S0.hero || {}).name; if (isL10n(h) && Object.values(h).includes(G.name)) G.name = tr(h); for (const a of actors) { if (a === hero) a.name = G.name; else if (a.kind === 2) a.name = a.mon.name; else if (a.def && a.def.sprite) a.name = tr(a.def.name) || CHARS[a.def.sprite].name; } }
 /* ── 이벤트 실행: 스토리의 async 함수에 g를 넘긴다 ── */
 function report(e) { if (trial) { trial.push(String(e && e.message || e)); return; } console.error(e); ui.error(String(e && e.message || e)); }
-async function run(fn, ...a) { const gen = ui.gen; ev.depth++; ev.busy++; inp.x = inp.y = 0; try { await fn(g, ...a); } catch (e) { if (!e.quiet) report(e); ui.closeAll(); } finally { if (gen === ui.gen) ev.depth = Math.max(0, ev.depth - 1); NET.story(); ev.busy = Math.max(0, ev.busy - 1); ev.fade = ev.busy ? ev.fade : 0; if (!ev.busy) { cam.tgt = null; if (cam.ease === 0) cam.ease = 1; for (const x of actors) x.scripted = false; } } }
+async function run(fn, ...a) { const gen = ui.gen; ev.depth++; ev.busy++; inp.x = inp.y = 0; try { await fn(g, ...a); } catch (e) { if (!e.quiet) report(e); ui.closeAll(); } finally { if (gen === ui.gen) ev.depth = Math.max(0, ev.depth - 1); NET.story(); ev.busy = Math.max(0, ev.busy - 1); ev.fade = ev.busy ? ev.fade : 0; if (!ev.busy) ev.cross = null; if (!ev.busy) { cam.tgt = null; if (cam.ease === 0) cam.ease = 1; for (const x of actors) x.scripted = false; } } }
 const task = f => new Promise(res => ev.tasks.push({ f, res })); function tickTasks(dt) { for (let i = ev.tasks.length - 1; i >= 0; i--) { const t = ev.tasks[i]; if (t.f(dt)) { ev.tasks.splice(i, 1); t.res(); } } }
 const who = w => { if (!w || w === 'hero') return hero; if (typeof w === 'object') return w; const a = actors.find(a => a.id === w || a.tag === w); if (!a) throw new Error(tr`There is no '${w}' on this map`); return a; };
 /* 서버 방식에서는 보상과 소지품을 서버만 바꿀 수 있다 */
@@ -4803,7 +5252,7 @@ const g = {
   fx(id, at) { if (Array.isArray(at)) playFx(id, at[0] * 16, at[1] * 16); else { const a = who(at); playFx(id, a.x, a.y - 14, a); } return g.wait(FN / FXD[id].fps * 0.8); }, sound: k => sfx(k), music: k => playMusic(k), shake(p = 3, s = 0.5) { cam.amp = p; cam.shake = s; return g.wait(s); },
   fade(on, s = 0.4, col = '#0e0c1c') { ev.fadeCol = col; const a = ev.fade, b = on ? 1 : 0; let t = 0; return task(dt => { t += dt / s; ev.fade = a + (b - a) * Math.min(1, t); return t >= 1; }); }, camera(at, s = 1) { cam.ease = 1; cam.tgt = at === null ? null : Array.isArray(at) ? { x: at[0] * 16, y: at[1] * 16 } : who(at); return g.wait(s); },
   async warp(map, at, f) { if (NET.mode === 'server') { const r = await NET.req({ t: 'warp', map }); at = [r.x / 16, r.y / 16]; } sfx('door'); await g.fade(true, 0.25); { let n = 0; await task(() => ++n > 1); } loadMap(map, at, f); ev.fade = 1; SAVE.want = true; await g.fade(false, 0.3); },
-  hour(h) { if (h === undefined) return G.hour; G.hour = h; envKey = ''; ui.time(); }, flow(v) { flow = v; ui.time(); }, weather(w) { G.weather = w || 'none'; envKey = ''; }, heal(hp = 9999, mp = 9999) { if (NET.mode === 'server') NET.req({ t: 'rest' }).catch(e => ui.toast(e.message)); else G.hp = Math.min(stat('maxhp'), G.hp + hp); if (NET.mode !== 'server') G.mp = Math.min(stat('maxmp'), G.mp + mp); sfx('heal'); playFx('heal', hero.x, hero.y - 14, hero); ui.hud(); }, hurt(n) { hurtHero(n, hero.x, hero.y + 8, true); }, exp: n => { srvNo('g.exp'); gainExp(n); }, learn(id) { srvNo('g.learn'); if (!G.skills.includes(id)) { G.skills.push(id); if (!G.skill) G.skill = id; sfx('level'); ui.toast(tr('New skill: ') + SKILL[id].name, drawIcon(...SKILL[id].icon)); ui.hud(); } }, sprite(id) { G.sprite = id; hero.sheet = charSheet(id); },
+  hour(h) { if (h === undefined) return G.hour; G.hour = h; envKey = ''; ui.time(); }, flow(v) { flow = v; ui.time(); }, weather(w) { G.weather = w || 'none'; envKey = ''; }, heal(hp = 9999, mp = 9999) { if (NET.mode === 'server') NET.req({ t: 'rest' }).catch(e => ui.toast(e.message)); else G.hp = Math.min(stat('maxhp'), G.hp + hp); if (NET.mode !== 'server') G.mp = Math.min(stat('maxmp'), G.mp + mp); sfx('heal'); playFx('heal', hero.x, hero.y - 14, hero); ui.hud(); }, hurt(n) { hurtHero(n, hero.x, hero.y + 8, true); }, exp: n => { srvNo('g.exp'); gainExp(n); }, learn(id) { srvNo('g.learn'); if (!G.skills.includes(id)) { G.skills.push(id); if (!G.skill) G.skill = id; sfx('level'); ui.toast(tr('New skill: ') + SKILL[id].name, drawIcon(...SKILL[id].icon)); ui.hud(); } }, sprite(id) { G.sprite = id; if (G.wear) G.wear = id; hero.sheet = charSheet(id); },
   shop: (list, o) => ui.shop(list, o), save: slot => ui.save(slot), get online() { return NET.mode; }, get friends() { return [...NET.peers.values()].map(p => ({ name: p.n, lv: p.lv, map: p.m })); }, chat: s => NET.say(s), get lang() { return LANG; }, t: x => tr(x), toast: x => ui.toast(tr(x)),
   /* 전투: battle([['slime',[x,y]],…]) 모두 쓰러뜨릴 때까지 기다린다. 이 동안 조작이 풀린다 */
   async battle(list, o = {}) { const m0 = M, prev = mus.id, b = ev.busy; if (NET.mode === 'server') { if (!o.id) throw new Error(tr('On a server, list the battle in STORY.online.battles and call g.battle(list, { id })')); const won = new Promise((res, rej) => NET.reqs.set('b:' + o.id, { res, rej })); won.catch(() => { }); try { await NET.req({ t: 'battle', id: o.id }); } catch (e) { NET.reqs.delete('b:' + o.id); throw e; } if (o.music !== false) playMusic(o.music || 'battle'); ev.busy = 0; try { await won; } finally { ev.busy += b; ui.boss(null); } playMusic(prev); return true; }
@@ -4862,6 +5311,37 @@ function watch(ms) { if (ms > 1000) { fAcc = fN = 0; low = 0; return; } fAcc += 
 function loop(t) { requestAnimationFrame(loop); const ms = Math.max(0, t - last); last = t; const dt = Math.min(ms, 60) / 1000; if (window.onKitFrame) window.onKitFrame(Math.min(ms, 100) / 1000); if (!playing) return; watch(ms); if (!paused || NET.on) update(dt); render(paused && !NET.on ? 0 : dt); ui.tags(dt); }
 function startGame(story, saved) { if (NET.on && (NET.mode === 'server' || story !== S0)) { NET.back = null; NET.leave(true); } S0 = story; setSystem(story.system); for (const k in story.music || {}) BGM[k] = { name: k, ...story.music[k] }; for (const id in story.items || {}) itm(id, story.items[id].name, story.items[id].icon, story.items[id]); for (const id in story.chars || {}) { const c = story.chars[id]; recolor(c.base, id, c.name || id, c.role || '', c); } G = saved ? { ...newState(), ...saved } : newState(); langData(); ui.abort(); ui.sk = null; ev.busy = 0; ev.depth = 0; ev.fade = 0; ev.tasks.length = 0; respawn.length = 0; loadMap(G.map, [G.x, G.y], G.face); playing = true; paused = false; SAVE.want = false; SAVE.last = performance.now(); SAVE.reset(); last = performance.now(); grace = 2; ui.hud(); tell('start', { id: story.id || story.title, fresh: !saved }); if (!saved && story.onStart) run(story.onStart); }
 const packState = () => { const s = { ...G, x: hero.x / 16, y: hero.y / 16, face: FACEN[hero.row] }; return JSON.parse(JSON.stringify(s, (k, v) => typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v)); };
+/* ───────── 장면 넘어가기 ─────────
+   await g.cross('light', 'village', [15, 20], 'down', { during: async g => … })
+   왜 넘어가는지는 이야기가 정하고, 여기서는 보이는 모습만 고른다. 맵을 적지 않으면 그 자리에서 가렸다가 걷힌다
+   in은 0에서 1로 화면을 완전히 덮고, out은 덮인 화면을 0에서 1로 걷어 낸다. 밝기는 천천히 바뀌고 깜빡이지 않는다 */
+const CROSS = (() => {
+  const ez = t => t * t * (3 - 2 * t), fill = (q, c, a = 1) => { q.globalAlpha = clampf(a); q.fillStyle = c; q.fillRect(0, 0, W, H); q.globalAlpha = 1; }, ring = (q, x, y, r, n, c, ph = 0) => { q.fillStyle = c; for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + ph; q.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r * 0.62), 1, 1); } };
+  const glow = (q, x, y, r, c) => { if (r < 1) return; const g = q.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${c},1)`); g.addColorStop(0.55, `rgba(${c},.85)`); g.addColorStop(1, `rgba(${c},0)`); q.fillStyle = g; q.fillRect(0, 0, W, H); };
+  return {
+    /* 하얀 빛에 휩싸인다 */
+    light: { name: 'Light', sec: [1.9, 1.5], col: '#fff8e4', snd: ['warp', null], in(q, t, c) { glow(q, c.x, c.y, (t * t * 0.9 + t * 0.12) * Math.hypot(W, H) * 1.3, '255,246,222'); for (let i = 0; i < 46; i++) { const a = i * 2.4, k = (t * 1.5 + (i * 0.37) % 1) % 1, r = (1 - k) * (60 + i * 3); q.globalAlpha = k * (1 - t * 0.5); q.fillStyle = i % 3 ? '#fff6cf' : '#ffffff'; q.fillRect(c.x + Math.cos(a) * r | 0, c.y + Math.sin(a) * r * 0.8 | 0, i % 4 ? 1 : 2, i % 4 ? 1 : 2); } q.globalAlpha = 1; fill(q, this.col, (t - 0.72) / 0.26); }, out(q, t, c) { fill(q, this.col, 1 - ez(t)); for (let i = 0; i < 40; i++) { const x = (hash(i, 1, 351) * W + Math.sin(t * 4 + i) * 6) | 0, y = H - ((hash(i, 2, 351) + t * 0.5) % 1) * H | 0; q.globalAlpha = (1 - t) * 0.9; q.fillStyle = '#fff2b8'; q.fillRect(x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2); } q.globalAlpha = 1; } },
+    /* 화면 속으로 빨려 들어간다 */
+    screen: { name: 'Into the screen', sec: [1.9, 1.3], col: '#0c1638', snd: ['warp', null], snap: 1, in(q, t, c) { const k = ez(t), P = 1 + Math.floor(k * 11); q.imageSmoothingEnabled = false; for (let i = 0; i < 7; i++) { const z = Math.pow(1.55, i * (0.2 + k) - k * 5), w = W / z * 1, h = H / z; if (i && w > W) continue; q.globalAlpha = i ? 0.9 : 1; const sw = Math.max(1, W / P | 0), sh = Math.max(1, H / P | 0); if (i === 0) { c.tg.drawImage(c.snap, 0, 0, W, H, 0, 0, sw, sh); } q.drawImage(c.tmp, 0, 0, sw, sh, W / 2 - w / 2, H / 2 - h / 2, w, h); q.strokeStyle = '#8ccdf2'; q.globalAlpha = k * 0.8; q.strokeRect(Math.round(W / 2 - w / 2) + 0.5, Math.round(H / 2 - h / 2) + 0.5, Math.round(w) - 1, Math.round(h) - 1); } fill(q, '#3568ac', k * 0.35); q.fillStyle = '#06102c'; q.globalAlpha = k * 0.35; for (let y = 0; y < H; y += 2) q.fillRect(0, y, W, 1); q.globalAlpha = 1; fill(q, this.col, (t - 0.74) / 0.24); }, out(q, t) { const n = 12, k = ez(t); q.fillStyle = this.col; for (let y = 0; y * n < H; y++) for (let x = 0; x * n < W; x++) if (hash(x, y, 352) * 0.75 + (1 - y * n / H) * 0.25 > k * 1.02) q.fillRect(x * n, y * n, n, n); q.fillStyle = '#8ccdf2'; q.globalAlpha = (1 - t) * 0.8; q.fillRect(0, t * H | 0, W, 1); q.globalAlpha = 1; } },
+    /* 눈이 감겼다가 뜨인다 */
+    sleep: { name: 'Eyes closing', sec: [2.3, 2.4], col: '#0b0918', snd: [null, null], lid(q, o) { q.fillStyle = this.col; for (let x = 0; x < W; x += 2) { const u = (x / W - 0.5) * 2, e = Math.max(0, o * H * 0.62 * Math.sqrt(Math.max(0, 1 - u * u * 0.55)) - (1 - o) * 10), a = Math.round(H * 0.5 - e), b = Math.round(H * 0.5 + e); q.fillRect(x, 0, 2, Math.max(0, a)); q.fillRect(x, b, 2, H); } }, in(q, t) { const o = t < 0.3 ? 1.25 - ez(t / 0.3) * 0.85 : t < 0.5 ? 0.4 + ez((t - 0.3) / 0.2) * 0.35 : 0.75 * (1 - ez((t - 0.5) / 0.46)); fill(q, this.col, t * 0.35); this.lid(q, Math.max(0, o)); if (t > 0.95) fill(q, this.col); }, out(q, t) { const o = t < 0.3 ? ez(t / 0.3) * 0.3 : t < 0.45 ? 0.3 * (1 - ez((t - 0.3) / 0.15)) : ez((t - 0.45) / 0.55) * 1.3; fill(q, '#fff2d8', (1 - t) * 0.25); this.lid(q, o); } },
+    /* 시계가 거꾸로 돌며 되감긴다 */
+    rewind: { name: 'Rewind', sec: [2.3, 1.4], col: '#171028', snd: ['rewind', null], snap: 1, in(q, t, c) { const k = ez(t); q.imageSmoothingEnabled = false; for (let y = 0; y < H; y += 3) { const s = Math.round(Math.sin(y * 0.13 - t * 30) * k * 7 + (hash(y, t * 24 | 0, 353) > 0.93 ? (hash(y, 1, 353) - 0.5) * 50 * k : 0)); q.drawImage(c.snap, 0, y, W, 3, s, y, W, 3); } q.globalCompositeOperation = 'color'; fill(q, '#a98a5c', k * 0.85); q.globalCompositeOperation = 'source-over'; fill(q, this.col, k * 0.4); const x = W / 2, y = H * 0.42, r = 46; q.globalAlpha = Math.min(1, t * 3); q.fillStyle = '#f4deac'; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832; q.fillRect(Math.round(x + Math.cos(a) * r) - 1, Math.round(y + Math.sin(a) * r) - 1, i % 3 ? 2 : 3, i % 3 ? 2 : 3); } for (const [l, sp, w] of [[24, 3.5, 2], [38, 26, 1]]) { const a = -1.57 - t * t * sp; for (let i = 0; i < l; i++) q.fillRect(Math.round(x + Math.cos(a) * i), Math.round(y + Math.sin(a) * i), w, w); } q.globalAlpha = 1; fill(q, this.col, (t - 0.8) / 0.18); }, out(q, t) { fill(q, this.col, 1 - ez(t)); } },
+    /* 발밑에 마법진이 그려진다 */
+    circle: { name: 'Magic circle', sec: [2.4, 1.5], col: '#efe6ff', snd: ['warp', null], draw(q, x, y, k, t) { const C = '#d9c2ff'; for (const [r, n, s] of [[34, 120, 1], [30, 100, -1], [18, 64, 1.6]]) ring(q, x, y, r * k, Math.ceil(n * Math.min(1, k * 1.4)), C, t * 2 * s); q.fillStyle = '#ffffff'; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832 + t * 1.5, b = a + 2.0944; for (let j = 0; j < 30; j++) { const u = j / 30, X = Math.cos(a) * (1 - u) + Math.cos(b) * u, Y = Math.sin(a) * (1 - u) + Math.sin(b) * u; if (u < k) q.fillRect(Math.round(x + X * 30 * k), Math.round(y + Y * 30 * k * 0.62), 1, 1); } } }, in(q, t, c) { const k = ez(Math.min(1, t * 2)), y = c.y + 12; q.globalCompositeOperation = 'lighter'; q.globalAlpha = 0.5 * k; const gr = q.createRadialGradient(c.x, y, 0, c.x, y, 60); gr.addColorStop(0, 'rgba(170,120,255,.9)'); gr.addColorStop(1, 'rgba(120,80,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, W, H); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; this.draw(q, c.x, y, k, t); const b = ez(clampf((t - 0.4) / 0.5)); if (b > 0) { const w = 34 * b + b * b * b * W; q.globalAlpha = Math.min(1, b * 1.4) * 0.85; const g2 = q.createLinearGradient(c.x - w, 0, c.x + w, 0); g2.addColorStop(0, 'rgba(239,230,255,0)'); g2.addColorStop(0.35, 'rgba(239,230,255,.9)'); g2.addColorStop(0.65, 'rgba(239,230,255,.9)'); g2.addColorStop(1, 'rgba(239,230,255,0)'); q.fillStyle = g2; q.fillRect(c.x - w, 0, w * 2, b > 0.7 ? H : y + 8); q.globalAlpha = 1; } fill(q, this.col, (t - 0.78) / 0.2); }, out(q, t, c) { fill(q, this.col, 1 - ez(t)); q.globalAlpha = 1 - t; this.draw(q, c.x, c.y + 12, 1 + t * 0.5, t + 1); q.globalAlpha = 1; } },
+    /* 문틈으로 빛이 새어 나온다 */
+    door: { name: 'Door', sec: [1.7, 1.4], col: '#fff1cf', snd: ['door', null], in(q, t) { const k = ez(t), w = Math.max(1, k * k * W * 0.62), x = W / 2; fill(q, '#0b0918', Math.min(0.92, t * 2.4) * (1 - clampf((t - 0.7) / 0.3))); const g = q.createLinearGradient(x - w * 2.2, 0, x + w * 2.2, 0); g.addColorStop(0, 'rgba(255,225,160,0)'); g.addColorStop(0.5, 'rgba(255,232,180,.75)'); g.addColorStop(1, 'rgba(255,225,160,0)'); q.fillStyle = g; q.fillRect(0, 0, W, H); q.fillStyle = this.col; q.fillRect(Math.round(x - w / 2), 0, Math.ceil(w), H); fill(q, this.col, (t - 0.8) / 0.18); }, out(q, t) { fill(q, this.col, 1 - ez(t)); } }
+  };
+})();
+g.cross = async (kind = 'light', map, at, f, o = {}) => {
+  const C = CROSS[kind]; if (!C) throw new Error(`g.cross: no '${kind}'. Use ${Object.keys(CROSS).join(', ')}`); const calmly = calm || PREF.calm, c = { x: 0, y: 0 }, aim = () => { c.x = Math.round(hero.x) - cam.x; c.y = Math.round(hero.y) - 14 - cam.y; }, sec = o.sec ? [o.sec, o.sec] : C.sec;
+  const go = (w, s) => { let t = 0; ev.cross = q => { aim(); q.save(); if (calmly) { q.globalAlpha = w ? 1 - t : t; q.fillStyle = C.col; q.fillRect(0, 0, W, H); } else C[w ? 'out' : 'in'](q, t, c); q.restore(); }; return task(dt => (t = Math.min(1, t + dt / (calmly ? 0.5 : s))) >= 1); };
+  if (C.snap && !calmly) { c.snap = mk(W, H); c.tmp = mk(W, H); c.tg = cx(c.tmp); cx(c.snap).drawImage(B, 0, 0); } if (C.snd[0]) sfx(C.snd[0]); await go(0, sec[0]); ev.cross = q => { q.globalAlpha = 1; q.fillStyle = C.col; q.fillRect(0, 0, W, H); }; 
+  try { if (map) { if (NET.mode === 'server') { const r = await NET.req({ t: 'warp', map }); at = [r.x / 16, r.y / 16]; } if (!S0.maps[map]) throw new Error(tr('Unknown map: ') + map); loadMap(map, at || layoutOf(map, S0.maps[map]).entry, f); SAVE.want = true; } if (o.during) await o.during(g); } finally { ev.fade = 0; }
+  if (C.snd[1]) sfx(C.snd[1]); await go(1, sec[1]); ev.cross = null;
+};
+/* 게임 속 안내 창: await g.notice('새로운 세계', ['남은 시간 7일', '돌아가려면 …']) */
+g.notice = (title, lines = []) => { sfx('notice'); return ui.note(tr(title), trAll(lines)); };
 /* ───────── 저장 ─────────
    STORY.system.save = {
      mode: 'manual' 플레이어가 칸에 저장 | 'auto' 칸 + 맵 이동·퀘스트 완료 때 자동 | 'live' 하는 대로 계속 저장, 칸 없음 | 'none' 저장 안 함
@@ -5083,7 +5563,7 @@ const ui = {
   closeDlg(v) { const r = dlg.res; dlg.on = false; dlg.res = null; $('dlg').hidden = true; $('choices').hidden = true; $('pad').classList.remove('off'); if (r) r(v); },
   tickDlg(dt) { const s = dlg.lines[dlg.i]; if (!dlg.on || dlg.n >= s.length) return; dlg.t += dt; const n = Math.min(s.length, dlg.t * 30 | 0); if (n !== dlg.n) { dlg.n = n; $('dtext').textContent = s.slice(0, n); if (sndOn && n % 2 && !/[\s.…,?!]/.test(s[n - 1])) blip(dlg.pitch * 0.42 * (1 + (s.charCodeAt(n - 1) % 5) * 0.05)); if (n >= s.length) ui.lineEnd(); } },
   press() { if (dlg.on) { ui.step(); return true; } if (ui.gotRes) { ui.closeGot(); return true; } if (ui.titleRes) return true; return false; },
-  got(id, n) { return new Promise(res => { ui.gotRes = res; $('goti').replaceChildren(icoEl(id, 4)); $('gotn').textContent = ITEM[id].name + (n > 1 ? ' ×' + n : ''); $('gotd').textContent = ITEM[id].desc || ''; $('got').hidden = false; }); }, closeGot() { const r = ui.gotRes; ui.gotRes = null; $('got').hidden = true; if (r) r(); },
+  got(id, n) { return new Promise(res => { ui.gotRes = res; $('goti').replaceChildren(icoEl(id, 4)); $('gotn').textContent = ITEM[id].name + (n > 1 ? ' ×' + n : ''); $('gotd').textContent = ITEM[id].desc || ''; $('got').hidden = false; }); }, note(title, lines) { return new Promise(res => { ui.gotRes = res; $('goti').replaceChildren(); $('gotn').textContent = title; $('gotd').textContent = lines.join('\n'); $('got').classList.add('sys'); $('got').hidden = false; }); }, closeGot() { const r = ui.gotRes; ui.gotRes = null; $('got').hidden = true; $('got').classList.remove('sys'); if (r) r(); },
   title(t) { return new Promise(res => { ui.titleRes = true; const gen = ui.gen; $('ttl').textContent = tr(t); $('ttl').hidden = false; $('ttl').classList.add('on'); setTimeout(() => { if (gen !== ui.gen) return; $('ttl').classList.remove('on'); setTimeout(() => { if (gen !== ui.gen) return; $('ttl').hidden = true; ui.titleRes = null; res(); }, 500); }, 2200); }); },
   ending(t) { return new Promise(res => { $('endt').textContent = tr(t) || tr('The End'); $('end').hidden = false; $('endb').onclick = () => { $('end').hidden = true; res(); }; }); },
   toastT: 0, toast(s, ico) { const e = $('toast'); e.replaceChildren(...(ico ? [copyCv(ico, 0, 0, 16, 16, 1.5, 'px')] : []), document.createTextNode(s)); e.classList.add('on'); clearTimeout(ui.toastT); ui.toastT = setTimeout(() => e.classList.remove('on'), 2400); }, error(s) { ui.toast('⚠ ' + s); $('err').textContent = s; $('err').hidden = false; },
@@ -5096,7 +5576,7 @@ const ui = {
   /* 골드가 굴러가며 바뀐다 */
   goldN: null, goldT: 0, roll(v) { const e = $('gdt'), a = ui.goldN; clearInterval(ui.goldT); ui.goldN = v; if (a === null || a === v || calm) { e.textContent = v; return; } let i = 0; ui.goldT = setInterval(() => { i++; e.textContent = i >= 12 ? v : Math.round(a + (v - a) * (1 - (1 - i / 12) ** 2)); if (i >= 12) clearInterval(ui.goldT); }, 30); },
   bossM: null, bossOf: () => ui.bossM, boss(m) { ui.bossM = m; $('boss').hidden = !m; if (m) { $('bossn').textContent = m.mon ? m.mon.name : m.name; ui.bossHp(m); } }, bossHp(m) { const v = Math.max(0, Math.round(100 * m.hp / m.max)); if (ui.bv !== v) { ui.bv = v; $('bossb').style.width = v + '%'; } },
-  lab: '', tick(dt, t) { ui.tickDlg(dt); const dk = ev.fade > 0.95; if (dk !== ui.dark) { ui.dark = dk; $('play').classList.toggle('dark', dk); } const l = dlg.on || ui.gotRes ? SYS.text.next : t ? (t.a ? SYS.text.talk : tr(t.label)) : SYS.text.attack; if (l !== ui.lab) { ui.lab = l; $('actL').textContent = l; $('act').classList.toggle('talk', l !== SYS.text.attack); } if (!$('setp').hidden) ui.time(); }, fps(v) { if (!$('fps').hidden) $('fps').textContent = Math.round(v) + ' fps'; },
+  lab: '', tick(dt, t) { ui.tickDlg(dt); const dk = ev.fade > 0.95 || !!ev.cross; if (dk !== ui.dark) { ui.dark = dk; $('play').classList.toggle('dark', dk); } const l = dlg.on || ui.gotRes ? SYS.text.next : t ? (t.a ? SYS.text.talk : tr(t.label)) : SYS.text.attack; if (l !== ui.lab) { ui.lab = l; $('actL').textContent = l; $('act').classList.toggle('talk', l !== SYS.text.attack); } if (!$('setp').hidden) ui.time(); }, fps(v) { if (!$('fps').hidden) $('fps').textContent = Math.round(v) + ' fps'; },
   /* 상점 */
   /* shop(['potion', { id: 'sword', price: 60 }], { who: 'yeoul', name, line }) */
   shop(list, o = {}) {
@@ -5210,11 +5690,11 @@ function mountGame(root) {
 function atlas(cat) { const list = []; const S1 = (id, c, w, h, o) => list.push({ id, c, w, h, o }); if (cat === 'chars') for (const id in CHARS) { const s = charSheet(id); S1(id, s.c, s.c.width, 128, { name: CHARS[id].name, frame: [24, 32], rows: ['down', 'up', 'right', 'left'], cols: s.n > 6 ? 'idle2 walk4 attack4 hit1' : 'idle2 walk4' }); } if (cat === 'monsters') for (const id in MON) { const s = monSheet(id); S1(id, s.c, s.c.width, s.c.height, { name: MON[id].name, frame: [s.w, s.h], rows: ['down', 'up', 'right', 'left'], cols: 'idle2 walk4 attack3 hit1', stat: MON[id].stat }); } if (cat === 'items') for (const id in ITEM) S1(id, itemIcon(id), 16, 16, { name: ITEM[id].name }); if (cat === 'effects') for (const id in FXD) S1(id, fxSheet(id), 384, 48, { name: FXD[id].name, frame: [48, 48], frames: 8, fps: FXD[id].fps }); if (cat === 'objects') for (const id in OBJ) { const o = getObj(id), n = o.frames ? o.frames.length : 1, c = mk(o.w * n, o.h), q = cx(c); for (let i = 0; i < n; i++) q.drawImage(o.frames ? o.frames[i] : o.c, i * o.w, 0); S1(id, c, o.w * n, o.h, { name: OBJ[id].name, frame: [o.w, o.h], frames: n, solid: OBJ[id].solid }); } if (cat === 'terrain') { for (const t of TID) { if (t.id === 'void') continue; const m = new GameMap({ size: [6, 6], base: t.liquid || t.id === 'grass' || t.wall ? (t.wall ? 'd' : t.liquid ? '.' : 'd') : '.', grid: t.wall ? ['', '.' + t.ch.repeat(4), ' '.replace(' ', '.') + t.ch.repeat(4), '.' + t.ch.repeat(4)] : ['', '.' + t.ch.repeat(4), '.' + t.ch.repeat(4), '.' + t.ch.repeat(4), '.' + t.ch.repeat(4)], flowers: 0 }), c = mk(96, 96), q = cx(c); if (m.liq) q.drawImage(m.liq, -16, 0); q.drawImage(m.ground, 0, 0); S1(t.id, c, 96, 96, { name: t.name, char: t.ch, tile: 16, solid: !!t.solid }); } } if (cat === 'extra') { for (const k in EMO) S1('emote ' + k, emoCanvas(k), 16, 14, { name: EMO[k].name }); for (const k in SHOT) S1('shot_' + k, shotCanvas(k), 24, 12, { frames: 2 }); }
   const maxW = Math.max(512, ...list.map(l => l.w)); let x = 0, y = 0, rh = 0; const pos = list.map(l => { if (x + l.w > maxW) { x = 0; y += rh; rh = 0; } const p = [x, y]; x += l.w; rh = Math.max(rh, l.h); return p; }), c = document.createElement('canvas'); c.width = maxW; c.height = y + rh; const q = c.getContext('2d'), J = {}; list.forEach((l, i) => { q.drawImage(l.c, pos[i][0], pos[i][1]); J[l.id] = { x: pos[i][0], y: pos[i][1], w: l.w, h: l.h, ...l.o }; }); return { canvas: c, json: { image: cat + '.png', sprites: J } }; }
 /* 이름이 언어를 따라가게 한다. 이야기가 더한 것도 시작할 때 다시 훑는다 */
-function langData() { for (const [o, ...k] of [[ITEM, 'name', 'desc'], [CHARS, 'name', 'role'], [MON, 'name'], [OBJ, 'name'], [TER, 'name'], [FXD, 'name'], [EMO, 'name'], [BGM, 'name'], [SKILL, 'name', 'desc'], [THEME, 'name'], [TOWN, 'name'], [INST, 'name']]) for (const id in o) if (o[id] && typeof o[id] === 'object' && !Array.isArray(o[id])) lz(o[id], ...k); }
+function langData() { for (const [o, ...k] of [[ITEM, 'name', 'desc'], [CHARS, 'name', 'role'], [MON, 'name'], [OBJ, 'name'], [TER, 'name'], [FXD, 'name'], [EMO, 'name'], [BGM, 'name'], [SKILL, 'name', 'desc'], [THEME, 'name'], [TOWN, 'name'], [INST, 'name'], [CROSS, 'name']]) for (const id in o) if (o[id] && typeof o[id] === 'object' && !Array.isArray(o[id])) lz(o[id], ...k); }
 langData(); onLang.push(() => { relabel(); if (S0 && !appLangs) document.title = tr(S0.title) || document.title; if (!G || !playing && !ui.preview) return; ui.lab = ''; ui.hud(); ui.time(); if (!$('bagp').hidden) ui.menu(); if (!$('setp').hidden) ui.system(); });
-window.KIT = { version: '0.1.0', who, el, icon: icoEl, get SYS() { return SYS; }, setSystem, INST, squash, CHARS, MON, OBJ, ITEM, TER, FXD, EMO, SKILL, FEEL, BGM, SFX, MAPS, THEME, RAMP, SKINS, GameMap, autoMap, autoTown, TOWN, autoRoad, STOP, gate: gateTo, start: startGame, mount: mountGame, addLanguage, setLang: l => setLang(l, true), get lang() { return LANG; }, t: tr, atlas, g, defMon: (id, name, o) => defMon(id, name, o), defItem: itm, defObj: obj, ui, NET, SAVE, STORES, CHANNEL, LINK, HOSTS, setPlatform, get platform() { return PF; }, RULE, bakeWorld, saveWorld, actors: () => actors };
+window.KIT = { version: '0.1.0', who, el, icon: icoEl, get SYS() { return SYS; }, setSystem, INST, squash, CHARS, MON, OBJ, ITEM, TER, FXD, EMO, SKILL, FEEL, BGM, SFX, MAPS, THEME, RAMP, SKINS, GameMap, autoMap, autoTown, TOWN, autoRoad, STOP, CROSS, gate: gateTo, start: startGame, mount: mountGame, addLanguage, setLang: l => setLang(l, true), get lang() { return LANG; }, t: tr, atlas, g, defMon: (id, name, o) => defMon(id, name, o), defItem: itm, defObj: obj, ui, NET, SAVE, STORES, CHANNEL, LINK, HOSTS, setPlatform, get platform() { return PF; }, RULE, bakeWorld, saveWorld, actors: () => actors };
 /* 모든 테마를 한 번씩 걸어 볼 수 있는 구경용 맵 */
-{ const tour = {}, maps = {}; Object.keys(THEME).forEach((t, i) => { if (t === 'house') return; let L = null; const get = () => L || (L = autoMap(t, 28, 32, 21 + i)); Object.defineProperty(tour, t, { get, enumerable: true }); maps['tour_' + t] = { name: THEME[t].name, get layout() { return get(); }, get monsters() { return THEME[t].mons.map((m, k) => ({ type: m, at: get().spots[k * 2 + 1] || get().entry, count: 2 })); }, get chests() { return [{ at: get().spots[0], item: ['potion', 'ether', 'apple_gold', 'ruby', 'elixir'][i % 5] }]; }, get events() { return [{ obj: 'portal', at: [get().entry[0] + (get().entry[0] > 15 ? -1.5 : 1.5), get().entry[1] - 1.2], label: tr('Go back'), run: async g => { await g.fx('teleport', 'hero'); await g.warp('village', [18, 23], 'down'); } }]; } }; }); KIT.tour = tour; KIT.tourMaps = maps; }
+{ const tour = {}, maps = {}; Object.keys(THEME).forEach((t, i) => { if (t === 'house' || THEME[t].make) return; let L = null; const get = () => L || (L = autoMap(t, 28, 32, 21 + i)); Object.defineProperty(tour, t, { get, enumerable: true }); maps['tour_' + t] = { name: THEME[t].name, get layout() { return get(); }, get monsters() { return THEME[t].mons.map((m, k) => ({ type: m, at: get().spots[k * 2 + 1] || get().entry, count: 2 })); }, get chests() { return [{ at: get().spots[0], item: ['potion', 'ether', 'apple_gold', 'ruby', 'elixir'][i % 5] }]; }, get events() { return [{ obj: 'portal', at: [get().entry[0] + (get().entry[0] > 15 ? -1.5 : 1.5), get().entry[1] - 1.2], label: tr('Go back'), run: async g => { await g.fx('teleport', 'hero'); await g.warp('village', [18, 23], 'down'); } }]; } }; }); KIT.tour = tour; KIT.tourMaps = maps; }
 /* ───────── Story checker ─────────
    KIT.check()      reads the story and lists what would break or feel wrong, without playing it
    KIT.tryScenes()  runs every conversation and event for real. It replaces the running game, so only tools/check.py calls it
@@ -5236,6 +5716,7 @@ function checkStory(S = S0) {
   bad(all(/\bg\.music\(\s*['"]([\w-]+)['"]/g), x => BGM[x] || (S.music || {})[x], x => `Unknown music '${x}'`);
   bad(all(/\bg\.emote\([^,()]+,\s*['"]([^'"]+)['"]/g), x => EMO[x], x => `Unknown emote '${x}'`);
   for (const m of code.matchAll(/\bg\.battle\(\s*(\[[\s\S]{0,600}?\])\s*[,)]/g)) bad([...m[1].matchAll(/\[\s*['"]([\w-]+)['"]/g)].map(x => x[1]), x => MON[x], x => `Unknown monster '${x}' in g.battle`);
+  bad(all(/\bg\.cross\(\s*['"]([\w-]+)['"]/g), x => CROSS[x], x => `Unknown crossing '${x}' in g.cross. Use ${Object.keys(CROSS).join(', ')}`); bad(all(/\bg\.cross\(\s*['"][\w-]+['"]\s*,\s*['"]([\w-]+)['"]/g), x => maps[x], x => `g.cross goes to '${x}', but there is no such map`); for (const id in maps) if (maps[id].outfit && !CHARS[maps[id].outfit]) E.push(`map '${id}': unknown outfit '${maps[id].outfit}'. Use a character id from docs/IDS.md`);
   const people = new Set(['hero', ...Object.keys(CHARS), ...Object.keys(S.chars || {}), ...all(/\bg\.spawn\(\s*\{[^}]*?\bid:\s*['"]([\w-]+)['"]/g)]); for (const id in maps) for (const n of maps[id].npcs || []) people.add(n.id || n.sprite);
   bad(all(/\bg\.say\(\s*['"]([\w-]+)['"]\s*,/g), x => people.has(x), x => `g.say('${x}', …): nobody has this id`);
   /* 2. maps: what is on them and whether the hero can get there */
@@ -5247,7 +5728,7 @@ function checkStory(S = S0) {
     const D = maps[id], w = `map '${id}'`; let M1; try { const lay = layoutOf(id, D); for (const o of lay.objects || []) if (!OBJ[o[0]]) throw new Error(`unknown object '${o[0]}'`); M1 = built[id] && built[id].def === lay ? built[id] : new GameMap(lay); } catch (e) { E.push(`${w}: ${e.message}`); continue; }
     const pt = a => `[${a.map(v => +(+v).toFixed(1))}]`, G4 = 4, gw = M1.W / G4 | 0, gh = M1.H / G4 | 0, free = (x, y) => M1.free(x * G4 + 2, y * G4 + 3), seen = new Uint8Array(gw * gh);
     const snap = a => { const X = a[0] * T / G4 | 0, Y = a[1] * T / G4 | 0; for (let r = 0; r < 5; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (X + i >= 0 && Y + j >= 0 && X + i < gw && Y + j < gh && free(X + i, Y + j)) return [X + i, Y + j]; return null; };
-    let from = (into[id] || []).slice(); const lay = M1.def; if (!from.length) { if (all(/\bg\.warp\(\s*['"]([\w-]+)['"]\s*[,)]/g).includes(id) || heads.some(h => id.startsWith(h)) || /\bg\.warp\(\s*[A-Za-z_]/.test(code)) { if (lay.entry) from = [{ at: lay.entry, from: 'event' }]; } else W.push(`${w}: no exit or g.warp leads here`); }
+    let from = (into[id] || []).slice(); const lay = M1.def; if (!from.length) { if (all(/\bg\.(?:warp\(|cross\(\s*['"][\w-]+['"]\s*,)\s*['"]([\w-]+)['"]\s*[,)]/g).includes(id) || heads.some(h => id.startsWith(h)) || /\bg\.warp\(\s*[A-Za-z_]/.test(code)) { if (lay.entry) from = [{ at: lay.entry, from: 'event' }]; } else W.push(`${w}: no exit or g.warp leads here`); }
     const q = []; for (const f of from) { const s = f.at.every(v => typeof v === 'number') && snap(f.at); if (!s) { E.push(`${w}: arriving from ${f.from} at ${pt(f.at)} puts the hero inside a wall, water or off the map. Move the 'at' to open ground`); continue; } if (!seen[s[1] * gw + s[0]]) { seen[s[1] * gw + s[0]] = 1; q.push(s); } }
     let cells = q.length; while (q.length) { const [x, y] = q.pop(); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + i, b = y + j; if (a < 0 || b < 0 || a >= gw || b >= gh || seen[b * gw + a] || !free(a, b)) continue; seen[b * gw + a] = 1; cells++; q.push([a, b]); } }
     const near = (at, r) => { const X = at[0] * T, Y = at[1] * T, k = Math.ceil(r / G4); for (let b = Math.max(0, (Y / G4 | 0) - k); b <= Math.min(gh - 1, (Y / G4 | 0) + k); b++) for (let a = Math.max(0, (X / G4 | 0) - k); a <= Math.min(gw - 1, (X / G4 | 0) + k); a++) if (seen[b * gw + a] && Math.hypot(a * G4 + 2 - X, b * G4 + 3 - Y) <= r) return true; return false; };
@@ -5283,6 +5764,7 @@ function checkStory(S = S0) {
   /* 5. text */
   if (src && !/\.end\(/.test(code)) W.push('The story never ends. Call g.end(\'…\') after the last scene so that finishing feels like finishing');
   if (typeof S.onStart !== 'function') N.push('There is no opening. A prologue of 2 to 4 short lines in onStart sets the mood and gives a reason to go. See Making events in the guide');
+  { const s = maps[S.start.map], l = s && layoutOf(S.start.map, s), h = S.start.hour; if (l && (!l.light || l.light === 'outdoor') && h !== undefined && h > 7 && h < 17) N.push(`The game opens in plain daylight (hour: ${h}). Lamps, lit windows, water reflections and fireflies only show from about 18 on, and they are the best first impression. Try hour: 19, unless the story needs the sun`); }
   const long = uniq([...code.matchAll(/\bg\.say\([^,]+,\s*(?:_\()?\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map(m => m[2]).filter(t => t.length > (/[가-힣]/.test(t) ? 70 : 130))); if (long.length) N.push(`${long.length} lines of dialogue are long. Split them into pages with an array. First one: "${long[0].slice(0, 50)}…"`);
   for (const x of [...lack].slice(0, 20)) W.push(x); if (L2.length > 1) for (const [k, v] of [['title', S.title], ...Object.entries(maps).map(([i, m]) => [`maps.${i}.name`, m.name]), ...Object.entries(S.quests || {}).map(([i, q]) => [`quests.${i}.name`, q.name])]) if (typeof v === 'string' && !Object.getOwnPropertyDescriptor(maps, k)) { if (!/^maps\.tour_/.test(k)) N.push(`${k} is the same in every language. Write { ${L2.map(l => l + ": '…'").join(', ')} }`); }
   return { errors: uniq(E), warnings: uniq(W), notes: uniq(N), maps: info, balance, twins };

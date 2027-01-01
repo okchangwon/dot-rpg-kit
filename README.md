@@ -133,6 +133,10 @@ system: {
 <img src="docs/images/screens.png" alt="Dialogue, bag, status and shop screens">
 <img src="docs/images/skins.png" alt="Wood, parchment, stone and spellbook skins">
 
+Stories that move between our world and another are covered too: modern clothes, a small flat, a night street, and six ways to cross over.
+
+<img src="docs/images/modern.png" alt="A small flat, a night street, a magic circle and the same street years earlier">
+
 ## Publishing
 
 The story stays the same. Pick where it goes, and you get a single HTML file under `dist/`.
