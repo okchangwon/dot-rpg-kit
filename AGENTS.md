@@ -27,7 +27,7 @@ If you can't run Python or a browser, open `game/index.html#check` where you can
 
 ## Rules that prevent most bugs
 
-- Use only ids from `docs/IDS.md`, or ones you define in `STORY.items`, `STORY.chars` or `STORY.music`. Guessing an id is the most common mistake
+- Use only ids from `docs/IDS.md`, or ones you define in `STORY.items`, `STORY.chars`, `STORY.skills` or `STORY.music`. Guessing an id is the most common mistake
 - Positions are in tiles from the top left. Use `gates`, `entry`, `exit`, `spots`, and `doors` and `landmark` in towns, instead of guessing. `spots` are open places with room around them, in no particular order: measure from `entry` to know what is near
 - Join maps with `K.gate(home.gates.south, 'wood', wood.gates.north)`. Leave by the south and you arrive from the north. `Object.keys(layout.gates)` tells you which sides a map has
 - Put `await` before every `g.` command that takes time: `say`, `ask`, `give`, `move`, `battle`, `shop`, `warp`, `wait`, `fade`, `end`
@@ -91,6 +91,8 @@ Only when the story asks for them: someone carried into another world, someone w
 | Boss, after the hero has grown | 15 to 30 | 5 or more |
 
 `check.py` prints these for the hero as the game begins. Later maps look harder than they will be, because the hero gains levels and gear. Give a better weapon before the boss, and potions and a save crystal just before its door. Change a single monster with `hp:` where you place it.
+
+Give two or three skills over the game, not all at the start, and pick ones that feel different: one that hits, one that moves or protects. Put enemies right after a new skill where it shines, such as a crowd after `chain` or a charging enemy after `blink`. Skills, and how to make your own, are in the guide.
 
 ## A skeleton that works
 

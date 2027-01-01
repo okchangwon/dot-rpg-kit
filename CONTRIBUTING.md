@@ -27,7 +27,7 @@ After changing the art, run `python3 tools/assets.py` to refresh `assets/`. The 
 - No external libraries, web fonts or image files
 - Only add art and names you made yourself. Don't copy characters or pixels from other games
 - Files in `src/` are joined into one, so global names must not collide
-- `53-rules.js` and `54-ai.js` also run on servers, so keep anything about the screen out of them
+- `53-rules.js`, `54-ai.js` and `54-skill.js` also run on servers, so keep anything about the screen out of them
 - Show text that came from other people only through `textContent`
 
 ## What to put in a bug report

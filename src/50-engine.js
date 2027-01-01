@@ -24,8 +24,9 @@ const wrap = (v, m) => ((v % m) + m) % m;
 const NP = 60, px = new Float32Array(NP), py = new Float32Array(NP), pv = new Float32Array(NP), pp = new Float32Array(NP); for (let i = 0; i < NP; i++) { px[i] = hash(i, 1, 5) * 260; py[i] = hash(i, 2, 5) * 460; pv[i] = 0.6 + hash(i, 3, 5) * 0.8; pp[i] = hash(i, 4, 5) * 7; }
 const PCOL = { petal: ['#fff0e4', '#f9c3c6', '#e693a9'], leaf: ['#f2b254', '#dc7f45', '#b4503f'], snow: ['#ffffff', '#eef7f8', '#d0e2ee'], ash: ['#8c7a7c', '#ff9a5a', '#6b5a68'], spark: ['#d8f2f4', '#f5e6ff', '#fff7c4'] };
 /* 풀: 이펙트, 투사체, 숫자 */
-const fxs = Array.from({ length: 24 }, () => ({ on: false, id: '', x: 0, y: 0, t: 0, s: null, fo: null })), shots = Array.from({ length: 48 }, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, k: '', dmg: 0, mine: false, t: 0, c: null })), nums = Array.from({ length: 24 }, () => ({ on: false, x: 0, y: 0, t: 0, s: '', c: null }));
-function playFx(id, x, y, fo) { if (!FXD[id]) return; if (id === 'dust') y -= 13; let f = fxs[0]; for (const q of fxs) if (!q.on) { f = q; break; } f.on = true; f.id = id; f.x = x; f.y = y; f.t = 0; f.s = fxSheet(id); f.fo = fo || null; }
+const fxs = Array.from({ length: 64 }, () => ({ on: false, id: '', x: 0, y: 0, t: 0, s: null, fo: null, to: null })), shots = Array.from({ length: 48 }, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, k: '', dmg: 0, mine: false, t: 0, c: null })), nums = Array.from({ length: 24 }, () => ({ on: false, x: 0, y: 0, t: 0, s: '', c: null }));
+/* fo: 따라다닐 대상, late: 조금 뒤에 시작, to: 이어 줄 끝점(link 이펙트) */
+function playFx(id, x, y, fo, late = 0, to = null) { if (!FXD[id]) return; if (id === 'dust') y -= 13; let f = fxs[0]; for (const q of fxs) if (!q.on) { f = q; break; } f.on = true; f.id = id; f.x = x; f.y = y; f.t = -late; f.s = to ? null : fxSheet(id); f.fo = fo || null; f.to = to; }
 function popNum(v, x, y, col, big) { let f = nums[0]; for (const q of nums) if (!q.on) { f = q; break; } f.on = true; f.s = String(v); f.x = x; f.y = y; f.t = 0; f.c = digits(col); f.big = !!big; }
 /* 그리기 */
 let drawList = []; const actors = []; let hero = null;
@@ -33,7 +34,7 @@ function sortList() { const a = drawList; for (let i = 1; i < a.length; i++) { c
 const colOf = a => a.sheet.n > 6 || a.anim !== 'attack' && a.anim !== 'hit' ? COL0[a.anim] + a.fr : COL0.idle;
 function sprPos(a) { if (a.kind === 2) { a.sx = (MCOL[a.anim][0] + a.fr) * a.sheet.w; a.syy = a.row * a.sheet.h; } else { a.sx = colOf(a) * CW; a.syy = a.row * CH; } }
 function drawActor(g, a) {
-  if (a.hidden || a.inv > 0 && (T * 16 | 0) & 1 && a.hp > 0) return; const w = a.sheet.w, h = a.sheet.h, x = Math.round(a.x) - (w >> 1) - cam.x, y = Math.round(a.y) - h + 1 - cam.y - (a.z | 0); sprPos(a); const wp = a.kind === 1 && a.anim === 'attack' && a.sheet.n > 6 ? WEAPON[a.row * 4 + a.fr] : null;
+  if (a.hidden || a.dash && a.dash.hide || a.inv > 0 && !a.dash && (T * 16 | 0) & 1 && a.hp > 0) return; const w = a.sheet.w, h = a.sheet.h, x = Math.round(a.x) - (w >> 1) - cam.x, y = Math.round(a.y) - h + 1 - cam.y - (a.z | 0); sprPos(a); const wp = a.kind === 1 && a.anim === 'attack' && a.sheet.n > 6 ? WEAPON[a.row * 4 + a.fr] : null;
   const q = a.q || 0, dw = q ? Math.round(w * (1 + q * 0.75)) : w, dh = q ? Math.round(h * (1 - q)) : h; a.dw = dw; a.dh = dh; const X = x + ((w - dw) >> 1), Y = y + h - dh;
   if (wp && a.row === 1) g.drawImage(wp, x - 12, y - 10); g.drawImage(a.sheet.c, a.sx, a.syy, w, h, X, Y, dw, dh); if (wp && a.row !== 1) g.drawImage(wp, x - 12, y - 10);
   if (a.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, a.flash * 5); g.drawImage(a.sheet.c, a.sx, a.syy, w, h, X, Y, dw, dh); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
@@ -57,15 +58,15 @@ function drawScene(g, full) {
   let i0 = 0; for (; i0 < drawList.length && drawList[i0].sy < 0; i0++) { const e = drawList[i0]; if (!e.hidden) g.drawImage(e.o.frames ? e.o.frames[(T * e.rate | 0) % e.o.frames.length] : e.o.c, e.x - cam.x, e.y - cam.y); }
   if (full && FX.shadow) drawShadows(g); else { g.fillStyle = 'rgba(27,28,82,.32)'; for (const a of actors) { if (a.hidden) continue; const r = a.sheet.w >> 2, x = Math.round(a.x) - cam.x, y = Math.round(a.y) - cam.y; g.fillRect(x - r, y - 3, r * 2, 4); g.fillRect(x - r - 2, y - 2, r * 2 + 4, 2); } }
   const em = full && FX.lights && env[8] > 0.02; if (em) { eg.globalCompositeOperation = 'source-over'; eg.clearRect(0, 0, W, H); }
-  drawTrails(g);
+  drawFx(g, true); drawTrails(g);
   for (let i = i0; i < drawList.length; i++) { const e = drawList[i]; if (e.hidden) continue;
     if (e.kind) { const x = Math.round(e.x) - cam.x, y = Math.round(e.y) - cam.y; if (x < -40 || x > W + 40 || y < -20 || y > H + 70) continue; drawActor(g, e); if (em) { eg.globalCompositeOperation = 'destination-out'; eg.drawImage(e.sheet.sil, e.sx, e.syy, e.sheet.w, e.sheet.h, x - (e.sheet.w >> 1), y - e.sheet.h + 1 - (e.z | 0), e.sheet.w, e.sheet.h); } continue; }
     const x = e.x - cam.x + (e.jig > 0 ? ((T * 30 | 0) & 1) * 2 - 1 : 0), y = e.y - cam.y; if (x > W || y > H || x + e.w < 0 || y + e.h < 0) continue; const o = e.o, f = o.frames ? (T * e.rate | 0) % o.frames.length : 0; if (e.a < 1) g.globalAlpha = e.a; g.drawImage(o.frames ? o.frames[f] : o.c, x, y); g.globalAlpha = 1;
     if (em) { eg.globalCompositeOperation = 'destination-out'; eg.drawImage(silOf(o), x, y); const gl = o.glow ? o.glow[f] : o.g; if (gl) { eg.globalCompositeOperation = 'source-over'; eg.drawImage(gl, x, y); } } }
-  for (const s of shots) if (s.on) g.drawImage(s.c, ((T * 10 | 0) & 1) * 12, 0, 12, 12, Math.round(s.x) - 6 - cam.x, Math.round(s.y) - 6 - cam.y, 12, 12);
+  for (const s of shots) if (s.on) { const z = s.c.height; g.drawImage(s.c, ((T * 10 | 0) & 1) * z, 0, z, z, Math.round(s.x) - z / 2 - cam.x, Math.round(s.y) - z / 2 - cam.y, z, z); }
   if (!full) drawFx(g);
 }
-function drawFx(g) { for (const f of fxs) if (f.on) { const x = (f.fo ? f.fo.x : f.x) - 24 - cam.x, y = (f.fo ? f.fo.y - 14 : f.y) - 26 - cam.y; g.drawImage(f.s, Math.min(FN - 1, f.t * FXD[f.id].fps | 0) * 48, 0, 48, 48, Math.round(x), Math.round(y), 48, 48); } }
+function drawFx(g, under = false) { for (const f of fxs) if (f.on && f.t >= 0) { const D = FXD[f.id]; if (!!D.under !== under) continue; const x = (f.fo ? f.fo.x : f.x) - cam.x, y = (f.fo ? f.fo.y - 14 : f.y) - cam.y; if (f.to) { D.link(g, x, y, f.to.x - cam.x, (f.to.sheet ? f.to.y - 14 : f.to.y) - cam.y, f.t); continue; } if (D.alpha) g.globalAlpha = D.alpha; g.drawImage(f.s, Math.min(D.n - 1, f.t * D.fps | 0) * D.w, 0, D.w, D.h, Math.round(x - D.w / 2), Math.round(y + 14 - D.gy), D.w, D.h); g.globalAlpha = 1; } if (!under && G && G.buff && G.hp > 0) for (const k in G.buff) if (G.buff[k].guard > 0 && G.buff[k].age > 0.6) { const D = FXD.barrier_loop; g.globalAlpha = G.buff[k].t < 2 && (T * 6 | 0) & 1 ? 0.25 : 0.6; g.drawImage(fxSheet('barrier_loop'), (T * D.fps | 0) % D.n * 64, 0, 64, 64, Math.round(hero.x) - 32 - cam.x, Math.round(hero.y) - D.gy - cam.y, 64, 64); g.globalAlpha = 1; } }
 function lit(i, s) { return calm ? 1 : 0.95 + 0.05 * Math.sin(T * 9 + s * 3.1 + i) * Math.sin(T * 5.3 + i * 1.7); }
 const vis = (x, y, r) => x > -r && x < W + r && y > -r && y < H + r;
 function post(g) {
@@ -78,7 +79,7 @@ function post(g) {
       const L = M.lamps; for (let i = 0; i < L.length; i++) { const q = L[i], x = q.x - cam.x, y = q.y - cam.y, r = q.r; if (!vis(x, y, r + 10)) continue; lg.globalAlpha = Math.min(1, n * 0.88 * q.k * lit(i, 1)); lg.drawImage(lightOf(q.hue), x - r, y - r * 0.86, r * 2, r * 1.64); } for (let i = 0; i < M.windows.length; i++) { const q = M.windows[i], x = q[0] - cam.x, y = q[1] - cam.y; if (!vis(x, y, 50)) continue; lg.globalAlpha = n * 0.5 * lit(i, 2); lg.drawImage(LIGHT, x - 38, y - 26, 76, 72); }
       const lv = lightOf('lava'); for (let i = 0; i < M.lava.length; i++) { const x = M.lava[i][0] - cam.x, y = M.lava[i][1] - cam.y; if (!vis(x, y, 50)) continue; lg.globalAlpha = n * 0.6; lg.drawImage(lv, x - 46, y - 40, 92, 80); }
       const hx = Math.round(hero.x) - cam.x, hy = Math.round(hero.y) - cam.y, big = G.items.lantern ? 72 : out ? 44 : 58; lg.globalAlpha = n * (G.items.lantern ? 0.62 : out ? 0.36 : 0.5); lg.drawImage(LIGHT, hx - big, hy - 14 - big * 0.88, big * 2, big * 1.76);
-      for (const s of shots) if (s.on && s.k !== 'rock' && s.k !== 'web') { lg.globalAlpha = n * 0.6; lg.drawImage(LIGHT, s.x - cam.x - 26, s.y - cam.y - 26, 52, 52); } for (const f of fxs) if (f.on && FXD[f.id].light) { const k = 1 - f.t * FXD[f.id].fps / FN; lg.globalAlpha = Math.max(0, n * 0.8 * k); lg.drawImage(LIGHT, (f.fo ? f.fo.x : f.x) - cam.x - 56, (f.fo ? f.fo.y - 14 : f.y) - cam.y - 52, 112, 104); }
+      for (const s of shots) if (s.on && s.k !== 'rock' && s.k !== 'web') { lg.globalAlpha = n * 0.6; lg.drawImage(LIGHT, s.x - cam.x - 26, s.y - cam.y - 26, 52, 52); } for (const f of fxs) if (f.on && f.t >= 0 && FXD[f.id].light) { const k = 1 - f.t / fxTime(f.id), r = 56 * Math.max(1, FXD[f.id].w / 70), at = f.to || f.fo || f; lg.globalAlpha = Math.max(0, n * 0.8 * k); lg.drawImage(LIGHT, at.x - cam.x - r, (at === f.fo ? at.y - 14 : at.y) - cam.y - r * 0.93, r * 2, r * 1.86); }
       g.globalCompositeOperation = 'multiply'; g.drawImage(LM, 0, 0);
     } else { g.globalCompositeOperation = 'multiply'; g.fillStyle = mulCol; g.fillRect(0, 0, W, H); }
     g.globalCompositeOperation = 'soft-light'; g.globalAlpha = env[7]; g.fillStyle = softCol; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
