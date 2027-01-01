@@ -2,7 +2,7 @@
 
 <!-- Made by tools/ids.py. Do not edit -->
 
-Every id a story can use, with its English and Korean name. To see the pictures, open the **Assets** tab of `kit.html`. Names not on this list do not exist, unless you add them in `STORY.items`, `STORY.chars` or `STORY.music`.
+Every id a story can use, with its English and Korean name. To see the pictures, open the **Assets** tab of `kit.html`. Names not on this list do not exist, unless you add them in `STORY.items`, `STORY.chars`, `STORY.skills` or `STORY.music`.
 
 ## Characters (`sprite`)
 
@@ -125,15 +125,40 @@ From easy to hard. A level 1 hero has 30 HP and about 4 attack plus a weapon. Da
 
 ## Skills
 
-`fire` Fireball (화염구) 4 MP, `ice` Ice Spikes (얼음 가시) 5 MP, `bolt` Thunderbolt (낙뢰) 8 MP, `heal` Heal (치유) 5 MP, `holy` Light pillar (빛기둥) 12 MP, `wind` Whirlwind (돌개바람) 6 MP
+For `g.learn`, `hero.skills` and rewards. `guard`, `might`, `haste`, `regen` and `heal` help, `dash` and `blink` move, the rest hit.
+
+- `fire` Fireball (화염구), 4 MP. Throws a ball of fire ahead
+- `lance` Ice Lance (얼음 창), 6 MP. Goes through every enemy in its way and slows them
+- `ice` Ice Spikes (얼음 가시), 5 MP. Freezes nearby enemies
+- `snow` Blizzard (눈보라), 14 MP. A snowstorm stays for three seconds and slows enemies
+- `bolt` Thunderbolt (낙뢰), 8 MP. Strikes the three nearest enemies
+- `chain` Chain Lightning (연쇄 번개), 7 MP. Jumps from enemy to enemy, up to five
+- `meteor` Meteor (운석), 16 MP. A burning rock falls on the enemy ahead
+- `quake` Earthquake (지진), 9 MP. Shakes the ground and leaves enemies dizzy
+- `leaf` Leaf Blades (잎새 칼날), 5 MP. Five leaves fly out like a fan
+- `wind` Whirlwind (돌개바람), 6 MP. Pushes enemies away
+- `wave` Tidal Wave (해일), 8 MP. A wave rolls ahead and sweeps enemies along
+- `mist` Poison Mist (독 안개), 8 MP. A poison cloud stays where the enemy stands
+- `vortex` Dark Vortex (어둠의 소용돌이), 9 MP. Pulls enemies in toward you
+- `drain` Life Drain (생명 흡수), 7 MP. Half of the damage comes back as HP
+- `holy` Light pillar (빛기둥), 12 MP. Calls down light over a wide area
+- `spin` Spinning Slash (회전 베기), 4 MP. Cuts all around you. Uses attack
+- `dash` Dash Strike (돌진 베기), 5 MP. Runs through enemies and cuts them. Uses attack
+- `blink` Blink (순간 이동), 3 MP. Slips ahead in an instant, unharmed
+- `lull` Lullaby (자장가), 7 MP. Nearby enemies sleep until they are hit
+- `heal` Heal (치유), 5 MP. Restores HP
+- `regen` Spring Rain (봄비), 7 MP. Restores HP little by little for 10 seconds
+- `guard` Barrier (보호막), 8 MP. Takes damage for you until it breaks
+- `might` Battle Cry (함성), 6 MP. Raises attack and magic for 12 seconds
+- `haste` Tailwind (순풍), 4 MP. Makes you faster for 12 seconds
 
 ## Effects for `g.fx`
 
-`slash` Sword slash (칼자국), `slash_fire` Flame slash (불꽃 베기), `slash_dark` Shadow slash (어둠 베기), `claw` Claw (할퀴기), `hit` Impact (타격), `fire` Blaze (화염), `explosion` Explosion (폭발), `fire_pillar` Fire pillar (불기둥), `ice` Ice (얼음), `blizzard` Blizzard (눈보라), `lightning` Lightning (번개), `heal` Heal (치유), `holy` Light pillar (빛기둥), `dark` Darkness (어둠), `poison` Poison (독), `water` Splash (물보라), `wind` Wind (바람), `levelup` Level up (레벨 업), `buff` Power up (강화), `debuff` Weaken (약화), `poof` Puff of smoke (연기 퐁), `dust` Dust (흙먼지), `sparkle` Sparkle (반짝임), `teleport` Teleport (순간이동), `ring` Shockwave (충격파), `leaves` Leaf whirl (낙엽 회오리), `music` Music note (음표), `hearts` Heart (하트)
+`slash` Sword slash (칼자국), `slash_fire` Flame slash (불꽃 베기), `slash_dark` Shadow slash (어둠 베기), `claw` Claw (할퀴기), `hit` Impact (타격), `fire` Blaze (화염), `explosion` Explosion (폭발), `fire_pillar` Fire pillar (불기둥), `ice` Ice (얼음), `blizzard` Blizzard (눈보라), `lightning` Lightning (번개), `heal` Heal (치유), `holy` Light pillar (빛기둥), `dark` Darkness (어둠), `poison` Poison (독), `water` Splash (물보라), `wind` Wind (바람), `levelup` Level up (레벨 업), `buff` Power up (강화), `debuff` Weaken (약화), `poof` Puff of smoke (연기 퐁), `dust` Dust (흙먼지), `sparkle` Sparkle (반짝임), `teleport` Teleport (순간이동), `ring` Shockwave (충격파), `leaves` Leaf whirl (낙엽 회오리), `music` Music note (음표), `hearts` Heart (하트), `cast_fire` Magic circle: Fire (마법진: 불), `cast_ice` Magic circle: Ice (마법진: 얼음), `cast_volt` Magic circle: Lightning (마법진: 번개), `cast_life` Magic circle: Life (마법진: 생명), `cast_holy` Magic circle: Light (마법진: 빛), `cast_dark` Magic circle: Dark (마법진: 어둠), `cast_venom` Magic circle: Poison (마법진: 독), `cast_sea` Magic circle: Water (마법진: 물), `cast_wind` Magic circle: Wind (마법진: 바람), `cast_earth` Magic circle: Earth (마법진: 땅), `cast_dream` Magic circle: Dream (마법진: 꿈), `fire_burst` Fire burst (불꽃 터짐), `meteor` Meteor (운석), `ice_ring` Ice spikes (얼음 가시), `shatter` Ice shatter (얼음 부서짐), `snowstorm` Snowstorm (눈보라), `thunder` Thunder strike (벼락), `spark` Electric burst (전기 튐), `arc` Chain lightning (번개 줄기), `quake` Earthquake (지진), `tornado` Whirlwind (돌개바람), `leaf_cut` Leaf cut (잎새 베기), `wave` Rising wave (솟는 물결), `mist` Poison mist (독 안개), `vortex` Dark vortex (어둠 소용돌이), `soul` Life drain (생명 줄기), `bite` Draining bite (흡수 물기), `judgement` Falling light (내리는 빛), `bloom` Healing light (치유의 빛), `spring_rain` Spring rain (봄비), `barrier` Barrier (보호막), `barrier_loop` Barrier (standing) (보호막(유지)), `guard` Blocked (막음), `roar` Battle cry (함성), `haste` Tailwind (순풍), `spin` Spinning slash (회전 베기), `cross` Cross cut (엇갈려 베기), `blink` Blink (순간 이동), `lullaby` Lullaby (자장가), `st_sleep` Asleep (잠듦), `st_freeze` Frozen (얼어붙음), `st_stun` Dizzy (어지러움), `st_slow` Slowed (느려짐)
 
 ## Sounds for `g.sound`
 
-`select`, `ok`, `cancel`, `swing`, `hit`, `hurt`, `kill`, `coin`, `item`, `heal`, `level`, `quest`, `door`, `chest`, `fire`, `ice`, `thunder`, `boom`, `jump`, `alert`, `save`, `warp`, `step`, `page`, `drink`, `rock`, `buzz`, `horn`, `type`, `notice`, `rewind`, `splash`
+`select`, `ok`, `cancel`, `swing`, `hit`, `hurt`, `kill`, `coin`, `item`, `heal`, `level`, `quest`, `door`, `chest`, `fire`, `ice`, `thunder`, `boom`, `jump`, `alert`, `save`, `warp`, `step`, `page`, `drink`, `rock`, `buzz`, `horn`, `type`, `notice`, `rewind`, `splash`, `gust`, `quake`, `meteor`, `zap`, `dark`, `blink`, `guard`, `power`, `lull`
 
 ## Emotes for `g.emote`
 

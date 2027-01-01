@@ -4,7 +4,7 @@
 
 The kit works without this folder. It is here as a reference for building your own server. To use another language or service, follow the contract in [docs/PLATFORM.md](../../docs/PLATFORM.md).
 
-This is a small online RPG server where many people share one world. It uses the same rules (`src/53-rules.js`) and monster behavior (`src/54-ai.js`) as the game.
+This is a small online RPG server where many people share one world. It uses the same rules (`src/53-rules.js`), monster behavior (`src/54-ai.js`) and skills (`src/54-skill.js`) as the game.
 
 ## Try it
 

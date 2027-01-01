@@ -25,7 +25,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{border:0;backgrou
 #play.dark #hud,#play.dark #place,#play.dark #qnow,#play.dark #pad,#play.dark #skill{opacity:0;pointer-events:none;transition:opacity .2s .35s}
 #play{color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;top:0}#view{display:block;image-rendering:pixelated;touch-action:none}
 #hud{position:absolute;top:calc(var(--top) + 6px);left:10px;right:8px;display:flex;align-items:center;gap:7px;pointer-events:none}#hud button{pointer-events:auto;width:46px;height:46px;border-radius:13px;background:color-mix(in srgb,var(--bg) 86%,transparent);display:grid;place-items:center;flex:none}
-.bars{width:136px;background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:11px;padding:5px 8px 7px;margin-right:auto}.bars b{font-size:13px;line-height:1.2;display:block}.bar{height:7px;background:#0b1a1e;border-radius:4px;overflow:hidden;position:relative;margin-top:3px}.bar i{display:block;height:100%;transition:width .2s}.bar.hp{height:14px}.bar.hp i{background:var(--hp)}.bar.mp i{background:var(--mp)}#hextra{display:flex;gap:8px;font-size:12.5px;font-weight:700;margin-top:3px;flex-wrap:wrap}#hextra:empty{display:none}.bar span{color:#fff;text-shadow:0 1px 1px #0008;position:absolute;inset:0;font-size:11.5px;line-height:14px;text-align:center;font-weight:700}
+.bars{width:136px;background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:11px;padding:5px 8px 7px;margin-right:auto}.bars b{font-size:13px;line-height:1.2;display:block}.bar{height:7px;background:#0b1a1e;border-radius:4px;overflow:hidden;position:relative;margin-top:3px}.bar i{display:block;height:100%;transition:width .2s}.bar.hp{height:14px}.bar.hp i{background:var(--hp)}.bar.mp i{background:var(--mp)}#buffs{display:flex;gap:7px;margin-top:5px}#buffs:empty{display:none}#buffs span{display:flex;align-items:center;gap:3px;font-size:12px;font-weight:700;line-height:1}#buffs canvas{width:20px;height:20px}#buffs .low{animation:lowb .5s steps(2) infinite}@keyframes lowb{50%{opacity:.35}}#hextra{display:flex;gap:8px;font-size:12.5px;font-weight:700;margin-top:3px;flex-wrap:wrap}#hextra:empty{display:none}.bar span{color:#fff;text-shadow:0 1px 1px #0008;position:absolute;inset:0;font-size:11.5px;line-height:14px;text-align:center;font-weight:700}
 .gold{display:flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:9px;padding:3px 8px;font-weight:700;font-size:14px}
 #qnow{position:absolute;left:10px;top:calc(var(--top) + 60px);margin:0;max-width:70%;background:rgba(18,41,47,.72);padding:3px 10px;border-radius:8px;font-size:13.5px;word-break:keep-all}
 #boss{position:absolute;left:14%;right:14%;bottom:calc(190px + env(safe-area-inset-bottom));text-align:center;text-shadow:0 1px 3px #000}
@@ -179,7 +179,7 @@ maps: {
 <tr><td><code>g.notice</code></td><td>A title and lines in a glowing window, like a message from a game</td></tr>
 </table>
 <h2>Making items</h2>
-<p>Browse the 90 built-in items in the <b>Assets</b> tab and use their ids as they are. Add your own in <code>STORY.items</code>, or make them by eye in the <b>Look</b> tab. An icon is a shape and two colors.</p>
+<p>Browse the 98 built-in items in the <b>Assets</b> tab and use their ids as they are. Add your own in <code>STORY.items</code>, or make them by eye in the <b>Look</b> tab. An icon is a shape and two colors.</p>
 <pre><code>items: {
   // used from the bag
   honey_tea:  { name: 'Honey Tea', icon: ['potion', 'gold', 'wood'], kind: 'use', use: { hp: 40, mp: 10 }, price: 25, desc: 'Restores 40 HP and 10 MP' },
@@ -204,6 +204,35 @@ await g.give('honey_tea', 2);                                    // in an event
 await g.shop(['honey_tea', { id: 'moon_sword', price: 700 }]);   // in a shop
 reward: { items: { star_dust: 3 } }                              // as a quest reward
 hero: { items: { honey_tea: 1 } }                                // from the beginning</code></pre>
+<h2>Skills</h2>
+<p>There are 24 skills, each with its own picture, motion, effect and sound. Give them with <code>g.learn('meteor')</code>, <code>hero.skills</code> or a quest reward. The list is in <code>docs/IDS.md</code>.</p>
+<table>
+<tr><td><code>fire</code> <code>lance</code> <code>leaf</code></td><td>Fly ahead: one ball, a lance that goes through, five leaves in a fan</td></tr>
+<tr><td><code>ice</code> <code>quake</code> <code>wind</code> <code>vortex</code> <code>holy</code> <code>spin</code></td><td>All around the hero: freeze, dizzy, push away, pull in, strong light, a sword cut</td></tr>
+<tr><td><code>bolt</code> <code>chain</code> <code>drain</code></td><td>Find enemies by themselves: the three nearest, one after another, one whose HP you take</td></tr>
+<tr><td><code>meteor</code> <code>wave</code> <code>snow</code> <code>mist</code></td><td>Cover ground: a falling rock, a wave ahead, a snowstorm and a poison cloud that stay</td></tr>
+<tr><td><code>dash</code> <code>blink</code></td><td>Move: run through and cut, or slip ahead unharmed</td></tr>
+<tr><td><code>heal</code> <code>regen</code> <code>guard</code> <code>might</code> <code>haste</code> <code>lull</code></td><td>Help: HP now, HP over time, a barrier, more power, speed, putting enemies to sleep. Heal, Spring Rain and Battle Cry also reach friends nearby</td></tr>
+</table>
+<p>Two or three are enough for a short game. Give a new one after a hard moment, and put enemies right after it where it shines.</p>
+<p>Make your own in <code>STORY.skills</code> by putting parts together. It works alone, in co-op and on a server.</p>
+<pre><code>skills: {
+  nova: {
+    name: 'Tide Nova', desc: 'Water bursts out and slows enemies', mp: 9,
+    pow: 2.2, area: 70, slow: 2, push: 180,       // strength, reach, seconds, push
+    icon: ['light', 'sea'],                       // picture, element color
+    cast: 'cast_sea', big: 'judgement', hit: 'wave', sound: 'splash'
+  }
+}</code></pre>
+<table>
+<tr><td><code>shot</code> <code>count</code> <code>fan</code> <code>pierce</code></td><td>Something that flies: <code>fireball</code> <code>icelance</code> <code>leafblade</code> or a monster's shot</td></tr>
+<tr><td><code>area</code> <code>near</code> <code>chain</code> <code>aim</code> <code>line</code></td><td>Around you, how many of the nearest, how many jumps, a circle on the enemy ahead, a line ahead</td></tr>
+<tr><td><code>zone: { time, every }</code> <code>delay</code></td><td>Stays and repeats, or lands a moment later</td></tr>
+<tr><td><code>freeze</code> <code>stun</code> <code>sleep</code> <code>slow</code> <code>drain</code></td><td>Seconds of each state. Shorter on bosses, and they don't sleep. <code>drain: 0.5</code> gives back half the damage</td></tr>
+<tr><td><code>dash</code> <code>blink</code> <code>phys</code></td><td>Distance to move. <code>phys: true</code> uses attack instead of magic</td></tr>
+<tr><td><code>heal</code> <code>buff: { time, mul, add, regen, guard }</code> <code>party</code></td><td>Help, and whether friends nearby get it too</td></tr>
+<tr><td><code>cast</code> <code>big</code> <code>hit</code> <code>link</code> <code>step</code> <code>sound</code> <code>shake</code></td><td>Effects at the feet, in the middle, on each enemy, between two points, along a line, then sound and shaking</td></tr>
+</table>
 <h2>Making quests</h2>
 <p>A quest is a list of steps in <code>STORY.quests</code> plus a character who talks differently at each step. The current step shows at the top of the screen.</p>
 <pre><code>quests: {
@@ -511,7 +540,7 @@ maps: {
 <tr><td><code>g.notice</code></td><td>게임 안내처럼 빛나는 창에 제목과 글을 보여 줍니다</td></tr>
 </table>
 <h2>아이템 만들기</h2>
-<p>들어 있는 아이템 90개는 <b>에셋</b> 탭에서 보고 id를 그대로 쓰면 됩니다. 새 아이템은 <code>STORY.items</code>에 적거나 <b>화면</b> 탭에서 보면서 만듭니다. 그림은 모양 하나와 색 두 개로 정합니다.</p>
+<p>들어 있는 아이템 98개는 <b>에셋</b> 탭에서 보고 id를 그대로 쓰면 됩니다. 새 아이템은 <code>STORY.items</code>에 적거나 <b>화면</b> 탭에서 보면서 만듭니다. 그림은 모양 하나와 색 두 개로 정합니다.</p>
 <pre><code>items: {
   // 가방에서 쓰는 것
   honey_tea:  { name: '꿀차', icon: ['potion', 'gold', 'wood'], kind: 'use', use: { hp: 40, mp: 10 }, price: 25, desc: 'HP 40, MP 10을 회복한다' },
@@ -536,6 +565,35 @@ await g.give('honey_tea', 2);                                    // 이벤트에
 await g.shop(['honey_tea', { id: 'moon_sword', price: 700 }]);   // 상점에서
 reward: { items: { star_dust: 3 } }                              // 퀘스트 보상으로
 hero: { items: { honey_tea: 1 } }                                // 처음부터 가지고 시작</code></pre>
+<h2>기술</h2>
+<p>기술은 24개이고 저마다 그림, 움직임, 이펙트, 소리가 다릅니다. <code>g.learn('meteor')</code>, <code>hero.skills</code>, 퀘스트 보상으로 줍니다. 전체 목록은 <code>docs/IDS.md</code>에 있습니다.</p>
+<table>
+<tr><td><code>fire</code> <code>lance</code> <code>leaf</code></td><td>앞으로 날아가는 기술: 불덩이 하나, 꿰뚫는 창, 부채처럼 퍼지는 잎 다섯 장</td></tr>
+<tr><td><code>ice</code> <code>quake</code> <code>wind</code> <code>vortex</code> <code>holy</code> <code>spin</code></td><td>내 둘레에 쓰는 기술: 얼리기, 어지럽게 하기, 밀어내기, 끌어당기기, 강한 빛, 회전 베기</td></tr>
+<tr><td><code>bolt</code> <code>chain</code> <code>drain</code></td><td>적을 알아서 찾는 기술: 가까운 셋, 차례로 옮겨붙기, 하나의 HP 빼앗기</td></tr>
+<tr><td><code>meteor</code> <code>wave</code> <code>snow</code> <code>mist</code></td><td>넓게 덮는 기술: 떨어지는 운석, 앞으로 밀려가는 물결, 그 자리에 남는 눈보라와 독 안개</td></tr>
+<tr><td><code>dash</code> <code>blink</code></td><td>움직이는 기술: 뚫고 지나가며 베기, 다치지 않고 앞으로 빠지기</td></tr>
+<tr><td><code>heal</code> <code>regen</code> <code>guard</code> <code>might</code> <code>haste</code> <code>lull</code></td><td>돕는 기술: 바로 회복, 조금씩 회복, 보호막, 힘, 속도, 적 재우기. 치유, 봄비, 함성은 곁의 동료에게도 걸립니다</td></tr>
+</table>
+<p>짧은 게임에는 두세 개면 넉넉합니다. 힘든 고비 뒤에 새 기술을 주고, 그 기술이 빛날 만한 적을 바로 다음에 두세요.</p>
+<p>새 기술은 <code>STORY.skills</code>에서 부품을 모아 만듭니다. 혼자 할 때도, 협동에서도, 서버에서도 똑같이 움직입니다.</p>
+<pre><code>skills: {
+  nova: {
+    name: '물결 폭발', desc: '물이 터져 나가며 적을 느리게 한다', mp: 9,
+    pow: 2.2, area: 70, slow: 2, push: 180,       // 세기, 닿는 거리, 초, 밀기
+    icon: ['light', 'sea'],                       // 그림, 속성 색
+    cast: 'cast_sea', big: 'judgement', hit: 'wave', sound: 'splash'
+  }
+}</code></pre>
+<table>
+<tr><td><code>shot</code> <code>count</code> <code>fan</code> <code>pierce</code></td><td>날아가는 것: <code>fireball</code> <code>icelance</code> <code>leafblade</code> 또는 몬스터의 투사체. 몇 발, 벌어짐, 꿰뚫기</td></tr>
+<tr><td><code>area</code> <code>near</code> <code>chain</code> <code>aim</code> <code>line</code></td><td>내 둘레, 가까운 몇 마리, 몇 번 옮겨붙나, 앞쪽 적이 있는 곳의 원, 앞으로 뻗는 길이</td></tr>
+<tr><td><code>zone: { time, every }</code> <code>delay</code></td><td>그 자리에 남아 되풀이하기, 조금 뒤에 떨어지기</td></tr>
+<tr><td><code>freeze</code> <code>stun</code> <code>sleep</code> <code>slow</code> <code>drain</code></td><td>걸리는 시간(초). 보스는 짧게 걸리고 잠들지 않습니다. <code>drain: 0.5</code>면 피해의 절반이 HP로 돌아옵니다</td></tr>
+<tr><td><code>dash</code> <code>blink</code> <code>phys</code></td><td>움직이는 거리. <code>phys: true</code>면 마력 대신 공격력을 씁니다</td></tr>
+<tr><td><code>heal</code> <code>buff: { time, mul, add, regen, guard }</code> <code>party</code></td><td>돕는 힘, 그리고 곁의 동료에게도 걸리는지</td></tr>
+<tr><td><code>cast</code> <code>big</code> <code>hit</code> <code>link</code> <code>step</code> <code>sound</code> <code>shake</code></td><td>발밑, 가운데, 맞은 적, 두 점 사이, 뻗는 길의 이펙트와 소리, 흔들림</td></tr>
+</table>
 <h2>퀘스트 만들기</h2>
 <p>퀘스트는 <code>STORY.quests</code>에 적은 단계 목록과, 단계마다 다르게 말하는 인물로 이루어집니다. 지금 단계가 화면 위에 표시됩니다.</p>
 <pre><code>quests: {

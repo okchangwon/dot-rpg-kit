@@ -4,12 +4,13 @@
 function makeRules(D, rnd = Math.random) {
   const sys = () => D.sys, F = () => D.sys.formula || {};
   const R = {
-    stat(p, k) { let v = p[k] || 0; for (const s in p.equip) { if (!sys().slots[s]) continue; const it = D.items[p.equip[s]]; if (it && it[k]) v += it[k]; } return v; },
+    stat(p, k) { let v = p[k] || 0; for (const s in p.equip) { if (!sys().slots[s]) continue; const it = D.items[p.equip[s]]; if (it && it[k]) v += it[k]; } for (const b in p.buff || {}) { const q = D.skills[b] && D.skills[b].buff; if (!q) continue; if (q.add && q.add[k]) v += q.add[k]; if (q.mul && q.mul[k]) v = Math.round(v * (1 + q.mul[k])); } return v; },
     need: lv => F().exp ? F().exp(lv) : 10 + lv * lv * 6,
     damage: (atk, def, o = {}) => Math.max(1, Math.round(F().damage ? F().damage(atk, def, o) : atk - def / 2 + (rnd() - 0.5) * 2)),
     /* 플레이어 → 몬스터. power는 기술 배율(없으면 기본 공격) */
-    hitMon(p, type, power) { const def = D.mons[type].stat.def; if (power) return { dmg: R.damage((R.stat(p, 'mat') + 2) * power, def, { skill: true }), crit: false }; const crit = rnd() * 100 < R.stat(p, 'crit'); return { dmg: R.damage((R.stat(p, 'atk') + 1) * (crit ? 1.8 : 1), def, { crit }), crit }; },
-    hitPlayer: (p, atk) => R.damage(atk, R.stat(p, 'def'), { enemy: true }),
+    hitMon(p, type, power, phys) { const def = D.mons[type].stat.def; if (power) return { dmg: R.damage((phys ? R.stat(p, 'atk') + 1 : R.stat(p, 'mat') + 2) * power, def, { skill: true }), crit: false }; const crit = rnd() * 100 < R.stat(p, 'crit'); return { dmg: R.damage((R.stat(p, 'atk') + 1) * (crit ? 1.8 : 1), def, { crit }), crit }; },
+    /* 보호막이 있으면 먼저 깎인다. 다 막으면 0 */
+    hitPlayer(p, atk) { let d = R.damage(atk, R.stat(p, 'def'), { enemy: true }); for (const k in p.buff || {}) { const b = p.buff[k]; if (!(b.guard > 0)) continue; const c = Math.min(b.guard, d); b.guard -= c; d -= c; if (b.guard <= 0) delete p.buff[k]; } return d; },
     addExp(p, n) { let up = 0; p.exp += n; while (p.exp >= R.need(p.lv)) { p.exp -= R.need(p.lv); p.lv++; up++; for (const k in sys().stats) p[k] = (p[k] || 0) + (sys().stats[k].grow || 0); p.hp = R.stat(p, 'maxhp'); p.mp = R.stat(p, 'maxmp'); } return up; },
     loot(type) { const m = D.mons[type], o = []; if (m.stat.gold) o.push(['gold', m.stat.gold]); for (const [id, c] of m.drops || []) if (rnd() < c) o.push([id, 1]); return o; },
     has: (p, id, n = 1) => (p.items[id] || 0) >= n,
@@ -22,7 +23,11 @@ function makeRules(D, rnd = Math.random) {
     /* price: 그 가게만의 값. 없으면 아이템의 원래 값 */
     buy(p, id, n = 1, price) { const it = D.items[id], c = price > 0 ? price : it && it.price; if (!it || !(c > 0) || !R.qty(n) || p.gold < c * n) return false; p.gold -= c * n; return R.give(p, id, n); },
     sell(p, id, n = 1) { const c = R.sellPrice(id); if (!c || !R.qty(n) || !R.take(p, id, n)) return false; p.gold += c * n; return true; },
-    cast(p, k) { const s = D.skills[k]; if (!s || !p.skills.includes(k) || p.mp < s.mp) return null; p.mp -= s.mp; let heal = 0; if (s.heal) { heal = Math.round((R.stat(p, 'mat') + 4) * s.heal); p.hp = Math.min(R.stat(p, 'maxhp'), p.hp + heal); } return { s, heal }; },
+    cast(p, k) { const s = D.skills[k]; if (!s || !p.skills.includes(k) || p.mp < s.mp) return null; p.mp -= s.mp; const mat = R.stat(p, 'mat') + 4; return { s, mat, heal: R.bless(p, k, mat) }; },
+    /* 회복과 강화. mat은 쓴 사람의 마력이라 동료에게도 같은 힘으로 걸린다 */
+    bless(p, k, mat) { const s = D.skills[k], q = s.buff; let heal = 0; if (s.heal) { heal = Math.round(mat * s.heal); p.hp = Math.min(R.stat(p, 'maxhp'), p.hp + heal); } if (q) { const b = { t: q.time, age: 0 }; if (q.regen) { b.regen = Math.max(1, Math.round(mat * q.regen)); b.a = 0; } if (q.guard) b.guard = Math.round(mat * q.guard); (p.buff || (p.buff = {}))[k] = b; } return heal; },
+    /* 시간이 지나면 돌아오는 HP와 끝난 강화. look이면 세기만 한다 */
+    buffs(p, dt, look) { let heal = 0; const end = []; for (const k in p.buff || {}) { const b = p.buff[k]; b.t -= dt; b.age += dt; if (b.regen && (b.a += dt) >= 1) { b.a -= 1; heal += b.regen; } if (b.t <= 0) { delete p.buff[k]; end.push(k); } } if (heal && !look) p.hp = Math.min(R.stat(p, 'maxhp'), p.hp + heal); return { heal, end }; },
     reward(p, r) { const got = { items: {}, gold: 0, exp: 0, up: 0 }; if (!r) return got; if (r.gold) { p.gold += r.gold; got.gold = r.gold; } for (const i in r.items || {}) if (R.give(p, i, r.items[i])) got.items[i] = r.items[i]; if (r.skill && !p.skills.includes(r.skill)) { p.skills.push(r.skill); if (!p.skill) p.skill = r.skill; got.skill = r.skill; } if (r.exp) { got.exp = r.exp; got.up = R.addExp(p, r.exp); } return got; }
   };
   return R;

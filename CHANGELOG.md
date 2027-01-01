@@ -6,9 +6,15 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 
 ## Unreleased
 
+- 24 skills instead of 6: ice lance, blizzard, chain lightning, meteor, earthquake, leaf blades, tidal wave, poison mist, dark vortex, life drain, spinning slash, dash strike, blink, lullaby, spring rain, barrier, battle cry and tailwind are new. Enemies can be frozen, dizzy, asleep or slowed, and active help shows under the HP bar
+- Every skill has its own picture on an element color, its own sound, and effects much larger than before: magic circles, a falling rock, a wave that rolls ahead. Effects can now be any size (`w`, `h`, `n`)
+- `STORY.skills` makes new skills from parts. They run from one file, `54-skill.js`, alone, in co-op and on servers. A server of your own needs that file and the new `skill` command from the example
+- Ice Spikes now freeze, and Heal reaches friends nearby
+- Redrew the staffs, wand, ethers, meat, egg, cup noodles, earphones, cape, firewood, fang and shell
 - Modern scenes: eight people in hoodies, uniforms and suits, all able to fight, `K.autoMap('room')` and `K.autoMap('street')` with `era: 'past'`, about 40 new objects, 5 buildings, 12 kinds of ground, 8 items, a tune and 5 sounds
 - `g.cross(look, map, at, face)` moves between worlds in six ways, `outfit` on a map changes the hero's clothes there, and `g.notice(title, lines)` opens a window like a message from a game
 - Fireflies appear earlier in the evening and glow brighter. `flies` on a layout turns them off or keeps them to some rows
+- Fewer fireflies, so evenings run smoothly: 14 on High, 8 on Medium, none on Low. It was 44 on every setting
 - The samples open at dusk, and so does a game that doesn't set `hour`. The checker suggests it when a game opens in plain daylight
 - Two menus instead of one. The bag button opens the bag, status, skills and quests. The menu button (≡) opens saves, co-op, settings and Start over. `system.menu` still decides the tabs and their order: `skill` is new, and your own tab goes to the ≡ side with `group: 'system'`. Without `skill` in the list, skills stay in the status tab as before
 - Shortcuts: tap the HP bar for status, tap the current task for quests, hold the skill button for skills. A red dot marks new items, quests and skills

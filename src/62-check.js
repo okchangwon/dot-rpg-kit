@@ -13,7 +13,7 @@ function checkStory(S = S0) {
   bad(all(/\bg\.(?:give|take|has|count)\(\s*['"]([\w-]+)['"]/g), items, x => `Unknown item '${x}' in an event. See docs/IDS.md, or add it to STORY.items`);
   bad(all(/\bg\.(?:quest|questDone)\(\s*['"]([\w-]+)['"]/g), x => (S.quests || {})[x], x => `Unknown quest '${x}'. Add it to STORY.quests`);
   const heads = all(/\bg\.warp\(\s*['"`]([\w-]+)(?:['"]\s*\+|\$\{)/g); bad(all(/\bg\.warp\(\s*['"]([\w-]+)['"]\s*[,)]/g), x => maps[x], x => `g.warp goes to '${x}', but there is no such map`);
-  bad(all(/\bg\.learn\(\s*['"]([\w-]+)['"]/g), x => SKILL[x], x => `Unknown skill '${x}'`);
+  bad(all(/\bg\.learn\(\s*['"]([\w-]+)['"]/g), x => SKILL[x] || (S.skills || {})[x], x => `Unknown skill '${x}'`); for (const k of [...(S.hero && S.hero.skills || []), ...Object.values(S.quests || {}).map(q => q.reward && q.reward.skill).filter(Boolean)]) if (!SKILL[k] && !(S.skills || {})[k]) E.push(`Unknown skill '${k}'`); for (const k in S.skills || {}) { const s = SKILL[k] || S.skills[k]; for (const p of ['cast', 'big', 'hit', 'link', 'step', 'fx']) if (s[p] && !FXD[s[p]]) E.push(`Skill '${k}': unknown effect '${s[p]}'`); if (s.shot && !BOLT[s.shot] && !SHOT[s.shot]) E.push(`Skill '${k}': unknown shot '${s.shot}'`); }
   bad(all(/\bg\.fx\(\s*['"]([\w-]+)['"]/g), x => FXD[x], x => `Unknown effect '${x}'`);
   bad(all(/\bg\.sound\(\s*['"]([\w-]+)['"]/g), x => SFX[x], x => `Unknown sound '${x}'`);
   bad(all(/\bg\.music\(\s*['"]([\w-]+)['"]/g), x => BGM[x] || (S.music || {})[x], x => `Unknown music '${x}'`);
