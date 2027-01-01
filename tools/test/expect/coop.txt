@@ -1,0 +1,12 @@
+peers hosts 1 each sees [2, 2, 2] *
+chat ['<img src=x onerror=alert(1)> 안녕!', '<img src=x onerror=alert(1)> 안녕!', '<img src=x onerror=alert(1)> 안녕!'] 0
+forest hosts 1 everyone sees the same number True and both others True *
+same monsters 1 drift px *
+host * guest *
+guest hunt [True, *]
+others got exp True same for all True same monsters left True *
+guest hurt [*]
+state bytes *
+moves while host menu True
+after host leave, still on 2 hosts 1 one follows True *
+after close, on 1 hosts 1 *

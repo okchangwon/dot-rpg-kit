@@ -1,0 +1,5 @@
+AGENTS.md game 0 Story check: 0 to fix, 0 to look at, 0 suggestions | SCENES: played 25, 0 with problems. Ending reached
+broken game 1 ["- map 'home': character 'isak' uses unknown sprite 'farmr'", "- map 'wood': chest holds unknown item 'sheild'", '- home (Hollow Village): 40x42, 1334 open tiles, 2 people, 0 monsters, 1 chests, 0 events, 1 exits, 0 maps from the start']
+town next to a cave ["- map 'home': the edge of town leads straight into 'cave', so there is no journey. Put a s"]
+starter game 0 Story check: 0 to fix, 0 to look at, 0 suggestions
+IDS.md and types up to date True

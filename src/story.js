@@ -2,6 +2,7 @@
    - Positions are in tiles, [across, down], measured at the feet. Decimals are fine
    - Find ids by tapping things in the Assets tab of kit.html
    - It only shows how things fit together. Feel free to delete all of it and write your own */
+/** @returns {Story} */
 window.STORY = K => {
   const _ = (en, ko) => ({ en, ko }); // write both languages side by side. For a single language, just use plain strings
   const forest = K.autoMap('forest', 28, 38, 12), cave = K.autoMap('cave', 28, 36, 5), road = K.autoRoad('meadow', 0, 0, 9, { from: 'north', to: 'south', stops: ['farm', 'cart', 'camp'] }), room = K.autoMap('house', 13, 12, 1), room2 = K.autoMap('house', 11, 11, 2);
@@ -10,6 +11,7 @@ window.STORY = K => {
   /* A yard with lamps and a pond, drawn by hand: grid rows start from the top left */
   const rows = Array.from({ length: 28 }, (_, y) => Array.from({ length: 28 }, (_, x) => y > 16 && x > 11 && x < 16 ? 'p' : Math.hypot((x - 13.5) / 10.5, (y - 11) / 6.4) < 1 ? 'k' : Math.hypot((x - 3) / 3.4, (y - 15) / 3) < 1 ? '~' : '.').join(''));
   const yard = { size: [28, 28], base: '.', grid: rows, objects: [...[2, 5.4, 8.6, 19, 22, 25.4].map((x, i) => ['tree' + (i % 3 + 1), x, 3]), ['tree2', 26, 9], ['tree1', 26.4, 15], ['tree3', 2, 9.4], ['lamp', 4.6, 7.4], ['lamp', 23.4, 7.4], ['lamp', 11, 19], ['lamp', 17, 19], ['weapon_rack', 24.4, 12], ['bench', 7, 17.6], ['fence1', 20, 19], ['fence2', 22, 19], ['fence1', 24, 19], ['tree2', 5, 24], ['tree3', 9, 26.6], ['tree1', 19.4, 25], ['blossom1', 23.6, 23.6], ['bush1', 7.4, 21.6], ['flowers', 18.6, 22], ['lamp', 11, 24.4], ['lamp', 17, 24.4]], light: 'outdoor' };
+  /** @type {any[][]} */
   const marks = [['brazier', 6.4, _('Fire and lightning', '불과 번개'), ['fire', 'meteor', 'bolt', 'chain']], ['crystal_blue', 9.4, _('Ice and water', '얼음과 물'), ['ice', 'lance', 'snow', 'wave']], ['crystal_green', 12.4, _('Wind and earth', '바람과 땅'), ['wind', 'leaf', 'quake', 'mist']], ['crystal_violet', 15.4, _('Dark and light', '어둠과 빛'), ['vortex', 'drain', 'holy', 'lull']], ['post', 18.4, _('Blade and feet', '칼과 발'), ['spin', 'dash', 'blink', 'haste']], ['crystal_pink', 21.4, _('Guarding', '지키기'), ['heal', 'regen', 'guard', 'might']]];
 
   return {
@@ -71,7 +73,7 @@ window.STORY = K => {
       yard: {
         name: _('Practice yard', '수련장'), layout: yard,
         npcs: [{ id: 'master', sprite: 'ranger', name: _('Master Sol', '수련 사범 솔'), at: [17.4, 17], face: 'left', talk: async g => { if (await g.ask(_('Had enough? You leave with the skills you came with.', '그만할까? 나가면 원래 배운 기술로 돌아간단다.'), [_('Back to the village', '마을로 갈래요'), _('A little longer', '조금 더 할래요')], 'master') === 0) await g.warp('village', [21.4, 28], 'left'); } }],
-        monsters: [[14, 9.6], [12.3, 10.6], [15.7, 10.6], [8.6, 12.6], [20.4, 9.8]].map((at, i) => ({ id: 'd' + i, type: 'dummy', at })).concat({ id: 'red', type: 'dummy_red', at: [20.6, 14], sight: 2 }),
+        monsters: [...[[14, 9.6], [12.3, 10.6], [15.7, 10.6], [8.6, 12.6], [20.4, 9.8]].map((at, i) => ({ id: 'd' + i, type: 'dummy', at })), { id: 'red', type: 'dummy_red', at: [20.6, 14], sight: 2 }],
         events: marks.map(([obj, x, name, set]) => ({ obj, at: [x, 5.6], label: _('Take', '끼우기'), run: async g => { g.skillSlots(set); g.sound('power'); await g.fx('sparkle', 'hero'); g.toast(name); } })),
         signs: [{ at: [10.6, 17], obj: 'sign', text: [_('From the left: fire and lightning, ice and water, wind and earth, dark and light, blade and feet, guarding.', '왼쪽부터 불과 번개, 얼음과 물, 바람과 땅, 어둠과 빛, 칼과 발, 지키기.'), _('Dummies never fall. They only count.', '허수아비는 쓰러지지 않는다. 세어 줄 뿐.')] }],
         exits: [{ rect: [12, 27.2, 4, 0.8], to: 'village', at: [21.4, 28], face: 'left' }]

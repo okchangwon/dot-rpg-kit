@@ -2,10 +2,13 @@
 
 Versions follow `major.minor.patch`. Until 1.0, a new minor version may change how stories are written. If it does, the change is listed here.
 
-To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index.html`, and keep your `story.js` and platform files.
+To move a game to a newer version, replace `game/dot-rpg-kit.js`, `game/dot-rpg-kit.d.ts` and `game/index.html`, and keep your `story.js` and platform files.
 
 ## Unreleased
 
+- Walking into another map no longer stops for a moment on slower phones. The maps next door are prepared a little at a time while you play, and drawing a map takes about 30% less time. Maps look exactly the same
+- Editors such as VS Code suggest commands, fields and built-in names in `story.js` and underline misspelled ones. New files: `game/dot-rpg-kit.d.ts` and `game/jsconfig.json`. An older story needs the line `/** @returns {Story} */` above `window.STORY`
+- `python3 tools/test/run.py` runs every test and says which ones failed. GitHub runs them on every push and pull request
 - The two wyverns are redrawn from every side: real wings with an arm, fingers and skin between them, a belly that runs from neck to tail, and a head that looks the part
 - Japanese and Simplified Chinese: menus, items, monsters, skills, the map editor and the other tools, with `languages: ['ja']` or `['zh']`. `README.ja.md` and `README.zh.md` are new. Not yet read by native speakers, so corrections are welcome
 - Japanese and Chinese lines break between characters and use fonts with the right shapes

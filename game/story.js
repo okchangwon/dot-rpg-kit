@@ -1,6 +1,7 @@
 /* Write your story here. This is the smallest complete game; story-sample.js is a longer one.
    Any text can be a plain string, or { en: '…', ko: '…' } when languages lists more than one:
    players then pick a language in Settings. Making the game in one language? Write languages: ['en'] and plain strings */
+/** @returns {Story} */
 window.STORY = K => {
   const field = K.autoMap('meadow', 24, 26, 3); // theme, width, height, shape number
   const [x, y] = field.entry, meadow = { ...field, objects: [...field.objects, ['campfire', x + 2.4, y - 2.2], ['lamp', x - 2.6, y - 3.4], ['lamp', x + 2.2, y - 6]] }; // lights look best in the evening

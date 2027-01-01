@@ -1,0 +1,9 @@
+Game True not in types.d.ts: [] problems 0
+Kit True not in types.d.ts: [] problems 0
+story.js problems 0 []
+story-sample.js problems 0 []
+story-agents.js problems 0 []
+misspelled command caught True
+misspelled field caught True
+misspelled generator caught True
+misspelled type caught True

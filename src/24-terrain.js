@@ -10,7 +10,18 @@ const slabs = (R, w, h, seed, o = {}) => (x, y) => { const j = Math.floor(y / h)
 const planks = (R, seed) => (x, y) => { const j = Math.floor(y / 6), q = hash(j, 1, seed), off = q * 40 | 0, i = Math.floor((x + off) / 38), u = x + off - i * 38, v = y - j * 6, k = hash(i, j, seed + 1); if (v === 5) return R[1]; if (u === 0) return R[1]; let t = k > 0.7 ? 4 : k < 0.25 ? 2 : 3; if (v === 0) t++; if (hash((x + off) >> 3, y, seed + 2) > 0.82) t--; if ((u === 2 || u === 36) && v === 2) t = 1; return R[clampi(t, 1, R.length - 1)]; };
 const checker = (A1, B1, s = 8) => (x, y) => { const u = x % s, v = y % s, a = ((x / s | 0) + (y / s | 0)) & 1, R = a ? A1 : B1; return R[u === 0 || v === 0 ? 5 : u === s - 1 || v === s - 1 ? 2 : u === 1 && v === 1 ? 5 : 4]; };
 const plush = R => (x, y) => { const m = (Math.abs((x % 16) - 8) + Math.abs((y % 16) - 8)); return R[m < 2 ? 5 : m === 5 ? 4 : (x + y) & 1 ? 3 : (hash(x, y, 3) > 0.9 ? 2 : 3)]; };
-const worley = (x, y, CW0, CH0) => { const cj = Math.floor(y / CH0), ci = Math.floor(x / CW0 - (cj & 1) * 0.5); let b1 = 1e9, b2 = 1e9, W0 = worley; for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) { const cx1 = (i + (j & 1) * 0.5 + 0.22 + hash(i, j, 31) * 0.56) * CW0, cy1 = (j + 0.22 + hash(i, j, 32) * 0.56) * CH0, q = Math.hypot((x - cx1) * 0.85, (y - cy1) * 1.1); if (q < b1) { b2 = b1; b1 = q; W0.i = i; W0.j = j; W0.x = cx1; W0.y = cy1; } else if (q < b2) b2 = q; } W0.d = b2 - b1; };
+/* 돌 하나하나의 가운데를 정하고, 가장 가까운 돌과 그다음 돌까지의 거리 차이를 잰다.
+   돌의 자리는 늘 같으므로 크기마다 한 번만 계산해 둔다. 같은 점을 이어서 물으면 바로 답한다 */
+const STONE_AT = {}; const stoneGrid = (w, h) => STONE_AT[w * 100 + h] || (STONE_AT[w * 100 + h] = { i: new Int32Array(65536).fill(1 << 30), j: new Int32Array(65536), x: new Float64Array(65536), y: new Float64Array(65536) });
+const worley = (x, y, CW0, CH0) => {
+  const o = worley; if (o.qx === x && o.qy === y && o.qw === CW0) return; o.qx = x; o.qy = y; o.qw = CW0;
+  const S = stoneGrid(CW0, CH0), cj = Math.floor(y / CH0), ci = Math.floor(x / CW0 - (cj & 1) * 0.5); let b1 = 1e9, b2 = 1e9, at = 0;
+  for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) {
+    const k = (j & 255) << 8 | i & 255; if (S.i[k] !== i || S.j[k] !== j) { S.i[k] = i; S.j[k] = j; S.x[k] = (i + (j & 1) * 0.5 + 0.22 + hash(i, j, 31) * 0.56) * CW0; S.y[k] = (j + 0.22 + hash(i, j, 32) * 0.56) * CH0; }
+    const dx = (x - S.x[k]) * 0.85, dy = (y - S.y[k]) * 1.1, q = dx * dx + dy * dy; if (q < b1) { b2 = b1; b1 = q; at = k; } else if (q < b2) b2 = q;
+  }
+  o.i = S.i[at]; o.j = S.j[at]; o.x = S.x[at]; o.y = S.y[at]; o.d = Math.sqrt(b2) - Math.sqrt(b1);
+};
 const cobbleTone = (R, x, y) => { const q = hash(worley.i, worley.j, 33), ux = x - worley.x, uy = y - worley.y; let t = q * 7 % 1 > 0.6 ? 4 : 3; if (-ux - uy * 1.3 > 3) t++; else if (ux + uy * 1.3 > 3) t--; if (hash(x, y, 34) > 0.97) t--; const S = Array.isArray(R[0][0]) ? R[q * R.length | 0] : R; return S[clampi(t, 1, S.length - 1)]; };
 const STONES = [RAMP.stone, RAMP.stone, RAMP.stone, RAMP.dirt, RAMP.stone];
 RAMP.ash = ['#1a1630', '#2a2440', '#3c3350', '#51445c', '#6b5a68', '#8c7a7c'].map(hexRGB); RAMP.cave = ['#1e1a34', '#302a48', '#463d5c', '#5f5470', '#7d7086', '#a397a2'].map(hexRGB); RAMP.dry = ['#5a4a48', '#7d6a4c', '#9c8850', '#b9a65c', '#d2c070', '#e8da92', '#f6eeb8'].map(hexRGB); RAMP.swampg = ['#1f3540', '#2c4a46', '#3e5f4a', '#557550', '#6f8c56', '#90a562', '#b3bf78'].map(hexRGB); RAMP.magic = ['#241c48', '#38306a', '#4c4a8c', '#5f6cae', '#7c98cc', '#a8cce4', '#d8f2f4'].map(hexRGB);

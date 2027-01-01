@@ -1,0 +1,11 @@
+buy n = -3 거부: 개수가 잘못됐어요
+buy n = 1.5 거부: 개수가 잘못됐어요
+buy n = 2 거부: 개수가 잘못됐어요
+buy n = 0 거부: 개수가 잘못됐어요
+buy n = 1000 거부: 개수가 잘못됐어요
+buy n = None 거부: 개수가 잘못됐어요
+shop price 허용 [286, 2] (286, 2)
+key 거부: 팔 수 없어요
+too many 거부: 팔 수 없어요
+ui buy and wear [206, 'sword'] (206, sword)
+ui sell 5 [221, 0] (221, 0)

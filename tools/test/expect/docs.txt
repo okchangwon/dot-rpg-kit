@@ -1,0 +1,4 @@
+[['weapon', 'body', 'ring1', 'ring2', 'pet'], ['maxhp', 'maxmp', 'atk', 'mat', 'def', 'spd', 'crit', 'luck'], 36, 60, 43, []]
+[1, None]
+code ok ['system', 'items']
+kept ['#00ff00', ['weapon'], '시험 검']

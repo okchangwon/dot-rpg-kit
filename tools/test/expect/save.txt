@@ -1,0 +1,11 @@
+slots [['live', None], ['auto', None], [1, 111], [2, 222], [3, None]]
+loaded 111
+auto ['forest', 'forest']
+code [680, '라온이', 'forest', 3]
+custom [False, True, ['sample-1:1'], 2]
+old format [1, 777]
+old name [555, 'dot-rpg-kit:sample-1:2']
+boot resumes [777, True]
+room *[False, 3, 10]*
+biggest presence *
+cloud [['data/users/u1/sample-1_cloud'], 'forest']

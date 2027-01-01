@@ -105,6 +105,8 @@ html[lang=ko] .d-en,html:not([lang=ko]) .d-ko{display:none}#doc{overflow:auto;pa
 <h2>How to make one</h2>
 <ol><li>In the <b>Maps</b> tab, paint the ground and place trees, houses, characters and monsters.</li><li>Tap <b>Walk it</b> to walk around right away.</li><li>Tap <b>Code</b> and paste the result inside <code>STORY.maps</code>.</li><li>Write dialogue in each character's <code>talk</code> and scenes in <code>events</code>.</li><li>Open <code>game/index.html#check</code> to find anything that can't be reached or finished.</li></ol>
 <p>Not writing code yourself? Open the kit's folder in an AI coding agent and describe the game you want. It follows <code>AGENTS.md</code>.</p>
+<p><b>Names as you type.</b> Open <code>game/story.js</code> in an editor such as VS Code and it offers the commands, fields, monsters and items while you write, and underlines a command it doesn't know. There is nothing to install. Just keep the line <code>/** @returns {Story} */</code> above <code>window.STORY</code>. If the underlines bother you, set <code>checkJs</code> to <code>false</code> in <code>game/jsconfig.json</code>. The suggestions stay.</p>
+
 <h2>The smallest game</h2>
 <pre><code>window.STORY = K =&gt; {
   const field = K.autoMap('meadow', 28, 34, 3); // theme, width, height, shape number
@@ -508,6 +510,8 @@ quests: { lost: { name: '…', steps: ['…'], need: { bell: 1 }, reward: { gold
 <h2>만드는 순서</h2>
 <ol><li><b>맵</b> 탭에서 땅을 칠하고 나무와 집, 인물, 몬스터를 놓습니다.</li><li><b>걸어 보기</b>로 바로 돌아다니며 확인합니다.</li><li><b>코드</b>를 눌러 나온 글을 <code>STORY.maps</code> 안에 붙여 넣습니다.</li><li>인물의 <code>talk</code>에 대사를, <code>events</code>에 사건을 적습니다.</li><li><code>game/index.html#check</code>를 열어 갈 수 없거나 끝낼 수 없는 곳이 있는지 확인합니다.</li></ol>
 <p>코드를 직접 쓰지 않는다면 키트 폴더를 AI 코딩 에이전트에서 열고 만들고 싶은 게임을 말하세요. <code>AGENTS.md</code>의 규칙대로 만들어 줍니다.</p>
+<p><b>쓰면서 이름 찾기.</b> VS Code 같은 편집기에서 <code>game/story.js</code>를 열면 명령, 항목, 몬스터와 아이템 이름이 쓰는 도중에 뜨고, 잘못 쓴 명령에는 밑줄이 그어집니다. 설치할 것은 없고, <code>window.STORY</code> 위의 <code>/** @returns {Story} */</code> 한 줄만 그대로 두면 됩니다. 밑줄이 거슬리면 <code>game/jsconfig.json</code>에서 <code>checkJs</code>를 <code>false</code>로 바꾸세요. 이름 추천은 그대로 나옵니다.</p>
+
 <h2>가장 작은 게임</h2>
 <pre><code>window.STORY = K =&gt; {
   const field = K.autoMap('meadow', 28, 34, 3); // 테마, 가로, 세로, 모양 번호

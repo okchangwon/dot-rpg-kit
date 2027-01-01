@@ -1,4 +1,4 @@
-"""Write docs/IDS.md, the list of every built-in name a story can use: python3 tools/ids.py  (needs Playwright)"""
+"""Write docs/IDS.md, the list of every built-in name a story can use, and game/dot-rpg-kit.d.ts, which lets an editor complete them in story.js: python3 tools/ids.py  (needs Playwright)"""
 import os
 from playwright.sync_api import sync_playwright
 R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -24,3 +24,8 @@ o += ['## Map themes for `K.autoMap`', '', '| id | Name | Monsters that fit |', 
 for c in dict.fromkeys(d['O'].values()): o += [f'**{c}**: ' + lst('obj', [k for k in d['O'] if d['O'][k] == c]), '']
 o += ['## Terrain letters for `layout.grid`', '', ', '.join(f"`{ch}` {i}{' (blocks)' if s else ''}" for ch, i, c, s in d['TER'] if ch), '', '## Music', '', lst('bgm'), '', '## Skills', '', 'For `g.learn`, `hero.skills` and rewards. `guard`, `might`, `haste`, `regen` and `heal` help, `dash` and `blink` move, the rest hit.', '', '\n'.join(f"- `{k}` {nm('skill', k)}, {d['S'][k][0]} MP. {d['S'][k][1]}" for k in d['S']), '', '## Effects for `g.fx`', '', lst('fx'), '', '## Sounds for `g.sound`', '', ', '.join(f'`{k}`' for k in d['sfx']), '', '## Emotes for `g.emote`', '', ' '.join(f'`{k}`' for k in d['emo'])]
 open(os.path.join(R, 'docs', 'IDS.md'), 'w', encoding='utf8', newline='\n').write('\n'.join(o) + '\n'); print('docs/IDS.md', len('\n'.join(o)))
+# the same names as types, for editors
+u = lambda name, ids: f"type {name} = {' | '.join(repr(k) for k in ids)} | Own;"
+kinds = [('CharId', d['chars']['en']), ('MonsterId', d['mon']['en']), ('ItemId', d['item']['en']), ('ObjectId', d['obj']['en']), ('ThemeId', d['theme']['en']), ('TownId', d['tw']['en']), ('StopId', d['stop']['en']), ('SkillId', d['skill']['en']), ('EffectId', d['fx']['en']), ('EmoteId', d['emo']), ('SoundId', d['sfx']), ('MusicId', d['bgm']['en'])]
+ty = open(os.path.join(R, 'src', 'types.d.ts'), encoding='utf8').read().replace('/*IDS*/', '\n'.join(u(n, k) for n, k in kinds))
+open(os.path.join(R, 'game', 'dot-rpg-kit.d.ts'), 'w', encoding='utf8', newline='\n').write(ty); print('game/dot-rpg-kit.d.ts', len(ty.encode()))

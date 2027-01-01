@@ -1,6 +1,16 @@
 # Automated tests
 
-You need Python and Playwright (`pip install playwright pillow`, `playwright install chromium`). For the server tests, run `npm install` in `examples/server/` first. Temporary files go to `/tmp`. Most tests run the Korean interface, and `lang.py` and `guide.py` cover both languages.
+```
+python3 tools/test/run.py              every test, about 20 minutes
+python3 tools/test/run.py shop menu    only these
+python3 tools/test/run.py --record shop
+```
+
+It ends with the names of the tests that failed, and the exit code is 1 if there were any. Each test also runs on its own: `python3 tools/test/shop.py`. GitHub runs all of them on every push and pull request (`.github/workflows/test.yml`).
+
+A test fails when the page reports an error, when it counts a problem, or when a line in `expect/<name>.txt` is missing from what it prints. In those files `*` stands for anything that changes from run to run. If you changed something on purpose, `--record` writes the file again. Read the diff before you commit it.
+
+You need Python and Playwright (`pip install playwright pillow`, `playwright install chromium`), and fonts for Korean, Japanese and Chinese. For the server tests, run `npm install` in `examples/server/` first. For `story_types.py`, run `npm install -g typescript`. Temporary files go to `/tmp`. Most tests run the Korean interface, and `lang.py` and `guide.py` cover both languages.
 
 | File | What it checks |
 |---|---|
@@ -9,6 +19,7 @@ You need Python and Playwright (`pip install playwright pillow`, `playwright ins
 | `lang.py` | Starting language, switching, asking the first time, missing translations |
 | `guide.py` | Plays the guide's own code for maps, items, quests and events, in both languages |
 | `agents.py` | The game inside `AGENTS.md`, the starter game and the game checker itself, and whether `docs/IDS.md` is up to date |
+| `story_types.py` | `game/dot-rpg-kit.d.ts` matches the engine, the samples fit it, and misspelled names are caught |
 | `docs.py` | Whether the other code in the guide runs |
 | `save.py` | Slots, autosave, save codes, custom storage, the live room (simulated) |
 | `savemode.py` | The four ways of saving, forced live saving in co-op, failures and retries |

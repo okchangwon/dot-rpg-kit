@@ -1,0 +1,7 @@
+wood overflow [0, 0]
+parchment overflow [0, 0]
+stone overflow [0, 0]
+tome overflow [0, 0]
+plain overflow [0, 0]
+custom image True
+designer ['wood', '#fff3d8', 'skin'] True

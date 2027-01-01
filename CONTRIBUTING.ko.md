@@ -8,8 +8,8 @@
 
 1. `src/`를 고칩니다. `kit.html`, `game/dot-rpg-kit.js`, `game/index.html`, `game/story-sample.js`, `docs/GUIDE.md`, `docs/ko/GUIDE.md`는 만들어지는 파일이라 직접 고치지 않습니다
 2. `python3 tools/build.py`
-3. `kit.html`을 열어 확인하고, 관련된 [자동 시험](tools/test/README.md)을 돌립니다
-4. 에셋을 더하거나 이름을 바꿨다면 `python3 tools/ids.py`로 `docs/IDS.md`를 새로 만듭니다
+3. `kit.html`을 열어 확인하고, 관련된 [자동 시험](tools/test/README.md)을 `python3 tools/test/run.py shop menu`처럼 돌립니다. 이름을 빼면 전부 돌립니다. 푸시하거나 풀 리퀘스트를 열면 GitHub에서도 돌아갑니다
+4. 에셋을 더하거나 이름을 바꿨다면 `python3 tools/ids.py`로 `docs/IDS.md`와 `game/dot-rpg-kit.d.ts`를 새로 만듭니다. 사건 명령이나 스토리 항목을 더했다면 먼저 `src/types.d.ts`에 적습니다
 5. 게임을 만드는 사람에게 영향이 있으면 `CHANGELOG.md`에 한 줄 적습니다
 6. 만들어진 파일까지 함께 커밋합니다
 

@@ -1,0 +1,9 @@
+down ['forest', 3] -> ['village', 60] [80, 60]
+moves again *
+at ['cave', *]
+boss [['golem', 120]]
+after boss ['village', *'bell': 1*}, {'bell': {'step': 3, 'done': False}}, *]
+quest [True, *'ring': 1*}]
+again 이미 끝냈어요
+50 {"joined":50,"snapsPerSec":*,"kbPerSecEach":*,"worstGapMs":*,"corrected":*,"server":{"players":50,"rooms":1,"tickMs":*}}
+150 {"joined":150,"snapsPerSec":*,"kbPerSecEach":*,"worstGapMs":*,"corrected":*,"server":{"players":150,"rooms":1,"tickMs":*}}

@@ -27,4 +27,4 @@ with t.sync_playwright() as p:
 K=t.ROOT+'/examples/server/';W=json.load(open(K+'world-sample.json'))
 js="""const fs=require('fs');const src=fs.readFileSync(process.argv[1]+'../../src/53-rules.js','utf8');const makeRules=new Function(src+';return makeRules')();const W=JSON.parse(fs.readFileSync(process.argv[1]+'world-sample.json'));const R=makeRules({items:W.items,mons:W.mons,sys:W.sys,skills:W.skills});const m=R.atLevel(W.mons.slime,12);console.log(JSON.stringify([m.stat,R.loot(m).length>0,R.hitMon({atk:40,equip:{},crit:0},m).dmg>20]))"""
 o=json.loads(subprocess.run(['node','-e',js,K],capture_output=True,text=True,check=True).stdout);ok('rules on a server',[o[0]['hp'],o[0]['atk'],o[0]['exp'],o[1],o[2]],[S['hp'],S['atk'],S['exp'],True,True])
-print('level',len(bad),*bad,sep='\n' if bad else ' ')
+print('problems',len(bad),*bad,sep='\n' if bad else ' ')

@@ -1,0 +1,19 @@
+pickle, page only: ['Pickle mini-app', 'bag,stat,skill,quest,save', 'village'] requests to backend 0
+save on device 77
+backend save True {('a', 'sample-1:1'): 88} other user sees None
+name from login 피클친구
+peers [['a:*', '나래'], ['b:*', '가람']]
+forest over polling [[True, 10, 0], [False, 10, 10]] one host True
+guest hunts [True, *]
+chat 안녕!
+host left, guest takes over [True, *, 0]
+see-only: own monsters [[1, True], [1, True]]
+server rules over http ['server', 55, '안 팔아요'] token kept in backend ['tk1']
+back to own game *
+page errors 0 []
+events map,start,save*
+largest request/response bytes [*] external requests 0
+relay socket, rooms split [1, 1, 0] (1, 1, 0)
+muse page ['Muse space', 'bag,stat,skill,quest,save', 61] requests 1
+muse actions save True other person sees None True
+muse co-op ['나래', '가람'] requests 3 errors []

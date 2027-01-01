@@ -1,0 +1,17 @@
+ok  outfit on start ['hoodie_f', 'hoodie']
+ok  light ['town', 'hoodie', False, 0, False]
+ok  screen ['past', 'uniform', False, 0, False]
+ok  sleep ['street', 'hoodie', False, 0, False]
+ok  rewind ['room', 'hoodie_f', False, 0, False]
+ok  circle ['town', 'hoodie', False, 0, False]
+ok  door ['past', 'uniform', False, 0, False]
+ok  without a map it stays ['past', False]
+ok  g.sprite in an outfit map stays on suit
+ok  saved clothes ['hoodie_f', 'suit']
+ok  notice ['sys', 2]
+ok  notice closes [True, '']
+ok  reduced motion town
+ok  same places in the past [True, True, True]
+ok  everyone can swing True
+ok  bad names ["g.cross: no 'truck", "autoMap: era is 'n"]
+문제 0 []

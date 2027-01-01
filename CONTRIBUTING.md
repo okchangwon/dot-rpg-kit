@@ -8,8 +8,8 @@ Bug reports, new assets and documentation fixes are all welcome.
 
 1. Edit `src/`. `kit.html`, `game/dot-rpg-kit.js`, `game/index.html`, `game/story-sample.js`, `docs/GUIDE.md` and `docs/ko/GUIDE.md` are generated, so don't edit them by hand
 2. Run `python3 tools/build.py`
-3. Open `kit.html` to check, and run the related [tests](tools/test/README.md)
-4. If you added or renamed an asset, run `python3 tools/ids.py` to update `docs/IDS.md`
+3. Open `kit.html` to check, and run the related [tests](tools/test/README.md), such as `python3 tools/test/run.py shop menu`. Without names it runs all of them. GitHub runs them too when you push or open a pull request
+4. If you added or renamed an asset, run `python3 tools/ids.py` to update `docs/IDS.md` and `game/dot-rpg-kit.d.ts`. If you added a command for events or a field for stories, describe it in `src/types.d.ts` first
 5. If the change affects people making games, add a line to `CHANGELOG.md`
 6. Commit the generated files too
 

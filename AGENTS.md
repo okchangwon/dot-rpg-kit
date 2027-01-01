@@ -6,7 +6,7 @@ Instructions for AI agents. The person asking may not write code, so you do the 
 
 1. **Understand the request.** If it is one line, fill the gaps yourself. Ask at most two questions, and only when the answer would change the whole game. Use the person's language for the game and for talking to them.
 2. **Plan before writing code.** Read [docs/DESIGN.md](docs/DESIGN.md), then write a short plan: the story in three sentences, the maps, the prologue, the quest steps, the twist, the last scene, the epilogue. For each map add one line: its ground, its landmark, and the sides you enter and leave by. No two lines may match. Then write the route in one line, such as `village → road → forest → cave`, with a road wherever a town would touch a cave or dungeon. Show it in a few plain lines and carry on, unless they asked to approve it first.
-3. **Write `game/story.js`.** Look up commands in [docs/GUIDE.md](docs/GUIDE.md) and every id in [docs/IDS.md](docs/IDS.md). `game/story-sample.js` is a longer example.
+3. **Write `game/story.js`.** Look up commands in [docs/GUIDE.md](docs/GUIDE.md) and every id in [docs/IDS.md](docs/IDS.md). `game/story-sample.js` is a longer example. Keep the `@returns {Story}` line above `window.STORY`. `game/dot-rpg-kit.d.ts` says what every command and field takes, and if `tsc` is installed, `tsc -p game/jsconfig.json` points out misspelled ones.
 4. **Run `python3 tools/check.py`** and fix everything under FIX. Read LOOK AT and SUGGESTIONS and decide. Run it again until it is clean.
 5. **Look at the pictures** in `dist/check/`: is there something to see on the first screen, is the path clear, are things spread out? Put the towns side by side: if two could be swapped without anyone noticing, change the ground of one.
 6. **Read all the dialogue once more** as the player, and cut a third of it.
@@ -21,7 +21,7 @@ If you can't run Python or a browser, open `game/index.html#check` where you can
 ## Files
 
 - Edit: `game/story.js`, and `game/platform*.js` when connecting a service. Music files go in `game/music/`
-- Never edit: `game/dot-rpg-kit.js`, `game/index.html`, `kit.html`. They are generated
+- Never edit: `game/dot-rpg-kit.js`, `game/dot-rpg-kit.d.ts`, `game/index.html`, `kit.html`. They are generated
 - Everything the game needs comes from the kit. No outside images, fonts, libraries or requests
 - Write original characters, names, places and lines. If someone asks for a well-known game or character, make something new with the same feeling
 
@@ -105,6 +105,7 @@ Give two or three skills over the game, not all at the start, and pick ones that
 Four maps, one quest, a side secret, a boss, an ending. Copy the structure, not the story.
 
 ```js
+/** @returns {Story} */
 window.STORY = K => {
   const home = K.autoTown('grove', 0, 0, 2, { landmark: 'well' });                                          // the story is about a well in the woods, so the town is too
   const road = K.autoRoad('meadow', 0, 0, 2, { from: 'north', to: 'south', stops: ['cart', 'camp'] });                     // the way there. road.stops: where to put people, in order

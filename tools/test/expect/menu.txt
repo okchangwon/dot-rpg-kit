@@ -1,0 +1,24 @@
+ok  bag tabs ['Bag', 'Status', 'Skills', 'Quests']
+ok  paused True
+ok  closed [True, False]
+ok  menu tabs ['Save', 'Co-op', 'Settings']
+ok  start over shown False
+ok  settings drawn [False, True]
+ok  switch to bag [False, True, True]
+ok  HP bar opens status stat
+ok  dot True
+ok  task opens quests quest
+ok  quest dot gone, bag dot stays ['bag']
+ok  no dot False
+ok  hold opens skills ['skill', False, True]
+ok  tap casts True
+ok  Esc opens menu False
+ok  Esc closes [True, False]
+ok  i opens bag False
+ok  only settings in a scene [['Settings'], [True, True, False]]
+ok  asks first 777
+ok  starts over 30
+ok  old list ['Bag', 'Status', 'Quests', 'Log']
+ok  skills stay in status 1
+ok  own tab in menu [['Help', 'Settings'], 'y']
+문제 0 []

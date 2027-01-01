@@ -1,0 +1,16 @@
+manual | saved:  | gold in live: None | tabs bag,stat,skill,quest,save,net | slot buttons 3
+auto | saved: auto | gold in live: None | tabs bag,stat,skill,quest,save,net | slot buttons 4
+live | saved: live | gold in live: 500 | tabs bag,stat,skill,quest,save,net | slot buttons 0
+none | saved:  | gold in live: None | tabs bag,stat,skill,quest,net | slot buttons 0
+idle writes 0
+failing [True, '저장이 안 되고 있어요. 연결되면 이어서 저장할게요.']
+recovered [0, 900]
+mid-event not saved 900
+after event 901
+mid-battle not saved [0, 901]
+after battle 777
+co-op forces live [True, 333] load blocked False
+buttons 8
+after leaving, newest ['live', 333] live off True
+boot blocked, writes 0 저장한 기록을 불러오지 못했어요 /  / 서버에 닿지 못했어요 / 다시 시도 / 새로 시작
+retry loads 4242

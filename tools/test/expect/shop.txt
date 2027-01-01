@@ -1,0 +1,14 @@
+select does not buy [300, 2]
+buy 3 potions (264, 5) [264, 5]
+max (22) 22
+compare 공격 2 → 5믿음직한 검 | below: − 1 + 사기 80
+worn [184, 'sword']
+shop price 20 164
+poor 85 골드가 모자라요 True
+worn cannot be sold 착용 중이라 팔 수 없어요
+sold 5 at 3 (179) [179, None]
+hold * True
+closed [1, False, True]
+rules [False, False, False, False, False, 100]
+custom screen 2 1
+fits 360x640 [True, 265, True]

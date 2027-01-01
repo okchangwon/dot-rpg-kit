@@ -1,0 +1,18 @@
+bake * bytes * ms
+peers [['server', '세렌'], ['server', '라온']]
+buy with fake gold 거부: 여기서는 팔지 않아요
+  {'t': 'chest', 'key': 'chest:forest:key'} 거부: 상자가 너무 멀어요
+  {'t': 'grant', 'id': 'bell'} 거부: 여기서는 받을 수 없어요
+  {'t': 'quest', 'id': 'bell'} 거부: 아직 조건을 채우지 못했어요
+  {'t': 'use', 'id': 'elixir'} 거부: 쓸 수 없어요
+  {'t': 'warp', 'map': 'cave'} 거부: 갈 수 없는 곳이에요
+  {'t': 'equip', 'id': 'constructor'} 거부: 장비할 수 없어요
+  {'t': 'grant', 'id': '__proto__'} 거부: 없는 보상이에요
+  {'t': 'warp', 'map': 'constructor'} 거부: 갈 수 없는 곳이에요
+teleport corrected * server gold restored after own action 허용 {"t":"re","rid":10,"ok":true} [30, 3, 0] again 거부: 이미 받았어요
+walk *
+maps [['road', 1], ['road', 1]]
+A hunts *'map': 'road'}
+status {"players":2,"rooms":2,"tickMs":*}
+after stop [False, 'village', 30]
+resume True *

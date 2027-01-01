@@ -1,0 +1,20 @@
+en
+  items ['Honey Tea,use,3', 'Moonlight Sword,equip,3', 'Old Map,key,3', 'Stardust,etc,2']
+  accept [1, 'Isak  W*
+  too early [1, 'Isak  *
+  ambush wolves 2
+  after battle [2, 'h*, 1]
+  third wolf [3, 2]
+  done [99, 'Isak*, 2] gold + 120
+  gift once 4
+  lever [True, 'A gate opens somewhere.'] errors []
+ko
+  items ['꿀차,use,3', '달빛 검,equip,3', '낡은 지도,key,3', '별 가루,etc,2']
+  accept [1, '이삭  *
+  too early [1, '이삭  *
+  ambush wolves 2
+  after battle [2, 'h*, 1]
+  third wolf [3, 2]
+  done [99, '이삭*, 2] gold + 120
+  gift once 4
+  lever [True, '어디선가 문이 열렸다.'] errors []

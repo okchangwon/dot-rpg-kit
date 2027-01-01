@@ -40,6 +40,8 @@ The same text as the Guide tab in `kit.html`.
 
 Not writing code yourself? Open the kit's folder in an AI coding agent and describe the game you want. It follows `AGENTS.md`.
 
+**Names as you type.** Open `game/story.js` in an editor such as VS Code and it offers the commands, fields, monsters and items while you write, and underlines a command it doesn't know. There is nothing to install. Just keep the line `/** @returns {Story} */` above `window.STORY`. If the underlines bother you, set `checkJs` to `false` in `game/jsconfig.json`. The suggestions stay.
+
 ## The smallest game
 
 ```js
