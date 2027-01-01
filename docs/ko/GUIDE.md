@@ -94,7 +94,7 @@ exits: [{ rect: [13, 32, 3, 2], to: 'village', at: [14, 3], face: 'down' }]
 ```js
 const home = K.autoTown('harbor', 0, 0, 3, { look: 'snow' });   // 뼈대, 가로, 세로(0이면 알맞은 크기), 모양 번호
 // 뼈대: river 강마을, harbor 항구, hill 언덕, market 장터, grove 숲속, walled 성안, island 섬, ruins 폐허
-// 옵션: look(야외 테마), landmark: 'windmill', roofs: ['cottage_teal', 'gable_teal'], houses: 4, flip: true
+// 옵션: look(야외 테마), landmark: 'windmill', roofs: ['longhouse', 'round_hut'], houses: 4, flip: true
 home.doors[0].at;      // 첫 번째 집 문 앞. home.landmark.at, home.spots도 있다
 
 const wood = K.autoMap('forest', 30, 34, 5, { from: 'south', to: 'east', path: 'fork' });

@@ -2,7 +2,7 @@
 game/story.js and game/platform*.js are yours, so they are never touched"""
 import html as H, os, re
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-ENGINE = '05-core 08-lang 09-lang-ko 10-sprites 12-cast 13-weapon 15-monsters 16-monsters-4dir 20-nature-town 22-objects 24-terrain 25-items 40-map 41-town 45-sound 48-post 50-engine 52-system 53-rules 54-ai 55-game 56-save 57-net 58-skin 59-platform 60-ui 62-check'.split()
+ENGINE = '05-core 08-lang 09-lang-ko 10-sprites 12-cast 13-weapon 15-monsters 16-monsters-4dir 20-nature-town 22-objects 23-buildings 24-terrain 25-items 40-map 41-town 45-sound 48-post 50-engine 52-system 53-rules 54-ai 55-game 56-save 57-net 58-skin 59-platform 60-ui 62-check'.split()
 KIT = '70-library 75-editor 78-designer'.split()
 def src(f): return open(os.path.join(R, 'src', f), encoding='utf8').read()
 def out(f, s):

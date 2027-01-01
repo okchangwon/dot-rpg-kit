@@ -17,7 +17,7 @@ No libraries and no image files. It runs straight in the browser.
 
 ## What's inside
 
-- 🎨 **Assets drawn in code**: 23 characters, 32 monsters (6 bosses), 146 objects, 48 terrains, 90 items, 28 effects
+- 🎨 **Assets drawn in code**: 23 characters, 32 monsters (6 bosses), 164 objects, 48 terrains, 90 items, 28 effects
 - 🗺️ **Map editor**: paint with a finger and edges join by themselves. 14 themes and 8 kinds of town can generate a map for you
 - ⚔️ **Ready-made game systems**: real-time combat, skills, equipment, shops, quests, dialogue, day and night, weather
 - 🎵 **Sound**: 16 music tracks and 27 sound effects, all synthesized live. Write new tunes as text

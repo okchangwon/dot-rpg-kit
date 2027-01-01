@@ -44,7 +44,7 @@ The easy habit is a cross of roads, a fountain in the middle and four houses in 
 
 - **Ground first, then roads, then houses.** Ask why people live here: a river, a harbor, a cliff, a market road, a forest, a wall, an island, a ruin. `K.autoTown(kind, 0, 0, number, { look })` starts from that. Use each kind once in a game, and pick the one the story asks for, not the first in the list
 - **One landmark per town**, and it isn't always a fountain: `landmark: 'windmill'`
-- **One roof color family per town**, not all of them: `roofs: ['cottage_teal', 'gable_teal']`
+- **Two or three building shapes per town**, and choose by shape before color: a `townhouse_red` and a `longhouse` say different things about a place. Towns pick their own by kind and climate. `roofs: ['longhouse', 'round_hut']` overrides it
 - **Wild maps** take `{ from, to, path }`. Change both the sides and the path (`winding`, `fork`, `loop`, `lake`, `switchback`) from map to map. A fork has a `nook`: put something there
 - When you draw a town by hand, don't make it symmetrical, and leave the middle for something that belongs to this story
 - `check.py` says so when two towns have nearly the same layout

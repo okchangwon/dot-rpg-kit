@@ -85,7 +85,7 @@ Maps can also be made in code. **Towns** start from the ground, so each kind is 
 ```js
 const home = K.autoTown('harbor', 0, 0, 3, { look: 'snow' });   // kind, width, height (0 = its own size), shape number
 // kinds: river harbor hill market grove walled island ruins
-// options: look (an outdoor theme), landmark: 'windmill', roofs: ['cottage_teal', 'gable_teal'], houses: 4, flip: true
+// options: look (an outdoor theme), landmark: 'windmill', roofs: ['longhouse', 'round_hut'], houses: 4, flip: true
 home.doors[0].at;      // in front of the first house. home.landmark.at and home.spots too
 
 const wood = K.autoMap('forest', 30, 34, 5, { from: 'south', to: 'east', path: 'fork' });
