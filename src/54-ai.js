@@ -7,6 +7,8 @@ function makeAI(E, rnd = Math.random) {
   return function step(m, dt) {
     const s = m.mon.stat, [ai, sub] = m.mon.ai.split(':'), sp = s.spd * dt * (m.slowT > E.time() ? 0.45 : 1), all = E.targets(m); let t = null, d = 1e9; for (const q of all) { const k = Math.hypot(q.x - m.x, q.y - m.y); if (k < d) { d = k; t = q; } } const dx = t ? t.x - m.x : 1, dy = t ? t.y - m.y : 0; d = Math.max(1, Math.min(d, 9999)); m.cd -= dt;
     if (m.vx || m.vy) { E.move(m, m.vx * dt, m.vy * dt); const f = Math.max(0, 1 - dt * 9); m.vx *= f; m.vy *= f; if (Math.abs(m.vx) + Math.abs(m.vy) < 4) m.vx = m.vy = 0; }
+    /* 허수아비: 밀려난 자리에서 잠시 뒤 제자리로 */
+    if (ai === 'still') { anim(m, m.cd > 0 && m.st === 'hurt' ? 'hit' : 'idle'); if (m.cd < -1.1) { m.st = 'roam'; const hx = m.home[0] - m.x, hy = m.home[1] - m.y, h = Math.hypot(hx, hy); if (h > 1) { const v = Math.min(h, 60 * dt); m.x += hx / h * v; m.y += hy / h * v; } } return; }
     if (m.stopT > E.time()) { if (m.st !== 'hurt') { m.st = 'rest'; m.cd = 0.25; } anim(m, 'idle'); return; }
     if (m.st === 'hurt') { if (m.cd <= 0) { m.st = 'roam'; m.cd = 0.2; } return; }
     const see = !!t && d < m.sight, reach = m.boss ? 34 : 17;

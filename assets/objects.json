@@ -3176,6 +3176,231 @@
     108,
     38
    ]
+  },
+  "sword_wall": {
+   "x": 232,
+   "y": 2212,
+   "w": 46,
+   "h": 27,
+   "name": "Swords on the wall",
+   "frame": [
+    46,
+    27
+   ],
+   "frames": 1,
+   "solid": null
+  },
+  "shield_wall": {
+   "x": 278,
+   "y": 2212,
+   "w": 46,
+   "h": 25,
+   "name": "Shields on the wall",
+   "frame": [
+    46,
+    25
+   ],
+   "frames": 1,
+   "solid": null
+  },
+  "armor_stand": {
+   "x": 324,
+   "y": 2212,
+   "w": 28,
+   "h": 42,
+   "name": "Armor stand",
+   "frame": [
+    28,
+    42
+   ],
+   "frames": 1,
+   "solid": [
+    18,
+    8
+   ]
+  },
+  "forge": {
+   "x": 0,
+   "y": 2336,
+   "w": 248,
+   "h": 60,
+   "name": "Forge",
+   "frame": [
+    62,
+    60
+   ],
+   "frames": 4,
+   "solid": [
+    58,
+    20
+   ]
+  },
+  "quench_tub": {
+   "x": 248,
+   "y": 2336,
+   "w": 30,
+   "h": 24,
+   "name": "Quenching tub",
+   "frame": [
+    30,
+    24
+   ],
+   "frames": 1,
+   "solid": [
+    26,
+    12
+   ]
+  },
+  "grindstone": {
+   "x": 278,
+   "y": 2336,
+   "w": 30,
+   "h": 28,
+   "name": "Grindstone",
+   "frame": [
+    30,
+    28
+   ],
+   "frames": 1,
+   "solid": [
+    24,
+    9
+   ]
+  },
+  "tool_wall": {
+   "x": 308,
+   "y": 2336,
+   "w": 44,
+   "h": 26,
+   "name": "Tools on the wall",
+   "frame": [
+    44,
+    26
+   ],
+   "frames": 1,
+   "solid": null
+  },
+  "coal_bin": {
+   "x": 352,
+   "y": 2336,
+   "w": 32,
+   "h": 22,
+   "name": "Coal bin",
+   "frame": [
+    32,
+    22
+   ],
+   "frames": 1,
+   "solid": [
+    28,
+    10
+   ]
+  },
+  "herb_rack": {
+   "x": 384,
+   "y": 2336,
+   "w": 48,
+   "h": 28,
+   "name": "Drying herbs",
+   "frame": [
+    48,
+    28
+   ],
+   "frames": 1,
+   "solid": null
+  },
+  "alchemy_table": {
+   "x": 0,
+   "y": 2396,
+   "w": 176,
+   "h": 38,
+   "name": "Alchemy table",
+   "frame": [
+    44,
+    38
+   ],
+   "frames": 4,
+   "solid": [
+    40,
+    12
+   ]
+  },
+  "key_board": {
+   "x": 176,
+   "y": 2396,
+   "w": 34,
+   "h": 24,
+   "name": "Room keys",
+   "frame": [
+    34,
+    24
+   ],
+   "frames": 1,
+   "solid": null
+  },
+  "kegs": {
+   "x": 210,
+   "y": 2396,
+   "w": 44,
+   "h": 38,
+   "name": "Stacked kegs",
+   "frame": [
+    44,
+    38
+   ],
+   "frames": 1,
+   "solid": [
+    40,
+    10
+   ]
+  },
+  "sacks": {
+   "x": 254,
+   "y": 2396,
+   "w": 36,
+   "h": 27,
+   "name": "Sacks",
+   "frame": [
+    36,
+    27
+   ],
+   "frames": 1,
+   "solid": [
+    30,
+    9
+   ]
+  },
+  "cloth_shelf": {
+   "x": 290,
+   "y": 2396,
+   "w": 34,
+   "h": 42,
+   "name": "Cloth shelf",
+   "frame": [
+    34,
+    42
+   ],
+   "frames": 1,
+   "solid": [
+    32,
+    10
+   ]
+  },
+  "candle_table": {
+   "x": 324,
+   "y": 2396,
+   "w": 136,
+   "h": 34,
+   "name": "Table with a candle",
+   "frame": [
+    34,
+    34
+   ],
+   "frames": 4,
+   "solid": [
+    26,
+    9
+   ]
   }
  }
 }

@@ -832,6 +832,58 @@
     "exp": 300,
     "gold": 300
    }
+  },
+  "dummy": {
+   "x": 0,
+   "y": 3200,
+   "w": 320,
+   "h": 160,
+   "name": "Training dummy",
+   "frame": [
+    32,
+    40
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 300,
+    "atk": 0,
+    "def": 0,
+    "spd": 0,
+    "exp": 0,
+    "gold": 0
+   }
+  },
+  "dummy_red": {
+   "x": 320,
+   "y": 3200,
+   "w": 320,
+   "h": 160,
+   "name": "Sparring dummy",
+   "frame": [
+    32,
+    40
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack3 hit1",
+   "stat": {
+    "hp": 300,
+    "atk": 7,
+    "def": 0,
+    "spd": 0,
+    "exp": 0,
+    "gold": 0
+   }
   }
  }
 }
