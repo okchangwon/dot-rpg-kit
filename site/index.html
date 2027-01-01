@@ -37,7 +37,7 @@ footer.in{padding-top:28px;padding-bottom:48px}footer{color:var(--dim);font-size
 <main><div class="in games">
 <a class="game" href="lantern/"><img src="lantern.jpg" width="560" height="804" alt=""><div><h2 data-ko="등불 마을 이야기">A Tale of Lantern Village</h2><p data-ko="사라진 종을 찾아 숲과 동굴로 떠나는 짧은 모험. 기술 24가지를 써 보는 연습장도 있습니다. 한국어·영어">A short trip through a forest and a cave to find a missing bell, with a yard to try all 24 skills. English and Korean</p><span class="go" data-ko="해 보기">Play</span></div></a>
 <a class="game" href="five/"><img src="five.jpg" width="560" height="804" alt=""><div><h2 data-ko="다섯 영웅의 거짓">The Lie of Five Heroes</h2><p data-ko="다섯 장과 종장으로 된 긴 정통 판타지. 되돌릴 수 없는 선택이 다섯 번 나옵니다. 한국어">A long classic fantasy in five chapters and a finale, with five choices you can't take back. Korean only</p><span class="go" data-ko="해 보기">Play</span></div></a>
-<a class="game" href="awake/"><img src="awake.jpg" width="560" height="804" alt=""><div><h2 data-ko="눈떠보니 중세 RPG 주인공">Woke Up as the Hero</h2><p data-ko="밤 열한 시에 퇴근해 잠들었더니 낯선 마을입니다. 25분쯤 걸립니다. 한국어">Home from work at eleven, asleep, then awake in a strange village. About 25 minutes. Korean only</p><span class="go" data-ko="해 보기">Play</span></div></a>
+<a class="game" href="awake/"><img src="awake.jpg" width="560" height="804" alt=""><div><h2 data-ko="눈떠보니 중세 RPG 주인공">Woke Up as the Hero</h2><p data-ko="밤 열한 시에 퇴근해 잠들었더니 낯선 마을입니다. 25분쯤 걸립니다. 한국어·영어">Home from work at eleven, asleep, then awake in a strange village. About 25 minutes. English and Korean</p><span class="go" data-ko="해 보기">Play</span></div></a>
 </div>
 <section class="kit"><div class="in"><a href="kit/" aria-label="Map editor"><img src="kit.jpg" width="600" height="720" alt=""></a>
 <div><h2 data-ko="직접 만들어 보기">Make your own</h2><p data-ko="맵을 그리고, 그 맵을 바로 걸어 보고, 인물과 몬스터와 아이템을 모두 구경할 수 있습니다. 무료 오픈소스입니다.">Draw a map, walk around in it, and browse every character, monster and item. Free and open source.</p>
@@ -45,7 +45,7 @@ footer.in{padding-top:28px;padding-bottom:48px}footer{color:var(--dim);font-size
 <footer class="in" data-ko="코드는 MIT, 그림과 소리와 맵은 CC0입니다.">Code is MIT. Art, sound and maps are CC0.</footer>
 <script>
 const T=[...document.querySelectorAll('[data-ko]')],B=document.getElementById('lang');for(const e of T)e.dataset.en=e.textContent;
-let l=/^ko/.test(navigator.language)?'ko':'en';try{l=localStorage.getItem('site-lang')||l}catch(e){}
-const set=()=>{for(const e of T)e.textContent=e.dataset[l];document.documentElement.lang=l;B.textContent=l==='ko'?'English':'한국어'};
-B.onclick=()=>{l=l==='ko'?'en':'ko';try{localStorage.setItem('site-lang',l)}catch(e){}set()};set();
+let l=/^ko/.test(navigator.language)?'ko':'en';try{l=localStorage.getItem('site-lang')||l}catch(e){}const q=new URLSearchParams(location.search).get('lang');if(q)l=q==='ko'?'ko':'en';
+const set=()=>{for(const e of T)e.textContent=e.dataset[l];document.documentElement.lang=l;B.textContent=l==='ko'?'English':'한국어';for(const a of document.querySelectorAll('a[href]')){const h=a.getAttribute('href');if(!/^http/.test(h))a.href=h.split('?')[0]+'?lang='+l}};
+B.onclick=()=>{l=l==='ko'?'en':'ko';try{localStorage.setItem('site-lang',l)}catch(e){}try{history.replaceState(null,'','?lang='+l)}catch(e){}set()};set();
 </script></body></html>

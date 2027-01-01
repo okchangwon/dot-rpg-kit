@@ -226,6 +226,8 @@ interface Story {
   /** Saves are kept under this name. Don't change it later */
   id: string;
   languages?: Lang[]; askLanguage?: boolean;
+  /** Translations kept in a table: { en: { '안녕': 'Hello' } }. The left side is the text exactly as it is written in the story */
+  words?: { [lang: string]: { [text: string]: string } };
   title: Words;
   start: { map: string; at: Pos; face?: Face; hour?: number };
   hero?: StatBonus & { sprite?: CharId; name?: Words; hp?: number; mp?: number; gold?: number; items?: { [item: string]: number }; equip?: { [slot: string]: ItemId }; skills?: SkillId[]; stats?: { [stat: string]: number }; luck?: number };

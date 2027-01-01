@@ -6,6 +6,8 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js`, `game/dot-rpg-
 
 ## Unreleased
 
+- `?lang=en` at the end of the address picks the language, so a link can choose it. Switching in Settings still works and updates the address
+- `STORY.words` keeps translations in a table, for stories already written in one language: `words: { en: { '고마워!': 'Thank you!' } }`
 - Walking into another map no longer stops for a moment on slower phones. The maps next door are prepared a little at a time while you play, and drawing a map takes about 30% less time. Maps look exactly the same
 - Editors such as VS Code suggest commands, fields and built-in names in `story.js` and underline misspelled ones. New files: `game/dot-rpg-kit.d.ts` and `game/jsconfig.json`. An older story needs the line `/** @returns {Story} */` above `window.STORY`
 - `python3 tools/test/run.py` runs every test and says which ones failed. GitHub runs them on every push and pull request

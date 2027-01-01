@@ -9,7 +9,7 @@
 
 <img src="docs/images/battle.gif" width="600" alt="星明かりの湖畔で、銀髪の剣士が稲妻、氷、隕石、光の柱でドラゴンと戦う場面">
 
-**[▶ すぐに遊ぶ](https://okchangwon.github.io/dot-rpg-kit/)** · [Lantern Village（英語・韓国語）](https://okchangwon.github.io/dot-rpg-kit/lantern/) · [Five Heroes（韓国語）](https://okchangwon.github.io/dot-rpg-kit/five/) · [Woke Up as the Hero（韓国語）](https://okchangwon.github.io/dot-rpg-kit/awake/) · [マップエディター](https://okchangwon.github.io/dot-rpg-kit/kit/)
+**[▶ すぐに遊ぶ](https://okchangwon.github.io/dot-rpg-kit/)** · [Lantern Village（英語・韓国語）](https://okchangwon.github.io/dot-rpg-kit/lantern/) · [Five Heroes（韓国語）](https://okchangwon.github.io/dot-rpg-kit/five/) · [Woke Up as the Hero（英語・韓国語）](https://okchangwon.github.io/dot-rpg-kit/awake/?lang=en) · [マップエディター](https://okchangwon.github.io/dot-rpg-kit/kit/?lang=ja)
 
 [English](README.md) · [한국어](README.ko.md) · **日本語** · [简体中文](README.zh.md)
 

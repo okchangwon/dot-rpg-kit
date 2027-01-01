@@ -13,6 +13,12 @@ asks ['English', '한국어']
   asks again 0
 added language ['English', 'Français']
    Next
+address says ko ['ko', '하린', '다음', '설정', '이삭', '나의 첫 게임']
+  switched, address ['en', '?lang=en']
+  kept en
+words ['The Well', 'Harin', 'Mom', 'Hello.']
+  missing line stays 표에 없는 줄
+  back to ko ['우물', '하린']
 ja-JP ['ja', 'Harin', '次へ', '設定', 'イサク', 'My First Game'] ja
   choices ['English', '한국어', '日本語', '简体中文']
   dialogue fits [True, True, 1, *]

@@ -8,9 +8,10 @@ def share(path, title, text, img):
     p = os.path.join(out, path, 'index.html'); s = open(p, encoding='utf8').read(); e = lambda x: H.escape(x, True); url = f'{URL}/{path}/' if path else URL + '/'; title = title or H.unescape(re.search(r'<title>(.*?)</title>', s)[1])
     tags = f'<meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(text)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{URL}/{img}"><meta name="twitter:card" content="summary_large_image">'
     assert '</title>' in s; open(p, 'w', encoding='utf8', newline='\n').write(s.replace('</title>', '</title>\n' + tags, 1))
+NAME = {'awake': '눈떠보니 중세 RPG 주인공 · Woke Up as the Hero'}
 def game(path, folder, story, text):
-    subprocess.run([sys.executable, os.path.join(folder, 'tools', 'pack.py'), 'local', story], check=True); shutil.copytree(os.path.join(folder, 'dist', 'local'), os.path.join(out, path)); share(path, None, text, path + '.jpg')
-TEXT = {'five': '다섯 장과 종장으로 된 정통 판타지 도트 RPG. 설치 없이 바로 합니다', 'awake': '밤 열한 시에 퇴근해 잠들었더니 낯선 마을. 25분쯤 걸리는 도트 RPG'}
+    subprocess.run([sys.executable, os.path.join(folder, 'tools', 'pack.py'), 'local', story], check=True); shutil.copytree(os.path.join(folder, 'dist', 'local'), os.path.join(out, path)); share(path, NAME.get(path), text, path + '.jpg')
+TEXT = {'five': '다섯 장과 종장으로 된 정통 판타지 도트 RPG. 설치 없이 바로 합니다', 'awake': '밤 열한 시에 퇴근해 잠들었더니 낯선 마을. 25분쯤 걸리는 도트 RPG · Asleep after work, awake in a strange village. A 25-minute pixel-art RPG'}
 game('lantern', R, 'story-sample.js', 'A short pixel-art RPG. No install, right in the browser')
 for a in sys.argv[1:]: k, d = a.split('=', 1); game(k, os.path.abspath(d), 'story.js', TEXT[k])
 os.makedirs(os.path.join(out, 'kit')); shutil.copy(os.path.join(R, 'kit.html'), os.path.join(out, 'kit', 'index.html')); share('kit', 'Dot RPG Kit', 'Draw a map and walk around in it. A free pixel-art RPG kit', 'kit.jpg')

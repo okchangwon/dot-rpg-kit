@@ -9,7 +9,7 @@
 
 <img src="docs/images/battle.gif" width="600" alt="별빛 호숫가에서 은발 검사가 번개, 얼음, 운석, 빛기둥으로 용과 싸우는 장면">
 
-**[▶ 바로 해 보기](https://okchangwon.github.io/dot-rpg-kit/)** · [등불 마을](https://okchangwon.github.io/dot-rpg-kit/lantern/) · [다섯 영웅의 거짓](https://okchangwon.github.io/dot-rpg-kit/five/) · [눈떠보니 중세 RPG 주인공](https://okchangwon.github.io/dot-rpg-kit/awake/) · [맵 편집기](https://okchangwon.github.io/dot-rpg-kit/kit/)
+**[▶ 바로 해 보기](https://okchangwon.github.io/dot-rpg-kit/?lang=ko)** · [등불 마을](https://okchangwon.github.io/dot-rpg-kit/lantern/?lang=ko) · [다섯 영웅의 거짓](https://okchangwon.github.io/dot-rpg-kit/five/?lang=ko) · [눈떠보니 중세 RPG 주인공](https://okchangwon.github.io/dot-rpg-kit/awake/?lang=ko) · [맵 편집기](https://okchangwon.github.io/dot-rpg-kit/kit/?lang=ko)
 
 [English](README.md) · **한국어** · [日本語](README.ja.md) · [简体中文](README.zh.md)
 

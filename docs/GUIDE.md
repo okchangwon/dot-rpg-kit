@@ -374,6 +374,15 @@ await g.say('isak', _('Thank you!', '고마워!'));
 
 With several languages, the game starts in the player's device language if it is on your list, or else in the first one. If you forget a translation, the English text is shown. Menus, items and monsters are ready in English, Korean, Japanese and Simplified Chinese. `tools/pack.py` keeps only the ones on your list. Add another language with `K.addLanguage('fr', { Bag: 'Sac' }, 'Français')`. The left side is the English text in `src/09-lang-ja.js`.
 
+A story already written in one language can keep its translations in a table instead. Every line, name, sign and choice is looked up there, one page of dialogue at a time, and anything missing stays as written.
+
+```js
+languages: ['ko', 'en'],
+words: { en: { '고마워!': 'Thank you!', '이삭': 'Isak' } },
+```
+
+To send someone a link in a certain language, add `?lang=en` to the address. Without it the game remembers the player's choice, then follows the device.
+
 ## Commands for events
 
 They all start with `g`. Put `await` in front to wait until one finishes. Targets are character `id`s, and the hero is `'hero'`.
