@@ -51,9 +51,9 @@ window.STORY = K => {
   const play = async (g, i) => { const s = STEPS[i]; if ((g.flag('m') || 0) !== i) return; await s.run(g); if (s.lv) grow(g, s.lv); await next(g, i); };
   const next = async (g, i) => { const s = STEPS[i], n = STEPS[i + 1]; g.set('m', i + 1); g.set('tk', null); if (!n || n.ch !== s.ch) { await g.questDone('c' + s.ch); g.heal(); } if (n) { const k = STEPS.filter((x, j) => x.ch === n.ch && j <= i + 1).length; g.quest('c' + n.ch, k); } if (s.to) await re(g, ...s.to); else if (!s.stay || s.npc || s.cast || n && n.map === g.map && (n.npc || n.cast)) await re(g); else K.ui.hud(); };
   /* 주민과 이야기하기. 목표가 '몇 사람에게 말 걸기'면 센다 */
-  const met = async (g, key) => { const i = g.flag('m') || 0, s = STEPS[i]; if (!s || !s.talks || !(s.at || [s.map]).includes(g.map)) return; const L = g.flag('tk') || []; if (L.includes(key)) return; L.push(key); g.set('tk', L); if (L.length >= s.talks) { await play(g, i); } else g.toast(`${s.goal} (${L.length}/${s.talks})`); };
+  const met = async (g, key, at = g.map) => { const i = g.flag('m') || 0, s = STEPS[i]; if (!s || !s.talks || !(s.at || [s.map]).includes(at)) return; const L = g.flag('tk') || []; if (L.includes(key)) return; L.push(key); g.set('tk', L); if (L.length >= s.talks) { await play(g, i); } else g.toast(`${s.goal} (${L.length}/${s.talks})`); };
   /* 주민: [이름, 그림, 자리, 처음, 뒤, 언제부터 뒤, 설정] */
-  const folk = (map, L) => { for (const [name, sprite, at, a, b, since, o = {}] of L) { const id = o.id || map + '_' + name.replace(/ /g, ''), key = name; MAPS[map].npcs.push({ id, name, sprite, at, face: o.face || 'down', wander: o.wander, when: o.when, mark: g => { const s = cur(g); if (o.mark && o.mark(g)) return true; return !!(s && s.talks && (s.at || [s.map]).includes(map) && !(g.flag('tk') || []).includes(key)); }, folk: o, chat: async g => { if (o.talk && await o.talk(g)) return; const t = b && since && since(g) ? b : a; if (t) await K.ui.say(name, sprite, t.split(' / ')); await met(g, key); }, talk: async g => { if (o.talk && await o.talk(g)) return; const t = b && since && since(g) ? b : a; if (t) await K.ui.say(name, sprite, t.split(' / ')); if (o.shop) await g.shop(o.shop(g), { name, line: o.line }); await met(g, key); } }); } };
+  const folk = (map, L) => { for (const [name, sprite, at, a, b, since, o = {}] of L) { const id = o.id || map + '_' + name.replace(/ /g, ''), key = name; MAPS[map].npcs.push({ id, name, sprite, at, face: o.face || 'down', wander: o.wander, when: o.when, mark: g => { const s = cur(g); if (o.mark && o.mark(g)) return true; return !!(s && s.talks && (s.at || [s.map]).includes(map) && !(g.flag('tk') || []).includes(key)); }, folk: o, chat: async g => { if (o.talk && await o.talk(g)) return; const t = b && since && since(g) ? b : a; if (t) await K.ui.say(name, sprite, t.split(' / ')); await met(g, key, map); }, talk: async g => { if (o.talk && await o.talk(g)) return; const t = b && since && since(g) ? b : a; if (t) await K.ui.say(name, sprite, t.split(' / ')); if (o.shop) await g.shop(o.shop(g), { name, line: o.line }); await met(g, key, map); } }); } };
 
   /* ── 보스와 장치 ── */
   const B = () => K.actors().find(a => a.kind === 2 && a.boss && !a.dead);
@@ -523,7 +523,7 @@ window.STORY = K => {
         const A = [['이야기하기', () => n.chat(g)]]; if (o.stay !== undefined) A.push(['방을 빌린다', t.inn]); if (o.forge) A.push(['만들거나 강화한다', t.forge]); if (wares) A.push(['물건을 본다', t.goods]); A.push(['나간다', null]);
         const i = await g.ask(o.hello, A.map(a => a[0]), n.id); if (A[i] && A[i][1]) await A[i][1](); } });
     if (into) { into.npcs.push(...def.npcs); into.events.push(...def.events); return; }
-    for (const e of def.exits) e.mark = g => hop(g) === map; MAPS[id] = def;
+    for (const e of def.exits) e.mark = g => hop(g) === map && !(n.mark && n.mark(g)); MAPS[id] = def;
     MAPS[map].exits.push({ rect: [spot[0] - 0.6, spot[1], 1.2, 0.5], to: id, at: def.layout.entry, face: 'up', when: n.when, mark: g => hop(g) === id || !!(n.mark && n.mark(g)) });
   };
   const upg = (max, gold) => ({ max, need: [{ ore: 2 }, { ingot: 2 }, { ingot: 3, ruby: 1 }], gold });
