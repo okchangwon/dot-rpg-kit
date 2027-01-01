@@ -26,7 +26,7 @@ window.STORY = K => {
       warps: [{ from: 'forest', to: 'cave', at: cave.entry, near: [forest.entry[0], 35], need: 'key_iron' }, { from: 'cave', to: 'village', at: [15, 24], kill: { golem: 1 } }, ...lands.flatMap(t => [{ from: 'village', to: 'tour_' + t, at: K.tour[t].entry }, { from: 'tour_' + t, to: 'village', at: [18, 23] }])]
     },
     /* Once, when a new game starts */
-    onStart: async g => { await g.title(_('A Tale of Lantern Village', '등불 마을 이야기')); await g.say('hero', [_('The evening bell didn\'t ring today.', '오늘따라 저녁 종이 울리지 않네.'), _('I\'ll ask the elder. He should be to the left of the fountain.', '촌장님께 여쭤보자. 분수 왼쪽에 계실 거야.')]); },
+    onStart: async g => { await g.fade(true); await g.say(null, [_('In Lantern Village, a bell rings every evening.', '등불 마을에는 저녁마다 종이 울린다.'), _('When it rings, the lanterns are lit, and nobody goes out after that.', '종이 울리면 등불을 켜고, 그 뒤로는 아무도 밖에 나가지 않는다.')]); await g.fade(false); await g.title(_('A Tale of Lantern Village', '등불 마을 이야기')); await g.say('hero', [_('The evening bell didn\'t ring today.', '오늘따라 저녁 종이 울리지 않네.'), _('I\'ll ask the elder. He should be to the left of the fountain.', '촌장님께 여쭤보자. 분수 왼쪽에 계실 거야.')]); },
     /* Every time a monster is defeated */
     onKill: (g, id) => { if (g.quest('soup') === 1 && g.has('mushroom', 3)) g.quest('soup', 2); },
 

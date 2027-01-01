@@ -10,7 +10,11 @@ window.STORY = K => {
     hero: { sprite: 'rogue', name: { en: 'Harin', ko: '하린' }, hp: 30, mp: 12, atk: 4, items: { sword: 1, potion: 3 }, equip: { weapon: 'sword' }, skills: ['wind'] },
     onStart: async g => { // the prologue: runs once, when a new game begins
       await g.fade(true);
-      await g.say(null, { en: ['The slimes came down from the hill last night.', 'Someone has to do something.'], ko: ['간밤에 슬라임들이 언덕에서 내려왔다.', '누군가는 나서야 한다.'] });
+      await g.say(null, {
+        en: ['This is the prologue.', 'Tell the player where they are and why they have to go. Two to four short lines are enough.', 'Last night, slimes came down from the hill…'],
+        ko: ['이것은 프롤로그입니다.', '이곳이 어디이고 왜 떠나야 하는지 들려주세요. 짧은 문장 두세 줄이면 충분합니다.', '간밤에 슬라임들이 언덕에서 내려왔는데……']
+      });
+      await g.title({ en: 'My First Game', ko: '나의 첫 게임' });
       await g.fade(false);
     },
     quests: {

@@ -6,6 +6,7 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 
 ## Unreleased
 
+- The starter story opens with a prologue that explains what to write there, and the lantern village sample has a short one of its own
 - Settings now show only what players need: language, sound, graphics quality and reduced motion, kept on the device. Time, weather and effect switches moved to a makers' section, shown in `kit.html` or with `#dev` at the end of a game's address. `system.settings` chooses the items
 - `tools/pack.py` writes the game's title and language into the page, so stores and link previews don't show "My game"
 - Saves keep their time as text such as `2027-01-01T00:00:00.000Z`. Positions and hours are rounded to three decimals. Older saves still load
