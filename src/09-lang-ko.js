@@ -706,6 +706,7 @@ DICT.ko = {
   'Shields on the wall': '벽에 건 방패',
   'Armor stand': '갑옷 걸이',
   'Forge': '화로',
+  'Cold forge': '꺼진 화로',
   'Quenching tub': '담금질 통',
   'Grindstone': '숫돌',
   'Tools on the wall': '벽에 건 연장',
