@@ -92,7 +92,13 @@ const wood = K.autoMap('forest', 30, 34, 5, { from: 'south', to: 'east', path: '
 // from, to: south north west east. path: winding fork loop lake switchback
 wood.nook;             // the end of the side path, a good place for a chest
 
-exits: [K.gate(home.gates.north, 'wood', wood.gates.south)]     // leave by the north, arrive from the south
+// a short road to put between a town and a cave, about two screens long
+const road = K.autoRoad('meadow', 0, 0, 1, { from: 'south', to: 'north', stops: ['bridge', 'cart', 'camp'] });
+// stops: bridge camp cart shrine ruins farm market graves mill watch. Leave them out and it picks three
+road.stops[0].at;      // in front of the first stop you reach, a good place for a person. road.sign is a spot for a signpost
+
+exits: [K.gate(home.gates.north, 'road', road.gates.south)]     // leave by the north, arrive from the south
+// on the road: exits: [K.gate(road.gates.south, 'home', home.gates.north), K.gate(road.gates.north, 'wood', wood.gates.south)]
 ```
 
 Dungeons, castles and houses ignore `from`, `to` and `path`. Try the kinds under **New / settings** in the Maps tab.
@@ -320,8 +326,10 @@ system: {
   },
   motion: 1.2,                                   // animation strength, 0 to 1.5
   settings: ['lang', 'sound', 'graphics', 'motion'], // what players can change. Also { id, name, draw(box, g) }
-  // add a new tab, or replace a whole screen with screens
-  menu: ['bag', 'stat', 'quest', 'save', 'net',
+  // tabs, in order. The bag button opens bag, stat, skill, quest and your own tabs.
+  // The menu button opens save, net and settings. Your tab goes there too with group: 'system'.
+  // To replace a whole screen, use screens
+  menu: ['bag', 'stat', 'skill', 'quest', 'save', 'net',
     { id: 'craft', name: 'Craft', draw: (box, g) => {
         const b = document.createElement('button');
         b.className = 'wide'; b.textContent = 'Forge a sword from 2 iron ingots';
@@ -420,7 +428,7 @@ The contract for replacing storage, login and networking is in `docs/PLATFORM.md
 
 ## Playing together
 
-Players start from the **Co-op** tab in the bag. Only what the platform offers is shown, and the tab disappears if there is nothing.
+Players start from the **Co-op** tab in the menu (≡). Only what the platform offers is shown, and the tab disappears if there is nothing.
 
 | Code | What it does |
 |---|---|

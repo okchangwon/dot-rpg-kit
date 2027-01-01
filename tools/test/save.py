@@ -9,7 +9,7 @@ with sync_playwright() as p:
     ev("()=>{ui.abort();ev.busy=0;startGame({...S0,onStart:null})}");pg.wait_for_timeout(300)
     print('slots',ev("async()=>{G.gold=111;await SAVE.write(1,true);G.gold=222;await SAVE.write(2,true);return (await SAVE.list()).map(x=>[x.slot,x.d&&x.d.g.gold])}"))
     ev("()=>{ui.mt='save';ui.menu('save')}");pg.wait_for_timeout(400);pg.screenshot(path='shot/sv1.png')
-    pg.locator('#bagl .srow button',has_text='불러오기').first.tap();pg.wait_for_timeout(500);print('loaded',ev("G.gold"))
+    pg.locator('#setd .srow button',has_text='불러오기').first.tap();pg.wait_for_timeout(500);print('loaded',ev("G.gold"))
     ev("()=>{SAVE.last=-1e9;run(g=>g.warp('forest',[S0.maps.forest.layout.exit[0],3],'down'))}");pg.wait_for_timeout(1500);print('auto',ev("async()=>{const d=await SAVE.read('auto');return d&&[d.map,d.g.map]}"))
     print('code',ev("()=>{G.name='라온이';const c=SAVE.code();const d=SAVE.fromCode(c);let bad=0;for(const x of ['','LK1.!!!','hello'])try{SAVE.fromCode(x)}catch(e){bad++}return [c.length,d.g.name,d.g.map,bad]}"))
     print('custom',ev("async()=>{const mem={};setSystem({save:{slots:1,version:3,migrate:(o,v)=>({...o,luck:v}),allow:g=>g.map==='x'||'안 돼요',store:{load:async k=>mem[k],save:async(k,v)=>{mem[k]=v},remove:async k=>{delete mem[k]}}}});const menu=await SAVE.write(1),story=await ui.save();mem[SAVE.key(1)]=mem[SAVE.key(1)].replace('\"v\":3','\"v\":2');const d=await SAVE.read(1);return [menu,story,Object.keys(mem),d.g.luck]}"))

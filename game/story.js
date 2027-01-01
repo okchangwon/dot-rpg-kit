@@ -518,7 +518,7 @@ window.STORY = K => {
     system: {
       theme: { skin: 'stone', hot: '#e8b94f' }, save: { mode: 'auto', slots: 3 }, formula: { exp: lv => 10 + lv * lv * 6 },
       hud: { extra: g => { const s = cur(g); return s && !past(g, 'f_dawn') ? [day(g) > 0 ? `봉인절까지 ${day(g)}일` : '봉인절', ...(s.hud ? [s.hud] : [])] : []; } },
-      menu: ['bag', 'stat', 'quest', { id: 'journal', name: '일지', draw: (box, g) => { const L = JOUR.filter(j => past(g, j[0])); if (!L.length) box.append(E('p', 'empty', '아직 적은 것이 없다')); for (const [, c, t] of L) { const q = E('div', 'quest'); q.append(E('b', '', c), E('small', '', t)); if (c === '1장' && g.flag('allclue')) q.append(E('small', '', '마흔 벌의 겨울옷. 사령관님은 우리를 데리고 떠날 생각이었다.')); box.append(q); } } }, 'save']
+      menu: ['bag', 'stat', 'skill', 'quest', { id: 'journal', name: '일지', draw: (box, g) => { const L = JOUR.filter(j => past(g, j[0])); if (!L.length) box.append(E('p', 'empty', '아직 적은 것이 없다')); for (const [, c, t] of L) { const q = E('div', 'quest'); q.append(E('b', '', c), E('small', '', t)); if (c === '1장' && g.flag('allclue')) q.append(E('small', '', '마흔 벌의 겨울옷. 사령관님은 우리를 데리고 떠날 생각이었다.')); box.append(q); } } }, 'save']
     },
     onStart: async g => { await g.fade(true, 0.1); await sc(g, '- 스무 해 전, 다섯 영웅이 마왕을 봉인했다.\n- 온 대륙이 그렇게 배웠다.\n- 봉인절을 200일 앞둔 새벽. 변방 수비대의 신병 하나가, 오늘도 훈련에 늦었다.'); await g.title('다섯 영웅의 거짓'); await sc(g, '1장. 잿벽의 신병'); g.quest('c1', 1); await g.fade(false); },
     onDown: async g => { g.music('sad'); await g.fade(true, 0.9, '#2a0f1c'); await sc(g, '- 눈앞이 캄캄해진다. ……누군가 흔들어 깨운다.'); g.set('bt', null); const s = g.state; s.hp = g.stat('maxhp'); s.mp = g.stat('maxmp'); const h = g.flag('home') || ['ashwall', [18, 22]]; await g.warp(h[0], h[1], 'down'); },

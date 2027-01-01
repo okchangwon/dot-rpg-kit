@@ -101,7 +101,13 @@ const wood = K.autoMap('forest', 30, 34, 5, { from: 'south', to: 'east', path: '
 // from, to: south north west east. path: winding 굽은 길, fork 갈림길, loop 고리길, lake 호수 둘레, switchback 지그재그
 wood.nook;             // 갈림길 끝. 상자를 두기 좋은 자리
 
-exits: [K.gate(home.gates.north, 'wood', wood.gates.south)]     // 북쪽으로 나가면 남쪽에서 들어온다
+// 마을과 동굴 사이에 놓는 짧은 길. 화면 두 개쯤 되는 길이
+const road = K.autoRoad('meadow', 0, 0, 1, { from: 'south', to: 'north', stops: ['bridge', 'cart', 'camp'] });
+// stops: bridge 다리, camp 야영지, cart 부서진 수레, shrine 여신상, ruins 폐허, farm 밭, market 노점, graves 무덤, mill 풍차, watch 망루. 안 적으면 셋을 고른다
+road.stops[0].at;      // 가장 먼저 만나는 곳의 앞. 사람을 세우기 좋은 자리. road.sign은 팻말을 세울 자리
+
+exits: [K.gate(home.gates.north, 'road', road.gates.south)]     // 북쪽으로 나가면 남쪽에서 들어온다
+// 길에서는: exits: [K.gate(road.gates.south, 'home', home.gates.north), K.gate(road.gates.north, 'wood', wood.gates.south)]
 ```
 
 던전, 성, 집은 `from`, `to`, `path`를 쓰지 않습니다. 맵 탭의 **새 맵·설정**에서 뼈대를 눌러 볼 수 있습니다.
@@ -320,8 +326,10 @@ system: {
   },
   motion: 1.2,                                   // 움직임 과장 0~1.5
   settings: ['lang', 'sound', 'graphics', 'motion'], // 플레이어가 바꿀 수 있는 것. { id, name, draw(box, g) }도 가능
-  // 새 탭을 더하거나, screens로 기본 화면을 통째로 바꾸기
-  menu: ['bag', 'stat', 'quest', 'save', 'net',
+  // 탭의 순서. 가방 버튼에는 bag, stat, skill, quest와 직접 더한 탭이 들어가고,
+  // ≡ 버튼에는 save, net, settings가 들어간다. 더한 탭에 group: 'system'을 적으면 ≡ 쪽으로 간다.
+  // 기본 화면을 통째로 바꾸려면 screens
+  menu: ['bag', 'stat', 'skill', 'quest', 'save', 'net',
     { id: 'craft', name: '제작', draw: (box, g) => {
         const b = document.createElement('button');
         b.className = 'wide'; b.textContent = '철괴 2개로 검 만들기';
@@ -420,7 +428,7 @@ window.PLATFORM = P => ({
 
 ## 함께하기
 
-가방의 **함께** 탭에서 시작합니다. 실행 환경이 주는 방식만 나오고, 하나도 없으면 탭이 사라집니다.
+≡ 메뉴의 **함께** 탭에서 시작합니다. 실행 환경이 주는 방식만 나오고, 하나도 없으면 탭이 사라집니다.
 
 | 쓰는 법 | 하는 일 |
 |---|---|
