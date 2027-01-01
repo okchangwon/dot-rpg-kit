@@ -116,7 +116,7 @@ Make the first modern scene ordinary and specific: one room, one light left on, 
 ## Fights and balance
 
 - **Easy to read, hard to master.** Each kind of monster asks one question: `chase` asks you to time a swing, `shoot` to close in, `charge` to step aside, `root` to keep your distance. Mix two, not four
-- **Flow** (Mihaly Csikszentmihalyi): stay between boring and frustrating. Raise the difficulty in small steps, and drop it after a peak
+- **Flow** (Mihaly Csikszentmihalyi): stay between boring and frustrating. Raise the difficulty in small steps, and drop it after a peak. `lv` on a monster makes the steps: one or two levels from map to map
 - **Fewer, better fights.** 3 groups on a map is enough. Each should teach, block, guard or surprise
 - **The boss is an exam** on what the maps taught, with one new thing. Give it a line before and a moment after
 - **Money in, money out.** The first shop should sell one thing the player wants and can't quite afford yet

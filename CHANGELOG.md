@@ -6,6 +6,8 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 
 ## Unreleased
 
+- Monster levels: write `lv: 12` on a monster, or in `g.battle`, and its HP, attack, defense, experience and gold fit a hero of that level. Alone, in co-op and on a server. A server of your own needs the new `server.js` and a new world file
+- The story checker guesses the hero's level on every map and measures each fight there, battles inside events too, instead of with the hero as the game begins. `level: 12` on a map corrects the guess
 - 24 skills instead of 6: ice lance, blizzard, chain lightning, meteor, earthquake, leaf blades, tidal wave, poison mist, dark vortex, life drain, spinning slash, dash strike, blink, lullaby, spring rain, barrier, battle cry and tailwind are new. Enemies can be frozen, dizzy, asleep or slowed, and active help shows under the HP bar
 - Up to four skill buttons around the attack button. Pick a slot and tap a skill in the Skills tab, or press 1 to 4. New skills fill empty slots by themselves, and `system.skillSlots` sets the number
 - Shops you can walk into: `K.indoor('weaponshop' | 'smithy' | 'inn' | 'apothecary' | 'store', { … })`. The layout, keeper, every line, goods and prices can each be changed, or left as they are. 16 new indoor objects

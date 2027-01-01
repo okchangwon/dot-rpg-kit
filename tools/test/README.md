@@ -17,6 +17,7 @@ You need Python and Playwright (`pip install playwright pillow`, `playwright ins
 | `menu.py` | The two menus, shortcuts, new-item dots, holding the skill button, older `system.menu` lists |
 | `modern.py` | Six ways to cross between worlds, outfits on maps, the notice window, the past version of a place |
 | `indoor.py` | Shop interiors: paths, changing the room and the lines, making and strengthening, a night at the inn |
+| `level.py` | Monster levels: the same fight at every level, in `g.battle`, for a friend in co-op and on a server, and the checker's guess of the hero's level |
 | `yard.py` | The practice yard: every skill ready, dummies that don't fall, everything back to normal on the way out |
 | `slots.py` | Skill slots: filling, picking, swapping, taking out, holding, keys, older saves |
 | `skills.py` | Every skill alone, in co-op and on the server: damage, states, movement, help, and that a barrier breaks |

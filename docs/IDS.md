@@ -12,44 +12,44 @@ Any of these can be the hero or a person on a map. The name is used when you do 
 
 ## Monsters (`type`)
 
-From easy to hard. A level 1 hero has 30 HP and about 4 attack plus a weapon. Damage is roughly attack minus half of the defense.
+From easy to hard. A level 1 hero has 30 HP and about 4 attack plus a weapon. Damage is roughly attack minus half of the defense. Level is the hero it suits as it is. Write `lv` where you place it to fit another level.
 
-| id | Name | HP | Attack | Defense | Moves | Drops |
-|---|---|---|---|---|---|---|
-| `dummy` | Training dummy (훈련용 허수아비) | 300 | 0 | 0 | still |  |
-| `slime_gold` | Golden Slime (황금 슬라임) | 8 | 3 | 6 | flee | coin |
-| `slime` | Green Slime (풀 슬라임) | 10 | 4 | 0 | hop | jelly |
-| `bat` | Cave Bat (동굴 박쥐) | 8 | 5 | 0 | fly | fang |
-| `slime_blue` | Water Slime (물 슬라임) | 14 | 5 | 1 | hop | jelly, potion |
-| `mush` | Cap Shroom (갓버섯) | 14 | 5 | 1 | shoot:spore | mushroom |
-| `ghost` | White Ghost (흰 유령) | 16 | 7 | 0 | fly | ether |
-| `beetle` | Horned Beetle (투구벌레) | 18 | 7 | 6 | charge | shell |
-| `spider` | Forest Spider (숲거미) | 16 | 8 | 1 | chase | silk |
-| `mush_blue` | Blue Cap Shroom (파란 갓버섯) | 20 | 7 | 2 | shoot:spore | mushroom_blue |
-| `bat_red` | Vampire Bat (흡혈 박쥐) | 16 | 9 | 1 | fly | fang |
-| `slime_red` | Fire Slime (불 슬라임) | 20 | 8 | 1 | hop | ruby |
-| `goblin` | Goblin (고블린) | 22 | 8 | 2 | chase | bread |
-| `wolf` | Gray Wolf (회색 늑대) | 20 | 9 | 1 | chase | fang |
-| `plant` | Snapper Plant (덥석풀) | 22 | 9 | 1 | root | herb |
-| `boar` | Boar (멧돼지) | 26 | 8 | 2 | charge | meat |
-| `skeleton` | Skeleton (해골 병사) | 24 | 9 | 3 | chase | bone |
-| `imp` | Imp (꼬마 악마) | 22 | 10 | 1 | shoot:fire | ruby |
-| `ghost_dark` | Shade Ghost (그늘 유령) | 26 | 11 | 1 | fly | ether |
-| `spider_gold` | Striped Spider (줄무늬 거미) | 26 | 11 | 2 | shoot:web | silk |
-| `imp_ice` | Frost Imp (서리 악마) | 26 | 11 | 2 | shoot:ice | sapphire |
-| `beetle_red` | Lava Beetle (용암벌레) | 30 | 11 | 8 | charge | shell |
-| `boar_snow` | Snow Boar (눈멧돼지) | 34 | 10 | 3 | charge | meat |
-| `plant_poison` | Poison Snapper (독 덥석풀) | 30 | 12 | 2 | root:poison | herb |
-| `wolf_dark` | Shadow Wolf (그림자 늑대) | 32 | 13 | 2 | chase | fang |
-| `skeleton_gold` | Golden Skeleton (황금 해골) | 44 | 14 | 5 | chase | bone, key |
-| `goblin_red` | Goblin Chief (고블린 대장) | 48 | 13 | 4 | chase | bread, sapphire |
-| `dummy_red` | Sparring dummy (맞서는 허수아비) | 300 | 7 | 0 | root |  |
-| `golem` | Moss Golem (이끼 골렘) **boss** | 120 | 14 | 5 | boss:rock | sapphire |
-| `ent` | Thornwood King (가시숲 왕) **boss** | 150 | 13 | 3 | boss:leaf | emerald |
-| `ent_dead` | Withered King (메마른 왕) **boss** | 220 | 18 | 4 | boss:leaf | ruby |
-| `golem_lava` | Lava Golem (용암 골렘) **boss** | 200 | 20 | 8 | boss:fire | ruby |
-| `dragon` | Sunset Wyvern (노을 비룡) **boss** | 280 | 22 | 7 | boss:fire | dragon_scale |
-| `dragon_ice` | Frost Wyvern (서리 비룡) **boss** | 280 | 22 | 7 | boss:ice | dragon_scale |
+| id | Name | Level | HP | Attack | Defense | Moves | Drops |
+|---|---|---|---|---|---|---|---|
+| `dummy` | Training dummy (훈련용 허수아비) | 1 | 300 | 0 | 0 | still |  |
+| `slime_gold` | Golden Slime (황금 슬라임) | 2 | 8 | 3 | 6 | flee | coin |
+| `slime` | Green Slime (풀 슬라임) | 1 | 10 | 4 | 0 | hop | jelly |
+| `bat` | Cave Bat (동굴 박쥐) | 1 | 8 | 5 | 0 | fly | fang |
+| `slime_blue` | Water Slime (물 슬라임) | 1 | 14 | 5 | 1 | hop | jelly, potion |
+| `mush` | Cap Shroom (갓버섯) | 1 | 14 | 5 | 1 | shoot:spore | mushroom |
+| `ghost` | White Ghost (흰 유령) | 3 | 16 | 7 | 0 | fly | ether |
+| `beetle` | Horned Beetle (투구벌레) | 3 | 18 | 7 | 6 | charge | shell |
+| `spider` | Forest Spider (숲거미) | 3 | 16 | 8 | 1 | chase | silk |
+| `mush_blue` | Blue Cap Shroom (파란 갓버섯) | 3 | 20 | 7 | 2 | shoot:spore | mushroom_blue |
+| `bat_red` | Vampire Bat (흡혈 박쥐) | 3 | 16 | 9 | 1 | fly | fang |
+| `slime_red` | Fire Slime (불 슬라임) | 3 | 20 | 8 | 1 | hop | ruby |
+| `goblin` | Goblin (고블린) | 3 | 22 | 8 | 2 | chase | bread |
+| `wolf` | Gray Wolf (회색 늑대) | 3 | 20 | 9 | 1 | chase | fang |
+| `plant` | Snapper Plant (덥석풀) | 4 | 22 | 9 | 1 | root | herb |
+| `boar` | Boar (멧돼지) | 4 | 26 | 8 | 2 | charge | meat |
+| `skeleton` | Skeleton (해골 병사) | 4 | 24 | 9 | 3 | chase | bone |
+| `imp` | Imp (꼬마 악마) | 4 | 22 | 10 | 1 | shoot:fire | ruby |
+| `ghost_dark` | Shade Ghost (그늘 유령) | 4 | 26 | 11 | 1 | fly | ether |
+| `spider_gold` | Striped Spider (줄무늬 거미) | 5 | 26 | 11 | 2 | shoot:web | silk |
+| `imp_ice` | Frost Imp (서리 악마) | 5 | 26 | 11 | 2 | shoot:ice | sapphire |
+| `beetle_red` | Lava Beetle (용암벌레) | 5 | 30 | 11 | 8 | charge | shell |
+| `boar_snow` | Snow Boar (눈멧돼지) | 5 | 34 | 10 | 3 | charge | meat |
+| `plant_poison` | Poison Snapper (독 덥석풀) | 5 | 30 | 12 | 2 | root:poison | herb |
+| `wolf_dark` | Shadow Wolf (그림자 늑대) | 5 | 32 | 13 | 2 | chase | fang |
+| `skeleton_gold` | Golden Skeleton (황금 해골) | 7 | 44 | 14 | 5 | chase | bone, key |
+| `goblin_red` | Goblin Chief (고블린 대장) | 7 | 48 | 13 | 4 | chase | bread, sapphire |
+| `dummy_red` | Sparring dummy (맞서는 허수아비) | 1 | 300 | 7 | 0 | root |  |
+| `golem` | Moss Golem (이끼 골렘) **boss** | 5 | 120 | 14 | 5 | boss:rock | sapphire |
+| `ent` | Thornwood King (가시숲 왕) **boss** | 5 | 150 | 13 | 3 | boss:leaf | emerald |
+| `ent_dead` | Withered King (메마른 왕) **boss** | 7 | 220 | 18 | 4 | boss:leaf | ruby |
+| `golem_lava` | Lava Golem (용암 골렘) **boss** | 8 | 200 | 20 | 8 | boss:fire | ruby |
+| `dragon` | Sunset Wyvern (노을 비룡) **boss** | 9 | 280 | 22 | 7 | boss:fire | dragon_scale |
+| `dragon_ice` | Frost Wyvern (서리 비룡) **boss** | 9 | 280 | 22 | 7 | boss:ice | dragon_scale |
 
 ## Items
 

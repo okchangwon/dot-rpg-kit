@@ -18,6 +18,7 @@ The same text as the Guide tab in `kit.html`.
 - [Languages](#languages)
 - [Commands for events](#commands-for-events)
 - [What goes on a map](#what-goes-on-a-map)
+- [Monster levels](#monster-levels)
 - [Equipment slots, stats and menus](#equipment-slots-stats-and-menus)
 - [Window skins](#window-skins)
 - [Making music](#making-music)
@@ -413,6 +414,22 @@ events: [
 ]
 ```
 
+## Monster levels
+
+Every monster has a level of its own, listed in `docs/IDS.md`. Write `lv` where you place it, and the same monster fits a hero of that level: HP, attack, defense, experience and gold change, while speed, moves and drops stay. A slime that takes two hits at level 1 still takes about two at level 12.
+
+```js
+monsters: [
+  { type: 'wolf', at: [10, 12], count: 2, lv: 12 },          // a wolf for a level 12 hero
+  { type: 'bat', at: [18, 8], lv: 12, hp: 90 }               // hp, if you write it, wins over lv
+]
+await g.battle([['golem', [14, 6], { lv: 10 }]]);            // works in a battle too
+```
+
+A little above the hero feels hard, a little below feels easy. `python3 tools/check.py` guesses the hero's level on each map, from the monsters on the maps before it and the quest rewards, and prints how many hits each side takes. If the guess is off, such as when a scene carries the hero there, write `level: 12` on the map itself. That number is only for the checker.
+
+The level is worked out from the hero's stats and how they grow (`system.stats`) and the usual gear for that level. In a monster of your own, `stat: { …, lv: 5 }` sets its level yourself.
+
 ## Equipment slots, stats and menus
 
 You can edit these visually in the **Look** tab and copy the code. Written by hand, it looks like this. Only what you write changes, and the rest keeps its default.
@@ -568,7 +585,7 @@ Get the world file and use it on your server. A working server is in `examples/s
 ## Good to know
 
 - Themes for generated maps: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house
-- The numbers shown with monsters are their base stats. You can set `hp` separately on each map.
+- The numbers shown with monsters are their base stats. Set `lv` or `hp` where you place them.
 - By default saves stay in this device's browser. To move them, turn on save codes with `export: true`, or use the cloud.
 - If you place a character or the hero somewhere blocked, they are moved to the nearest free spot.
 - Mistakes in your story show up in red at the bottom of the screen.

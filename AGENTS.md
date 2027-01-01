@@ -96,7 +96,7 @@ Only when the story asks for them: someone carried into another world, someone w
 | Middle | 3 to 5 | 5 or more |
 | Boss, after the hero has grown | 15 to 30 | 5 or more |
 
-`check.py` prints these for the hero as the game begins. Later maps look harder than they will be, because the hero gains levels and gear. Give a better weapon before the boss, and potions and a save crystal just before its door. Change a single monster with `hp:` where you place it.
+`check.py` guesses the hero's level on each map and prints these for it. When a monster is too weak or too strong for that place, write `lv:` on it, near the hero's level there: `{ type: 'bat', at, count: 2, lv: 6 }`, or `['golem', at, { lv: 6 }]` in `g.battle`. HP, attack, defense, experience and gold all follow. `hp:` changes only its HP. If a scene carries the hero to a map, or the guess is off, write `level: 6` on the map. Levels should rise along the route, with no map where everything falls in one hit. Give a better weapon before the boss, and potions and a save crystal just before its door.
 
 Give two or three skills over the game, not all at the start, and pick ones that feel different: one that hits, one that moves or protects. Put enemies right after a new skill where it shines, such as a crowd after `chain` or a charging enemy after `blink`. Skills, and how to make your own, are in the guide.
 
@@ -176,7 +176,7 @@ window.STORY = K => {
       cave: {                                                                   // 4. rest, then the truth, then the choice
         name: 'Echo Cave', layout: cave,
         exits: [K.gate(cave.gates.east, 'wood', wood.gates.west)],
-        monsters: [{ type: 'bat', at: cn[Math.floor(cn.length / 2)], count: 2 }],
+        monsters: [{ type: 'bat', at: cn[Math.floor(cn.length / 2)], count: 2, lv: 3 }],
         events: [
           { id: 'rest', at: cn[0], obj: 'save_crystal', label: 'Rest', run: async g => { g.heal(); await g.save(); } },
           { id: 'golem', at: deep, obj: 'crystal_blue', label: 'Touch', when: g => !g.flag('met'), run: async g => {

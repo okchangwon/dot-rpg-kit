@@ -381,6 +381,15 @@ events: [
   { obj: 'lever', at: [5, 5], label: 'Pull', when: g =&gt; g.quest('first') &gt; 0,
     run: async (g, obj) =&gt; { g.objSwap(obj, 'lever_on'); g.set('open'); } }
 ]</code></pre>
+<h2>Monster levels</h2>
+<p>Every monster has a level of its own, listed in <code>docs/IDS.md</code>. Write <code>lv</code> where you place it, and the same monster fits a hero of that level: HP, attack, defense, experience and gold change, while speed, moves and drops stay. A slime that takes two hits at level 1 still takes about two at level 12.</p>
+<pre><code>monsters: [
+  { type: 'wolf', at: [10, 12], count: 2, lv: 12 },          // a wolf for a level 12 hero
+  { type: 'bat', at: [18, 8], lv: 12, hp: 90 }               // hp, if you write it, wins over lv
+]
+await g.battle([['golem', [14, 6], { lv: 10 }]]);            // works in a battle too</code></pre>
+<p>A little above the hero feels hard, a little below feels easy. <code>python3 tools/check.py</code> guesses the hero's level on each map, from the monsters on the maps before it and the quest rewards, and prints how many hits each side takes. If the guess is off, such as when a scene carries the hero there, write <code>level: 12</code> on the map itself. That number is only for the checker.</p>
+<p>The level is worked out from the hero's stats and how they grow (<code>system.stats</code>) and the usual gear for that level. In a monster of your own, <code>stat: { …, lv: 5 }</code> sets its level yourself.</p>
 <h2>Equipment slots, stats and menus</h2>
 <p>You can edit these visually in the <b>Look</b> tab and copy the code. Written by hand, it looks like this. Only what you write changes, and the rest keeps its default.</p>
 <pre><code>system: {
@@ -489,7 +498,7 @@ quests: { lost: { name: '…', steps: ['…'], need: { bell: 1 }, reward: { gold
 <p>Get the world file and use it on your server. A working server is in <code>examples/server</code> of the download.</p>
 <button class="wide dworld">Download the world file for this story</button>
 <h2>Good to know</h2>
-<ul><li>Themes for generated maps: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house</li><li>The numbers shown with monsters are their base stats. You can set <code>hp</code> separately on each map.</li><li>By default saves stay in this device's browser. To move them, turn on save codes with <code>export: true</code>, or use the cloud.</li><li>If you place a character or the hero somewhere blocked, they are moved to the nearest free spot.</li><li>Mistakes in your story show up in red at the bottom of the screen.</li><li>The code is MIT. The art, sound and maps are CC0. Games you make are yours, and you can sell them.</li></ul>
+<ul><li>Themes for generated maps: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house</li><li>The numbers shown with monsters are their base stats. Set <code>lv</code> or <code>hp</code> where you place them.</li><li>By default saves stay in this device's browser. To move them, turn on save codes with <code>export: true</code>, or use the cloud.</li><li>If you place a character or the hero somewhere blocked, they are moved to the nearest free spot.</li><li>Mistakes in your story show up in red at the bottom of the screen.</li><li>The code is MIT. The art, sound and maps are CC0. Games you make are yours, and you can sell them.</li></ul>
 </div>
 <div class="d-ko" lang="ko">
 <h1>이야기만 쓰면 게임이 됩니다</h1>
@@ -775,6 +784,15 @@ events: [
   { obj: 'lever', at: [5, 5], label: '당기기', when: g => g.quest('first') > 0,
     run: async (g, obj) => { g.objSwap(obj, 'lever_on'); g.set('open'); } }
 ]</code></pre>
+<h2>몬스터 레벨</h2>
+<p>몬스터마다 본래 레벨이 있고 <code>docs/IDS.md</code>에 적혀 있습니다. 놓을 때 <code>lv</code>를 적으면 같은 몬스터가 그 레벨의 주인공에게 맞는 상대가 됩니다. HP, 공격력, 방어력, 경험치, 골드가 바뀌고 빠르기와 움직임, 떨어뜨리는 물건은 그대로입니다. 레벨 1에서 두 번 때려 잡던 슬라임은 레벨 12에서도 두 번쯤 때려야 합니다.</p>
+<pre><code>monsters: [
+  { type: 'wolf', at: [10, 12], count: 2, lv: 12 },          // 레벨 12 주인공에게 맞는 늑대
+  { type: 'bat', at: [18, 8], lv: 12, hp: 90 }               // hp를 적으면 HP는 그 값으로
+]
+await g.battle([['golem', [14, 6], { lv: 10 }]]);            // 이벤트 전투에서도</code></pre>
+<p>주인공보다 조금 높으면 어렵고, 조금 낮으면 쉽습니다. <code>python3 tools/check.py</code>는 앞선 맵의 몬스터와 퀘스트 보상으로 맵마다 주인공의 레벨을 짐작해서, 서로 몇 번 때려야 쓰러지는지 보여 줍니다. 이벤트로 건너가는 맵처럼 짐작이 어긋나면 그 맵에 <code>level: 12</code>를 적으세요. 이 숫자는 점검에만 쓰입니다.</p>
+<p>레벨은 주인공의 능력치와 성장(<code>system.stats</code>), 그 무렵의 장비를 기준으로 계산합니다. 직접 만든 몬스터는 <code>stat: { …, lv: 5 }</code>로 본래 레벨을 정할 수 있습니다.</p>
 <h2>장비 칸, 능력치, 메뉴 바꾸기</h2>
 <p><b>화면</b> 탭에서 눈으로 보며 고치고 코드를 가져올 수 있습니다. 직접 쓰면 이렇게 됩니다. 적은 것만 바뀌고 나머지는 기본값을 씁니다.</p>
 <pre><code>system: {
@@ -883,7 +901,7 @@ quests: { lost: { name: '…', steps: ['…'], need: { bell: 1 }, reward: { gold
 <p>월드 파일을 받아 서버에 넣어 쓰세요. 실행되는 서버 예시는 묶음의 <code>examples/server</code>에 있습니다.</p>
 <button class="wide dworld">지금 이야기의 월드 파일 받기</button>
 <h2>알아 둘 점</h2>
-<ul><li>자동 생성 테마: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house</li><li>몬스터 그림의 숫자는 기본 능력치입니다. 맵마다 <code>hp</code>를 따로 적을 수 있습니다.</li><li>기본 저장은 이 기기의 브라우저에만 남습니다. 다른 기기로 옮기려면 <code>export: true</code>로 저장 코드를 켜거나 클라우드를 쓰세요.</li><li>인물이나 주인공을 막힌 곳에 놓으면 가장 가까운 빈 땅으로 옮겨집니다.</li><li>오타가 있으면 화면 아래에 붉은 글씨로 알려 줍니다.</li><li>코드는 MIT, 그림과 소리와 맵은 CC0입니다. 만든 게임은 만든 사람의 것이고 상업적으로 써도 됩니다.</li></ul>
+<ul><li>자동 생성 테마: meadow, forest, autumn, snow, desert, swamp, volcano, magic, cave, lava_cave, ice_cave, dungeon, castle, house</li><li>몬스터 그림의 숫자는 기본 능력치입니다. 놓는 곳마다 <code>lv</code>나 <code>hp</code>를 따로 적을 수 있습니다.</li><li>기본 저장은 이 기기의 브라우저에만 남습니다. 다른 기기로 옮기려면 <code>export: true</code>로 저장 코드를 켜거나 클라우드를 쓰세요.</li><li>인물이나 주인공을 막힌 곳에 놓으면 가장 가까운 빈 땅으로 옮겨집니다.</li><li>오타가 있으면 화면 아래에 붉은 글씨로 알려 줍니다.</li><li>코드는 MIT, 그림과 소리와 맵은 CC0입니다. 만든 게임은 만든 사람의 것이고 상업적으로 써도 됩니다.</li></ul>
 </div>
 </section>
 <div class="fullp" id="cardp" hidden><div style="display:flex"><span class="grow"></span><button id="cx" class="x">Close</button></div><h1 id="ctitle"></h1><p id="csub" style="margin:0;color:var(--dim)"></p><div class="hero"><canvas id="cbig" class="px"></canvas></div><div id="copt"></div><div class="code" id="ccode"></div><div class="seg"><button id="ccopy">Copy code</button><button id="cpng">Save PNG (4×)</button></div><div class="scr" id="csheetw"><canvas id="csheet" class="px"></canvas></div></div>

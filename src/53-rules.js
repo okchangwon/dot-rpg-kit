@@ -14,12 +14,18 @@ function makeRules(D, rnd = Math.random) {
     upgrade(p, id, u) { const c = R.plusCost(p, id, u); if (!c || (c.need[id] || 0) >= (p.items[id] || 0) || !R.pay(p, c.need, c.gold)) return false; (p.plus || (p.plus = {}))[id] = c.to; return true; },
     need: lv => F().exp ? F().exp(lv) : 10 + lv * lv * 6,
     damage: (atk, def, o = {}) => Math.max(1, Math.round(F().damage ? F().damage(atk, def, o) : atk - def / 2 + (rnd() - 0.5) * 2)),
-    /* 플레이어 → 몬스터. power는 기술 배율(없으면 기본 공격) */
-    hitMon(p, type, power, phys) { const def = D.mons[type].stat.def; if (power) return { dmg: R.damage((phys ? R.stat(p, 'atk') + 1 : R.stat(p, 'mat') + 2) * power, def, { skill: true }), crit: false }; const crit = rnd() * 100 < R.stat(p, 'crit'); return { dmg: R.damage((R.stat(p, 'atk') + 1) * (crit ? 1.8 : 1), def, { crit }), crit }; },
+    /* 그 레벨의 주인공이 대략 갖춘 힘. 능력치의 성장에 그 무렵 살 수 있는 장비를 더한 값 */
+    par(lv) { const S = sys().stats, v = (k, b, g) => { const s = S[k] || {}; return (s.base === undefined ? b : s.base) + (s.grow === undefined ? g : s.grow) * (lv - 1); }, arm = 1 + lv * 1.1, mail = (lv - 1) * 0.8; return { hp: Math.max(1, v('maxhp', 30, 6)), atk: v('atk', 3, 1.5) + 1 + arm, def: v('def', 0, 0.5) + mail, arm, mail }; },
+    /* 몬스터의 본래 레벨: 공격력과 HP가 어울리는 레벨의 가운데. stat.lv를 적으면 그 값 */
+    monLv(mon) { const s = mon.stat; if (s.lv) return s.lv; if (mon.keep) return 1; let a = 1, h = 1; while (a < 99 && R.par(a).hp / Math.max(1, s.atk - R.par(a).def / 2) < (mon.boss ? 5 : 6)) a++; while (h < 99 && s.hp / Math.max(1, R.par(h).atk - s.def / 2) > (mon.boss ? 15 : 2.5)) h++; return Math.max(1, Math.round((a + h) / 2)); },
+    /* lv를 적은 몬스터. 본래 레벨에서 싸우던 느낌(때리는 횟수, 맞는 횟수)을 그 레벨에서도 지킨다. 빠르기와 떨어뜨리는 물건은 그대로 */
+    atLevel(mon, lv) { lv = Math.min(999, Math.round(lv)); const n = lv > 0 ? R.monLv(mon) : 0; if (!(lv > 0) || lv === n || mon.keep) return mon; const s = mon.stat, A = R.par(n), B = R.par(lv), k = B.atk / A.atk, up = (v, m, q = 1) => v > 0 ? Math.max(q, Math.round(v * m)) : v || 0; return { ...mon, stat: { ...s, lv, hp: up(s.hp, k), def: up(s.def, k, 0), atk: s.atk > 0 ? Math.max(1, Math.round(Math.max(1, s.atk - A.def / 2) * B.hp / A.hp + B.def / 2)) : 0, exp: up(s.exp, Math.pow(R.need(lv) / R.need(n), 0.8)), gold: up(s.gold, k) } }; },
+    /* 플레이어 → 몬스터(이름 또는 레벨을 맞춘 몬스터). power는 기술 배율(없으면 기본 공격) */
+    hitMon(p, type, power, phys) { const def = (D.mons[type] || type).stat.def; if (power) return { dmg: R.damage((phys ? R.stat(p, 'atk') + 1 : R.stat(p, 'mat') + 2) * power, def, { skill: true }), crit: false }; const crit = rnd() * 100 < R.stat(p, 'crit'); return { dmg: R.damage((R.stat(p, 'atk') + 1) * (crit ? 1.8 : 1), def, { crit }), crit }; },
     /* 보호막이 있으면 먼저 깎인다. 다 막으면 0 */
     hitPlayer(p, atk) { let d = R.damage(atk, R.stat(p, 'def'), { enemy: true }); for (const k in p.buff || {}) { const b = p.buff[k]; if (!(b.guard > 0)) continue; const c = Math.min(b.guard, d); b.guard -= c; d -= c; if (b.guard <= 0) delete p.buff[k]; } return d; },
     addExp(p, n) { let up = 0; p.exp += n; while (p.exp >= R.need(p.lv)) { p.exp -= R.need(p.lv); p.lv++; up++; for (const k in sys().stats) p[k] = (p[k] || 0) + (sys().stats[k].grow || 0); p.hp = R.stat(p, 'maxhp'); p.mp = R.stat(p, 'maxmp'); } return up; },
-    loot(type) { const m = D.mons[type], o = []; if (m.stat.gold) o.push(['gold', m.stat.gold]); for (const [id, c] of m.drops || []) if (rnd() < c) o.push([id, 1]); return o; },
+    loot(type) { const m = D.mons[type] || type, o = []; if (m.stat.gold) o.push(['gold', m.stat.gold]); for (const [id, c] of m.drops || []) if (rnd() < c) o.push([id, 1]); return o; },
     has: (p, id, n = 1) => (p.items[id] || 0) >= n,
     give(p, id, n = 1) { if (!D.items[id] || !(n > 0)) return false; p.items[id] = (p.items[id] || 0) + n; return true; },
     take(p, id, n = 1) { if (!R.has(p, id, n)) return false; p.items[id] -= n; if (!p.items[id]) { delete p.items[id]; if (p.plus) delete p.plus[id]; for (const s in p.equip) if (p.equip[s] === id) delete p.equip[s]; } return true; },
