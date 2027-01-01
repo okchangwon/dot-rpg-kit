@@ -6,6 +6,7 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 
 ## Unreleased
 
+- The two wyverns are redrawn from every side: real wings with an arm, fingers and skin between them, a belly that runs from neck to tail, and a head that looks the part
 - Japanese and Simplified Chinese: menus, items, monsters, skills, the map editor and the other tools, with `languages: ['ja']` or `['zh']`. `README.ja.md` and `README.zh.md` are new. Not yet read by native speakers, so corrections are welcome
 - Japanese and Chinese lines break between characters and use fonts with the right shapes
 - `tools/pack.py` leaves out menu translations the story doesn't list, so packed games are smaller

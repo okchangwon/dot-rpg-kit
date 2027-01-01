@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 from playwright.sync_api import sync_playwright
 R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); OUT = R + '/docs/images/battle.gif'
-W, H, UP, MS, SEC = 300, 188, 2, 70, 9.94; KEEP = 18
+W, H, UP, MS, SEC = 300, 216, 2, 70, 9.94; KEEP = 18
 
 page = open(R + '/kit.html', encoding='utf8').read()
 def swap(a, b):
@@ -34,7 +34,7 @@ STAGE = r"""() => {
   let seed = 7; Math.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;          // nearly the same take every time
   ui.abort(); ev.busy = 0; ev.fade = 0; ev.tasks.length = 0; grace = 0; window.MANUAL = true; G.mp = G.maxmp = 999; setGfx(2);
   const foe = (t, x, y, hp, o) => { const m = mkMon(t, x * 16, y * 16, { range: 20, sight: 20 }); m.hp = m.max = hp; m.seen = true; m.mon = { ...m.mon, drops: [], stat: { ...m.mon.stat, exp: 0, gold: 0, ...(t === 'dragon' ? { spd: 3 } : {}) } }; Object.assign(m, o); addActor(m); return m; };
-  const F = { a: foe('goblin_red', 22.2, 15.8, 52), b: foe('mush', 23.6, 17.2, 46), c: foe('slime', 23.8, 14.6, 46), d: foe('skeleton', 14.8, 15, 78), e: foe('imp', 15.4, 18.4, 78), f: foe('skeleton_gold', 25.6, 18.6, 108), D: foe('dragon', 27.2, 15, 900, { cd: 2.4 }) };
+  const F = { a: foe('goblin_red', 21.8, 16.4, 52), b: foe('mush', 23.6, 17.2, 46), c: foe('slime', 24.8, 16.2, 46), d: foe('skeleton', 14.8, 15, 78), e: foe('imp', 15.4, 18.4, 78), f: foe('skeleton_gold', 25.6, 18.6, 108), D: foe('dragon', 22.6, 14, 900, { cd: 2.4 }) };
   const face = d => { hero.row = { down: 0, up: 1, right: 2, left: 3 }[d]; }, go = (...k) => { keys.clear(); for (const d of k) keys.add('Arrow' + d); }, cast = (k, d) => () => { go(); if (d) face(d); hero.anim = 'idle'; hero.cast = 0; G.mp = 999; castSkill(k); }, slash = d => () => { go(); face(d); action(); };
   window.PLAN = __PLAN__; window.F = F; window.NOW = 0; window.CLK = performance.now(); last = CLK;
   window.step = () => { for (let i = 0; i < 3; i++) { while (PLAN.length && PLAN[0][0] <= NOW) PLAN.shift()[1](); CLK += __MS__ / 3; NOW += __MS__ / 3000; loop(CLK); } return view.toDataURL(); };
@@ -44,8 +44,8 @@ PLAN = r"""[
   [1.9, () => go('Left')], [2.3, cast('bolt', 'left')],
   [3.1, () => go('Left', 'Down')], [3.45, cast('ice', 'left')],
   [4.4, cast('vortex', 'down')], [5.25, cast('chain', 'right')],
-  [6.05, () => go('Right')], [6.25, cast('meteor', 'right')],
-  [7.1, () => go('Right')], [7.6, cast('holy', 'right')], [8.3, () => { F.D.hp = Math.min(F.D.hp, 1); hurtMon(F.D, 99, 1, 0); }]
+  [6.05, () => go('Right')], [6.25, cast('meteor', 'up')],
+  [7.1, () => go('Up')], [7.45, cast('holy', 'up')], [8.3, () => { F.D.hp = Math.min(F.D.hp, 1); hurtMon(F.D, 99, 1, 0); }]
 ]"""
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': W * 2, 'height': H * 2}); pg.on('pageerror', lambda e: print('ERR', e)); pg.route('http://hero.test/', lambda r: r.fulfill(body=page, content_type='text/html')); pg.goto('http://hero.test/'); pg.wait_for_timeout(2500)
