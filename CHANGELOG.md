@@ -10,6 +10,9 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 - `tools/pack.py` writes the game's title and language into the page, so stores and link previews don't show "My game"
 - Saves keep their time as text such as `2027-01-01T00:00:00.000Z`. Positions and hours are rounded to three decimals. Older saves still load
 - Save codes are off by default. Turn them on with `system.save.export: true`
+- `K.autoTown`: eight kinds of town that start from the ground, such as a harbor, a hillside or an island, with `doors` and a `landmark`
+- `K.autoMap` takes `{ from, to, path }` for the sides you enter and leave by and the shape of the road. Without it, maps come out exactly as before. Every generated map has `gates`, joined with `K.gate`
+- The checker points out towns that look alike, and agents have rules for making each map its own place
 - Fixed: recoloured heroes had no sword motion and could attack without a pause, autosave could be skipped, the camera could start off the map after loading, exits did not open until the map was reloaded
 
 ## 0.1.0 (2026-12-31)

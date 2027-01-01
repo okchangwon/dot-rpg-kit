@@ -5,10 +5,10 @@ Instructions for AI agents. The person asking may not write code, so you do the 
 ## Work in this order
 
 1. **Understand the request.** If it is one line, fill the gaps yourself. Ask at most two questions, and only when the answer would change the whole game. Use the person's language for the game and for talking to them.
-2. **Plan before writing code.** Read [docs/DESIGN.md](docs/DESIGN.md), then write a short plan: the story in three sentences, the maps, the prologue, the quest steps, the twist, the last scene, the epilogue. Show it in a few plain lines and carry on, unless they asked to approve it first.
+2. **Plan before writing code.** Read [docs/DESIGN.md](docs/DESIGN.md), then write a short plan: the story in three sentences, the maps, the prologue, the quest steps, the twist, the last scene, the epilogue. For each map add one line: its ground, its landmark, and the sides you enter and leave by. No two lines may match. Show it in a few plain lines and carry on, unless they asked to approve it first.
 3. **Write `game/story.js`.** Look up commands in [docs/GUIDE.md](docs/GUIDE.md) and every id in [docs/IDS.md](docs/IDS.md). `game/story-sample.js` is a longer example.
 4. **Run `python3 tools/check.py`** and fix everything under FIX. Read LOOK AT and SUGGESTIONS and decide. Run it again until it is clean.
-5. **Look at the pictures** in `dist/check/`: is there something to see on the first screen, is the path clear, are things spread out?
+5. **Look at the pictures** in `dist/check/`: is there something to see on the first screen, is the path clear, are things spread out? Put the towns side by side: if two could be swapped without anyone noticing, change the ground of one.
 6. **Read all the dialogue once more** as the player, and cut a third of it.
 7. **Hand it over**: how to open it (`game/index.html`), what it is about, how long it takes, and one or two ideas for what to add next. Pack it with `python3 tools/pack.py <place>` when they say where it goes ([docs/PLATFORM.md](docs/PLATFORM.md)).
 
@@ -28,8 +28,8 @@ If you can't run Python or a browser, open `game/index.html#check` where you can
 ## Rules that prevent most bugs
 
 - Use only ids from `docs/IDS.md`, or ones you define in `STORY.items`, `STORY.chars` or `STORY.music`. Guessing an id is the most common mistake
-- Positions are in tiles from the top left. Use `entry`, `exit` and `spots` from `K.autoMap` instead of guessing. `spots` are open places with room around them, in no particular order: compare their `y` to know what is near the entry
-- `entry` is at the bottom of a generated map and `exit` is at the top
+- Positions are in tiles from the top left. Use `gates`, `entry`, `exit`, `spots`, and `doors` and `landmark` in towns, instead of guessing. `spots` are open places with room around them, in no particular order: measure from `entry` to know what is near
+- Join maps with `K.gate(home.gates.south, 'wood', wood.gates.north)`. Leave by the south and you arrive from the north. `Object.keys(layout.gates)` tells you which sides a map has
 - Put `await` before every `g.` command that takes time: `say`, `ask`, `give`, `move`, `battle`, `shop`, `warp`, `wait`, `fade`, `end`
 - Give events with `once: true` an `id`. Give the game its own `id`, and don't change it later, or saves are lost
 - Each talking person needs a line for before, during and after the quests that touch them
@@ -37,6 +37,17 @@ If you can't run Python or a browser, open `game/index.html#check` where you can
 - Remember things with `g.set('name')`, and read them with `g.flag('name')`
 - Use `languages: ['ko']` or `['en']` with plain strings. Only when they want both, write `{ en, ko }` everywhere
 - Never leave the player stuck: anything needed to go on must still be obtainable after a mistake or a defeat
+
+## Maps that don't look the same
+
+The easy habit is a cross of roads, a fountain in the middle and four houses in the corners. Every game then opens in the same village. So:
+
+- **Ground first, then roads, then houses.** Ask why people live here: a river, a harbor, a cliff, a market road, a forest, a wall, an island, a ruin. `K.autoTown(kind, 0, 0, number, { look })` starts from that. Use each kind once in a game, and pick the one the story asks for, not the first in the list
+- **One landmark per town**, and it isn't always a fountain: `landmark: 'windmill'`
+- **One roof color family per town**, not all of them: `roofs: ['cottage_teal', 'gable_teal']`
+- **Wild maps** take `{ from, to, path }`. Change both the sides and the path (`winding`, `fork`, `loop`, `lake`, `switchback`) from map to map. A fork has a `nook`: put something there
+- When you draw a town by hand, don't make it symmetrical, and leave the middle for something that belongs to this story
+- `check.py` says so when two towns have nearly the same layout
 
 ## Fights
 
@@ -54,14 +65,13 @@ Three maps, one quest, a side secret, a boss, an ending. Copy the structure, not
 
 ```js
 window.STORY = K => {
-  const home = K.autoMap('meadow', 24, 24, 3), wood = K.autoMap('forest', 26, 34, 5), cave = K.autoMap('cave', 26, 28, 4);
-  const top = m => [m.exit[0] - 1.5, 0, 3, 1], bottom = m => [m.entry[0] - 1.5, m.size[1] - 0.8, 3, 0.8];   // strips to walk onto
-  const down = m => [m.exit[0], 2.6], up = m => [m.entry[0], m.size[1] - 2.2];                             // where to arrive
-  const far = m => [...m.spots].sort((a, b) => a[1] - b[1]);                                               // spots from top to bottom
-  const wf = far(wood), cf = far(cave), last = a => a[a.length - 1];
+  const home = K.autoTown('grove', 0, 0, 2, { landmark: 'well' });                                          // the story is about a well in the woods, so the town is too
+  const wood = K.autoMap('forest', 32, 34, 5, { from: 'north', to: 'west', path: 'fork' }), cave = K.autoMap('cave', 30, 28, 4, { from: 'east', to: 'north' });
+  const order = m => [...m.spots].sort((a, b) => Math.hypot(a[0] - m.entry[0], a[1] - m.entry[1]) - Math.hypot(b[0] - m.entry[0], b[1] - m.entry[1])); // spots from near the entry to far
+  const wn = order(wood), cn = order(cave), deep = cn[cn.length - 1], well = home.landmark.at, door = home.doors[0].at;
   return {
     id: 'quiet-well', languages: ['en'], title: 'The Quiet Well',
-    start: { map: 'home', at: home.entry, face: 'up', hour: 16 },
+    start: { map: 'home', at: [well[0], well[1] + 2.4], face: 'up', hour: 16 },
     hero: { sprite: 'ranger', name: 'Mira', hp: 36, mp: 12, atk: 4, items: { sword_wood: 1, potion: 2 }, equip: { weapon: 'sword_wood' }, skills: ['wind'] },
     items: { well_stone: { name: 'Humming Stone', icon: ['gem', 'blue'], kind: 'key', price: 0, desc: 'It hums the tune the well used to sing' } },
     quests: {
@@ -77,23 +87,23 @@ window.STORY = K => {
     maps: {
       home: {                                                                   // 1. a safe place, someone who cares, a reason to go
         name: 'Hollow Village', layout: home,
-        exits: [{ rect: top(home), to: 'wood', at: up(wood), face: 'up' }],
-        chests: [{ at: home.spots[0], item: 'potion' }],
+        exits: [K.gate(home.gates.south, 'wood', wood.gates.north)],
+        chests: [{ at: home.spots[0], item: 'potion' }], signs: [{ at: home.spots[3], obj: 'sign', text: 'Four clearings, four chimneys, one well. Please sing to it.' }],
         npcs: [
-          { id: 'priest', sprite: 'priest', at: [home.entry[0], home.entry[1] - 4], talk: async g => {
+          { id: 'priest', sprite: 'priest', at: [well[0] - 1.8, well[1] + 1], talk: async g => {
             const s = g.quest('well');
-            if (s === 1) { await g.say('priest', ['Someone took the stone from its heart.', 'I heard it humming, up in the forest.']); g.quest('well', 2); }
+            if (s === 1) { await g.say('priest', ['Someone took the stone from its heart.', 'I heard it humming, down in the forest.']); g.quest('well', 2); }
             else if (s === 99) await g.say('priest', 'Listen. It sings again.');
             else if (g.has('well_stone') && await g.questDone('well')) {        // the change, then the ending
               await g.say('priest', g.flag('kind') ? 'You left it a song of its own? Then nobody is lonely tonight.' : 'You brought it home.');
               g.hour(19); await g.fx('sparkle', 'priest'); await g.say(null, 'The well began to sing.');
               await g.fade(true); g.hour(9); g.weather('petal');                // epilogue: later, what changed
-              await g.say(null, 'The next spring.'); await g.warp('home', home.entry, 'up'); await g.fade(false);
+              await g.say(null, 'The next spring.'); await g.warp('home', [well[0], well[1] + 2.4], 'up'); await g.fade(false);
               await g.say('isak', g.flag('kind') ? 'Some nights the cave answers. They take turns.' : 'The children sing back to it now.');
               await g.end('The Quiet Well');
-            } else await g.say('priest', 'Past the trees. Follow the humming.');
+            } else await g.say('priest', 'South, past the trees. Follow the humming.');
           } },
-          { id: 'isak', sprite: 'farmer', at: [home.entry[0] + 3, home.entry[1] - 7], wander: 1, talk: async g => {
+          { id: 'isak', sprite: 'farmer', at: door, wander: 1, talk: async g => {
             const s = g.quest('cap');
             if (s === 0) { if (await g.ask('My soup needs 2 cap shrooms. My old sword for them?', ['Deal', 'Not now'], 'isak') === 0) g.quest('cap', 1); }
             else if (s === 99) await g.say('isak', 'Best soup in years.');
@@ -104,20 +114,20 @@ window.STORY = K => {
       },
       wood: {                                                                   // 2. learn one enemy alone, then in a group, then with a twist
         name: 'Humming Forest', layout: wood,
-        exits: [{ rect: bottom(wood), to: 'home', at: down(home), face: 'down' }, { rect: top(wood), to: 'cave', at: up(cave), face: 'up' }],
-        signs: [{ at: [wood.entry[0] - 2, wood.entry[1] - 2], obj: 'sign', text: 'Something scratched out the arrow. The scratches are small.' }],
-        monsters: [{ type: 'mush', at: wf[wf.length - 4], count: 1 }, { type: 'mush', at: wf[7], count: 2 }, { type: 'spider', at: wf[4], count: 2 }],
-        chests: [{ at: wf[9], item: 'shield' }, { at: wf[2], item: 'potion', count: 2 }]
+        exits: [K.gate(wood.gates.north, 'home', home.gates.south), K.gate(wood.gates.west, 'cave', cave.gates.east)],
+        signs: [{ at: wn[0], obj: 'sign', text: 'Something scratched out the arrow. The scratches are small.' }],
+        monsters: [{ type: 'mush', at: wn[3], count: 1 }, { type: 'mush', at: wn[6], count: 2 }, { type: 'spider', at: wn[9], count: 2 }],
+        chests: [{ at: wood.nook, item: 'shield' }, { at: wn[wn.length - 1], item: 'potion', count: 2 }]
       },
       cave: {                                                                   // 3. rest, then the truth, then the choice
         name: 'Echo Cave', layout: cave,
-        exits: [{ rect: bottom(cave), to: 'wood', at: down(wood), face: 'down' }],
-        monsters: [{ type: 'bat', at: cf[Math.floor(cf.length / 2)], count: 2 }],
+        exits: [K.gate(cave.gates.east, 'wood', wood.gates.west)],
+        monsters: [{ type: 'bat', at: cn[Math.floor(cn.length / 2)], count: 2 }],
         events: [
-          { id: 'rest', at: last(cf), obj: 'save_crystal', label: 'Rest', run: async g => { g.heal(); await g.save(); } },
-          { id: 'golem', at: cf[0], obj: 'crystal_blue', label: 'Touch', when: g => !g.flag('met'), run: async g => {
+          { id: 'rest', at: cn[0], obj: 'save_crystal', label: 'Rest', run: async g => { g.heal(); await g.save(); } },
+          { id: 'golem', at: deep, obj: 'crystal_blue', label: 'Touch', when: g => !g.flag('met'), run: async g => {
             await g.shake(); await g.say(null, 'The cave wall opens one eye.');
-            await g.battle([['golem', [cf[0][0], cf[0][1] + 1.5], { hp: 90 }]]);
+            await g.battle([['golem', [deep[0], deep[1] + 1.5], { hp: 90 }]]);
             const a = await g.ask('It only wanted to hear a song.', ['Hum it a tune first', 'Take the stone']);
             if (a === 0) { g.set('kind'); await g.fx('music', 'hero'); await g.say(null, 'It hums back, badly. Then it lets go.'); }
             g.set('met'); await g.give('well_stone'); g.quest('well', 3);
@@ -134,6 +144,7 @@ window.STORY = K => {
 - [ ] Something happens in the first 30 seconds, and the player knows what to do next
 - [ ] Every fight, chest and person has a reason to be there
 - [ ] The first enemy appears alone. Nothing dangerous waits at an entrance
+- [ ] No two maps share the same ground, landmark and way through
 - [ ] There is at least one choice that someone remembers later
 - [ ] People say different things after the story moves on
 - [ ] There is a surprise in the middle that changes what the goal means

@@ -78,6 +78,19 @@ From easy to hard. A level 1 hero has 30 HP and about 4 attack plus a weapon. Da
 | `castle` | Castle (성) | goblin, skeleton_gold |
 | `house` | House (집 안) |  |
 
+## Town kinds for `K.autoTown`
+
+| id | Name | Gates | Landmarks it picks from |
+|---|---|---|---|
+| `river` | River town (강마을) | west, east | `windmill`, `well`, `statue` |
+| `harbor` | Harbor (항구) | north, west or east, pier | `tower` |
+| `hill` | Hillside town (언덕 마을) | south, north | `tower`, `windmill`, `statue` |
+| `market` | Market street (장터 거리) | west, east | `statue`, `well`, `cauldron` |
+| `grove` | Forest hamlet (숲속 마을) | south, west or east | `shroom_red`, `campfire`, `well` |
+| `walled` | Walled town (성안 마을) | south, west or east | `tower`, `statue`, `fountain` |
+| `island` | Island village (섬마을) | south | `tower`, `windmill`, `campfire` |
+| `ruins` | Camp in the ruins (폐허의 야영지) | south, west or east | `altar`, `statue`, `portal` |
+
 ## Objects for `layout.objects`, events and signs
 
 **Nature**: `tree1` Leafy tree 1 (활엽수 1), `tree_autumn1` Maple tree 1 (단풍나무 1), `tree2` Leafy tree 2 (활엽수 2), `tree_autumn2` Maple tree 2 (단풍나무 2), `tree3` Leafy tree 3 (활엽수 3), `tree_autumn3` Maple tree 3 (단풍나무 3), `tree4` Leafy tree 4 (활엽수 4), `tree_autumn4` Maple tree 4 (단풍나무 4), `pine1` Pine tree 1 (침엽수 1), `blossom1` Blossom tree 1 (꽃나무 1), `pine_snow1` Snowy pine 1 (눈 덮인 침엽수 1), `pine2` Pine tree 2 (침엽수 2), `blossom2` Blossom tree 2 (꽃나무 2), `pine_snow2` Snowy pine 2 (눈 덮인 침엽수 2), `pine3` Pine tree 3 (침엽수 3), `blossom3` Blossom tree 3 (꽃나무 3), `pine_snow3` Snowy pine 3 (눈 덮인 침엽수 3), `dead_tree1` Dead tree 1 (고목 1), `dead_tree2` Dead tree 2 (고목 2), `palm1` Palm tree 1 (야자수 1), `palm2` Palm tree 2 (야자수 2), `cactus1` Cactus (선인장), `cactus2` Round cactus (둥근 선인장), `bush1` Bush 1 (덤불 1), `bush2` Bush 2 (덤불 2), `bush3` Bush 3 (덤불 3), `bush4` Bush 4 (덤불 4), `bush_autumn` Autumn bush (단풍 덤불), `bush_snow` Snowy bush (눈 덤불), `rock1` Rock 1 (바위 1), `rock2` Rock 2 (바위 2), `rock3` Boulder (큰 바위), `rock_sand` Sandstone (사암), `rock_ice` Ice rock (얼음 바위), `rock_dark` Black rock (검은 바위), `stump` Stump (그루터기), `log` Log (통나무), `crystal_blue` Blue crystal (푸른 수정), `crystal_pink` Pink crystal (분홍 수정), `crystal_green` Green crystal (녹색 수정), `crystal_violet` Purple crystal (보라 수정), `shroom_red` Giant red mushroom (큰 붉은 버섯), `shroom_blue` Giant blue mushroom (큰 푸른 버섯), `reeds` Reeds (갈대), `lily` Water lily (수련), `tall_grass` Tall grass (키 큰 풀), `flowers` Flower patch (꽃 무더기), `bones` Bone pile (뼈 무더기)
