@@ -1,0 +1,15 @@
+"""자동 맵 시험: 마을 뼈대와 길 모양마다 여러 번호로 만들어, 문과 집 앞과 빈터까지 걸어갈 수 있는지 본다.
+python3 tools/test/maps.py [번호 몇 개]"""
+import t, sys
+from playwright.sync_api import sync_playwright
+n=int(sys.argv[1]) if len(sys.argv)>1 else 6
+JS=r"""n=>{const bad=[],doors={},L=Object.keys(KIT.THEME).filter(k=>!KIT.THEME[k].kind),T=Object.keys(KIT.TOWN),t0=performance.now();let c=0;
+const test=(nm,a)=>{c++;const m=new KIT.GameMap(a),G=4,w=m.W/G|0,h=m.H/G|0,S=new Uint8Array(w*h),f=(x,y)=>m.free(x*G+2,y*G+3),snap=p=>{const X=p[0]*16/G|0,Y=p[1]*16/G|0;for(let r=0;r<4;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(X+i>=0&&Y+j>=0&&X+i<w&&Y+j<h&&f(X+i,Y+j))return[X+i,Y+j]};const s=snap(a.entry);if(!s){bad.push(nm+' 들어오는 자리가 막힘');return}const q=[s];S[s[1]*w+s[0]]=1;while(q.length){const[x,y]=q.pop();for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const A=x+i,B=y+j;if(A<0||B<0||A>=w||B>=h||S[B*w+A]||!f(A,B))continue;S[B*w+A]=1;q.push([A,B])}}
+const near=(p,r)=>{const X=p[0]*16,Y=p[1]*16;for(let b=Math.max(0,(Y-r)/G|0);b<Math.min(h,(Y+r)/G);b++)for(let x=Math.max(0,(X-r)/G|0);x<Math.min(w,(X+r)/G);x++)if(S[b*w+x]&&Math.hypot(x*G+2-X,b*G+3-Y)<=r)return true;return false},into=R=>{for(let b=0;b<h;b++)for(let x=0;x<w;x++)if(S[b*w+x]){const X=x*G+2,Y=b*G+3;if(X>R[0]*16&&X<(R[0]+R[2])*16&&Y>R[1]*16&&Y<=(R[1]+R[3])*16)return true}return false};
+for(const k in a.gates){if(!near(a.gates[k].at,10))bad.push(nm+' 문 '+k+' 안쪽');if(!into(a.gates[k].rect))bad.push(nm+' 문 '+k+' 밟을 수 없음')}for(const d of a.doors||[])if(!near(d.at,14))bad.push(nm+' 집 앞 '+d.id+d.at);if(a.nook&&!near(a.nook,20))bad.push(nm+' 막다른 곳');let sp=0;for(const p of a.spots)if(near(p,10))sp++;if(a.town&&sp<a.spots.length)bad.push(nm+' 빈터 '+sp+'/'+a.spots.length);if(a.spots.length<6)bad.push(nm+' 빈터가 적음 '+a.spots.length)};
+for(const k of T)for(let s=1;s<=n;s++){const l=L[(s+T.indexOf(k))%L.length],a=KIT.autoTown(k,0,0,s,{look:l}),b=KIT.autoTown(k,0,0,s,{look:l});if(JSON.stringify(a)!==JSON.stringify(b))bad.push(k+s+' 같은 번호인데 다름');(doors[k]=doors[k]||[]).push(a.doors.length);if(!a.landmark)bad.push(k+s+' 상징물 없음');test(k+s+l,a)}
+const D=['south','north','west','east'],P=['winding','fork','loop','lake','switchback'];for(const p of P)for(let s=1;s<=n;s++){const f=D[(s*3+P.indexOf(p))%4],to=D[(s+P.indexOf(p)*2)%4],l=L[(s+P.indexOf(p))%L.length];test([l,p,f,to,s].join(' '),KIT.autoMap(l,f==='west'||to==='east'?40:30,34,s,{from:f,to,path:p}))}for(const l of['cave','ice_cave','lava_cave'])for(let s=1;s<=n;s++){const f=D[s%4],to=D[(s+1+s%3)%4];test([l,f,to,s].join(' '),KIT.autoMap(l,36,34,s,{from:f,to}))}
+return{c,bad,doors,ms:(performance.now()-t0)/c}}"""
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(); pg.on('pageerror',lambda e:print('ERR',e)); pg.goto('file://'+t.ROOT+'/kit.html'); pg.wait_for_timeout(2500); r=pg.evaluate(JS,n)
+    print('맵',r['c'],'개, 문제',len(r['bad'])); [print('-',x) for x in r['bad'][:40]]; print('마을마다 집 수',{k:f'{min(v)}~{max(v)}' for k,v in r['doors'].items()},f"맵 하나 {r['ms']:.0f}ms"); b.close()

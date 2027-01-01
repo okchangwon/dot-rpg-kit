@@ -82,7 +82,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{border:0;backgrou
 </style>
 <section id="edit" hidden><div id="ebar"><input id="ename" aria-label="Map name"><button id="emore">New / settings</button><button id="ecopy">Code</button><button id="eplay" class="hot">Walk it</button></div><canvas id="ecv" aria-label="Map editor"></canvas><div id="eside"><button id="ezi">Zoom+</button><button id="ezo">Zoom−</button><button id="eun">Undo</button><button id="ere">Redo</button><button id="egr">Lines</button></div>
 <div id="ebot"><div class="hs"><span id="etools" style="display:contents"></span><button id="ebr"></button></div><div class="hs" id="ecats"></div><div class="hs" id="epal"></div></div>
-<div class="sheet" id="eopt" hidden><header><b class="big">New map and settings</b><button id="eox" class="x">Close</button></header><div class="list"><h3>Size (tiles, 8–60)</h3><div class="wh"><input id="ew" type="number" inputmode="numeric" aria-label="Width"><span>×</span><input id="eh" type="number" inputmode="numeric" aria-label="Height"><button id="esize" class="eb">Resize this map</button></div><h3>Generate from a theme (different every tap)</h3><div class="seg" id="ethemes"></div><h3>Start from a blank map</h3><div class="seg" id="ebases"></div><h3>Load a sample</h3><div class="seg"><button id="evill">Lantern Village</button></div><h3>Mood of this map</h3><div class="wh" style="flex-wrap:wrap"><select id="elight" aria-label="Brightness"><option value="outdoor">Outdoors (follows the time of day)</option><option value="indoor">Indoors</option><option value="cave">Cave</option><option value="dark">Pitch dark</option></select><select id="eweather" aria-label="Weather"><option value="">No weather</option><option value="petal">Petals</option><option value="leaf">Falling leaves</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option><option value="ash">Volcanic ash</option><option value="spark">Stardust</option></select><select id="emusic" aria-label="Music"></select></div></div></div></section>
+<div class="sheet" id="eopt" hidden><header><b class="big">New map and settings</b><button id="eox" class="x">Close</button></header><div class="list"><h3>Size (tiles, 8–60)</h3><div class="wh"><input id="ew" type="number" inputmode="numeric" aria-label="Width"><span>×</span><input id="eh" type="number" inputmode="numeric" aria-label="Height"><button id="esize" class="eb">Resize this map</button></div><h3>Generate from a theme (different every tap)</h3><div class="seg" id="ethemes"></div><h3>Towns</h3><div class="seg" id="etowns"></div><h3>Start from a blank map</h3><div class="seg" id="ebases"></div><h3>Load a sample</h3><div class="seg"><button id="evill">Lantern Village</button></div><h3>Mood of this map</h3><div class="wh" style="flex-wrap:wrap"><select id="elight" aria-label="Brightness"><option value="outdoor">Outdoors (follows the time of day)</option><option value="indoor">Indoors</option><option value="cave">Cave</option><option value="dark">Pitch dark</option></select><select id="eweather" aria-label="Weather"><option value="">No weather</option><option value="petal">Petals</option><option value="leaf">Falling leaves</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option><option value="ash">Volcanic ash</option><option value="spark">Stardust</option></select><select id="emusic" aria-label="Music"></select></div></div></div></section>
 <style>
 #design{overflow:auto;padding:6px 12px 40px;touch-action:pan-y;user-select:none}#dprev{height:330px;display:flex;flex-direction:column;background:var(--panel);color:var(--ink);border:var(--fr);border-radius:var(--r);padding:10px 12px;margin-bottom:10px}#dprev .seg{margin-bottom:8px;flex-wrap:nowrap}#dprev .seg button{flex:1 1 auto;padding:0 6px}#dsec{position:sticky;top:-6px;z-index:3;background:#12292f;padding:6px 0}#dsec button{min-height:44px;padding:0 13px;border-radius:11px;background:#0f262c;font-weight:700;font-size:15px}#dsec button[aria-pressed=true]{background:#fff3d8;color:#12292f}
 #dbody h3{font-size:14.5px;color:#b5cdc6;margin:16px 0 6px;font-weight:700}.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cols.two{grid-template-columns:1fr 1fr}.fld{display:block;font-size:13.5px;color:#b5cdc6}.fld input,.erow input,.nm{width:100%;min-height:44px;border:0;border-radius:10px;background:#0f262c;color:#fff3d8;padding:0 10px;font-weight:700;font-size:16px}.fld input[type=color]{padding:4px}.erow{display:flex;gap:8px;align-items:center;min-height:52px}.erow small{color:#b5cdc6;width:74px;flex:none;font-size:13px}.erow .fld{width:68px;flex:none}.erow.stat{align-items:end;padding-bottom:8px}.note{font-size:14px;color:#b5cdc6;word-break:keep-all}#dbody .wide{margin-top:12px}#dbody .wide.hot{background:var(--hot);color:var(--on)}.pics button{width:50px;height:50px;border-radius:10px;background:#0f262c;display:grid;place-items:center}.pics button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #ff8f66}.pics i{width:34px;height:34px;border-radius:7px}.nm{max-width:190px}
@@ -134,6 +134,19 @@ html[lang=ko] .d-en,html:not([lang=ko]) .d-ko{display:none}#doc{overflow:auto;pa
 <p>Everything happens in the <b>Maps</b> tab. Your map is kept on this device while you work.</p>
 <ol><li><b>New / settings</b>: pick a theme to generate a starting map, or start from blank ground. Size, brightness, weather and music are here too.</li><li><b>Paint</b>: choose ground, floors, water or walls below and draw with a finger. Edges join by themselves. <b>Brush</b> changes the size, and <b>Fill</b> fills a whole area.</li><li><b>Place</b>: tap to put down trees, buildings, props, characters and monsters. <b>Markers</b> holds the start position and treasure chests.</li><li><b>Erase</b> removes the thing you tap. <b>Undo</b> goes back up to 40 steps.</li><li><b>Move</b> scrolls the map. With any tool, two fingers scroll and pinch to zoom.</li><li><b>Walk it</b> puts the hero on the map so you can check paths and walls.</li><li><b>Code</b>: copy it, paste it inside <code>STORY.maps</code> and rename <code>my_map</code>.</li></ol>
 <p>Positions are in tiles, counted from the top left: <code>[8, 5]</code> is 8 to the right and 5 down. The pasted code still needs three things that you write by hand: dialogue in <code>talk</code>, doors in <code>exits</code> and scenes in <code>events</code>. Chests start with a potion, so change <code>item</code> to what you want.</p>
+<p>Maps can also be made in code. <b>Towns</b> start from the ground, so each kind is walked differently. Use each kind once in a game:</p>
+<pre><code>const home = K.autoTown('harbor', 0, 0, 3, { look: 'snow' });   // kind, width, height (0 = its own size), shape number
+// kinds: river harbor hill market grove walled island ruins
+// options: look (an outdoor theme), landmark: 'windmill', roofs: ['longhouse', 'round_hut'], houses: 4, flip: true
+home.doors[0].at;      // in front of the first house. home.landmark.at and home.spots too
+
+const wood = K.autoMap('forest', 30, 34, 5, { from: 'south', to: 'east', path: 'fork' });
+// from, to: south north west east. path: winding fork loop lake switchback
+wood.nook;             // the end of the side path, a good place for a chest
+
+exits: [K.gate(home.gates.north, 'wood', wood.gates.south)]     // leave by the north, arrive from the south
+</code></pre>
+<p>Dungeons, castles and houses ignore <code>from</code>, <code>to</code> and <code>path</code>. Try the kinds under <b>New / settings</b> in the Maps tab.</p>
 <p>To join two maps, give each one an exit that points at the other. Put the arrival spot a tile or two away from the exit, or the hero walks straight back.</p>
 <pre><code>// in the village: a strip along the top edge leads to the hill
 exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], face: 'up' }]
@@ -429,6 +442,19 @@ quests: { lost: { name: '…', steps: ['…'], need: { bell: 1 }, reward: { gold
 exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], face: 'up' }]
 // 언덕: 아래쪽 가장자리로 나가면 마을
 exits: [{ rect: [13, 32, 3, 2], to: 'village', at: [14, 3], face: 'down' }]</code></pre>
+<p>코드로도 맵을 만들 수 있습니다. <b>마을</b>은 지형에서 시작하기 때문에 뼈대마다 다니는 방법이 다릅니다. 한 게임에서 같은 뼈대는 한 번만 쓰세요.</p>
+<pre><code>const home = K.autoTown('harbor', 0, 0, 3, { look: 'snow' });   // 뼈대, 가로, 세로(0이면 알맞은 크기), 모양 번호
+// 뼈대: river 강마을, harbor 항구, hill 언덕, market 장터, grove 숲속, walled 성안, island 섬, ruins 폐허
+// 옵션: look(야외 테마), landmark: 'windmill', roofs: ['longhouse', 'round_hut'], houses: 4, flip: true
+home.doors[0].at;      // 첫 번째 집 문 앞. home.landmark.at, home.spots도 있다
+
+const wood = K.autoMap('forest', 30, 34, 5, { from: 'south', to: 'east', path: 'fork' });
+// from, to: south north west east. path: winding 굽은 길, fork 갈림길, loop 고리길, lake 호수 둘레, switchback 지그재그
+wood.nook;             // 갈림길 끝. 상자를 두기 좋은 자리
+
+exits: [K.gate(home.gates.north, 'wood', wood.gates.south)]     // 북쪽으로 나가면 남쪽에서 들어온다
+</code></pre>
+<p>던전, 성, 집은 <code>from</code>, <code>to</code>, <code>path</code>를 쓰지 않습니다. 맵 탭의 <b>새 맵·설정</b>에서 뼈대를 눌러 볼 수 있습니다.</p>
 <h2>아이템 만들기</h2>
 <p>들어 있는 아이템 90개는 <b>에셋</b> 탭에서 보고 id를 그대로 쓰면 됩니다. 새 아이템은 <code>STORY.items</code>에 적거나 <b>화면</b> 탭에서 보면서 만듭니다. 그림은 모양 하나와 색 두 개로 정합니다.</p>
 <pre><code>items: {

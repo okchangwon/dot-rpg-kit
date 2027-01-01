@@ -89,6 +89,23 @@ exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], face: 'up' }]
 exits: [{ rect: [13, 32, 3, 2], to: 'village', at: [14, 3], face: 'down' }]
 ```
 
+코드로도 맵을 만들 수 있습니다. **마을**은 지형에서 시작하기 때문에 뼈대마다 다니는 방법이 다릅니다. 한 게임에서 같은 뼈대는 한 번만 쓰세요.
+
+```js
+const home = K.autoTown('harbor', 0, 0, 3, { look: 'snow' });   // 뼈대, 가로, 세로(0이면 알맞은 크기), 모양 번호
+// 뼈대: river 강마을, harbor 항구, hill 언덕, market 장터, grove 숲속, walled 성안, island 섬, ruins 폐허
+// 옵션: look(야외 테마), landmark: 'windmill', roofs: ['longhouse', 'round_hut'], houses: 4, flip: true
+home.doors[0].at;      // 첫 번째 집 문 앞. home.landmark.at, home.spots도 있다
+
+const wood = K.autoMap('forest', 30, 34, 5, { from: 'south', to: 'east', path: 'fork' });
+// from, to: south north west east. path: winding 굽은 길, fork 갈림길, loop 고리길, lake 호수 둘레, switchback 지그재그
+wood.nook;             // 갈림길 끝. 상자를 두기 좋은 자리
+
+exits: [K.gate(home.gates.north, 'wood', wood.gates.south)]     // 북쪽으로 나가면 남쪽에서 들어온다
+```
+
+던전, 성, 집은 `from`, `to`, `path`를 쓰지 않습니다. 맵 탭의 **새 맵·설정**에서 뼈대를 눌러 볼 수 있습니다.
+
 ## 아이템 만들기
 
 들어 있는 아이템 90개는 **에셋** 탭에서 보고 id를 그대로 쓰면 됩니다. 새 아이템은 `STORY.items`에 적거나 **화면** 탭에서 보면서 만듭니다. 그림은 모양 하나와 색 두 개로 정합니다.

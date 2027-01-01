@@ -80,6 +80,23 @@ Everything happens in the **Maps** tab. Your map is kept on this device while yo
 
 Positions are in tiles, counted from the top left: `[8, 5]` is 8 to the right and 5 down. The pasted code still needs three things that you write by hand: dialogue in `talk`, doors in `exits` and scenes in `events`. Chests start with a potion, so change `item` to what you want.
 
+Maps can also be made in code. **Towns** start from the ground, so each kind is walked differently. Use each kind once in a game:
+
+```js
+const home = K.autoTown('harbor', 0, 0, 3, { look: 'snow' });   // kind, width, height (0 = its own size), shape number
+// kinds: river harbor hill market grove walled island ruins
+// options: look (an outdoor theme), landmark: 'windmill', roofs: ['longhouse', 'round_hut'], houses: 4, flip: true
+home.doors[0].at;      // in front of the first house. home.landmark.at and home.spots too
+
+const wood = K.autoMap('forest', 30, 34, 5, { from: 'south', to: 'east', path: 'fork' });
+// from, to: south north west east. path: winding fork loop lake switchback
+wood.nook;             // the end of the side path, a good place for a chest
+
+exits: [K.gate(home.gates.north, 'wood', wood.gates.south)]     // leave by the north, arrive from the south
+```
+
+Dungeons, castles and houses ignore `from`, `to` and `path`. Try the kinds under **New / settings** in the Maps tab.
+
 To join two maps, give each one an exit that points at the other. Put the arrival spot a tile or two away from the exit, or the hero walks straight back.
 
 ```js

@@ -69,7 +69,20 @@ A quest is a small story, not an errand. Take a plain one and turn it once:
 
 **Entrances.** Leave about 5 calm tiles after every arrival.
 
-**Difference.** Change the theme, light, weather or music on each map, so that players can say where they were.
+**Difference.** Change the theme, light, weather or music on each map, so that players can say where they were. Color alone isn't enough: the same crossroads with snow on it is still the same crossroads. Change how people move through it.
+
+**Towns.** Start from the ground, because the ground is the reason for everything else. Then the road finds its way around it, and houses stand where the road lets them.
+
+| `K.autoTown` | How you move | Fits a story about |
+|---|---|---|
+| `river` | Two banks, two bridges, a loop between them | Neighbors who don't talk, something lost downstream |
+| `harbor` | Along the quay, out to the end of a pier | Arrivals, farewells, smuggling |
+| `hill` | Zigzag up the terraces to the top | A climb, rank, someone who lives apart |
+| `market` | One long street from side to side | Crowds, rumors, a theft |
+| `grove` | From clearing to clearing | Secrets, people who keep to themselves |
+| `walled` | Around the middle, never straight through | Order, rules, a closed gate |
+| `island` | A ring you walk all the way around | Being cut off, everyone knows everyone |
+| `ruins` | Between broken rooms | What was here before, people who came after |
 
 ## Fights and balance
 
