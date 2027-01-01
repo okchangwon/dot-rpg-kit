@@ -5,6 +5,7 @@ You need Python and Playwright (`pip install playwright pillow`, `playwright ins
 | File | What it checks |
 |---|---|
 | `play.py` | The sample story from start to end, whether every map can be crossed, the editor, the asset browser |
+| `maps.py` | Generated towns and wild maps in many shapes: every gate, door and open spot can be reached |
 | `lang.py` | Starting language, switching, asking the first time, missing translations |
 | `guide.py` | Plays the guide's own code for maps, items, quests and events, in both languages |
 | `agents.py` | The game inside `AGENTS.md`, the starter game and the game checker itself, and whether `docs/IDS.md` is up to date |
