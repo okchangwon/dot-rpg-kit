@@ -343,6 +343,7 @@ They all start with `g`. Put `await` in front to wait until one finishes. Target
 | `g.ask('question', ['Yes','No'], 'id')` | Choices. Returns the number picked, starting at 0 |
 | `g.give('potion', 2)` `g.take` `g.has` `g.count` | Give, remove, check and count items |
 | `g.gold(50)` `g.exp(20)` `g.learn('ice')` | Gold, experience, learning a skill |
+| `await g.practice('yard', [10, 14], 'up')` `g.skillSlots(['fire', 'dash'])` | A practice yard: while the hero is on that map, every skill is ready and MP never runs out. Leaving puts back their own skills, slots, HP and MP. Place `dummy` and `dummy_red` as monsters. The second fills the skill buttons at once |
 | `g.quest('id')` `g.quest('id', 2)` `g.questDone('id')` `g.kills('wolf')` | Check the step (0 for none, 99 when done), change it, finish and give the reward, count defeated monsters |
 | `g.set('name', value)` `g.flag('name')` `g.add('name')` | What the story remembers. Included in saves |
 | `g.move('id', [x, y])` `g.face` `g.jump` `g.emote('id', '!')` | Walk, turn, jump, emotes |

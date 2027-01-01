@@ -697,6 +697,7 @@ DICT.ko = {
   'Key items': '중요',
   'Fireball': '화염구',
   '{0}×{1}, {2} frames': '{0}×{1}, {2}프레임',
+  'Sparring dummy': '맞서는 허수아비',
   'Ice Lance': '얼음 창',
   'Goes through every enemy in its way and slows them': '길목의 적을 모두 꿰뚫고 느리게 만든다',
   'A snowstorm stays for three seconds and slows enemies': '3초 동안 눈보라가 몰아치며 적을 느리게 만든다',

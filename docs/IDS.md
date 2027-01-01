@@ -16,6 +16,7 @@ From easy to hard. A level 1 hero has 30 HP and about 4 attack plus a weapon. Da
 
 | id | Name | HP | Attack | Defense | Moves | Drops |
 |---|---|---|---|---|---|---|
+| `dummy` | Training dummy (훈련용 허수아비) | 300 | 0 | 0 | still |  |
 | `slime_gold` | Golden Slime (황금 슬라임) | 8 | 3 | 6 | flee | coin |
 | `slime` | Green Slime (풀 슬라임) | 10 | 4 | 0 | hop | jelly |
 | `bat` | Cave Bat (동굴 박쥐) | 8 | 5 | 0 | fly | fang |
@@ -42,6 +43,7 @@ From easy to hard. A level 1 hero has 30 HP and about 4 attack plus a weapon. Da
 | `wolf_dark` | Shadow Wolf (그림자 늑대) | 32 | 13 | 2 | chase | fang |
 | `skeleton_gold` | Golden Skeleton (황금 해골) | 44 | 14 | 5 | chase | bone, key |
 | `goblin_red` | Goblin Chief (고블린 대장) | 48 | 13 | 4 | chase | bread, sapphire |
+| `dummy_red` | Sparring dummy (맞서는 허수아비) | 300 | 7 | 0 | root |  |
 | `golem` | Moss Golem (이끼 골렘) **boss** | 120 | 14 | 5 | boss:rock | sapphire |
 | `ent` | Thornwood King (가시숲 왕) **boss** | 150 | 13 | 3 | boss:leaf | emerald |
 | `ent_dead` | Withered King (메마른 왕) **boss** | 220 | 18 | 4 | boss:leaf | ruby |

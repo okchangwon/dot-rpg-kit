@@ -16,6 +16,7 @@ You need Python and Playwright (`pip install playwright pillow`, `playwright ins
 | `platform.py` | Pickle-like limits, saving on a backend, co-op over a slow channel, server rules over HTTP, a Muse page and Muse actions (simulated) |
 | `menu.py` | The two menus, shortcuts, new-item dots, holding the skill button, older `system.menu` lists |
 | `modern.py` | Six ways to cross between worlds, outfits on maps, the notice window, the past version of a place |
+| `yard.py` | The practice yard: every skill ready, dummies that don't fall, everything back to normal on the way out |
 | `slots.py` | Skill slots: filling, picking, swapping, taking out, holding, keys, older saves |
 | `skills.py` | Every skill alone, in co-op and on the server: damage, states, movement, help, and that a barrier breaks |
 | `skill_sheet.py` | Not a test: one picture of every skill in use, as in the README |

@@ -343,6 +343,7 @@ await g.say('isak', _('Thank you!', '고마워!'));
 | `g.ask('질문', ['예','아니요'], 'id')` | 선택지. 고른 번호(0부터)를 돌려줌 |
 | `g.give('potion', 2)` `g.take` `g.has` `g.count` | 아이템 주기, 빼기, 확인, 개수 |
 | `g.gold(50)` `g.exp(20)` `g.learn('ice')` | 골드, 경험치, 기술 배우기 |
+| `await g.practice('yard', [10, 14], 'up')` `g.skillSlots(['fire', 'dash'])` | 수련장. 그 맵에 있는 동안 모든 기술을 쓰고 MP가 줄지 않으며, 나가면 배운 기술과 칸, HP와 MP가 원래대로 돌아옴. 몬스터 자리에 `dummy`와 `dummy_red`를 둠. 둘째 명령은 기술 칸을 한 번에 채움 |
 | `g.quest('id')` `g.quest('id', 2)` `g.questDone('id')` `g.kills('wolf')` | 단계 확인(없음 0, 완료 99), 단계 바꾸기, 완료와 보상, 쓰러뜨린 수 |
 | `g.set('이름', 값)` `g.flag('이름')` `g.add('이름')` | 이야기 기억. 저장에 포함됨 |
 | `g.move('id', [x, y])` `g.face` `g.jump` `g.emote('id', '!')` | 걷기, 바라보기, 뛰기, 말풍선 |
