@@ -3947,7 +3947,7 @@ const eraOf = o => { const e = o && o.era || 'now'; if (e !== 'now' && e !== 'pa
 function modernRoom(w, h, seed, o) {
   w = clampi(w || 13, 12, 16); h = clampi(h || 12, 11, 14); const old = eraOf(o), G = Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => x === 0 || x === w - 1 || y < 2 || y === h - 1 ? 'Q' : 'j')), dx = w - 3; G[h - 1][dx - 1] = G[h - 1][dx] = 'j';
   const f = hash(seed, 1, 331) < 0.5, X = x => f ? w - x : x, door = [dx, h - 0.7], O = [['bed_low_blue', X(2.1), 6], ['window_city', X(3.6), 1.75], ['desk_pc', X(6.4), 3.6], ['chair_office', X(6.2), 5], ['poster', X(8.6), 1.6], ['hanger', X(9.5), 3.6], ['rug_blue', X(6.2), h * 0.7], ['table_low', X(6.2), h * 0.66], ['tv', X(w - 2.1), h * 0.52], ['laundry_rack', X(2.4), h - 1.5]];
-  if (f) O.push(['fridge', 1.9, h - 1.3]); else O.push(['plant_pot', w - 1.7, 3]); const objects = old(O).filter(q => !(Math.abs(q[1] - dx) < 1.6 && q[2] > h - 2.6));
+  if (f) O.push(['fridge', 1.9, h - 1.3]); else O.push(['plant_pot', w - 1.7, 3]); const day = o && o.hour === 'day', objects = old(O).map(q => day && q[0] === 'window_city' ? ['window_in', ...q.slice(1)] : q).filter(q => !(Math.abs(q[1] - dx) < 1.6 && q[2] > h - 2.6));
   const rect = [dx - 1, h - 0.7, 2, 0.7], at = [dx, h - 2]; return { size: [w, h], base: 'Q', grid: G.map(r => r.join('')), objects, light: o && o.hour === 'day' ? 'indoor' : 'night', music: 'city', entry: at.slice(), exit: door, spots: [[X(4.4), h * 0.5], [X(6.2), h * 0.83]], gates: { south: { rect, at, face: 'up' } }, places: { bed: [X(4), 5.2], desk: [X(6.2), 5.6], window: [X(4), 2.9], table: [X(6.2), h * 0.66 + 1.1] }, theme: 'room', era: o && o.era || 'now' };
 }
 function modernStreet(w, h, seed, o) {
