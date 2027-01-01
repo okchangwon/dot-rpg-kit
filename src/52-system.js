@@ -5,6 +5,7 @@ const sysBase = () => ({
   slots: { weapon: 'Weapon', shield: 'Shield', head: 'Head', body: 'Body', acc: 'Accessory' },
   menu: ['bag', 'stat', 'skill', 'quest', 'save', 'net'],       // { id, name, draw(box, g) } 를 넣으면 새 탭. save, net, settings와 group: 'system'은 ≡ 메뉴로, 나머지는 가방 버튼으로 들어간다
   text: { bag: 'Bag', stat: 'Status', skill: 'Skills', quest: 'Quests', save: 'Save', net: 'Co-op', settings: 'Settings', hp: 'HP', mp: 'MP', gold: 'Gold', level: 'Lv', attack: 'Slash', talk: 'Talk', next: 'Next' },
+  skillSlots: 4,                                                 // 공격 버튼 둘레의 기술 칸 1~4. 배우는 개수에는 제한이 없다
   bag: { view: 'grid', filter: true }, equip: { view: 'doll' }, shop: { view: 'list', sellRate: 0.5 }, // 상점: list|grid, 되파는 값의 비율
   hud: { level: true, mp: true, gold: true, quest: true, extra: null }, // extra: g => ['글자', …]
   theme: { panel: '#1b3b41', deep: '#0f262c', bg: '#12292f', ink: '#fff3d8', dim: '#b5cdc6', hot: '#ff8f66', on: '#2b1a26', hp: '#e0503a', mp: '#4fa3d8', radius: 14, frame: 'line', skin: 'wood', image: null },
