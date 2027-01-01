@@ -13,7 +13,7 @@ Bug reports, new assets and documentation fixes are all welcome.
 5. If the change affects people making games, add a line to `CHANGELOG.md`
 6. Commit the generated files too
 
-The guide lives in `src/shell.html`, once in English (`d-en`) and once in Korean (`d-ko`). To remake the README pictures, run `python3 tools/pack.py local story-sample.js` and then `python3 tools/shots.py en` and `python3 tools/shots.py ko`.
+After changing the art, run `python3 tools/assets.py` to refresh `assets/`. The guide lives in `src/shell.html`, once in English (`d-en`) and once in Korean (`d-ko`). To remake the README pictures, run `python3 tools/pack.py local story-sample.js` and then `python3 tools/shots.py en` and `python3 tools/shots.py ko`.
 
 ## Text and translation
 
@@ -27,7 +27,7 @@ The guide lives in `src/shell.html`, once in English (`d-en`) and once in Korean
 - No external libraries, web fonts or image files
 - Only add art and names you made yourself. Don't copy characters or pixels from other games
 - Files in `src/` are joined into one, so global names must not collide
-- `53-rules.js` and `54-ai.js` also run on servers, so keep anything about the screen out of them
+- `53-rules.js`, `54-ai.js` and `54-skill.js` also run on servers, so keep anything about the screen out of them
 - Show text that came from other people only through `textContent`
 
 ## What to put in a bug report

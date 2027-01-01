@@ -92,7 +92,7 @@ window.PLATFORM = P => ({
 |---|---|
 | `join` | `{ token, name, sprite, game }` |
 | `mv` | `{ m: 맵, x, y, r: 방향, a: 동작 }` |
-| `atk`, `skill` | `{ r }`, `{ k: 기술 }` |
+| `atk`, `skill` | `{ r }`, `{ k: 기술, r }` |
 | `use` `equip` `buy` `sell` `chest` `quest` `grant` `warp` `rest` `battle` | `{ rid, … }`. 서버는 `{ t: 're', rid, ok, m? }`로 답합니다 |
 | `chat` `emo` `story` | 말, 감정 표현, 이야기 기억(보상과 무관) |
 
@@ -102,7 +102,7 @@ window.PLATFORM = P => ({
 | `snap` | `{ map, p: 사람들, m: 몬스터들, e: 일어난 일 }`, 초당 10번쯤 |
 | `me` `map` `pos` `chat` `note` | 바뀐 내 상태, 맵 이동, 위치 바로잡기, 말, 알림 |
 
-규칙(`src/53-rules.js`)과 몬스터 행동(`src/54-ai.js`)은 화면이 없는 순수 코드라 Node.js, Deno, Workers 같은 곳에서 그대로 쓸 수 있습니다. 맵과 아이템은 `game/index.html#world`에서 받는 `world.json`에 들어 있습니다. 메시지의 자세한 모양은 실행되는 예시 `examples/server/server.js`를 보세요. 키트는 이 예시 없이도 돌아갑니다.
+규칙(`src/53-rules.js`), 몬스터 행동(`src/54-ai.js`), 기술(`src/54-skill.js`)은 화면이 없는 순수 코드라 Node.js, Deno, Workers 같은 곳에서 그대로 쓸 수 있습니다. 맵과 아이템은 `game/index.html#world`에서 받는 `world.json`에 들어 있습니다. 메시지의 자세한 모양은 실행되는 예시 `examples/server/server.js`를 보세요. 키트는 이 예시 없이도 돌아갑니다.
 
 ## 백엔드에 저장하기
 

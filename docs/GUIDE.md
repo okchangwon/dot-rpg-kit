@@ -9,7 +9,9 @@ The same text as the Guide tab in `kit.html`.
 - [How to make one](#how-to-make-one)
 - [The smallest game](#the-smallest-game)
 - [Drawing maps](#drawing-maps)
+- [Modern scenes](#modern-scenes)
 - [Making items](#making-items)
+- [Skills](#skills)
 - [Making quests](#making-quests)
 - [Making events](#making-events)
 - [Languages](#languages)
@@ -112,9 +114,36 @@ exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], face: 'up' }]
 exits: [{ rect: [13, 32, 3, 2], to: 'village', at: [14, 3], face: 'down' }]
 ```
 
+## Modern scenes
+
+For stories that begin in, or return to, our own world. Everything modern is in the **Assets** tab: clothes, rooms, streets, a few items. It looks best at night.
+
+```js
+const room = K.autoMap('room', 0, 0, 3), past = K.autoMap('room', 0, 0, 3, { era: 'past' });   // the same room, years earlier
+const street = K.autoMap('street', 0, 0, 1);
+
+start: { map: 'room', at: room.places.desk, hour: 22 }, hero: { sprite: 'hoodie' },
+maps: {
+  room: { name: 'My flat', layout: room, outfit: 'hoodie',                       // worn here, taken off on leaving
+    exits: [K.gate(room.gates.south, 'street', street.gates.west)],
+    events: [{ at: room.places.desk, label: 'Play', run: async g => {
+      g.sound('buzz'); await g.say('hero', 'Just one more stage.');
+      await g.cross('screen', 'village', [15, 20], 'down', { during: async g => { await g.say(null, 'Loading…'); } });
+      await g.notice('A new world', ['Time left: 7 days', 'Way back: ???']);
+    } }] }
+}
+```
+
+| Code | What it does |
+|---|---|
+| `K.autoMap` | `room` `street`, with `era: 'past'` for the same place in an older time. They give `places` (bed, desk, window, table), `doors` and `crossing` |
+| `g.cross` | `light` `screen` `sleep` `rewind` `circle` `door`. Without a map it covers the screen and clears again. Brightness changes slowly, and a player who turned on reduced motion gets a plain fade |
+| `outfit` | A character id on a map. The hero wears it there and changes back on leaving. Name, level and gear stay the same |
+| `g.notice` | A title and lines in a glowing window, like a message from a game |
+
 ## Making items
 
-Browse the 90 built-in items in the **Assets** tab and use their ids as they are. Add your own in `STORY.items`, or make them by eye in the **Look** tab. An icon is a shape and two colors.
+Browse the 98 built-in items in the **Assets** tab and use their ids as they are. Add your own in `STORY.items`, or make them by eye in the **Look** tab. An icon is a shape and two colors.
 
 ```js
 items: {
@@ -147,6 +176,44 @@ await g.shop(['honey_tea', { id: 'moon_sword', price: 700 }]);   // in a shop
 reward: { items: { star_dust: 3 } }                              // as a quest reward
 hero: { items: { honey_tea: 1 } }                                // from the beginning
 ```
+
+## Skills
+
+There are 24 skills, each with its own picture, motion, effect and sound. Give them with `g.learn('meteor')`, `hero.skills` or a quest reward. The list is in `docs/IDS.md`.
+
+| Code | What it does |
+|---|---|
+| `fire` `lance` `leaf` | Fly ahead: one ball, a lance that goes through, five leaves in a fan |
+| `ice` `quake` `wind` `vortex` `holy` `spin` | All around the hero: freeze, dizzy, push away, pull in, strong light, a sword cut |
+| `bolt` `chain` `drain` | Find enemies by themselves: the three nearest, one after another, one whose HP you take |
+| `meteor` `wave` `snow` `mist` | Cover ground: a falling rock, a wave ahead, a snowstorm and a poison cloud that stay |
+| `dash` `blink` | Move: run through and cut, or slip ahead unharmed |
+| `heal` `regen` `guard` `might` `haste` `lull` | Help: HP now, HP over time, a barrier, more power, speed, putting enemies to sleep. Heal, Spring Rain and Battle Cry also reach friends nearby |
+
+Two or three are enough for a short game. Give a new one after a hard moment, and put enemies right after it where it shines.
+
+Make your own in `STORY.skills` by putting parts together. It works alone, in co-op and on a server.
+
+```js
+skills: {
+  nova: {
+    name: 'Tide Nova', desc: 'Water bursts out and slows enemies', mp: 9,
+    pow: 2.2, area: 70, slow: 2, push: 180,       // strength, reach, seconds, push
+    icon: ['light', 'sea'],                       // picture, element color
+    cast: 'cast_sea', big: 'judgement', hit: 'wave', sound: 'splash'
+  }
+}
+```
+
+| Code | What it does |
+|---|---|
+| `shot` `count` `fan` `pierce` | Something that flies: `fireball` `icelance` `leafblade` or a monster's shot |
+| `area` `near` `chain` `aim` `line` | Around you, how many of the nearest, how many jumps, a circle on the enemy ahead, a line ahead |
+| `zone: { time, every }` `delay` | Stays and repeats, or lands a moment later |
+| `freeze` `stun` `sleep` `slow` `drain` | Seconds of each state. Shorter on bosses, and they don't sleep. `drain: 0.5` gives back half the damage |
+| `dash` `blink` `phys` | Distance to move. `phys: true` uses attack instead of magic |
+| `heal` `buff: { time, mul, add, regen, guard }` `party` | Help, and whether friends nearby get it too |
+| `cast` `big` `hit` `link` `step` `sound` `shake` | Effects at the feet, in the middle, on each enemy, between two points, along a line, then sound and shaking |
 
 ## Making quests
 

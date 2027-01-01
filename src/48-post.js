@@ -3,7 +3,7 @@ let B, bg, RAW, rg, SH, sg, LM, lg, EM, eg, D1, d1g, D2, d2g, B1, b1g, B2, b2g, 
 function radial(r, stops) { const [c, g] = surf(r * 2, r * 2), q = g.createRadialGradient(r, r, 0, r, r, r); for (const [o, k] of stops) q.addColorStop(o, k); g.fillStyle = q; g.fillRect(0, 0, r * 2, r * 2); return c; }
 const LIGHT = radial(72, [[0, 'rgba(255,226,164,1)'], [0.25, 'rgba(255,204,136,.78)'], [0.6, 'rgba(255,168,104,.28)'], [1, 'rgba(255,140,90,0)']]);
 const GLOW = radial(20, [[0, 'rgba(255,196,110,.6)'], [0.3, 'rgba(255,146,56,.26)'], [1, 'rgba(255,130,70,0)']]);
-const FLY = radial(7, [[0, 'rgba(210,255,140,.8)'], [0.35, 'rgba(150,230,110,.25)'], [1, 'rgba(110,200,110,0)']]);
+const FLY = radial(7, [[0, 'rgba(210,255,140,.8)'], [0.35, 'rgba(150,230,110,.25)'], [1, 'rgba(110,200,110,0)']]), FLYB = radial(15, [[0, 'rgba(236,255,170,.95)'], [0.16, 'rgba(200,250,130,.5)'], [0.5, 'rgba(140,220,110,.16)'], [1, 'rgba(110,200,110,0)']]);
 const HOLE = radial(30, [[0, 'rgba(0,0,0,1)'], [0.65, 'rgba(0,0,0,1)'], [1, 'rgba(0,0,0,0)']]);
 const PUFF = [3, 4, 5, 6].map((r, i) => { const p = new Px(r * 2 + 2, r * 2 + 2); for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const dx = x - r, dy = y - r, d = Math.hypot(dx, dy); if (d < r - 0.2) p.set(x, y, dx + dy < -r * 0.35 ? [250, 244, 236] : dx + dy > r * 0.6 ? [176, 168, 190] : [218, 210, 216]); } return p.canvas(); });
 const CLOUD = (() => { // 이어 붙는 구름 그림자

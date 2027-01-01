@@ -6,364 +6,994 @@
    "y": 0,
    "w": 384,
    "h": 48,
-   "name": "베기",
+   "name": "Sword slash",
    "frame": [
     48,
     48
    ],
    "frames": 8,
-   "fps": 16
+   "fps": 16,
+   "ground": 40
   },
   "slash_fire": {
+   "x": 384,
+   "y": 0,
+   "w": 384,
+   "h": 48,
+   "name": "Flame slash",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "slash_dark": {
+   "x": 768,
+   "y": 0,
+   "w": 384,
+   "h": 48,
+   "name": "Shadow slash",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "claw": {
+   "x": 1152,
+   "y": 0,
+   "w": 384,
+   "h": 48,
+   "name": "Claw",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "hit": {
+   "x": 1536,
+   "y": 0,
+   "w": 384,
+   "h": 48,
+   "name": "Impact",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "fire": {
+   "x": 1920,
+   "y": 0,
+   "w": 384,
+   "h": 48,
+   "name": "Blaze",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "explosion": {
    "x": 0,
    "y": 48,
    "w": 384,
    "h": 48,
-   "name": "불꽃 베기",
+   "name": "Explosion",
    "frame": [
     48,
     48
    ],
    "frames": 8,
-   "fps": 16
+   "fps": 16,
+   "ground": 40
   },
-  "slash_dark": {
+  "fire_pillar": {
+   "x": 384,
+   "y": 48,
+   "w": 384,
+   "h": 48,
+   "name": "Fire pillar",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "ice": {
+   "x": 768,
+   "y": 48,
+   "w": 384,
+   "h": 48,
+   "name": "Ice",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "blizzard": {
+   "x": 1152,
+   "y": 48,
+   "w": 384,
+   "h": 48,
+   "name": "Blizzard",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "lightning": {
+   "x": 1536,
+   "y": 48,
+   "w": 384,
+   "h": 48,
+   "name": "Lightning",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "heal": {
+   "x": 1920,
+   "y": 48,
+   "w": 384,
+   "h": 48,
+   "name": "Heal",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "holy": {
    "x": 0,
    "y": 96,
    "w": 384,
    "h": 48,
-   "name": "어둠 베기",
+   "name": "Light pillar",
    "frame": [
     48,
     48
    ],
    "frames": 8,
-   "fps": 16
+   "fps": 16,
+   "ground": 40
   },
-  "claw": {
+  "dark": {
+   "x": 384,
+   "y": 96,
+   "w": 384,
+   "h": 48,
+   "name": "Darkness",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "poison": {
+   "x": 768,
+   "y": 96,
+   "w": 384,
+   "h": 48,
+   "name": "Poison",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "water": {
+   "x": 1152,
+   "y": 96,
+   "w": 384,
+   "h": 48,
+   "name": "Splash",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "wind": {
+   "x": 1536,
+   "y": 96,
+   "w": 384,
+   "h": 48,
+   "name": "Wind",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "levelup": {
+   "x": 1920,
+   "y": 96,
+   "w": 384,
+   "h": 48,
+   "name": "Level up",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 11,
+   "ground": 40
+  },
+  "buff": {
    "x": 0,
    "y": 144,
    "w": 384,
    "h": 48,
-   "name": "할퀴기",
+   "name": "Power up",
    "frame": [
     48,
     48
    ],
    "frames": 8,
-   "fps": 16
+   "fps": 16,
+   "ground": 40
   },
-  "hit": {
+  "debuff": {
+   "x": 384,
+   "y": 144,
+   "w": 384,
+   "h": 48,
+   "name": "Weaken",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "poof": {
+   "x": 768,
+   "y": 144,
+   "w": 384,
+   "h": 48,
+   "name": "Puff of smoke",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "dust": {
+   "x": 1152,
+   "y": 144,
+   "w": 384,
+   "h": 48,
+   "name": "Dust",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "sparkle": {
+   "x": 1536,
+   "y": 144,
+   "w": 384,
+   "h": 48,
+   "name": "Sparkle",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "teleport": {
+   "x": 1920,
+   "y": 144,
+   "w": 384,
+   "h": 48,
+   "name": "Teleport",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "ring": {
    "x": 0,
    "y": 192,
    "w": 384,
    "h": 48,
-   "name": "타격",
+   "name": "Shockwave",
    "frame": [
     48,
     48
    ],
    "frames": 8,
-   "fps": 16
-  },
-  "fire": {
-   "x": 0,
-   "y": 240,
-   "w": 384,
-   "h": 48,
-   "name": "화염",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "explosion": {
-   "x": 0,
-   "y": 288,
-   "w": 384,
-   "h": 48,
-   "name": "폭발",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "fire_pillar": {
-   "x": 0,
-   "y": 336,
-   "w": 384,
-   "h": 48,
-   "name": "불기둥",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "ice": {
-   "x": 0,
-   "y": 384,
-   "w": 384,
-   "h": 48,
-   "name": "얼음",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "blizzard": {
-   "x": 0,
-   "y": 432,
-   "w": 384,
-   "h": 48,
-   "name": "눈보라",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "lightning": {
-   "x": 0,
-   "y": 480,
-   "w": 384,
-   "h": 48,
-   "name": "번개",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "heal": {
-   "x": 0,
-   "y": 528,
-   "w": 384,
-   "h": 48,
-   "name": "치유",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "holy": {
-   "x": 0,
-   "y": 576,
-   "w": 384,
-   "h": 48,
-   "name": "빛기둥",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "dark": {
-   "x": 0,
-   "y": 624,
-   "w": 384,
-   "h": 48,
-   "name": "어둠",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "poison": {
-   "x": 0,
-   "y": 672,
-   "w": 384,
-   "h": 48,
-   "name": "독",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "water": {
-   "x": 0,
-   "y": 720,
-   "w": 384,
-   "h": 48,
-   "name": "물보라",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "wind": {
-   "x": 0,
-   "y": 768,
-   "w": 384,
-   "h": 48,
-   "name": "바람",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "levelup": {
-   "x": 0,
-   "y": 816,
-   "w": 384,
-   "h": 48,
-   "name": "레벨 업",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 11
-  },
-  "buff": {
-   "x": 0,
-   "y": 864,
-   "w": 384,
-   "h": 48,
-   "name": "강화",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "debuff": {
-   "x": 0,
-   "y": 912,
-   "w": 384,
-   "h": 48,
-   "name": "약화",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "poof": {
-   "x": 0,
-   "y": 960,
-   "w": 384,
-   "h": 48,
-   "name": "연기 퐁",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "dust": {
-   "x": 0,
-   "y": 1008,
-   "w": 384,
-   "h": 48,
-   "name": "흙먼지",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "sparkle": {
-   "x": 0,
-   "y": 1056,
-   "w": 384,
-   "h": 48,
-   "name": "반짝임",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "teleport": {
-   "x": 0,
-   "y": 1104,
-   "w": 384,
-   "h": 48,
-   "name": "순간이동",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "ring": {
-   "x": 0,
-   "y": 1152,
-   "w": 384,
-   "h": 48,
-   "name": "충격파",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 8,
-   "fps": 16
+   "fps": 16,
+   "ground": 40
   },
   "leaves": {
-   "x": 0,
-   "y": 1200,
+   "x": 384,
+   "y": 192,
    "w": 384,
    "h": 48,
-   "name": "낙엽 회오리",
+   "name": "Leaf whirl",
    "frame": [
     48,
     48
    ],
    "frames": 8,
-   "fps": 16
+   "fps": 16,
+   "ground": 40
   },
   "music": {
-   "x": 0,
-   "y": 1248,
+   "x": 768,
+   "y": 192,
    "w": 384,
    "h": 48,
-   "name": "음표",
+   "name": "Music note",
    "frame": [
     48,
     48
    ],
    "frames": 8,
-   "fps": 16
+   "fps": 16,
+   "ground": 40
   },
   "hearts": {
-   "x": 0,
-   "y": 1296,
+   "x": 1152,
+   "y": 192,
    "w": 384,
    "h": 48,
-   "name": "하트",
+   "name": "Heart",
    "frame": [
     48,
     48
    ],
    "frames": 8,
-   "fps": 16
+   "fps": 16,
+   "ground": 40
+  },
+  "cast_fire": {
+   "x": 1536,
+   "y": 192,
+   "w": 720,
+   "h": 44,
+   "name": "Magic circle: Fire",
+   "frame": [
+    72,
+    44
+   ],
+   "frames": 10,
+   "fps": 18,
+   "ground": 22
+  },
+  "cast_ice": {
+   "x": 0,
+   "y": 240,
+   "w": 720,
+   "h": 44,
+   "name": "Magic circle: Ice",
+   "frame": [
+    72,
+    44
+   ],
+   "frames": 10,
+   "fps": 18,
+   "ground": 22
+  },
+  "cast_volt": {
+   "x": 720,
+   "y": 240,
+   "w": 720,
+   "h": 44,
+   "name": "Magic circle: Lightning",
+   "frame": [
+    72,
+    44
+   ],
+   "frames": 10,
+   "fps": 18,
+   "ground": 22
+  },
+  "cast_life": {
+   "x": 1440,
+   "y": 240,
+   "w": 720,
+   "h": 44,
+   "name": "Magic circle: Life",
+   "frame": [
+    72,
+    44
+   ],
+   "frames": 10,
+   "fps": 18,
+   "ground": 22
+  },
+  "cast_holy": {
+   "x": 0,
+   "y": 284,
+   "w": 720,
+   "h": 44,
+   "name": "Magic circle: Light",
+   "frame": [
+    72,
+    44
+   ],
+   "frames": 10,
+   "fps": 18,
+   "ground": 22
+  },
+  "cast_dark": {
+   "x": 720,
+   "y": 284,
+   "w": 720,
+   "h": 44,
+   "name": "Magic circle: Dark",
+   "frame": [
+    72,
+    44
+   ],
+   "frames": 10,
+   "fps": 18,
+   "ground": 22
+  },
+  "cast_venom": {
+   "x": 1440,
+   "y": 284,
+   "w": 720,
+   "h": 44,
+   "name": "Magic circle: Poison",
+   "frame": [
+    72,
+    44
+   ],
+   "frames": 10,
+   "fps": 18,
+   "ground": 22
+  },
+  "cast_sea": {
+   "x": 0,
+   "y": 328,
+   "w": 720,
+   "h": 44,
+   "name": "Magic circle: Water",
+   "frame": [
+    72,
+    44
+   ],
+   "frames": 10,
+   "fps": 18,
+   "ground": 22
+  },
+  "cast_wind": {
+   "x": 720,
+   "y": 328,
+   "w": 720,
+   "h": 44,
+   "name": "Magic circle: Wind",
+   "frame": [
+    72,
+    44
+   ],
+   "frames": 10,
+   "fps": 18,
+   "ground": 22
+  },
+  "cast_earth": {
+   "x": 1440,
+   "y": 328,
+   "w": 720,
+   "h": 44,
+   "name": "Magic circle: Earth",
+   "frame": [
+    72,
+    44
+   ],
+   "frames": 10,
+   "fps": 18,
+   "ground": 22
+  },
+  "cast_dream": {
+   "x": 0,
+   "y": 372,
+   "w": 720,
+   "h": 44,
+   "name": "Magic circle: Dream",
+   "frame": [
+    72,
+    44
+   ],
+   "frames": 10,
+   "fps": 18,
+   "ground": 22
+  },
+  "fire_burst": {
+   "x": 720,
+   "y": 372,
+   "w": 792,
+   "h": 72,
+   "name": "Fire burst",
+   "frame": [
+    72,
+    72
+   ],
+   "frames": 11,
+   "fps": 20,
+   "ground": 54
+  },
+  "meteor": {
+   "x": 0,
+   "y": 444,
+   "w": 2304,
+   "h": 152,
+   "name": "Meteor",
+   "frame": [
+    128,
+    152
+   ],
+   "frames": 18,
+   "fps": 22,
+   "ground": 112
+  },
+  "ice_ring": {
+   "x": 0,
+   "y": 596,
+   "w": 1768,
+   "h": 104,
+   "name": "Ice spikes",
+   "frame": [
+    136,
+    104
+   ],
+   "frames": 13,
+   "fps": 20,
+   "ground": 72
+  },
+  "shatter": {
+   "x": 1768,
+   "y": 596,
+   "w": 504,
+   "h": 56,
+   "name": "Ice shatter",
+   "frame": [
+    56,
+    56
+   ],
+   "frames": 9,
+   "fps": 20,
+   "ground": 42
+  },
+  "snowstorm": {
+   "x": 0,
+   "y": 700,
+   "w": 1824,
+   "h": 120,
+   "name": "Snowstorm",
+   "frame": [
+    152,
+    120
+   ],
+   "frames": 12,
+   "fps": 18,
+   "ground": 80
+  },
+  "thunder": {
+   "x": 1824,
+   "y": 700,
+   "w": 704,
+   "h": 168,
+   "name": "Thunder strike",
+   "frame": [
+    64,
+    168
+   ],
+   "frames": 11,
+   "fps": 22,
+   "ground": 152
+  },
+  "spark": {
+   "x": 0,
+   "y": 868,
+   "w": 448,
+   "h": 56,
+   "name": "Electric burst",
+   "frame": [
+    56,
+    56
+   ],
+   "frames": 8,
+   "fps": 20,
+   "ground": 42
+  },
+  "arc": {
+   "x": 448,
+   "y": 868,
+   "w": 384,
+   "h": 48,
+   "name": "Chain lightning",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "quake": {
+   "x": 0,
+   "y": 924,
+   "w": 2352,
+   "h": 120,
+   "name": "Earthquake",
+   "frame": [
+    168,
+    120
+   ],
+   "frames": 14,
+   "fps": 18,
+   "ground": 72
+  },
+  "tornado": {
+   "x": 0,
+   "y": 1044,
+   "w": 1904,
+   "h": 120,
+   "name": "Whirlwind",
+   "frame": [
+    136,
+    120
+   ],
+   "frames": 14,
+   "fps": 20,
+   "ground": 92
+  },
+  "leaf_cut": {
+   "x": 1904,
+   "y": 1044,
+   "w": 448,
+   "h": 56,
+   "name": "Leaf cut",
+   "frame": [
+    56,
+    56
+   ],
+   "frames": 8,
+   "fps": 22,
+   "ground": 42
+  },
+  "wave": {
+   "x": 0,
+   "y": 1164,
+   "w": 792,
+   "h": 72,
+   "name": "Rising wave",
+   "frame": [
+    72,
+    72
+   ],
+   "frames": 11,
+   "fps": 20,
+   "ground": 58
+  },
+  "mist": {
+   "x": 792,
+   "y": 1164,
+   "w": 1536,
+   "h": 96,
+   "name": "Poison mist",
+   "frame": [
+    128,
+    96
+   ],
+   "frames": 12,
+   "fps": 15,
+   "ground": 62
+  },
+  "vortex": {
+   "x": 0,
+   "y": 1260,
+   "w": 2464,
+   "h": 112,
+   "name": "Dark vortex",
+   "frame": [
+    176,
+    112
+   ],
+   "frames": 14,
+   "fps": 19,
+   "ground": 60
+  },
+  "soul": {
+   "x": 0,
+   "y": 1372,
+   "w": 384,
+   "h": 48,
+   "name": "Life drain",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 16,
+   "ground": 40
+  },
+  "bite": {
+   "x": 384,
+   "y": 1372,
+   "w": 504,
+   "h": 56,
+   "name": "Draining bite",
+   "frame": [
+    56,
+    56
+   ],
+   "frames": 9,
+   "fps": 20,
+   "ground": 42
+  },
+  "judgement": {
+   "x": 0,
+   "y": 1428,
+   "w": 2640,
+   "h": 168,
+   "name": "Falling light",
+   "frame": [
+    176,
+    168
+   ],
+   "frames": 15,
+   "fps": 19,
+   "ground": 124
+  },
+  "bloom": {
+   "x": 0,
+   "y": 1596,
+   "w": 1344,
+   "h": 104,
+   "name": "Healing light",
+   "frame": [
+    96,
+    104
+   ],
+   "frames": 14,
+   "fps": 18,
+   "ground": 76
+  },
+  "spring_rain": {
+   "x": 0,
+   "y": 1700,
+   "w": 1680,
+   "h": 112,
+   "name": "Spring rain",
+   "frame": [
+    120,
+    112
+   ],
+   "frames": 14,
+   "fps": 16,
+   "ground": 78
+  },
+  "barrier": {
+   "x": 1680,
+   "y": 1700,
+   "w": 768,
+   "h": 64,
+   "name": "Barrier",
+   "frame": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 18,
+   "ground": 50
+  },
+  "barrier_loop": {
+   "x": 0,
+   "y": 1812,
+   "w": 768,
+   "h": 64,
+   "name": "Barrier (standing)",
+   "frame": [
+    64,
+    64
+   ],
+   "frames": 12,
+   "fps": 9,
+   "ground": 50
+  },
+  "guard": {
+   "x": 768,
+   "y": 1812,
+   "w": 448,
+   "h": 64,
+   "name": "Blocked",
+   "frame": [
+    64,
+    64
+   ],
+   "frames": 7,
+   "fps": 22,
+   "ground": 50
+  },
+  "roar": {
+   "x": 0,
+   "y": 1876,
+   "w": 1456,
+   "h": 104,
+   "name": "Battle cry",
+   "frame": [
+    112,
+    104
+   ],
+   "frames": 13,
+   "fps": 20,
+   "ground": 74
+  },
+  "haste": {
+   "x": 1456,
+   "y": 1876,
+   "w": 968,
+   "h": 72,
+   "name": "Tailwind",
+   "frame": [
+    88,
+    72
+   ],
+   "frames": 11,
+   "fps": 20,
+   "ground": 54
+  },
+  "spin": {
+   "x": 0,
+   "y": 1980,
+   "w": 1008,
+   "h": 76,
+   "name": "Spinning slash",
+   "frame": [
+    112,
+    76
+   ],
+   "frames": 9,
+   "fps": 24,
+   "ground": 46
+  },
+  "cross": {
+   "x": 1008,
+   "y": 1980,
+   "w": 576,
+   "h": 64,
+   "name": "Cross cut",
+   "frame": [
+    64,
+    64
+   ],
+   "frames": 9,
+   "fps": 22,
+   "ground": 46
+  },
+  "blink": {
+   "x": 1584,
+   "y": 1980,
+   "w": 504,
+   "h": 72,
+   "name": "Blink",
+   "frame": [
+    56,
+    72
+   ],
+   "frames": 9,
+   "fps": 22,
+   "ground": 58
+  },
+  "lullaby": {
+   "x": 0,
+   "y": 2056,
+   "w": 2640,
+   "h": 120,
+   "name": "Lullaby",
+   "frame": [
+    176,
+    120
+   ],
+   "frames": 15,
+   "fps": 16,
+   "ground": 72
+  },
+  "st_sleep": {
+   "x": 0,
+   "y": 2176,
+   "w": 320,
+   "h": 48,
+   "name": "Asleep",
+   "frame": [
+    32,
+    48
+   ],
+   "frames": 10,
+   "fps": 11,
+   "ground": 46
+  },
+  "st_freeze": {
+   "x": 320,
+   "y": 2176,
+   "w": 400,
+   "h": 48,
+   "name": "Frozen",
+   "frame": [
+    40,
+    48
+   ],
+   "frames": 10,
+   "fps": 11,
+   "ground": 40
+  },
+  "st_stun": {
+   "x": 720,
+   "y": 2176,
+   "w": 400,
+   "h": 48,
+   "name": "Dizzy",
+   "frame": [
+    40,
+    48
+   ],
+   "frames": 10,
+   "fps": 14,
+   "ground": 46
+  },
+  "st_slow": {
+   "x": 1120,
+   "y": 2176,
+   "w": 400,
+   "h": 32,
+   "name": "Slowed",
+   "frame": [
+    40,
+    32
+   ],
+   "frames": 10,
+   "fps": 11,
+   "ground": 24
   }
  }
 }

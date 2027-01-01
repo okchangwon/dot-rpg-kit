@@ -5,11 +5,11 @@
 window.STORY = K => {
   const _ = (en, ko) => ({ en, ko }); // write both languages side by side. For a single language, just use plain strings
   const forest = K.autoMap('forest', 28, 38, 12), cave = K.autoMap('cave', 28, 36, 5), road = K.autoRoad('meadow', 0, 0, 9, { from: 'north', to: 'south', stops: ['farm', 'cart', 'camp'] }), room = K.autoMap('house', 13, 12, 1), room2 = K.autoMap('house', 11, 11, 2);
-  const goods = ['potion', 'ether', 'bread', 'bomb', 'sword', 'dagger', 'staff', 'shield', 'armor', 'helm', 'boots'], lands = Object.keys(K.THEME).filter(t => t !== 'house');
+  const goods = ['potion', 'ether', 'bread', 'bomb', 'sword', 'dagger', 'staff', 'shield', 'armor', 'helm', 'boots'], lands = Object.keys(K.THEME).filter(t => K.tour[t]);
 
   return {
     id: 'sample-1', languages: ['en', 'ko'], title: _('A Tale of Lantern Village', '등불 마을 이야기'),
-    start: { map: 'village', at: [15, 23], face: 'down', hour: 16.8 },
+    start: { map: 'village', at: [15, 23], face: 'down', hour: 19 },
     hero: { sprite: 'hero', name: _('Raon', '라온'), hp: 30, mp: 14, atk: 3, gold: 30, items: { potion: 2, sword_wood: 1 }, equip: { weapon: 'sword_wood' }, skills: ['fire'] },
 
     /* Quests: steps are the hints shown at each stage, need is handed over at the end, reward is what you get */
@@ -26,7 +26,7 @@ window.STORY = K => {
       warps: [{ from: 'forest', to: 'cave', at: cave.entry, near: [forest.entry[0], 35], need: 'key_iron' }, { from: 'cave', to: 'village', at: [15, 24], kill: { golem: 1 } }, ...lands.flatMap(t => [{ from: 'village', to: 'tour_' + t, at: K.tour[t].entry }, { from: 'tour_' + t, to: 'village', at: [18, 23] }])]
     },
     /* Once, when a new game starts */
-    onStart: async g => { await g.fade(true); await g.say(null, [_('In Lantern Village, a bell rings every evening.', '등불 마을에는 저녁마다 종이 울린다.'), _('When it rings, the lanterns are lit, and nobody goes out after that.', '종이 울리면 등불을 켜고, 그 뒤로는 아무도 밖에 나가지 않는다.')]); await g.fade(false); await g.title(_('A Tale of Lantern Village', '등불 마을 이야기')); await g.say('hero', [_('The evening bell didn\'t ring today.', '오늘따라 저녁 종이 울리지 않네.'), _('I\'ll ask the elder. He should be to the left of the fountain.', '촌장님께 여쭤보자. 분수 왼쪽에 계실 거야.')]); },
+    onStart: async g => { await g.fade(true); await g.say(null, [_('In Lantern Village, a bell rings every evening.', '등불 마을에는 저녁마다 종이 울린다.'), _('When it rings, the lanterns are lit, and nobody goes out after that.', '종이 울리면 등불을 켜고, 그 뒤로는 아무도 밖에 나가지 않는다.')]); await g.camera([15, 31], 0.05); await g.fade(false, 1); await g.camera('hero', 2.2); /* 물에 비친 등불과 반딧불을 먼저 보여 준다 */ await g.title(_('A Tale of Lantern Village', '등불 마을 이야기')); await g.say('hero', [_('The evening bell didn\'t ring today.', '오늘따라 저녁 종이 울리지 않네.'), _('I\'ll ask the elder. He should be to the left of the fountain.', '촌장님께 여쭤보자. 분수 왼쪽에 계실 거야.')]); },
     /* Every time a monster is defeated */
     onKill: (g, id) => { if (g.quest('soup') === 1 && g.has('mushroom', 3)) g.quest('soup', 2); },
 

@@ -5,7 +5,7 @@ with sync_playwright() as p:
     b,c,pg=t.open_(p,2.625,412,880)
     ev=lambda s:pg.evaluate(s)
     ev("()=>{window.pick=0;window.auto=setInterval(()=>{if(!$('choices').hidden){const b=$('choices').children[Math.min(window.pick,$('choices').children.length-1)];b.click()}else if(dlg.on||ui.gotRes)ui.press();if(!$('end').hidden)$('endb').click()},60)}")
-    pg.wait_for_timeout(5500)
+    pg.wait_for_timeout(10500)
     print('start',ev("[ev.busy,G.map]"))
     # 도달 가능성
     print('reach',json.dumps(ev("""()=>{const res={};const keep=[G.map,hero.x/16,hero.y/16];for(const id in S0.maps){let at=null;for(const m in S0.maps)for(const e of S0.maps[m].exits||[])if(e.to===id&&!at)at=e.at;if(id==='cave')at=S0.maps.cave.layout.entry;if(id.startsWith('tour_'))at=KIT.tour[id.slice(5)].entry;if(id==='village')at=[15,23];if(!at){res[id]='no entry';continue}loadMap(id,at,'up');

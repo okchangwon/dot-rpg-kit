@@ -6,7 +6,7 @@
    "y": 0,
    "w": 54,
    "h": 66,
-   "name": "활엽수 1",
+   "name": "Leafy tree 1",
    "frame": [
     54,
     66
@@ -22,7 +22,7 @@
    "y": 0,
    "w": 54,
    "h": 66,
-   "name": "단풍나무 1",
+   "name": "Maple tree 1",
    "frame": [
     54,
     66
@@ -38,7 +38,7 @@
    "y": 0,
    "w": 54,
    "h": 66,
-   "name": "활엽수 2",
+   "name": "Leafy tree 2",
    "frame": [
     54,
     66
@@ -54,7 +54,7 @@
    "y": 0,
    "w": 54,
    "h": 66,
-   "name": "단풍나무 2",
+   "name": "Maple tree 2",
    "frame": [
     54,
     66
@@ -70,7 +70,7 @@
    "y": 0,
    "w": 54,
    "h": 66,
-   "name": "활엽수 3",
+   "name": "Leafy tree 3",
    "frame": [
     54,
     66
@@ -86,7 +86,7 @@
    "y": 0,
    "w": 54,
    "h": 66,
-   "name": "단풍나무 3",
+   "name": "Maple tree 3",
    "frame": [
     54,
     66
@@ -102,7 +102,7 @@
    "y": 0,
    "w": 54,
    "h": 66,
-   "name": "활엽수 4",
+   "name": "Leafy tree 4",
    "frame": [
     54,
     66
@@ -118,7 +118,7 @@
    "y": 0,
    "w": 54,
    "h": 66,
-   "name": "단풍나무 4",
+   "name": "Maple tree 4",
    "frame": [
     54,
     66
@@ -134,7 +134,7 @@
    "y": 0,
    "w": 38,
    "h": 66,
-   "name": "침엽수 1",
+   "name": "Pine tree 1",
    "frame": [
     38,
     66
@@ -150,7 +150,7 @@
    "y": 66,
    "w": 54,
    "h": 66,
-   "name": "꽃나무 1",
+   "name": "Blossom tree 1",
    "frame": [
     54,
     66
@@ -166,7 +166,7 @@
    "y": 66,
    "w": 38,
    "h": 66,
-   "name": "눈 덮인 침엽수 1",
+   "name": "Snowy pine 1",
    "frame": [
     38,
     66
@@ -182,7 +182,7 @@
    "y": 66,
    "w": 38,
    "h": 66,
-   "name": "침엽수 2",
+   "name": "Pine tree 2",
    "frame": [
     38,
     66
@@ -198,7 +198,7 @@
    "y": 66,
    "w": 54,
    "h": 66,
-   "name": "꽃나무 2",
+   "name": "Blossom tree 2",
    "frame": [
     54,
     66
@@ -214,7 +214,7 @@
    "y": 66,
    "w": 38,
    "h": 66,
-   "name": "눈 덮인 침엽수 2",
+   "name": "Snowy pine 2",
    "frame": [
     38,
     66
@@ -230,7 +230,7 @@
    "y": 66,
    "w": 38,
    "h": 66,
-   "name": "침엽수 3",
+   "name": "Pine tree 3",
    "frame": [
     38,
     66
@@ -246,7 +246,7 @@
    "y": 66,
    "w": 54,
    "h": 66,
-   "name": "꽃나무 3",
+   "name": "Blossom tree 3",
    "frame": [
     54,
     66
@@ -262,7 +262,7 @@
    "y": 66,
    "w": 38,
    "h": 66,
-   "name": "눈 덮인 침엽수 3",
+   "name": "Snowy pine 3",
    "frame": [
     38,
     66
@@ -278,7 +278,7 @@
    "y": 66,
    "w": 54,
    "h": 60,
-   "name": "고목 1",
+   "name": "Dead tree 1",
    "frame": [
     54,
     60
@@ -294,7 +294,7 @@
    "y": 66,
    "w": 54,
    "h": 60,
-   "name": "고목 2",
+   "name": "Dead tree 2",
    "frame": [
     54,
     60
@@ -310,7 +310,7 @@
    "y": 132,
    "w": 60,
    "h": 66,
-   "name": "야자수 1",
+   "name": "Palm tree 1",
    "frame": [
     60,
     66
@@ -326,7 +326,7 @@
    "y": 132,
    "w": 60,
    "h": 66,
-   "name": "야자수 2",
+   "name": "Palm tree 2",
    "frame": [
     60,
     66
@@ -342,7 +342,7 @@
    "y": 132,
    "w": 28,
    "h": 38,
-   "name": "선인장",
+   "name": "Cactus",
    "frame": [
     28,
     38
@@ -358,7 +358,7 @@
    "y": 132,
    "w": 28,
    "h": 38,
-   "name": "둥근 선인장",
+   "name": "Round cactus",
    "frame": [
     28,
     38
@@ -374,7 +374,7 @@
    "y": 132,
    "w": 26,
    "h": 20,
-   "name": "덤불 1",
+   "name": "Bush 1",
    "frame": [
     26,
     20
@@ -390,7 +390,7 @@
    "y": 132,
    "w": 26,
    "h": 20,
-   "name": "덤불 2",
+   "name": "Bush 2",
    "frame": [
     26,
     20
@@ -406,7 +406,7 @@
    "y": 132,
    "w": 26,
    "h": 20,
-   "name": "덤불 3",
+   "name": "Bush 3",
    "frame": [
     26,
     20
@@ -422,7 +422,7 @@
    "y": 132,
    "w": 26,
    "h": 20,
-   "name": "덤불 4",
+   "name": "Bush 4",
    "frame": [
     26,
     20
@@ -438,7 +438,7 @@
    "y": 132,
    "w": 26,
    "h": 20,
-   "name": "단풍 덤불",
+   "name": "Autumn bush",
    "frame": [
     26,
     20
@@ -454,7 +454,7 @@
    "y": 132,
    "w": 26,
    "h": 20,
-   "name": "눈 덤불",
+   "name": "Snowy bush",
    "frame": [
     26,
     20
@@ -470,7 +470,7 @@
    "y": 132,
    "w": 18,
    "h": 15,
-   "name": "바위 1",
+   "name": "Rock 1",
    "frame": [
     18,
     15
@@ -486,7 +486,7 @@
    "y": 132,
    "w": 26,
    "h": 20,
-   "name": "바위 2",
+   "name": "Rock 2",
    "frame": [
     26,
     20
@@ -502,7 +502,7 @@
    "y": 132,
    "w": 40,
    "h": 32,
-   "name": "큰 바위",
+   "name": "Boulder",
    "frame": [
     40,
     32
@@ -518,7 +518,7 @@
    "y": 132,
    "w": 34,
    "h": 26,
-   "name": "사암",
+   "name": "Sandstone",
    "frame": [
     34,
     26
@@ -534,7 +534,7 @@
    "y": 132,
    "w": 30,
    "h": 24,
-   "name": "얼음 바위",
+   "name": "Ice rock",
    "frame": [
     30,
     24
@@ -550,7 +550,7 @@
    "y": 132,
    "w": 30,
    "h": 24,
-   "name": "검은 바위",
+   "name": "Black rock",
    "frame": [
     30,
     24
@@ -566,7 +566,7 @@
    "y": 198,
    "w": 24,
    "h": 18,
-   "name": "그루터기",
+   "name": "Stump",
    "frame": [
     24,
     18
@@ -582,7 +582,7 @@
    "y": 198,
    "w": 34,
    "h": 14,
-   "name": "통나무",
+   "name": "Log",
    "frame": [
     34,
     14
@@ -598,7 +598,7 @@
    "y": 198,
    "w": 28,
    "h": 30,
-   "name": "푸른 수정",
+   "name": "Blue crystal",
    "frame": [
     28,
     30
@@ -614,7 +614,7 @@
    "y": 198,
    "w": 28,
    "h": 30,
-   "name": "분홍 수정",
+   "name": "Pink crystal",
    "frame": [
     28,
     30
@@ -630,7 +630,7 @@
    "y": 198,
    "w": 28,
    "h": 30,
-   "name": "녹색 수정",
+   "name": "Green crystal",
    "frame": [
     28,
     30
@@ -646,7 +646,7 @@
    "y": 198,
    "w": 28,
    "h": 30,
-   "name": "보라 수정",
+   "name": "Purple crystal",
    "frame": [
     28,
     30
@@ -662,7 +662,7 @@
    "y": 198,
    "w": 30,
    "h": 32,
-   "name": "큰 붉은 버섯",
+   "name": "Giant red mushroom",
    "frame": [
     30,
     32
@@ -678,7 +678,7 @@
    "y": 198,
    "w": 30,
    "h": 32,
-   "name": "큰 푸른 버섯",
+   "name": "Giant blue mushroom",
    "frame": [
     30,
     32
@@ -694,7 +694,7 @@
    "y": 198,
    "w": 20,
    "h": 24,
-   "name": "갈대",
+   "name": "Reeds",
    "frame": [
     20,
     24
@@ -707,7 +707,7 @@
    "y": 198,
    "w": 18,
    "h": 10,
-   "name": "수련",
+   "name": "Water lily",
    "frame": [
     18,
     10
@@ -720,7 +720,7 @@
    "y": 198,
    "w": 18,
    "h": 14,
-   "name": "키 큰 풀",
+   "name": "Tall grass",
    "frame": [
     18,
     14
@@ -733,7 +733,7 @@
    "y": 198,
    "w": 20,
    "h": 12,
-   "name": "꽃 무더기",
+   "name": "Flower patch",
    "frame": [
     20,
     12
@@ -746,7 +746,7 @@
    "y": 198,
    "w": 26,
    "h": 16,
-   "name": "뼈 무더기",
+   "name": "Bone pile",
    "frame": [
     26,
     16
@@ -762,7 +762,7 @@
    "y": 198,
    "w": 104,
    "h": 104,
-   "name": "파란 기와집",
+   "name": "Blue tiled house",
    "frame": [
     104,
     104
@@ -778,7 +778,7 @@
    "y": 302,
    "w": 92,
    "h": 120,
-   "name": "파란 박공집",
+   "name": "Blue gabled house",
    "frame": [
     92,
     120
@@ -794,7 +794,7 @@
    "y": 302,
    "w": 104,
    "h": 104,
-   "name": "붉은 기와집",
+   "name": "Red tiled house",
    "frame": [
     104,
     104
@@ -810,7 +810,7 @@
    "y": 302,
    "w": 92,
    "h": 120,
-   "name": "붉은 박공집",
+   "name": "Red gabled house",
    "frame": [
     92,
     120
@@ -826,7 +826,7 @@
    "y": 302,
    "w": 104,
    "h": 104,
-   "name": "초록 기와집",
+   "name": "Green tiled house",
    "frame": [
     104,
     104
@@ -842,7 +842,7 @@
    "y": 302,
    "w": 92,
    "h": 120,
-   "name": "초록 박공집",
+   "name": "Green gabled house",
    "frame": [
     92,
     120
@@ -858,7 +858,7 @@
    "y": 422,
    "w": 104,
    "h": 104,
-   "name": "보라 기와집",
+   "name": "Purple tiled house",
    "frame": [
     104,
     104
@@ -874,7 +874,7 @@
    "y": 422,
    "w": 92,
    "h": 120,
-   "name": "보라 박공집",
+   "name": "Purple gabled house",
    "frame": [
     92,
     120
@@ -890,7 +890,7 @@
    "y": 422,
    "w": 98,
    "h": 100,
-   "name": "초가집",
+   "name": "Thatched cottage",
    "frame": [
     98,
     100
@@ -906,7 +906,7 @@
    "y": 422,
    "w": 124,
    "h": 102,
-   "name": "상점",
+   "name": "Shop",
    "frame": [
     124,
     102
@@ -922,7 +922,7 @@
    "y": 542,
    "w": 124,
    "h": 102,
-   "name": "여관",
+   "name": "Inn",
    "frame": [
     124,
     102
@@ -938,7 +938,7 @@
    "y": 542,
    "w": 124,
    "h": 102,
-   "name": "대장간",
+   "name": "Smithy",
    "frame": [
     124,
     102
@@ -954,7 +954,7 @@
    "y": 542,
    "w": 124,
    "h": 102,
-   "name": "모험가 조합",
+   "name": "Adventurers' guild",
    "frame": [
     124,
     102
@@ -970,7 +970,7 @@
    "y": 542,
    "w": 60,
    "h": 122,
-   "name": "돌탑",
+   "name": "Stone tower",
    "frame": [
     60,
     122
@@ -986,7 +986,7 @@
    "y": 664,
    "w": 368,
    "h": 124,
-   "name": "풍차",
+   "name": "Windmill",
    "frame": [
     92,
     124
@@ -1002,7 +1002,7 @@
    "y": 664,
    "w": 58,
    "h": 46,
-   "name": "붉은 천막",
+   "name": "Red tent",
    "frame": [
     58,
     46
@@ -1018,7 +1018,7 @@
    "y": 664,
    "w": 58,
    "h": 46,
-   "name": "파란 천막",
+   "name": "Blue tent",
    "frame": [
     58,
     46
@@ -1034,7 +1034,7 @@
    "y": 788,
    "w": 58,
    "h": 46,
-   "name": "모래색 천막",
+   "name": "Sandy tent",
    "frame": [
     58,
     46
@@ -1050,7 +1050,7 @@
    "y": 788,
    "w": 10,
    "h": 34,
-   "name": "가로등",
+   "name": "Street lamp",
    "frame": [
     10,
     34
@@ -1066,7 +1066,7 @@
    "y": 788,
    "w": 16,
    "h": 18,
-   "name": "울타리 가로 1",
+   "name": "Fence (across) 1",
    "frame": [
     16,
     18
@@ -1082,7 +1082,7 @@
    "y": 788,
    "w": 16,
    "h": 18,
-   "name": "울타리 가로 2",
+   "name": "Fence (across) 2",
    "frame": [
     16,
     18
@@ -1098,7 +1098,7 @@
    "y": 788,
    "w": 16,
    "h": 18,
-   "name": "울타리 가로 3",
+   "name": "Fence (across) 3",
    "frame": [
     16,
     18
@@ -1114,7 +1114,7 @@
    "y": 788,
    "w": 6,
    "h": 24,
-   "name": "울타리 세로",
+   "name": "Fence (down)",
    "frame": [
     6,
     24
@@ -1130,7 +1130,7 @@
    "y": 788,
    "w": 12,
    "h": 14,
-   "name": "나무통",
+   "name": "Barrel",
    "frame": [
     12,
     14
@@ -1146,7 +1146,7 @@
    "y": 788,
    "w": 14,
    "h": 12,
-   "name": "사과 상자",
+   "name": "Apple crate",
    "frame": [
     14,
     12
@@ -1162,7 +1162,7 @@
    "y": 788,
    "w": 14,
    "h": 12,
-   "name": "곡식 상자",
+   "name": "Grain crate",
    "frame": [
     14,
     12
@@ -1178,7 +1178,7 @@
    "y": 788,
    "w": 22,
    "h": 12,
-   "name": "벤치",
+   "name": "Bench",
    "frame": [
     22,
     12
@@ -1194,7 +1194,7 @@
    "y": 788,
    "w": 14,
    "h": 11,
-   "name": "팻말",
+   "name": "Signpost",
    "frame": [
     14,
     11
@@ -1210,7 +1210,7 @@
    "y": 788,
    "w": 26,
    "h": 34,
-   "name": "훈련용 허수아비",
+   "name": "Training dummy",
    "frame": [
     26,
     34
@@ -1226,7 +1226,7 @@
    "y": 788,
    "w": 6,
    "h": 11,
-   "name": "말뚝",
+   "name": "Post",
    "frame": [
     6,
     11
@@ -1239,7 +1239,7 @@
    "y": 788,
    "w": 10,
    "h": 6,
-   "name": "작물 양배추",
+   "name": "Crop: Cabbage",
    "frame": [
     10,
     6
@@ -1252,7 +1252,7 @@
    "y": 788,
    "w": 10,
    "h": 6,
-   "name": "작물 당근",
+   "name": "Crop: Carrot",
    "frame": [
     10,
     6
@@ -1265,7 +1265,7 @@
    "y": 788,
    "w": 10,
    "h": 6,
-   "name": "작물 호박",
+   "name": "Crop: Pumpkin",
    "frame": [
     10,
     6
@@ -1278,7 +1278,7 @@
    "y": 834,
    "w": 288,
    "h": 66,
-   "name": "분수",
+   "name": "Fountain",
    "frame": [
     72,
     66
@@ -1294,7 +1294,7 @@
    "y": 834,
    "w": 18,
    "h": 20,
-   "name": "나무 상자",
+   "name": "Wooden crate",
    "frame": [
     18,
     20
@@ -1310,7 +1310,7 @@
    "y": 834,
    "w": 22,
    "h": 20,
-   "name": "보물상자",
+   "name": "Treasure chest",
    "frame": [
     22,
     20
@@ -1326,7 +1326,7 @@
    "y": 834,
    "w": 22,
    "h": 24,
-   "name": "보물상자 (열림)",
+   "name": "Treasure chest (open)",
    "frame": [
     22,
     24
@@ -1342,7 +1342,7 @@
    "y": 834,
    "w": 22,
    "h": 20,
-   "name": "붉은 보물상자",
+   "name": "Red treasure chest",
    "frame": [
     22,
     20
@@ -1358,7 +1358,7 @@
    "y": 834,
    "w": 22,
    "h": 24,
-   "name": "붉은 보물상자 (열림)",
+   "name": "Red treasure chest (open)",
    "frame": [
     22,
     24
@@ -1374,7 +1374,7 @@
    "y": 834,
    "w": 22,
    "h": 20,
-   "name": "푸른 보물상자",
+   "name": "Blue treasure chest",
    "frame": [
     22,
     20
@@ -1390,7 +1390,7 @@
    "y": 834,
    "w": 22,
    "h": 24,
-   "name": "푸른 보물상자 (열림)",
+   "name": "Blue treasure chest (open)",
    "frame": [
     22,
     24
@@ -1406,7 +1406,7 @@
    "y": 834,
    "w": 38,
    "h": 48,
-   "name": "우물",
+   "name": "Well",
    "frame": [
     38,
     48
@@ -1422,7 +1422,7 @@
    "y": 834,
    "w": 30,
    "h": 56,
-   "name": "여신상",
+   "name": "Goddess statue",
    "frame": [
     30,
     56
@@ -1438,7 +1438,7 @@
    "y": 900,
    "w": 52,
    "h": 46,
-   "name": "붉은 노점",
+   "name": "Red market stall",
    "frame": [
     52,
     46
@@ -1454,7 +1454,7 @@
    "y": 900,
    "w": 52,
    "h": 46,
-   "name": "파란 노점",
+   "name": "Blue market stall",
    "frame": [
     52,
     46
@@ -1470,7 +1470,7 @@
    "y": 900,
    "w": 52,
    "h": 46,
-   "name": "초록 노점",
+   "name": "Green market stall",
    "frame": [
     52,
     46
@@ -1486,7 +1486,7 @@
    "y": 900,
    "w": 46,
    "h": 32,
-   "name": "짐수레",
+   "name": "Cart",
    "frame": [
     46,
     32
@@ -1502,7 +1502,7 @@
    "y": 900,
    "w": 34,
    "h": 28,
-   "name": "건초 더미",
+   "name": "Haystack",
    "frame": [
     34,
     28
@@ -1518,7 +1518,7 @@
    "y": 900,
    "w": 104,
    "h": 46,
-   "name": "붉은 깃발",
+   "name": "Red banner",
    "frame": [
     26,
     46
@@ -1534,7 +1534,7 @@
    "y": 900,
    "w": 104,
    "h": 46,
-   "name": "파란 깃발",
+   "name": "Blue banner",
    "frame": [
     26,
     46
@@ -1550,7 +1550,7 @@
    "y": 946,
    "w": 104,
    "h": 26,
-   "name": "모닥불",
+   "name": "Campfire",
    "frame": [
     26,
     26
@@ -1566,7 +1566,7 @@
    "y": 946,
    "w": 16,
    "h": 26,
-   "name": "우체통",
+   "name": "Mailbox",
    "frame": [
     16,
     26
@@ -1582,7 +1582,7 @@
    "y": 946,
    "w": 38,
    "h": 34,
-   "name": "게시판",
+   "name": "Notice board",
    "frame": [
     38,
     34
@@ -1598,7 +1598,7 @@
    "y": 946,
    "w": 24,
    "h": 18,
-   "name": "모루",
+   "name": "Anvil",
    "frame": [
     24,
     18
@@ -1614,7 +1614,7 @@
    "y": 946,
    "w": 112,
    "h": 28,
-   "name": "마녀의 솥",
+   "name": "Witch's cauldron",
    "frame": [
     28,
     28
@@ -1630,7 +1630,7 @@
    "y": 946,
    "w": 48,
    "h": 22,
-   "name": "벽 횃불",
+   "name": "Wall torch",
    "frame": [
     12,
     22
@@ -1643,7 +1643,7 @@
    "y": 946,
    "w": 80,
    "h": 28,
-   "name": "화로",
+   "name": "Brazier",
    "frame": [
     20,
     28
@@ -1659,7 +1659,7 @@
    "y": 946,
    "w": 26,
    "h": 56,
-   "name": "돌기둥",
+   "name": "Stone pillar",
    "frame": [
     26,
     56
@@ -1675,7 +1675,7 @@
    "y": 946,
    "w": 26,
    "h": 28,
-   "name": "부러진 기둥",
+   "name": "Broken pillar",
    "frame": [
     26,
     28
@@ -1691,7 +1691,7 @@
    "y": 946,
    "w": 20,
    "h": 24,
-   "name": "비석",
+   "name": "Gravestone",
    "frame": [
     20,
     24
@@ -1707,7 +1707,7 @@
    "y": 1002,
    "w": 20,
    "h": 26,
-   "name": "십자 묘비",
+   "name": "Cross gravestone",
    "frame": [
     20,
     26
@@ -1723,7 +1723,7 @@
    "y": 1002,
    "w": 36,
    "h": 46,
-   "name": "쇠창살 문",
+   "name": "Iron gate",
    "frame": [
     36,
     46
@@ -1739,7 +1739,7 @@
    "y": 1002,
    "w": 36,
    "h": 46,
-   "name": "쇠창살 문 (열림)",
+   "name": "Iron gate (open)",
    "frame": [
     36,
     46
@@ -1752,7 +1752,7 @@
    "y": 1002,
    "w": 18,
    "h": 18,
-   "name": "레버",
+   "name": "Lever",
    "frame": [
     18,
     18
@@ -1768,7 +1768,7 @@
    "y": 1002,
    "w": 18,
    "h": 18,
-   "name": "레버 (당김)",
+   "name": "Lever (pulled)",
    "frame": [
     18,
     18
@@ -1784,7 +1784,7 @@
    "y": 1002,
    "w": 18,
    "h": 12,
-   "name": "발판",
+   "name": "Pressure plate",
    "frame": [
     18,
     12
@@ -1797,7 +1797,7 @@
    "y": 1002,
    "w": 34,
    "h": 34,
-   "name": "내려가는 계단",
+   "name": "Stairs down",
    "frame": [
     34,
     34
@@ -1810,7 +1810,7 @@
    "y": 1002,
    "w": 34,
    "h": 34,
-   "name": "올라가는 계단",
+   "name": "Stairs up",
    "frame": [
     34,
     34
@@ -1823,7 +1823,7 @@
    "y": 1002,
    "w": 160,
    "h": 50,
-   "name": "차원문",
+   "name": "Portal",
    "frame": [
     40,
     50
@@ -1836,7 +1836,7 @@
    "y": 1002,
    "w": 104,
    "h": 44,
-   "name": "기억의 수정",
+   "name": "Memory crystal",
    "frame": [
     26,
     44
@@ -1852,7 +1852,7 @@
    "y": 1052,
    "w": 44,
    "h": 30,
-   "name": "제단",
+   "name": "Altar",
    "frame": [
     44,
     30
@@ -1868,7 +1868,7 @@
    "y": 1052,
    "w": 24,
    "h": 40,
-   "name": "관",
+   "name": "Coffin",
    "frame": [
     24,
     40
@@ -1884,7 +1884,7 @@
    "y": 1052,
    "w": 18,
    "h": 20,
-   "name": "붉은 항아리",
+   "name": "Red pot",
    "frame": [
     18,
     20
@@ -1900,7 +1900,7 @@
    "y": 1052,
    "w": 18,
    "h": 20,
-   "name": "푸른 항아리",
+   "name": "Pale blue pot",
    "frame": [
     18,
     20
@@ -1916,7 +1916,7 @@
    "y": 1052,
    "w": 18,
    "h": 20,
-   "name": "황토 항아리",
+   "name": "Clay pot",
    "frame": [
     18,
     20
@@ -1932,7 +1932,7 @@
    "y": 1052,
    "w": 72,
    "h": 16,
-   "name": "가시 함정",
+   "name": "Spike trap",
    "frame": [
     18,
     16
@@ -1945,7 +1945,7 @@
    "y": 1052,
    "w": 24,
    "h": 22,
-   "name": "거미줄",
+   "name": "Cobweb",
    "frame": [
     24,
     22
@@ -1958,7 +1958,7 @@
    "y": 1052,
    "w": 28,
    "h": 42,
-   "name": "붉은 침대",
+   "name": "Red bed",
    "frame": [
     28,
     42
@@ -1974,7 +1974,7 @@
    "y": 1052,
    "w": 28,
    "h": 42,
-   "name": "파란 침대",
+   "name": "Blue bed",
    "frame": [
     28,
     42
@@ -1990,7 +1990,7 @@
    "y": 1052,
    "w": 28,
    "h": 42,
-   "name": "초록 침대",
+   "name": "Green bed",
    "frame": [
     28,
     42
@@ -2006,7 +2006,7 @@
    "y": 1052,
    "w": 38,
    "h": 28,
-   "name": "탁자",
+   "name": "Table",
    "frame": [
     38,
     28
@@ -2022,7 +2022,7 @@
    "y": 1052,
    "w": 30,
    "h": 26,
-   "name": "둥근 탁자",
+   "name": "Round table",
    "frame": [
     30,
     26
@@ -2038,7 +2038,7 @@
    "y": 1052,
    "w": 16,
    "h": 24,
-   "name": "의자",
+   "name": "Chair",
    "frame": [
     16,
     24
@@ -2054,7 +2054,7 @@
    "y": 1052,
    "w": 16,
    "h": 14,
-   "name": "걸상",
+   "name": "Stool",
    "frame": [
     16,
     14
@@ -2070,7 +2070,7 @@
    "y": 1052,
    "w": 34,
    "h": 42,
-   "name": "책장",
+   "name": "Bookshelf",
    "frame": [
     34,
     42
@@ -2086,7 +2086,7 @@
    "y": 1052,
    "w": 34,
    "h": 42,
-   "name": "물약 선반",
+   "name": "Potion shelf",
    "frame": [
     34,
     42
@@ -2102,7 +2102,7 @@
    "y": 1052,
    "w": 34,
    "h": 42,
-   "name": "식료품 선반",
+   "name": "Pantry shelf",
    "frame": [
     34,
     42
@@ -2118,7 +2118,7 @@
    "y": 1094,
    "w": 28,
    "h": 30,
-   "name": "서랍장",
+   "name": "Dresser",
    "frame": [
     28,
     30
@@ -2134,7 +2134,7 @@
    "y": 1094,
    "w": 34,
    "h": 26,
-   "name": "나무 계산대",
+   "name": "Wood counter",
    "frame": [
     34,
     26
@@ -2150,7 +2150,7 @@
    "y": 1094,
    "w": 34,
    "h": 26,
-   "name": "돌 계산대",
+   "name": "Stone counter",
    "frame": [
     34,
     26
@@ -2166,7 +2166,7 @@
    "y": 1094,
    "w": 176,
    "h": 50,
-   "name": "벽난로",
+   "name": "Fireplace",
    "frame": [
     44,
     50
@@ -2182,7 +2182,7 @@
    "y": 1094,
    "w": 120,
    "h": 32,
-   "name": "화덕",
+   "name": "Stove",
    "frame": [
     30,
     32
@@ -2198,7 +2198,7 @@
    "y": 1094,
    "w": 20,
    "h": 30,
-   "name": "화분",
+   "name": "Potted plant",
    "frame": [
     20,
     30
@@ -2214,7 +2214,7 @@
    "y": 1094,
    "w": 52,
    "h": 36,
-   "name": "붉은 깔개",
+   "name": "Red rug",
    "frame": [
     52,
     36
@@ -2227,7 +2227,7 @@
    "y": 1144,
    "w": 52,
    "h": 36,
-   "name": "파란 깔개",
+   "name": "Blue rug",
    "frame": [
     52,
     36
@@ -2240,7 +2240,7 @@
    "y": 1144,
    "w": 28,
    "h": 26,
-   "name": "실내 창문",
+   "name": "Indoor window",
    "frame": [
     28,
     26
@@ -2253,7 +2253,7 @@
    "y": 1144,
    "w": 26,
    "h": 20,
-   "name": "풍경화",
+   "name": "Landscape painting",
    "frame": [
     26,
     20
@@ -2266,7 +2266,7 @@
    "y": 1144,
    "w": 36,
    "h": 32,
-   "name": "무기 거치대",
+   "name": "Weapon rack",
    "frame": [
     36,
     32
@@ -2275,6 +2275,906 @@
    "solid": [
     34,
     8
+   ]
+  },
+  "longhouse": {
+   "x": 142,
+   "y": 1144,
+   "w": 154,
+   "h": 84,
+   "name": "Longhouse",
+   "frame": [
+    154,
+    84
+   ],
+   "frames": 1,
+   "solid": [
+    140,
+    36
+   ]
+  },
+  "townhouse_red": {
+   "x": 296,
+   "y": 1144,
+   "w": 68,
+   "h": 138,
+   "name": "Red townhouse",
+   "frame": [
+    68,
+    138
+   ],
+   "frames": 1,
+   "solid": [
+    56,
+    36
+   ]
+  },
+  "townhouse_blue": {
+   "x": 364,
+   "y": 1144,
+   "w": 68,
+   "h": 138,
+   "name": "Blue townhouse",
+   "frame": [
+    68,
+    138
+   ],
+   "frames": 1,
+   "solid": [
+    56,
+    36
+   ]
+  },
+  "townhouse_teal": {
+   "x": 432,
+   "y": 1144,
+   "w": 68,
+   "h": 138,
+   "name": "Green townhouse",
+   "frame": [
+    68,
+    138
+   ],
+   "frames": 1,
+   "solid": [
+    56,
+    36
+   ]
+  },
+  "stilt_house": {
+   "x": 0,
+   "y": 1282,
+   "w": 104,
+   "h": 104,
+   "name": "House on stilts",
+   "frame": [
+    104,
+    104
+   ],
+   "frames": 1,
+   "solid": [
+    88,
+    46
+   ]
+  },
+  "adobe_house": {
+   "x": 104,
+   "y": 1282,
+   "w": 98,
+   "h": 84,
+   "name": "Mud brick house",
+   "frame": [
+    98,
+    84
+   ],
+   "frames": 1,
+   "solid": [
+    84,
+    38
+   ]
+  },
+  "dome_house": {
+   "x": 202,
+   "y": 1282,
+   "w": 92,
+   "h": 112,
+   "name": "Domed house",
+   "frame": [
+    92,
+    112
+   ],
+   "frames": 1,
+   "solid": [
+    78,
+    38
+   ]
+  },
+  "warehouse": {
+   "x": 294,
+   "y": 1282,
+   "w": 132,
+   "h": 122,
+   "name": "Warehouse",
+   "frame": [
+    132,
+    122
+   ],
+   "frames": 1,
+   "solid": [
+    116,
+    42
+   ]
+  },
+  "barn": {
+   "x": 0,
+   "y": 1404,
+   "w": 118,
+   "h": 116,
+   "name": "Barn",
+   "frame": [
+    118,
+    116
+   ],
+   "frames": 1,
+   "solid": [
+    102,
+    42
+   ]
+  },
+  "lighthouse": {
+   "x": 118,
+   "y": 1404,
+   "w": 64,
+   "h": 168,
+   "name": "Lighthouse",
+   "frame": [
+    64,
+    168
+   ],
+   "frames": 1,
+   "solid": [
+    46,
+    24
+   ]
+  },
+  "chapel": {
+   "x": 182,
+   "y": 1404,
+   "w": 104,
+   "h": 152,
+   "name": "Chapel",
+   "frame": [
+    104,
+    152
+   ],
+   "frames": 1,
+   "solid": [
+    88,
+    42
+   ]
+  },
+  "round_hut": {
+   "x": 286,
+   "y": 1404,
+   "w": 82,
+   "h": 92,
+   "name": "Round hut",
+   "frame": [
+    82,
+    92
+   ],
+   "frames": 1,
+   "solid": [
+    62,
+    32
+   ]
+  },
+  "mushroom_house": {
+   "x": 368,
+   "y": 1404,
+   "w": 96,
+   "h": 98,
+   "name": "Mushroom house",
+   "frame": [
+    96,
+    98
+   ],
+   "frames": 1,
+   "solid": [
+    54,
+    30
+   ]
+  },
+  "igloo": {
+   "x": 0,
+   "y": 1572,
+   "w": 92,
+   "h": 64,
+   "name": "Snow house",
+   "frame": [
+    92,
+    64
+   ],
+   "frames": 1,
+   "solid": [
+    76,
+    34
+   ]
+  },
+  "manor": {
+   "x": 92,
+   "y": 1572,
+   "w": 184,
+   "h": 132,
+   "name": "Manor",
+   "frame": [
+    184,
+    132
+   ],
+   "frames": 1,
+   "solid": [
+    168,
+    44
+   ]
+  },
+  "ruined_house": {
+   "x": 276,
+   "y": 1572,
+   "w": 100,
+   "h": 82,
+   "name": "Ruined house",
+   "frame": [
+    100,
+    82
+   ],
+   "frames": 1,
+   "solid": [
+    84,
+    36
+   ]
+  },
+  "cottage_snow": {
+   "x": 376,
+   "y": 1572,
+   "w": 104,
+   "h": 104,
+   "name": "Snowy cottage",
+   "frame": [
+    104,
+    104
+   ],
+   "frames": 1,
+   "solid": [
+    94,
+    40
+   ]
+  },
+  "gable_snow": {
+   "x": 0,
+   "y": 1704,
+   "w": 92,
+   "h": 120,
+   "name": "Snowy gabled house",
+   "frame": [
+    92,
+    120
+   ],
+   "frames": 1,
+   "solid": [
+    80,
+    42
+   ]
+  },
+  "bed_low_blue": {
+   "x": 92,
+   "y": 1704,
+   "w": 32,
+   "h": 46,
+   "name": "Blue low bed",
+   "frame": [
+    32,
+    46
+   ],
+   "frames": 1,
+   "solid": [
+    28,
+    34
+   ]
+  },
+  "bed_low_pink": {
+   "x": 124,
+   "y": 1704,
+   "w": 32,
+   "h": 46,
+   "name": "Pink low bed",
+   "frame": [
+    32,
+    46
+   ],
+   "frames": 1,
+   "solid": [
+    28,
+    34
+   ]
+  },
+  "desk_pc": {
+   "x": 156,
+   "y": 1704,
+   "w": 54,
+   "h": 46,
+   "name": "Computer desk",
+   "frame": [
+    54,
+    46
+   ],
+   "frames": 1,
+   "solid": [
+    50,
+    18
+   ]
+  },
+  "desk_old": {
+   "x": 210,
+   "y": 1704,
+   "w": 54,
+   "h": 50,
+   "name": "Desk with an old computer",
+   "frame": [
+    54,
+    50
+   ],
+   "frames": 1,
+   "solid": [
+    50,
+    18
+   ]
+  },
+  "chair_office": {
+   "x": 264,
+   "y": 1704,
+   "w": 22,
+   "h": 30,
+   "name": "Desk chair",
+   "frame": [
+    22,
+    30
+   ],
+   "frames": 1,
+   "solid": [
+    14,
+    7
+   ]
+  },
+  "fridge": {
+   "x": 286,
+   "y": 1704,
+   "w": 26,
+   "h": 50,
+   "name": "Fridge",
+   "frame": [
+    26,
+    50
+   ],
+   "frames": 1,
+   "solid": [
+    22,
+    12
+   ]
+  },
+  "sink": {
+   "x": 312,
+   "y": 1704,
+   "w": 50,
+   "h": 48,
+   "name": "Kitchen sink",
+   "frame": [
+    50,
+    48
+   ],
+   "frames": 1,
+   "solid": [
+    46,
+    14
+   ]
+  },
+  "washer": {
+   "x": 362,
+   "y": 1704,
+   "w": 28,
+   "h": 36,
+   "name": "Washing machine",
+   "frame": [
+    28,
+    36
+   ],
+   "frames": 1,
+   "solid": [
+    24,
+    12
+   ]
+  },
+  "laundry_rack": {
+   "x": 390,
+   "y": 1704,
+   "w": 46,
+   "h": 36,
+   "name": "Drying rack",
+   "frame": [
+    46,
+    36
+   ],
+   "frames": 1,
+   "solid": [
+    40,
+    8
+   ]
+  },
+  "table_low": {
+   "x": 436,
+   "y": 1704,
+   "w": 36,
+   "h": 24,
+   "name": "Low table with cup noodles",
+   "frame": [
+    36,
+    24
+   ],
+   "frames": 1,
+   "solid": [
+    32,
+    12
+   ]
+  },
+  "hanger": {
+   "x": 472,
+   "y": 1704,
+   "w": 40,
+   "h": 46,
+   "name": "Clothes rail",
+   "frame": [
+    40,
+    46
+   ],
+   "frames": 1,
+   "solid": [
+    34,
+    8
+   ]
+  },
+  "tv": {
+   "x": 0,
+   "y": 1824,
+   "w": 46,
+   "h": 38,
+   "name": "TV",
+   "frame": [
+    46,
+    38
+   ],
+   "frames": 1,
+   "solid": [
+    42,
+    10
+   ]
+  },
+  "tv_old": {
+   "x": 46,
+   "y": 1824,
+   "w": 36,
+   "h": 38,
+   "name": "Old TV",
+   "frame": [
+    36,
+    38
+   ],
+   "frames": 1,
+   "solid": [
+    30,
+    10
+   ]
+  },
+  "game_console": {
+   "x": 82,
+   "y": 1824,
+   "w": 26,
+   "h": 14,
+   "name": "Game console",
+   "frame": [
+    26,
+    14
+   ],
+   "frames": 1,
+   "solid": null
+  },
+  "backpack": {
+   "x": 108,
+   "y": 1824,
+   "w": 22,
+   "h": 24,
+   "name": "Backpack",
+   "frame": [
+    22,
+    24
+   ],
+   "frames": 1,
+   "solid": [
+    12,
+    6
+   ]
+  },
+  "books_pile": {
+   "x": 130,
+   "y": 1824,
+   "w": 24,
+   "h": 24,
+   "name": "Pile of books",
+   "frame": [
+    24,
+    24
+   ],
+   "frames": 1,
+   "solid": [
+    16,
+    6
+   ]
+  },
+  "poster": {
+   "x": 154,
+   "y": 1824,
+   "w": 20,
+   "h": 24,
+   "name": "Poster",
+   "frame": [
+    20,
+    24
+   ],
+   "frames": 1,
+   "solid": null
+  },
+  "window_city": {
+   "x": 174,
+   "y": 1824,
+   "w": 50,
+   "h": 30,
+   "name": "Window over the city",
+   "frame": [
+    50,
+    30
+   ],
+   "frames": 1,
+   "solid": null
+  },
+  "door_flat": {
+   "x": 224,
+   "y": 1824,
+   "w": 26,
+   "h": 42,
+   "name": "Apartment door",
+   "frame": [
+    26,
+    42
+   ],
+   "frames": 1,
+   "solid": null
+  },
+  "shelf_store": {
+   "x": 250,
+   "y": 1824,
+   "w": 50,
+   "h": 40,
+   "name": "Store shelf",
+   "frame": [
+    50,
+    40
+   ],
+   "frames": 1,
+   "solid": [
+    46,
+    12
+   ]
+  },
+  "fridge_drinks": {
+   "x": 300,
+   "y": 1824,
+   "w": 50,
+   "h": 54,
+   "name": "Drinks cooler",
+   "frame": [
+    50,
+    54
+   ],
+   "frames": 1,
+   "solid": [
+    46,
+    12
+   ]
+  },
+  "street_light": {
+   "x": 350,
+   "y": 1824,
+   "w": 34,
+   "h": 84,
+   "name": "Modern street light",
+   "frame": [
+    34,
+    84
+   ],
+   "frames": 1,
+   "solid": [
+    8,
+    5
+   ]
+  },
+  "traffic_light": {
+   "x": 384,
+   "y": 1824,
+   "w": 24,
+   "h": 76,
+   "name": "Traffic light",
+   "frame": [
+    24,
+    76
+   ],
+   "frames": 1,
+   "solid": [
+    8,
+    5
+   ]
+  },
+  "vending": {
+   "x": 408,
+   "y": 1824,
+   "w": 30,
+   "h": 50,
+   "name": "Vending machine",
+   "frame": [
+    30,
+    50
+   ],
+   "frames": 1,
+   "solid": [
+    26,
+    10
+   ]
+  },
+  "phone_booth": {
+   "x": 438,
+   "y": 1824,
+   "w": 32,
+   "h": 58,
+   "name": "Phone booth",
+   "frame": [
+    32,
+    58
+   ],
+   "frames": 1,
+   "solid": [
+    28,
+    12
+   ]
+  },
+  "truck": {
+   "x": 0,
+   "y": 1908,
+   "w": 104,
+   "h": 62,
+   "name": "Delivery truck",
+   "frame": [
+    104,
+    62
+   ],
+   "frames": 1,
+   "solid": [
+    98,
+    20
+   ]
+  },
+  "car_white": {
+   "x": 104,
+   "y": 1908,
+   "w": 74,
+   "h": 42,
+   "name": "White car",
+   "frame": [
+    74,
+    42
+   ],
+   "frames": 1,
+   "solid": [
+    68,
+    16
+   ]
+  },
+  "taxi": {
+   "x": 178,
+   "y": 1908,
+   "w": 74,
+   "h": 42,
+   "name": "Taxi",
+   "frame": [
+    74,
+    42
+   ],
+   "frames": 1,
+   "solid": [
+    68,
+    16
+   ]
+  },
+  "bus_stop": {
+   "x": 252,
+   "y": 1908,
+   "w": 72,
+   "h": 58,
+   "name": "Bus stop",
+   "frame": [
+    72,
+    58
+   ],
+   "frames": 1,
+   "solid": [
+    66,
+    10
+   ]
+  },
+  "utility_pole": {
+   "x": 324,
+   "y": 1908,
+   "w": 44,
+   "h": 128,
+   "name": "Utility pole",
+   "frame": [
+    44,
+    128
+   ],
+   "frames": 1,
+   "solid": [
+    9,
+    6
+   ]
+  },
+  "bicycle": {
+   "x": 368,
+   "y": 1908,
+   "w": 40,
+   "h": 30,
+   "name": "Bicycle",
+   "frame": [
+    40,
+    30
+   ],
+   "frames": 1,
+   "solid": [
+    30,
+    6
+   ]
+  },
+  "trash_bags": {
+   "x": 408,
+   "y": 1908,
+   "w": 34,
+   "h": 22,
+   "name": "Trash bags",
+   "frame": [
+    34,
+    22
+   ],
+   "frames": 1,
+   "solid": [
+    26,
+    7
+   ]
+  },
+  "parasol_table": {
+   "x": 442,
+   "y": 1908,
+   "w": 52,
+   "h": 56,
+   "name": "Table with a parasol",
+   "frame": [
+    52,
+    56
+   ],
+   "frames": 1,
+   "solid": [
+    44,
+    14
+   ]
+  },
+  "guard_rail": {
+   "x": 0,
+   "y": 2036,
+   "w": 36,
+   "h": 18,
+   "name": "Guard rail",
+   "frame": [
+    36,
+    18
+   ],
+   "frames": 1,
+   "solid": [
+    34,
+    5
+   ]
+  },
+  "store_24": {
+   "x": 36,
+   "y": 2036,
+   "w": 148,
+   "h": 92,
+   "name": "All-night store",
+   "frame": [
+    148,
+    92
+   ],
+   "frames": 1,
+   "solid": [
+    136,
+    38
+   ]
+  },
+  "apartment": {
+   "x": 184,
+   "y": 2036,
+   "w": 132,
+   "h": 176,
+   "name": "Apartment block",
+   "frame": [
+    132,
+    176
+   ],
+   "frames": 1,
+   "solid": [
+    120,
+    42
+   ]
+  },
+  "flats_shop": {
+   "x": 316,
+   "y": 2036,
+   "w": 98,
+   "h": 164,
+   "name": "Small flats above a shop",
+   "frame": [
+    98,
+    164
+   ],
+   "frames": 1,
+   "solid": [
+    88,
+    40
+   ]
+  },
+  "villa": {
+   "x": 0,
+   "y": 2212,
+   "w": 112,
+   "h": 124,
+   "name": "Old brick flats",
+   "frame": [
+    112,
+    124
+   ],
+   "frames": 1,
+   "solid": [
+    100,
+    40
+   ]
+  },
+  "corner_shop": {
+   "x": 112,
+   "y": 2212,
+   "w": 120,
+   "h": 84,
+   "name": "Corner shop",
+   "frame": [
+    120,
+    84
+   ],
+   "frames": 1,
+   "solid": [
+    108,
+    38
    ]
   }
  }

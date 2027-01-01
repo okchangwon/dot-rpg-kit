@@ -17,10 +17,10 @@ No libraries and no image files. It runs straight in the browser.
 
 ## What's inside
 
-- 🎨 **Assets drawn in code**: 23 characters, 32 monsters (6 bosses), 164 objects, 48 terrains, 90 items, 28 effects
+- 🎨 **Assets drawn in code**: 31 characters, 32 monsters (6 bosses), 203 objects, 60 terrains, 98 items, 71 effects
 - 🗺️ **Map editor**: paint with a finger and edges join by themselves. 14 themes and 8 kinds of town can generate a map for you
-- ⚔️ **Ready-made game systems**: real-time combat, skills, equipment, shops, quests, dialogue, day and night, weather
-- 🎵 **Sound**: 16 music tracks and 27 sound effects, all synthesized live. Write new tunes as text
+- ⚔️ **Ready-made game systems**: real-time combat, 24 skills, equipment, shops, quests, dialogue, day and night, weather
+- 🎵 **Sound**: 17 music tracks and 41 sound effects, all synthesized live. Write new tunes as text
 - 🪵 **Pixel window skins**: wood, parchment, stone and spellbook, or your own frame
 - 🌏 **English and Korean**: make your game in either one, or in both and let players choose
 - 💾 **Your choice of saving**: by the player, automatic, live, or none
@@ -132,6 +132,14 @@ system: {
 
 <img src="docs/images/screens.png" alt="Dialogue, bag, status and shop screens">
 <img src="docs/images/skins.png" alt="Wood, parchment, stone and spellbook skins">
+
+Stories that move between our world and another are covered too: modern clothes, a small flat, a night street, and six ways to cross over.
+
+<img src="docs/images/modern.png" alt="A small flat, a night street, a magic circle and the same street years earlier">
+
+24 skills, each with its own picture, effect and sound. You can also put together your own in `STORY.skills`.
+
+<img src="docs/images/skills.png" width="620" alt="All 24 skills in use, each with its own effect">
 
 ## Publishing
 

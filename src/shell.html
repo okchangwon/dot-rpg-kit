@@ -26,7 +26,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{border:0;backgrou
 #way{position:absolute;left:0;top:0;width:24px;height:24px;display:grid;place-items:center;color:#ffd766;font-size:22px;line-height:1;text-shadow:0 0 0 #12292f,0 2px 0 #12292f,0 -2px 0 #12292f,2px 0 0 #12292f,-2px 0 0 #12292f}
 #play{color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;top:0}#view{display:block;image-rendering:pixelated;touch-action:none}
 #hud{position:absolute;top:calc(var(--top) + 6px);left:10px;right:8px;display:flex;align-items:center;gap:7px;pointer-events:none}#hud button{pointer-events:auto;width:46px;height:46px;border-radius:13px;background:color-mix(in srgb,var(--bg) 86%,transparent);display:grid;place-items:center;flex:none}
-.bars{width:136px;background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:11px;padding:5px 8px 7px;margin-right:auto}.bars b{font-size:13px;line-height:1.2;display:block}.bar{height:7px;background:#0b1a1e;border-radius:4px;overflow:hidden;position:relative;margin-top:3px}.bar i{display:block;height:100%;transition:width .2s}.bar.hp{height:14px}.bar.hp i{background:var(--hp)}.bar.mp i{background:var(--mp)}#hextra{display:flex;gap:8px;font-size:12.5px;font-weight:700;margin-top:3px;flex-wrap:wrap}#hextra:empty{display:none}.bar span{color:#fff;text-shadow:0 1px 1px #0008;position:absolute;inset:0;font-size:11.5px;line-height:14px;text-align:center;font-weight:700}
+.bars{width:136px;background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:11px;padding:5px 8px 7px;margin-right:auto}.bars b{font-size:13px;line-height:1.2;display:block}.bar{height:7px;background:#0b1a1e;border-radius:4px;overflow:hidden;position:relative;margin-top:3px}.bar i{display:block;height:100%;transition:width .2s}.bar.hp{height:14px}.bar.hp i{background:var(--hp)}.bar.mp i{background:var(--mp)}#buffs{display:flex;gap:7px;margin-top:5px}#buffs:empty{display:none}#buffs span{display:flex;align-items:center;gap:3px;font-size:12px;font-weight:700;line-height:1}#buffs canvas{width:20px;height:20px}#buffs .low{animation:lowb .5s steps(2) infinite}@keyframes lowb{50%{opacity:.35}}#hextra{display:flex;gap:8px;font-size:12.5px;font-weight:700;margin-top:3px;flex-wrap:wrap}#hextra:empty{display:none}.bar span{color:#fff;text-shadow:0 1px 1px #0008;position:absolute;inset:0;font-size:11.5px;line-height:14px;text-align:center;font-weight:700}
 .gold{display:flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:9px;padding:3px 8px;font-weight:700;font-size:14px}
 #qnow{position:absolute;left:10px;top:calc(var(--top) + 60px);margin:0;max-width:70%;background:rgba(18,41,47,.72);padding:3px 10px;border-radius:8px;font-size:13.5px;word-break:keep-all}
 #boss{position:absolute;left:14%;right:14%;bottom:calc(190px + env(safe-area-inset-bottom));text-align:center;text-shadow:0 1px 3px #000}
@@ -41,7 +41,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{border:0;backgrou
 #skill{position:absolute;right:104px;bottom:calc(98px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:color-mix(in srgb,var(--bg) 76%,transparent);border:2px solid color-mix(in srgb,var(--ink) 50%,transparent);display:grid;place-items:center;touch-action:none}#skill small{position:absolute;right:-3px;bottom:-3px;background:#2f6ea0;color:#fff;border-radius:8px;font-size:12px;line-height:17px;padding:0 5px;font-weight:700}
 #dlg{position:absolute;z-index:6;left:10px;right:10px;bottom:calc(168px + env(safe-area-inset-bottom));display:flex;gap:12px;padding:12px 14px;background:color-mix(in srgb,var(--bg) 95%,transparent);border:var(--fr);border-radius:var(--r);box-shadow:0 0 0 3px var(--bg);cursor:pointer}#dface{width:72px;height:72px;flex:none;background:#47767a;border-radius:9px}#dname{display:block;color:var(--hot);font-weight:800;font-size:14px}#dtext{margin:0;min-height:3em;font-size:16.5px;word-break:keep-all;white-space:pre-line}#dnext{position:absolute;right:14px;bottom:10px;border:7px solid transparent;border-top-color:var(--hot);border-bottom:0;animation:bob .7s steps(2) infinite}@keyframes bob{50%{transform:translateY(4px)}}
 #choices{display:grid;gap:6px;margin-top:8px}#choices button{min-height:44px;border-radius:10px;background:color-mix(in srgb,var(--panel) 80%,var(--ink) 14%);font-weight:700;text-align:left;padding:8px 14px}#choices button:active{background:var(--hot);color:var(--on)}
-#got{position:absolute;z-index:7;left:50%;top:34%;transform:translate(-50%,-50%);background:var(--bg);border:var(--fr);border-radius:var(--r);padding:18px 26px;animation:pop .28s cubic-bezier(.3,1.7,.5,1);display:grid;justify-items:center;gap:4px;min-width:200px}#got b{font-size:18px}#got small{color:var(--dim)}
+#got{position:absolute;z-index:7;left:50%;top:34%;transform:translate(-50%,-50%);background:var(--bg);border:var(--fr);border-radius:var(--r);padding:18px 26px;animation:pop .28s cubic-bezier(.3,1.7,.5,1);display:grid;justify-items:center;gap:4px;min-width:200px}#got.sys,.skin #got.sys{border:1px solid #8ccdf2;border-image:none;border-radius:3px;background:rgba(20,44,104,.86);box-shadow:0 0 0 3px rgba(20,44,104,.5),0 0 26px rgba(110,190,255,.55);color:#eaf7ff;min-width:250px;width:max-content;max-width:88%;padding:16px 22px;word-break:keep-all}#got.sys small{color:#c8ecfb;white-space:pre-line;font-size:14.5px;line-height:1.6}#got.sys b{border-bottom:1px solid #5aa0dc;padding:0 6px 6px;margin-bottom:4px;width:100%;text-align:center}#got.sys #goti{display:none}#got b{font-size:18px}#got small{color:var(--dim)}
 .sheet{position:absolute;z-index:12;left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom));height:66%;display:flex;flex-direction:column;background:var(--panel);border:var(--fr);border-radius:var(--r);padding:10px 12px;user-select:none;animation:rise .22s cubic-bezier(.2,1.3,.4,1)}@keyframes rise{from{transform:translateY(26px);opacity:0}}@keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}.sheet header{display:flex;gap:6px;align-items:center;margin-bottom:8px}.sheet header .seg{flex:1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.sheet header .seg button{flex:1 0 auto}.sheet header>b{margin-right:auto}.list{overflow:auto;flex:1;touch-action:pan-y}.list h3{font-size:14px;color:var(--dim);margin:14px 0 6px}
 .irow{display:flex;width:100%;gap:12px;align-items:center;text-align:left;min-height:54px;padding:6px 4px;border-bottom:1px solid color-mix(in srgb,var(--panel) 82%,var(--ink))}.irow b,.irow small{display:block;line-height:1.35}.irow small{color:var(--dim);font-size:13.5px}.irow i{font-style:normal;font-weight:700;color:var(--hot);flex:none}.irow.dim{opacity:.5}.noico{width:32px;height:32px;border-radius:8px;background:var(--deep)}.empty{color:var(--dim);text-align:center;padding:14px}.wide{display:block;width:100%;min-height:50px;border-radius:12px;background:var(--deep);font-weight:700;margin-bottom:8px}
 .filt{margin-bottom:8px}.filt button{min-height:38px;padding:0 13px;border-radius:calc(var(--r)*.7);background:var(--deep);font-size:14px;font-weight:700}.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -158,8 +158,29 @@ exits: [K.gate(home.gates.north, 'road', road.gates.south)]     // leave by the 
 exits: [{ rect: [13, 0, 3, 1], to: 'hill', at: [14, 30], face: 'up' }]
 // on the hill: a strip along the bottom edge leads back
 exits: [{ rect: [13, 32, 3, 2], to: 'village', at: [14, 3], face: 'down' }]</code></pre>
+<h2>Modern scenes</h2>
+<p>For stories that begin in, or return to, our own world. Everything modern is in the <b>Assets</b> tab: clothes, rooms, streets, a few items. It looks best at night.</p>
+<pre><code>const room = K.autoMap('room', 0, 0, 3), past = K.autoMap('room', 0, 0, 3, { era: 'past' });   // the same room, years earlier
+const street = K.autoMap('street', 0, 0, 1);
+
+start: { map: 'room', at: room.places.desk, hour: 22 }, hero: { sprite: 'hoodie' },
+maps: {
+  room: { name: 'My flat', layout: room, outfit: 'hoodie',                       // worn here, taken off on leaving
+    exits: [K.gate(room.gates.south, 'street', street.gates.west)],
+    events: [{ at: room.places.desk, label: 'Play', run: async g =&gt; {
+      g.sound('buzz'); await g.say('hero', 'Just one more stage.');
+      await g.cross('screen', 'village', [15, 20], 'down', { during: async g =&gt; { await g.say(null, 'Loading…'); } });
+      await g.notice('A new world', ['Time left: 7 days', 'Way back: ???']);
+    } }] }
+}</code></pre>
+<table>
+<tr><td><code>K.autoMap</code></td><td><code>room</code> <code>street</code>, with <code>era: 'past'</code> for the same place in an older time. They give <code>places</code> (bed, desk, window, table), <code>doors</code> and <code>crossing</code></td></tr>
+<tr><td><code>g.cross</code></td><td><code>light</code> <code>screen</code> <code>sleep</code> <code>rewind</code> <code>circle</code> <code>door</code>. Without a map it covers the screen and clears again. Brightness changes slowly, and a player who turned on reduced motion gets a plain fade</td></tr>
+<tr><td><code>outfit</code></td><td>A character id on a map. The hero wears it there and changes back on leaving. Name, level and gear stay the same</td></tr>
+<tr><td><code>g.notice</code></td><td>A title and lines in a glowing window, like a message from a game</td></tr>
+</table>
 <h2>Making items</h2>
-<p>Browse the 90 built-in items in the <b>Assets</b> tab and use their ids as they are. Add your own in <code>STORY.items</code>, or make them by eye in the <b>Look</b> tab. An icon is a shape and two colors.</p>
+<p>Browse the 98 built-in items in the <b>Assets</b> tab and use their ids as they are. Add your own in <code>STORY.items</code>, or make them by eye in the <b>Look</b> tab. An icon is a shape and two colors.</p>
 <pre><code>items: {
   // used from the bag
   honey_tea:  { name: 'Honey Tea', icon: ['potion', 'gold', 'wood'], kind: 'use', use: { hp: 40, mp: 10 }, price: 25, desc: 'Restores 40 HP and 10 MP' },
@@ -184,6 +205,35 @@ await g.give('honey_tea', 2);                                    // in an event
 await g.shop(['honey_tea', { id: 'moon_sword', price: 700 }]);   // in a shop
 reward: { items: { star_dust: 3 } }                              // as a quest reward
 hero: { items: { honey_tea: 1 } }                                // from the beginning</code></pre>
+<h2>Skills</h2>
+<p>There are 24 skills, each with its own picture, motion, effect and sound. Give them with <code>g.learn('meteor')</code>, <code>hero.skills</code> or a quest reward. The list is in <code>docs/IDS.md</code>.</p>
+<table>
+<tr><td><code>fire</code> <code>lance</code> <code>leaf</code></td><td>Fly ahead: one ball, a lance that goes through, five leaves in a fan</td></tr>
+<tr><td><code>ice</code> <code>quake</code> <code>wind</code> <code>vortex</code> <code>holy</code> <code>spin</code></td><td>All around the hero: freeze, dizzy, push away, pull in, strong light, a sword cut</td></tr>
+<tr><td><code>bolt</code> <code>chain</code> <code>drain</code></td><td>Find enemies by themselves: the three nearest, one after another, one whose HP you take</td></tr>
+<tr><td><code>meteor</code> <code>wave</code> <code>snow</code> <code>mist</code></td><td>Cover ground: a falling rock, a wave ahead, a snowstorm and a poison cloud that stay</td></tr>
+<tr><td><code>dash</code> <code>blink</code></td><td>Move: run through and cut, or slip ahead unharmed</td></tr>
+<tr><td><code>heal</code> <code>regen</code> <code>guard</code> <code>might</code> <code>haste</code> <code>lull</code></td><td>Help: HP now, HP over time, a barrier, more power, speed, putting enemies to sleep. Heal, Spring Rain and Battle Cry also reach friends nearby</td></tr>
+</table>
+<p>Two or three are enough for a short game. Give a new one after a hard moment, and put enemies right after it where it shines.</p>
+<p>Make your own in <code>STORY.skills</code> by putting parts together. It works alone, in co-op and on a server.</p>
+<pre><code>skills: {
+  nova: {
+    name: 'Tide Nova', desc: 'Water bursts out and slows enemies', mp: 9,
+    pow: 2.2, area: 70, slow: 2, push: 180,       // strength, reach, seconds, push
+    icon: ['light', 'sea'],                       // picture, element color
+    cast: 'cast_sea', big: 'judgement', hit: 'wave', sound: 'splash'
+  }
+}</code></pre>
+<table>
+<tr><td><code>shot</code> <code>count</code> <code>fan</code> <code>pierce</code></td><td>Something that flies: <code>fireball</code> <code>icelance</code> <code>leafblade</code> or a monster's shot</td></tr>
+<tr><td><code>area</code> <code>near</code> <code>chain</code> <code>aim</code> <code>line</code></td><td>Around you, how many of the nearest, how many jumps, a circle on the enemy ahead, a line ahead</td></tr>
+<tr><td><code>zone: { time, every }</code> <code>delay</code></td><td>Stays and repeats, or lands a moment later</td></tr>
+<tr><td><code>freeze</code> <code>stun</code> <code>sleep</code> <code>slow</code> <code>drain</code></td><td>Seconds of each state. Shorter on bosses, and they don't sleep. <code>drain: 0.5</code> gives back half the damage</td></tr>
+<tr><td><code>dash</code> <code>blink</code> <code>phys</code></td><td>Distance to move. <code>phys: true</code> uses attack instead of magic</td></tr>
+<tr><td><code>heal</code> <code>buff: { time, mul, add, regen, guard }</code> <code>party</code></td><td>Help, and whether friends nearby get it too</td></tr>
+<tr><td><code>cast</code> <code>big</code> <code>hit</code> <code>link</code> <code>step</code> <code>sound</code> <code>shake</code></td><td>Effects at the feet, in the middle, on each enemy, between two points, along a line, then sound and shaking</td></tr>
+</table>
 <h2>Making quests</h2>
 <p>A quest is a list of steps in <code>STORY.quests</code> plus a character who talks differently at each step. The current step shows at the top of the screen.</p>
 <pre><code>quests: {
@@ -469,8 +519,29 @@ exits: [K.gate(home.gates.north, 'road', road.gates.south)]     // 북쪽으로 
 // 길에서는: exits: [K.gate(road.gates.south, 'home', home.gates.north), K.gate(road.gates.north, 'wood', wood.gates.south)]
 </code></pre>
 <p>던전, 성, 집은 <code>from</code>, <code>to</code>, <code>path</code>를 쓰지 않습니다. 맵 탭의 <b>새 맵·설정</b>에서 뼈대를 눌러 볼 수 있습니다.</p>
+<h2>현대 장면</h2>
+<p>우리가 사는 세계에서 시작하거나 그곳으로 돌아오는 이야기에 씁니다. 옷, 방, 거리, 물건은 모두 <b>에셋</b> 탭에 있습니다. 밤에 가장 예쁩니다.</p>
+<pre><code>const room = K.autoMap('room', 0, 0, 3), past = K.autoMap('room', 0, 0, 3, { era: 'past' });   // 같은 방의 몇 해 전 모습
+const street = K.autoMap('street', 0, 0, 1);
+
+start: { map: 'room', at: room.places.desk, hour: 22 }, hero: { sprite: 'hoodie' },
+maps: {
+  room: { name: '원룸', layout: room, outfit: 'hoodie',                       // 여기서만 입고, 나가면 되돌린다
+    exits: [K.gate(room.gates.south, 'street', street.gates.west)],
+    events: [{ at: room.places.desk, label: '켜기', run: async g =&gt; {
+      g.sound('buzz'); await g.say('hero', '한 판만 더 하고 자야지.');
+      await g.cross('screen', 'village', [15, 20], 'down', { during: async g =&gt; { await g.say(null, '불러오는 중…'); } });
+      await g.notice('새로운 세계', ['남은 시간: 7일', '돌아가는 길: ???']);
+    } }] }
+}</code></pre>
+<table>
+<tr><td><code>K.autoMap</code></td><td><code>room</code> 원룸, <code>street</code> 밤거리. <code>era: 'past'</code>를 적으면 같은 곳의 예전 모습. <code>places</code>(침대, 책상, 창, 탁자 앞), <code>doors</code>, <code>crossing</code>도 돌려줍니다</td></tr>
+<tr><td><code>g.cross</code></td><td><code>light</code> 빛, <code>screen</code> 화면 속으로, <code>sleep</code> 감기는 눈, <code>rewind</code> 되감기, <code>circle</code> 마법진, <code>door</code> 문. 맵을 안 적으면 화면을 가렸다가 걷습니다. 밝기는 천천히 바뀌고, 움직임 줄이기를 켠 사람에게는 단순하게 나옵니다</td></tr>
+<tr><td><code>outfit</code></td><td>맵에 적는 인물 id. 그 맵에서만 입고 나가면 되돌립니다. 이름, 레벨, 장비는 그대로입니다</td></tr>
+<tr><td><code>g.notice</code></td><td>게임 안내처럼 빛나는 창에 제목과 글을 보여 줍니다</td></tr>
+</table>
 <h2>아이템 만들기</h2>
-<p>들어 있는 아이템 90개는 <b>에셋</b> 탭에서 보고 id를 그대로 쓰면 됩니다. 새 아이템은 <code>STORY.items</code>에 적거나 <b>화면</b> 탭에서 보면서 만듭니다. 그림은 모양 하나와 색 두 개로 정합니다.</p>
+<p>들어 있는 아이템 98개는 <b>에셋</b> 탭에서 보고 id를 그대로 쓰면 됩니다. 새 아이템은 <code>STORY.items</code>에 적거나 <b>화면</b> 탭에서 보면서 만듭니다. 그림은 모양 하나와 색 두 개로 정합니다.</p>
 <pre><code>items: {
   // 가방에서 쓰는 것
   honey_tea:  { name: '꿀차', icon: ['potion', 'gold', 'wood'], kind: 'use', use: { hp: 40, mp: 10 }, price: 25, desc: 'HP 40, MP 10을 회복한다' },
@@ -495,6 +566,35 @@ await g.give('honey_tea', 2);                                    // 이벤트에
 await g.shop(['honey_tea', { id: 'moon_sword', price: 700 }]);   // 상점에서
 reward: { items: { star_dust: 3 } }                              // 퀘스트 보상으로
 hero: { items: { honey_tea: 1 } }                                // 처음부터 가지고 시작</code></pre>
+<h2>기술</h2>
+<p>기술은 24개이고 저마다 그림, 움직임, 이펙트, 소리가 다릅니다. <code>g.learn('meteor')</code>, <code>hero.skills</code>, 퀘스트 보상으로 줍니다. 전체 목록은 <code>docs/IDS.md</code>에 있습니다.</p>
+<table>
+<tr><td><code>fire</code> <code>lance</code> <code>leaf</code></td><td>앞으로 날아가는 기술: 불덩이 하나, 꿰뚫는 창, 부채처럼 퍼지는 잎 다섯 장</td></tr>
+<tr><td><code>ice</code> <code>quake</code> <code>wind</code> <code>vortex</code> <code>holy</code> <code>spin</code></td><td>내 둘레에 쓰는 기술: 얼리기, 어지럽게 하기, 밀어내기, 끌어당기기, 강한 빛, 회전 베기</td></tr>
+<tr><td><code>bolt</code> <code>chain</code> <code>drain</code></td><td>적을 알아서 찾는 기술: 가까운 셋, 차례로 옮겨붙기, 하나의 HP 빼앗기</td></tr>
+<tr><td><code>meteor</code> <code>wave</code> <code>snow</code> <code>mist</code></td><td>넓게 덮는 기술: 떨어지는 운석, 앞으로 밀려가는 물결, 그 자리에 남는 눈보라와 독 안개</td></tr>
+<tr><td><code>dash</code> <code>blink</code></td><td>움직이는 기술: 뚫고 지나가며 베기, 다치지 않고 앞으로 빠지기</td></tr>
+<tr><td><code>heal</code> <code>regen</code> <code>guard</code> <code>might</code> <code>haste</code> <code>lull</code></td><td>돕는 기술: 바로 회복, 조금씩 회복, 보호막, 힘, 속도, 적 재우기. 치유, 봄비, 함성은 곁의 동료에게도 걸립니다</td></tr>
+</table>
+<p>짧은 게임에는 두세 개면 넉넉합니다. 힘든 고비 뒤에 새 기술을 주고, 그 기술이 빛날 만한 적을 바로 다음에 두세요.</p>
+<p>새 기술은 <code>STORY.skills</code>에서 부품을 모아 만듭니다. 혼자 할 때도, 협동에서도, 서버에서도 똑같이 움직입니다.</p>
+<pre><code>skills: {
+  nova: {
+    name: '물결 폭발', desc: '물이 터져 나가며 적을 느리게 한다', mp: 9,
+    pow: 2.2, area: 70, slow: 2, push: 180,       // 세기, 닿는 거리, 초, 밀기
+    icon: ['light', 'sea'],                       // 그림, 속성 색
+    cast: 'cast_sea', big: 'judgement', hit: 'wave', sound: 'splash'
+  }
+}</code></pre>
+<table>
+<tr><td><code>shot</code> <code>count</code> <code>fan</code> <code>pierce</code></td><td>날아가는 것: <code>fireball</code> <code>icelance</code> <code>leafblade</code> 또는 몬스터의 투사체. 몇 발, 벌어짐, 꿰뚫기</td></tr>
+<tr><td><code>area</code> <code>near</code> <code>chain</code> <code>aim</code> <code>line</code></td><td>내 둘레, 가까운 몇 마리, 몇 번 옮겨붙나, 앞쪽 적이 있는 곳의 원, 앞으로 뻗는 길이</td></tr>
+<tr><td><code>zone: { time, every }</code> <code>delay</code></td><td>그 자리에 남아 되풀이하기, 조금 뒤에 떨어지기</td></tr>
+<tr><td><code>freeze</code> <code>stun</code> <code>sleep</code> <code>slow</code> <code>drain</code></td><td>걸리는 시간(초). 보스는 짧게 걸리고 잠들지 않습니다. <code>drain: 0.5</code>면 피해의 절반이 HP로 돌아옵니다</td></tr>
+<tr><td><code>dash</code> <code>blink</code> <code>phys</code></td><td>움직이는 거리. <code>phys: true</code>면 마력 대신 공격력을 씁니다</td></tr>
+<tr><td><code>heal</code> <code>buff: { time, mul, add, regen, guard }</code> <code>party</code></td><td>돕는 힘, 그리고 곁의 동료에게도 걸리는지</td></tr>
+<tr><td><code>cast</code> <code>big</code> <code>hit</code> <code>link</code> <code>step</code> <code>sound</code> <code>shake</code></td><td>발밑, 가운데, 맞은 적, 두 점 사이, 뻗는 길의 이펙트와 소리, 흔들림</td></tr>
+</table>
 <h2>퀘스트 만들기</h2>
 <p>퀘스트는 <code>STORY.quests</code>에 적은 단계 목록과, 단계마다 다르게 말하는 인물로 이루어집니다. 지금 단계가 화면 위에 표시됩니다.</p>
 <pre><code>quests: {

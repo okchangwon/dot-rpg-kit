@@ -5,8 +5,9 @@ function makeAI(E, rnd = Math.random) {
   const anim = (m, n) => { if (m.anim !== n) { m.anim = n; m.at = 0; } };
   const face = (m, dx, dy) => { const ax = Math.abs(dx), ay = Math.abs(dy); if (ax + ay < 0.5) return; const side = m.row > 1 ? ax * 1.35 > ay : ax > ay * 1.35; m.row = side ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; };
   return function step(m, dt) {
-    const s = m.mon.stat, [ai, sub] = m.mon.ai.split(':'), sp = s.spd * dt, all = E.targets(m); let t = null, d = 1e9; for (const q of all) { const k = Math.hypot(q.x - m.x, q.y - m.y); if (k < d) { d = k; t = q; } } const dx = t ? t.x - m.x : 1, dy = t ? t.y - m.y : 0; d = Math.max(1, Math.min(d, 9999)); m.cd -= dt;
+    const s = m.mon.stat, [ai, sub] = m.mon.ai.split(':'), sp = s.spd * dt * (m.slowT > E.time() ? 0.45 : 1), all = E.targets(m); let t = null, d = 1e9; for (const q of all) { const k = Math.hypot(q.x - m.x, q.y - m.y); if (k < d) { d = k; t = q; } } const dx = t ? t.x - m.x : 1, dy = t ? t.y - m.y : 0; d = Math.max(1, Math.min(d, 9999)); m.cd -= dt;
     if (m.vx || m.vy) { E.move(m, m.vx * dt, m.vy * dt); const f = Math.max(0, 1 - dt * 9); m.vx *= f; m.vy *= f; if (Math.abs(m.vx) + Math.abs(m.vy) < 4) m.vx = m.vy = 0; }
+    if (m.stopT > E.time()) { if (m.st !== 'hurt') { m.st = 'rest'; m.cd = 0.25; } anim(m, 'idle'); return; }
     if (m.st === 'hurt') { if (m.cd <= 0) { m.st = 'roam'; m.cd = 0.2; } return; }
     const see = !!t && d < m.sight, reach = m.boss ? 34 : 17;
     if (m.st === 'wind') { face(m, dx, dy); E.move(m, -dx / d * 16 * dt, -dy / d * 16 * dt); if (m.cd <= 0) { m.st = 'dash'; m.cd = 0.55; m.dx = dx / d; m.dy = dy / d; anim(m, 'attack'); E.cue(m, 'dash'); } return; }

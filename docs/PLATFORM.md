@@ -92,7 +92,7 @@ These messages go through `send` and `receive`. Use `P.link.socket(url)` for Web
 |---|---|
 | `join` | `{ token, name, sprite, game }` |
 | `mv` | `{ m: map, x, y, r: direction, a: action }` |
-| `atk`, `skill` | `{ r }`, `{ k: skill }` |
+| `atk`, `skill` | `{ r }`, `{ k: skill, r }` |
 | `use` `equip` `buy` `sell` `chest` `quest` `grant` `warp` `rest` `battle` | `{ rid, … }`. The server answers `{ t: 're', rid, ok, m? }` |
 | `chat` `emo` `story` | Talk, emotes, story memory (which never affects rewards) |
 
@@ -102,7 +102,7 @@ These messages go through `send` and `receive`. Use `P.link.socket(url)` for Web
 | `snap` | `{ map, p: people, m: monsters, e: what happened }`, about 10 times a second |
 | `me` `map` `pos` `chat` `note` | My changed state, map change, position correction, talk, notice |
 
-The rules (`src/53-rules.js`) and monster behavior (`src/54-ai.js`) are plain code with no screen, so they run as they are in Node.js, Deno, Workers and similar places. Maps and items are in the `world.json` you get from `game/index.html#world`. For the exact shape of each message, see the working example in `examples/server/server.js`. The kit doesn't depend on it.
+The rules (`src/53-rules.js`), monster behavior (`src/54-ai.js`) and skills (`src/54-skill.js`) are plain code with no screen, so they run as they are in Node.js, Deno, Workers and similar places. Maps and items are in the `world.json` you get from `game/index.html#world`. For the exact shape of each message, see the working example in `examples/server/server.js`. The kit doesn't depend on it.
 
 ## Saving on a backend
 

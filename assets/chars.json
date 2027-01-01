@@ -6,7 +6,7 @@
    "y": 0,
    "w": 264,
    "h": 128,
-   "name": "라온",
+   "name": "Raon",
    "frame": [
     24,
     32
@@ -24,7 +24,7 @@
    "y": 0,
    "w": 144,
    "h": 128,
-   "name": "세렌",
+   "name": "Seren",
    "frame": [
     24,
     32
@@ -42,7 +42,7 @@
    "y": 128,
    "w": 144,
    "h": 128,
-   "name": "보리",
+   "name": "Bori",
    "frame": [
     24,
     32
@@ -60,7 +60,7 @@
    "y": 128,
    "w": 144,
    "h": 128,
-   "name": "토리",
+   "name": "Tori",
    "frame": [
     24,
     32
@@ -78,7 +78,7 @@
    "y": 256,
    "w": 264,
    "h": 128,
-   "name": "도윤",
+   "name": "Doyun",
    "frame": [
     24,
     32
@@ -96,7 +96,7 @@
    "y": 256,
    "w": 144,
    "h": 128,
-   "name": "한울",
+   "name": "Hanul",
    "frame": [
     24,
     32
@@ -114,7 +114,7 @@
    "y": 384,
    "w": 144,
    "h": 128,
-   "name": "다온",
+   "name": "Daon",
    "frame": [
     24,
     32
@@ -132,7 +132,7 @@
    "y": 384,
    "w": 264,
    "h": 128,
-   "name": "이삭",
+   "name": "Isak",
    "frame": [
     24,
     32
@@ -150,7 +150,7 @@
    "y": 512,
    "w": 144,
    "h": 128,
-   "name": "강철",
+   "name": "Gangcheol",
    "frame": [
     24,
     32
@@ -168,7 +168,7 @@
    "y": 512,
    "w": 144,
    "h": 128,
-   "name": "수아",
+   "name": "Sua",
    "frame": [
     24,
     32
@@ -186,7 +186,7 @@
    "y": 640,
    "w": 264,
    "h": 128,
-   "name": "하린",
+   "name": "Harin",
    "frame": [
     24,
     32
@@ -204,7 +204,7 @@
    "y": 640,
    "w": 144,
    "h": 128,
-   "name": "단우",
+   "name": "Danu",
    "frame": [
     24,
     32
@@ -222,7 +222,7 @@
    "y": 768,
    "w": 264,
    "h": 128,
-   "name": "라온 (붉은 옷)",
+   "name": "Raon (red outfit)",
    "frame": [
     24,
     32
@@ -240,7 +240,7 @@
    "y": 896,
    "w": 264,
    "h": 128,
-   "name": "라온 (밤 옷)",
+   "name": "Raon (night outfit)",
    "frame": [
     24,
     32
@@ -258,7 +258,7 @@
    "y": 896,
    "w": 144,
    "h": 128,
-   "name": "세렌 (얼음)",
+   "name": "Seren (ice)",
    "frame": [
     24,
     32
@@ -276,7 +276,7 @@
    "y": 1024,
    "w": 144,
    "h": 128,
-   "name": "숲의 마녀",
+   "name": "Forest witch",
    "frame": [
     24,
     32
@@ -294,7 +294,7 @@
    "y": 1024,
    "w": 144,
    "h": 128,
-   "name": "하루",
+   "name": "Haru",
    "frame": [
     24,
     32
@@ -312,7 +312,7 @@
    "y": 1152,
    "w": 264,
    "h": 128,
-   "name": "물결",
+   "name": "Mulgyeol",
    "frame": [
     24,
     32
@@ -330,7 +330,7 @@
    "y": 1280,
    "w": 264,
    "h": 128,
-   "name": "은호",
+   "name": "Eunho",
    "frame": [
     24,
     32
@@ -348,7 +348,7 @@
    "y": 1280,
    "w": 144,
    "h": 128,
-   "name": "현자",
+   "name": "Hyeonja",
    "frame": [
     24,
     32
@@ -366,7 +366,7 @@
    "y": 1408,
    "w": 144,
    "h": 128,
-   "name": "여울",
+   "name": "Yeoul",
    "frame": [
     24,
     32
@@ -384,7 +384,7 @@
    "y": 1408,
    "w": 264,
    "h": 128,
-   "name": "솔",
+   "name": "Sol",
    "frame": [
     24,
     32
@@ -402,7 +402,7 @@
    "y": 1536,
    "w": 144,
    "h": 128,
-   "name": "새벽",
+   "name": "Dawn",
    "frame": [
     24,
     32
@@ -414,6 +414,150 @@
     "left"
    ],
    "cols": "idle2 walk4"
+  },
+  "hoodie": {
+   "x": 144,
+   "y": 1536,
+   "w": 264,
+   "h": 128,
+   "name": "Jiho",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "hoodie_f": {
+   "x": 0,
+   "y": 1664,
+   "w": 264,
+   "h": 128,
+   "name": "Yuna",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "uniform": {
+   "x": 0,
+   "y": 1792,
+   "w": 264,
+   "h": 128,
+   "name": "Siwoo",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "uniform_f": {
+   "x": 0,
+   "y": 1920,
+   "w": 264,
+   "h": 128,
+   "name": "Arin",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "suit": {
+   "x": 0,
+   "y": 2048,
+   "w": 264,
+   "h": 128,
+   "name": "Dohyeon",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "suit_f": {
+   "x": 0,
+   "y": 2176,
+   "w": 264,
+   "h": 128,
+   "name": "Jimin",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "clerk": {
+   "x": 0,
+   "y": 2304,
+   "w": 264,
+   "h": 128,
+   "name": "Hyeon",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
+  },
+  "office_worker": {
+   "x": 0,
+   "y": 2432,
+   "w": 264,
+   "h": 128,
+   "name": "Mr. Bae",
+   "frame": [
+    24,
+    32
+   ],
+   "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+   ],
+   "cols": "idle2 walk4 attack4 hit1"
   }
  }
 }

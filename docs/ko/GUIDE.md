@@ -9,7 +9,9 @@
 - [만드는 순서](#만드는-순서)
 - [가장 작은 게임](#가장-작은-게임)
 - [맵 그리기](#맵-그리기)
+- [현대 장면](#현대-장면)
 - [아이템 만들기](#아이템-만들기)
+- [기술](#기술)
 - [퀘스트 만들기](#퀘스트-만들기)
 - [이벤트 만들기](#이벤트-만들기)
 - [언어](#언어)
@@ -112,9 +114,36 @@ exits: [K.gate(home.gates.north, 'road', road.gates.south)]     // 북쪽으로 
 
 던전, 성, 집은 `from`, `to`, `path`를 쓰지 않습니다. 맵 탭의 **새 맵·설정**에서 뼈대를 눌러 볼 수 있습니다.
 
+## 현대 장면
+
+우리가 사는 세계에서 시작하거나 그곳으로 돌아오는 이야기에 씁니다. 옷, 방, 거리, 물건은 모두 **에셋** 탭에 있습니다. 밤에 가장 예쁩니다.
+
+```js
+const room = K.autoMap('room', 0, 0, 3), past = K.autoMap('room', 0, 0, 3, { era: 'past' });   // 같은 방의 몇 해 전 모습
+const street = K.autoMap('street', 0, 0, 1);
+
+start: { map: 'room', at: room.places.desk, hour: 22 }, hero: { sprite: 'hoodie' },
+maps: {
+  room: { name: '원룸', layout: room, outfit: 'hoodie',                       // 여기서만 입고, 나가면 되돌린다
+    exits: [K.gate(room.gates.south, 'street', street.gates.west)],
+    events: [{ at: room.places.desk, label: '켜기', run: async g => {
+      g.sound('buzz'); await g.say('hero', '한 판만 더 하고 자야지.');
+      await g.cross('screen', 'village', [15, 20], 'down', { during: async g => { await g.say(null, '불러오는 중…'); } });
+      await g.notice('새로운 세계', ['남은 시간: 7일', '돌아가는 길: ???']);
+    } }] }
+}
+```
+
+| 쓰는 법 | 하는 일 |
+|---|---|
+| `K.autoMap` | `room` 원룸, `street` 밤거리. `era: 'past'`를 적으면 같은 곳의 예전 모습. `places`(침대, 책상, 창, 탁자 앞), `doors`, `crossing`도 돌려줍니다 |
+| `g.cross` | `light` 빛, `screen` 화면 속으로, `sleep` 감기는 눈, `rewind` 되감기, `circle` 마법진, `door` 문. 맵을 안 적으면 화면을 가렸다가 걷습니다. 밝기는 천천히 바뀌고, 움직임 줄이기를 켠 사람에게는 단순하게 나옵니다 |
+| `outfit` | 맵에 적는 인물 id. 그 맵에서만 입고 나가면 되돌립니다. 이름, 레벨, 장비는 그대로입니다 |
+| `g.notice` | 게임 안내처럼 빛나는 창에 제목과 글을 보여 줍니다 |
+
 ## 아이템 만들기
 
-들어 있는 아이템 90개는 **에셋** 탭에서 보고 id를 그대로 쓰면 됩니다. 새 아이템은 `STORY.items`에 적거나 **화면** 탭에서 보면서 만듭니다. 그림은 모양 하나와 색 두 개로 정합니다.
+들어 있는 아이템 98개는 **에셋** 탭에서 보고 id를 그대로 쓰면 됩니다. 새 아이템은 `STORY.items`에 적거나 **화면** 탭에서 보면서 만듭니다. 그림은 모양 하나와 색 두 개로 정합니다.
 
 ```js
 items: {
@@ -147,6 +176,44 @@ await g.shop(['honey_tea', { id: 'moon_sword', price: 700 }]);   // 상점에서
 reward: { items: { star_dust: 3 } }                              // 퀘스트 보상으로
 hero: { items: { honey_tea: 1 } }                                // 처음부터 가지고 시작
 ```
+
+## 기술
+
+기술은 24개이고 저마다 그림, 움직임, 이펙트, 소리가 다릅니다. `g.learn('meteor')`, `hero.skills`, 퀘스트 보상으로 줍니다. 전체 목록은 `docs/IDS.md`에 있습니다.
+
+| 쓰는 법 | 하는 일 |
+|---|---|
+| `fire` `lance` `leaf` | 앞으로 날아가는 기술: 불덩이 하나, 꿰뚫는 창, 부채처럼 퍼지는 잎 다섯 장 |
+| `ice` `quake` `wind` `vortex` `holy` `spin` | 내 둘레에 쓰는 기술: 얼리기, 어지럽게 하기, 밀어내기, 끌어당기기, 강한 빛, 회전 베기 |
+| `bolt` `chain` `drain` | 적을 알아서 찾는 기술: 가까운 셋, 차례로 옮겨붙기, 하나의 HP 빼앗기 |
+| `meteor` `wave` `snow` `mist` | 넓게 덮는 기술: 떨어지는 운석, 앞으로 밀려가는 물결, 그 자리에 남는 눈보라와 독 안개 |
+| `dash` `blink` | 움직이는 기술: 뚫고 지나가며 베기, 다치지 않고 앞으로 빠지기 |
+| `heal` `regen` `guard` `might` `haste` `lull` | 돕는 기술: 바로 회복, 조금씩 회복, 보호막, 힘, 속도, 적 재우기. 치유, 봄비, 함성은 곁의 동료에게도 걸립니다 |
+
+짧은 게임에는 두세 개면 넉넉합니다. 힘든 고비 뒤에 새 기술을 주고, 그 기술이 빛날 만한 적을 바로 다음에 두세요.
+
+새 기술은 `STORY.skills`에서 부품을 모아 만듭니다. 혼자 할 때도, 협동에서도, 서버에서도 똑같이 움직입니다.
+
+```js
+skills: {
+  nova: {
+    name: '물결 폭발', desc: '물이 터져 나가며 적을 느리게 한다', mp: 9,
+    pow: 2.2, area: 70, slow: 2, push: 180,       // 세기, 닿는 거리, 초, 밀기
+    icon: ['light', 'sea'],                       // 그림, 속성 색
+    cast: 'cast_sea', big: 'judgement', hit: 'wave', sound: 'splash'
+  }
+}
+```
+
+| 쓰는 법 | 하는 일 |
+|---|---|
+| `shot` `count` `fan` `pierce` | 날아가는 것: `fireball` `icelance` `leafblade` 또는 몬스터의 투사체. 몇 발, 벌어짐, 꿰뚫기 |
+| `area` `near` `chain` `aim` `line` | 내 둘레, 가까운 몇 마리, 몇 번 옮겨붙나, 앞쪽 적이 있는 곳의 원, 앞으로 뻗는 길이 |
+| `zone: { time, every }` `delay` | 그 자리에 남아 되풀이하기, 조금 뒤에 떨어지기 |
+| `freeze` `stun` `sleep` `slow` `drain` | 걸리는 시간(초). 보스는 짧게 걸리고 잠들지 않습니다. `drain: 0.5`면 피해의 절반이 HP로 돌아옵니다 |
+| `dash` `blink` `phys` | 움직이는 거리. `phys: true`면 마력 대신 공격력을 씁니다 |
+| `heal` `buff: { time, mul, add, regen, guard }` `party` | 돕는 힘, 그리고 곁의 동료에게도 걸리는지 |
+| `cast` `big` `hit` `link` `step` `sound` `shake` | 발밑, 가운데, 맞은 적, 두 점 사이, 뻗는 길의 이펙트와 소리, 흔들림 |
 
 ## 퀘스트 만들기
 
