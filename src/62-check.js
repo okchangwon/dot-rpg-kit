@@ -11,7 +11,7 @@ function checkStory(S = S0) {
   const code = src + '\n' + fns.join('\n'), all = re => [...code.matchAll(re)].map(m => m[1]), uniq = a => [...new Set(a)], bad = (list, ok, say) => { for (const x of uniq(list)) if (!ok(x)) E.push(say(x)); };
   /* 1. names that don't exist */
   bad(all(/\bg\.(?:give|take|has|count)\(\s*['"]([\w-]+)['"]/g), items, x => `Unknown item '${x}' in an event. See docs/IDS.md, or add it to STORY.items`);
-  bad(all(/\bg\.(?:quest|questDone)\(\s*['"]([\w-]+)['"]/g), x => (S.quests || {})[x], x => `Unknown quest '${x}'. Add it to STORY.quests`);
+  bad(all(/\bg\.(?:quest|questDone)\(\s*['"]([\w-]+)['"]\s*[,)]/g), x => (S.quests || {})[x], x => `Unknown quest '${x}'. Add it to STORY.quests`);
   const heads = all(/\bg\.warp\(\s*['"`]([\w-]+)(?:['"]\s*\+|\$\{)/g); bad(all(/\bg\.(?:warp|practice)\(\s*['"]([\w-]+)['"]\s*[,)]/g), x => maps[x], x => `g.warp goes to '${x}', but there is no such map`);
   bad(all(/\bg\.learn\(\s*['"]([\w-]+)['"]/g), x => SKILL[x] || (S.skills || {})[x], x => `Unknown skill '${x}'`); for (const k of [...(S.hero && S.hero.skills || []), ...Object.values(S.quests || {}).map(q => q.reward && q.reward.skill).filter(Boolean)]) if (!SKILL[k] && !(S.skills || {})[k]) E.push(`Unknown skill '${k}'`); for (const k in S.skills || {}) { const s = SKILL[k] || S.skills[k]; for (const p of ['cast', 'big', 'hit', 'link', 'step', 'fx']) if (s[p] && !FXD[s[p]]) E.push(`Skill '${k}': unknown effect '${s[p]}'`); if (s.shot && !BOLT[s.shot] && !SHOT[s.shot]) E.push(`Skill '${k}': unknown shot '${s.shot}'`); }
   bad(all(/\bg\.fx\(\s*['"]([\w-]+)['"]/g), x => FXD[x], x => `Unknown effect '${x}'`);

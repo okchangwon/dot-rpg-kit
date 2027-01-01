@@ -53,7 +53,7 @@ window.STORY = K => {
   /* 주민과 이야기하기. 목표가 '몇 사람에게 말 걸기'면 센다 */
   const met = async (g, key) => { const i = g.flag('m') || 0, s = STEPS[i]; if (!s || !s.talks || !(s.at || [s.map]).includes(g.map)) return; const L = g.flag('tk') || []; if (L.includes(key)) return; L.push(key); g.set('tk', L); if (L.length >= s.talks) { await play(g, i); } else g.toast(`${s.goal} (${L.length}/${s.talks})`); };
   /* 주민: [이름, 그림, 자리, 처음, 뒤, 언제부터 뒤, 설정] */
-  const folk = (map, L) => { for (const [name, sprite, at, a, b, since, o = {}] of L) { const id = o.id || map + '_' + name.replace(/ /g, ''), key = name; MAPS[map].npcs.push({ id, name, sprite, at, face: o.face || 'down', wander: o.wander, when: o.when, mark: g => { const s = cur(g); if (o.mark && o.mark(g)) return true; return !!(s && s.talks && (s.at || [s.map]).includes(map) && !(g.flag('tk') || []).includes(key)); }, talk: async g => { if (o.talk && await o.talk(g)) return; const t = b && since && since(g) ? b : a; if (t) await K.ui.say(name, sprite, t.split(' / ')); if (o.shop) await g.shop(o.shop(g), { name, line: o.line }); await met(g, key); } }); } };
+  const folk = (map, L) => { for (const [name, sprite, at, a, b, since, o = {}] of L) { const id = o.id || map + '_' + name.replace(/ /g, ''), key = name; MAPS[map].npcs.push({ id, name, sprite, at, face: o.face || 'down', wander: o.wander, when: o.when, mark: g => { const s = cur(g); if (o.mark && o.mark(g)) return true; return !!(s && s.talks && (s.at || [s.map]).includes(map) && !(g.flag('tk') || []).includes(key)); }, folk: o, chat: async g => { if (o.talk && await o.talk(g)) return; const t = b && since && since(g) ? b : a; if (t) await K.ui.say(name, sprite, t.split(' / ')); await met(g, key); }, talk: async g => { if (o.talk && await o.talk(g)) return; const t = b && since && since(g) ? b : a; if (t) await K.ui.say(name, sprite, t.split(' / ')); if (o.shop) await g.shop(o.shop(g), { name, line: o.line }); await met(g, key); } }); } };
 
   /* ── 보스와 장치 ── */
   const B = () => K.actors().find(a => a.kind === 2 && a.boss && !a.dead);
@@ -218,7 +218,7 @@ window.STORY = K => {
     ['활 장수 할멈', 'crone', [33, 17.6], '총독이 쓰던 활을 아직 팔아. 천 걸음을 쏘던 활인데, 요새 젊은것들은 벽 장식으로 사 가.', '줄을 끊고 죽었다지. 그 사람다워. 활을 뺏기느니.', dead2, { when: c2, shop: g2, line: '벽에 걸 거면 안 팔아.' }],
     ['의원 라울', 'clerk', [26, 11.4], '총독 각하는 말만 하려 하면 목에서 피가 나. 목은 멀쩡한데. 의술 책에는 없는 병이야.', null, null, { when: c2 }],
     ['시의원 부인', 'lady', [13.4, 21.2], '평화가 좋긴 한데 심심하죠. 전쟁 이야기는 연극으로 보는 게 제일이에요.', '연극표를 다 물렸어요. 이제 못 보겠어요.', g => g.flag('choice2_public'), { when: c2, wander: 1.5 }],
-    ['여관 주인', 'innkeeper', [6.4, 36], '방은 하룻밤 은화 두 닢. 초값은 따로고. / 부엌은 알아서 써요.', null, null, { when: c2, talk: async g => { if (await SIDE.cook(g)) return true; if (await g.ask('쉬어 갈까? (HP와 MP 회복)', ['쉰다', '괜찮다'], 'hero') === 0) { await black(g, null); g.heal(); await g.fade(false); } return true; }, mark: g => c2(g) && past(g, 'c2_end') }]
+    ['여관 주인', 'innkeeper', [6.4, 36], '방은 하룻밤 은화 두 닢. 초값은 따로고. / 부엌은 알아서 써요.', null, null, { when: c2, talk: g => SIDE.cook(g), mark: g => c2(g) && past(g, 'c2_end') }]
   ]);
   folk('wharf', [['하역꾼', 'docker', [11, 16.6], '밤일은 품삯이 세 배야. 대신 뭘 싣는지 물으면 잘리고.', '쇠였어. 스무 해 동안 쇠를 실어 줬다고. 누구 칼이 됐는지 알겠지?', dead2, { when: c2 }], ['그물 깁는 노파', 'granny', [26.6, 16.4], '그 배는 물에 안 잠겨. 짐을 그렇게 싣고도. 사공이 무게가 없나 봐.', null, null, { when: c2 }], ['여주인 마르타', 'innkeeper', [28, 8.4], '사공들은 술을 안 마셔. 밤마다 부두에 서 있기만 해. 술집 십오 년에 그런 뱃놈은 처음이지.', '오늘은 공짜다. 배 안 타도 되는 날이니까.', g => past(g, 'c2_nightship'), { when: c2, shop: () => ['potion', 'potion_big', 'soup', 'wine', 'ether', 'fish_red'], line: '앉아. 서서 마시는 건 사공들로 충분해.' }]]);
   folk('glass', [['유리장이', 'merchant', [14, 12.4], '총독이 해마다 가장 좋은 잔 여섯을 사 가. 다섯이 아니라 여섯. 하나는 늘 깨서 돌려보내고.', null, null, { when: c2, talk: g => SIDE.item(g, 'clam', '유리장이', 'merchant', '조개? 유리 가루가 좀 묻었을 텐데. 씻어서 써. 꼭.') }], ['등대지기', 'fisher', [21, 13.6], '달이 없는 밤마다 북쪽으로 배가 한 척 가. 돌아올 때는 흘수선이 높고. 빈 배지. / 우리 고양이는 북쪽 창에는 절대 안 앉아.', null, null, { when: c2, talk: g => SIDE.item(g, 'chili', '등대지기', 'fisher', '이 고추로 안개를 쫓지. 농담 아니야. 사람도 쫓겨.') }], ['대본 쓴 노인', 'oldman', [8.6, 14.6], '젊을 때는 글로 먹고살았네. 지금은 글로 안 먹고 버티지.', null, null, { when: c2, talk: g => SIDE.script2(g), mark: g => g.flag('q_script') === 1 }]]);
@@ -511,6 +511,34 @@ window.STORY = K => {
     holes: { name: '화살 구멍', steps: ['벤과 바르트에게 말을 걸자'], reward: { exp: 900, items: { honey: 3 } } }, play6: { name: '여섯 번째 대사', steps: ['극단 단장의 공연을 돕자'], reward: { exp: 900, items: { cloak6: 1 } } }, frost: { name: '서리용의 겨울', steps: ['잿길 서쪽 골짜기의 서리용. 싸우지 않아도 된다'], reward: { items: { frost_fang: 1 } } }
   });
   const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+  /* ═════════ 가게 안 ═════════
+     마을의 여관과 가게는 문으로 들어간다. 주인은 계산대 뒤에 서고, 곁 퀘스트의 대화와 표시도 함께 옮겨 간다.
+     shopIn(마을, 주인, 건물이 선 자리, 종류, 맵 이름, { hello, stay: 방값, night, morning, forge, … K.indoor에 줄 것 }) */
+  const shopIn = (map, who, spot, kind, name, o = {}) => {
+    const L = MAPS[map].npcs, n = L.find(q => q.name === who && q.chat); if (!n) throw new Error('가게 주인이 없다: ' + map + ' ' + who); L.splice(L.indexOf(n), 1);
+    const into = o.into && MAPS[o.into], id = o.into || n.id + '_in', wares = n.folk.shop ? [...new Set([...n.folk.shop(), ...(o.extra || [])])] : o.extra || null;
+    const def = K.indoor(kind, { ...o, name, out: into ? null : [map, [spot[0], spot[1] + 1.3], 'down'], layout: into ? { ...into.layout, places: o.places, gates: {} } : undefined, keeper: { id: n.id, name: n.name, sprite: n.sprite, when: n.when, mark: n.mark }, goods: wares, forge: o.forge || null, inn: o.stay === undefined ? null : { price: o.stay },
+      say: { goods: n.folk.line, night: o.night, morning: o.morning, ask: `하룻밤 ${o.stay}골드. 묵어 갈까?`, yes: '묵는다', no: '괜찮다', poor: '돈이 모자라는구먼.' },
+      talk: async (g, t) => { if (n.mark && n.mark(g) || !g.flag('in_' + id)) { const first = !g.flag('in_' + id); g.set('in_' + id); await n.chat(g); if (!first) return; }
+        const A = [['이야기하기', () => n.chat(g)]]; if (o.stay !== undefined) A.push(['방을 빌린다', t.inn]); if (o.forge) A.push(['만들거나 강화한다', t.forge]); if (wares) A.push(['물건을 본다', t.goods]); A.push(['나간다', null]);
+        const i = await g.ask(o.hello, A.map(a => a[0]), n.id); if (A[i] && A[i][1]) await A[i][1](); } });
+    if (into) { into.npcs.push(...def.npcs); into.events.push(...def.events); return; }
+    for (const e of def.exits) e.mark = g => hop(g) === map; MAPS[id] = def;
+    MAPS[map].exits.push({ rect: [spot[0] - 0.6, spot[1], 1.2, 0.5], to: id, at: def.layout.entry, face: 'up', when: n.when, mark: g => hop(g) === id || !!(n.mark && n.mark(g)) });
+  };
+  const upg = (max, gold) => ({ max, need: [{ ore: 2 }, { ingot: 2 }, { ingot: 3, ruby: 1 }], gold });
+  shopIn('greyvale', '대장장이 도른', [26.5, 14], 'smithy', '도른의 대장간', { hello: '불 앞에서는 뒤로 걷지 마.', extra: ['ore', 'ingot'], forge: { line: '쇠를 줘. 두드리는 건 내가 하지.', make: [{ id: 'dagger', need: { ingot: 1 }, gold: 10 }, { id: 'sword', need: { ingot: 2 }, gold: 25 }, { id: 'helm', need: { ingot: 2 }, gold: 35 }], upgrade: upg(1, [40]) } });
+  shopIn('tavern1', '주막 주인', null, 'inn', '돌다리골 주막', { into: 'tavern1', places: { keeper: [3.4, 3.4], counter: [3.4, 4.4], beds: [] }, hello: '앉기 전에 신발이나 털지.', stay: 5, night: '다락이 비었소. 코는 골아도 되오.', morning: '돌다리는 아침에 건너야 안 미끄럽지.' });
+  shopIn('riberna', '활 장수 할멈', [33.4, 16.2], 'weaponshop', '할멈의 활집', { number: 2, hello: '만지기 전에 손부터 닦아.', without: ['armor_stand'], add: [['weapon_rack', 2.4, 3.5], ['dummy', 11.2, 7.4]] });
+  shopIn('riberna', '여관 주인', [6.4, 35.6], 'inn', '리베르나 여관', { hello: '방이오, 부엌이오?', stay: 2, night: '초는 반만 태우시오. 초값은 따로니까.', morning: '초를 다 태우셨네. 그건 안 받을게요.' });
+  shopIn('wharf', '여주인 마르타', [28, 6.8], 'inn', '마르타의 술집', { number: 2, hello: '오늘은 몇 명이야?', stay: 4, without: ['bed_teal', 'plant_pot'], add: [['kegs', 5.8, 11.4]], night: '이 층은 삐걱거려. 도둑도 그래서 안 와.', morning: '배는 벌써 나갔어. 천천히 먹어.' });
+  shopIn('stairs', '식당 주인', [20, 34], 'inn', '계단마을 식당', { hello: '무릎은 괜찮아요?', stay: 6, without: ['kegs'], add: [['shelf_food', 8, 3.2]], night: '계단 생각은 내일 해요.', morning: '종이 세 번 울렸어요. 국이 식기 전에 일어났네.' });
+  shopIn('vespera', '빵집 아이', [5, 13.4], 'store', '베스페라 빵집', { hello: '뭐 드릴까요? 전부 맛있어요!', without: ['cloth_shelf', 'kegs'], add: [['stove', 4.7, 3.3], ['plant_pot', 11.6, 9.6]] });
+  shopIn('inn3', '외팔이 여관 주인', [8, 12.6], 'inn', '세 갈래 여관', { number: 2, hello: '한 손으로도 잔은 잘 나르지.', stay: 6, add: [['shield_wall', 8.5, 1.7]], night: '문은 안 잠가. 도망칠 일이 생기면 그게 편해.', morning: '살아서 일어났군. 좋은 아침이야.' });
+  shopIn('camelwell', '역참지기', [7, 11.6], 'inn', '낙타샘 역참', { hello: '모래는 문밖에 두고 들어오시오.', floor: 'S', stay: 8, without: ['kegs', 'rug_red'], add: [['pot_straw', 7, 3.6], ['pot_straw', 8, 3.8], ['rug_blue', 5, 11]], night: '사막의 밤은 짧소. 얼른 눈 붙이시오.', morning: '해 뜨기 전에 떠나는 게 좋을 거요.' });
+  shopIn('ferry', '나루 여관 주인', [7, 11.6], 'inn', '나루 여관', { number: 2, hello: '문부터 닫고 말해요.', stay: 8, night: '이불은 두 겹이에요. 강바람이 세서.', morning: '강이 안 얼었네요. 오늘은 배가 떠요.' });
+  shopIn('roen', '대장간 주인', [32, 32], 'smithy', '로엔 대장간', { number: 2, hello: '자물쇠 주문은 이제 안 받네.', extra: ['ore', 'ingot', 'ruby'], forge: { line: '왕도에서 제일 뜨거운 불일세.', make: [{ id: 'shield_iron', need: { ingot: 3 }, gold: 60 }, { id: 'armor_iron', need: { ingot: 5 }, gold: 120 }, { id: 'greatsword', need: { ingot: 4, wood: 1 }, gold: 150 }], upgrade: upg(3, [80, 180, 360]) } });
+
   return {
     id: 'five-heroes', languages: ['ko'], title: '다섯 영웅의 거짓', start: { map: 'ashwall', at: [18.6, 22.6], face: 'right', hour: 6.2 },
     hero: { sprite: 'teo', name: '테오', hp: 34, mp: 14, atk: 4, gold: 20, items: { sword_wood: 1, potion: 3, bread: 2 }, equip: { weapon: 'sword_wood' } },
