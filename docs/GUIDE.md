@@ -190,6 +190,8 @@ There are 24 skills, each with its own picture, motion, effect and sound. Give t
 | `dash` `blink` | Move: run through and cut, or slip ahead unharmed |
 | `heal` `regen` `guard` `might` `haste` `lull` | Help: HP now, HP over time, a barrier, more power, speed, putting enemies to sleep. Heal, Spring Rain and Battle Cry also reach friends nearby |
 
+A hero can learn any number of skills and carry up to four. A new one goes into an empty slot by itself. In the Skills tab the player picks a slot and taps a skill, and holding a skill button opens that tab. Keys `1` to `4` work too. Set the number with `system.skillSlots`.
+
 Two or three are enough for a short game. Give a new one after a hard moment, and put enemies right after it where it shines.
 
 Make your own in `STORY.skills` by putting parts together. It works alone, in co-op and on a server.
@@ -393,6 +395,7 @@ system: {
   },
   motion: 1.2,                                   // animation strength, 0 to 1.5
   settings: ['lang', 'sound', 'graphics', 'motion'], // what players can change. Also { id, name, draw(box, g) }
+  skillSlots: 4,               // skill buttons around the attack button, 1 to 4. There is no limit on how many the hero learns
   // tabs, in order. The bag button opens bag, stat, skill, quest and your own tabs.
   // The menu button opens save, net and settings. Your tab goes there too with group: 'system'.
   // To replace a whole screen, use screens

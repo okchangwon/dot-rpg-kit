@@ -10,6 +10,7 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 - `g.battle` options `spare`, `until`, `start`, `tick`, and `guard` on a monster. Battles always start on ground the hero can reach
 - Quests with `main: true` stay in the tracker. Interior light `dim`
 - 24 skills instead of 6: ice lance, blizzard, chain lightning, meteor, earthquake, leaf blades, tidal wave, poison mist, dark vortex, life drain, spinning slash, dash strike, blink, lullaby, spring rain, barrier, battle cry and tailwind are new. Enemies can be frozen, dizzy, asleep or slowed, and active help shows under the HP bar
+- Up to four skill buttons around the attack button. Pick a slot and tap a skill in the Skills tab, or press 1 to 4. New skills fill empty slots by themselves, and `system.skillSlots` sets the number
 - Every skill has its own picture on an element color, its own sound, and effects much larger than before: magic circles, a falling rock, a wave that rolls ahead. Effects can now be any size (`w`, `h`, `n`)
 - `STORY.skills` makes new skills from parts. They run from one file, `54-skill.js`, alone, in co-op and on servers. A server of your own needs that file and the new `skill` command from the example
 - Ice Spikes now freeze, and Heal reaches friends nearby
