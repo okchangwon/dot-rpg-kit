@@ -4,7 +4,14 @@
 function makeRules(D, rnd = Math.random) {
   const sys = () => D.sys, F = () => D.sys.formula || {};
   const R = {
-    stat(p, k) { let v = p[k] || 0; for (const s in p.equip) { if (!sys().slots[s]) continue; const it = D.items[p.equip[s]]; if (it && it[k]) v += it[k]; } for (const b in p.buff || {}) { const q = D.skills[b] && D.skills[b].buff; if (!q) continue; if (q.add && q.add[k]) v += q.add[k]; if (q.mul && q.mul[k]) v = Math.round(v * (1 + q.mul[k])); } return v; },
+    stat(p, k) { let v = p[k] || 0; for (const s in p.equip) { if (!sys().slots[s]) continue; const it = D.items[p.equip[s]]; if (it && it[k]) v += it[k] + R.plus(p, p.equip[s], k); } for (const b in p.buff || {}) { const q = D.skills[b] && D.skills[b].buff; if (!q) continue; if (q.add && q.add[k]) v += q.add[k]; if (q.mul && q.mul[k]) v = Math.round(v * (1 + q.mul[k])); } return v; },
+    /* 강화. 같은 아이템은 강화 단계를 함께 쓴다. 가장 큰 공격력, 마력, 방어력이 한 단계에 15%(적어도 1)씩 오른다 */
+    plus(p, id, k) { const n = p.plus && p.plus[id] || 0, it = D.items[id]; if (!n || !it) return 0; const m = ['atk', 'mat', 'def'].reduce((a, q) => (it[q] || 0) > (it[a] || 0) ? q : a, 'atk'); return k === m && it[m] > 0 ? n * Math.max(1, Math.round(it[m] * 0.15)) : 0; },
+    pay(p, need = {}, gold = 0) { if (p.gold < gold) return false; for (const i in need) if (!R.has(p, i, need[i])) return false; p.gold -= gold; for (const i in need) R.take(p, i, need[i]); return true; },
+    make: (p, r) => !!D.items[r.id] && R.pay(p, r.need, r.gold || 0) && R.give(p, r.id, r.count || 1),
+    /* 다음 단계에 드는 것. 더 올릴 수 없으면 null. 표가 짧으면 마지막 줄을 되풀이한다 */
+    plusCost(p, id, u = {}) { const it = D.items[id], n = p.plus && p.plus[id] || 0, at = L => Array.isArray(L) ? L[Math.min(n, L.length - 1)] : L; if (!it || !it.slot || !R.has(p, id) || !((it.atk || 0) > 0 || (it.mat || 0) > 0 || (it.def || 0) > 0) || u.only && !u.only.includes(it.slot) || n >= (u.max === undefined ? 3 : u.max)) return null; return { need: at(u.need) || {}, gold: at(u.gold) || 0, to: n + 1 }; },
+    upgrade(p, id, u) { const c = R.plusCost(p, id, u); if (!c || (c.need[id] || 0) >= (p.items[id] || 0) || !R.pay(p, c.need, c.gold)) return false; (p.plus || (p.plus = {}))[id] = c.to; return true; },
     need: lv => F().exp ? F().exp(lv) : 10 + lv * lv * 6,
     damage: (atk, def, o = {}) => Math.max(1, Math.round(F().damage ? F().damage(atk, def, o) : atk - def / 2 + (rnd() - 0.5) * 2)),
     /* 플레이어 → 몬스터. power는 기술 배율(없으면 기본 공격) */
@@ -15,7 +22,7 @@ function makeRules(D, rnd = Math.random) {
     loot(type) { const m = D.mons[type], o = []; if (m.stat.gold) o.push(['gold', m.stat.gold]); for (const [id, c] of m.drops || []) if (rnd() < c) o.push([id, 1]); return o; },
     has: (p, id, n = 1) => (p.items[id] || 0) >= n,
     give(p, id, n = 1) { if (!D.items[id] || !(n > 0)) return false; p.items[id] = (p.items[id] || 0) + n; return true; },
-    take(p, id, n = 1) { if (!R.has(p, id, n)) return false; p.items[id] -= n; if (!p.items[id]) { delete p.items[id]; for (const s in p.equip) if (p.equip[s] === id) delete p.equip[s]; } return true; },
+    take(p, id, n = 1) { if (!R.has(p, id, n)) return false; p.items[id] -= n; if (!p.items[id]) { delete p.items[id]; if (p.plus) delete p.plus[id]; for (const s in p.equip) if (p.equip[s] === id) delete p.equip[s]; } return true; },
     use(p, id) { const it = D.items[id], u = it && it.use; if (!u || !R.has(p, id)) return null; const H = R.stat(p, 'maxhp'), Mx = R.stat(p, 'maxmp'); if (!u.bomb && !u.maxhp && !u.maxmp && (!u.hp || p.hp >= H) && (!u.mp || p.mp >= Mx)) return { full: true }; if (u.maxhp) p.maxhp += u.maxhp; if (u.maxmp) p.maxmp += u.maxmp; p.hp = Math.min(R.stat(p, 'maxhp'), p.hp + (u.hp || 0)); p.mp = Math.min(R.stat(p, 'maxmp'), p.mp + (u.mp || 0)); R.take(p, id); return { hp: Math.min(u.hp || 0, H), mp: u.mp || 0, bomb: u.bomb || 0 }; },
     equip(p, id) { const it = D.items[id]; if (!it || !it.slot || !sys().slots[it.slot] || !R.has(p, id)) return false; if (p.equip[it.slot] === id) delete p.equip[it.slot]; else p.equip[it.slot] = id; p.hp = Math.min(p.hp, R.stat(p, 'maxhp')); p.mp = Math.min(p.mp, R.stat(p, 'maxmp')); return true; },
     qty: n => Number.isInteger(n) && n > 0 && n < 100,

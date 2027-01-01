@@ -37,7 +37,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{border:0;backgrou
 #pad{position:absolute;left:18px;bottom:calc(22px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(18,41,47,.42);border:2px solid rgba(255,243,216,.4);touch-action:none;display:grid;place-items:center}#pad::before,#pad::after{content:"";position:absolute;background:rgba(255,243,216,.16);border-radius:8px}#pad::before{width:78%;height:26%}#pad::after{height:78%;width:26%}#pad.off{opacity:.3}
 #nub{width:54px;height:54px;border-radius:50%;background:rgba(255,243,216,.86);position:relative;z-index:1;box-shadow:0 3px 0 rgba(18,41,47,.5)}
 #act{position:absolute;right:20px;bottom:calc(36px + env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;background:color-mix(in srgb,var(--bg) 76%,transparent);border:2px solid color-mix(in srgb,var(--ink) 60%,transparent);font-weight:800;font-size:18px;touch-action:none}#act.talk{background:var(--hot);color:var(--on);border-color:var(--ink)}#act:active,.skbtn:active{transform:translateY(2px)}
-.skbtn{position:absolute;right:104px;bottom:calc(var(--b,98px) + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:color-mix(in srgb,var(--bg) 76%,transparent);border:2px solid color-mix(in srgb,var(--ink) 50%,transparent);display:grid;place-items:center;touch-action:none}.skbtn.low span{opacity:.35}.skbar{display:flex;gap:8px;justify-content:center;background:var(--deep);border-radius:var(--r);padding:10px;margin-bottom:8px}.skic{position:relative;flex:none;display:block;line-height:0}.skic em{position:absolute;left:-5px;top:-5px;background:var(--hot);color:var(--on);border-radius:7px;font:800 12px/16px sans-serif;min-width:16px;text-align:center}.skbtn small{position:absolute;right:-3px;bottom:-3px;background:#2f6ea0;color:#fff;border-radius:8px;font-size:12px;line-height:17px;padding:0 5px;font-weight:700}
+.skbtn{position:absolute;right:104px;bottom:calc(var(--b,98px) + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:color-mix(in srgb,var(--bg) 76%,transparent);border:2px solid color-mix(in srgb,var(--ink) 50%,transparent);display:grid;place-items:center;touch-action:none}.skbtn.low span{opacity:.35}.skbar{display:flex;gap:8px;justify-content:center;background:var(--deep);border-radius:var(--r);padding:10px;margin-bottom:8px}.skic{position:relative;flex:none;display:block;line-height:0}.skic em{position:absolute;left:-5px;top:-5px;background:var(--hot);color:var(--on);border-radius:7px;font:800 12px/16px sans-serif;min-width:16px;text-align:center}.cost{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:3px}.cost span{display:inline-flex;align-items:center;gap:3px}.cost small{display:inline!important}.cost .dn small{color:#ff9a86}.irow .do{min-height:44px;padding:0 14px;flex:none}.skbtn small::before{content:"";display:inline-block;width:7px;height:9px;margin-right:3px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23a8e6ff' d='M3 0h1v1h1v2h1v1h1v3h-1v1h-1v1h-3v-1h-1v-1h-1v-3h1v-1h1v-2h1z'/%3E%3Cpath fill='%23fff' d='M1 4h1v3h-1z'/%3E%3C/svg%3E")}.skbtn small{position:absolute;right:-3px;bottom:-3px;background:#2f6ea0;color:#fff;border-radius:8px;font-size:12px;line-height:17px;padding:0 5px;font-weight:700}
 #dlg{position:absolute;z-index:6;left:10px;right:10px;bottom:calc(168px + env(safe-area-inset-bottom));display:flex;gap:12px;padding:12px 14px;background:color-mix(in srgb,var(--bg) 95%,transparent);border:var(--fr);border-radius:var(--r);box-shadow:0 0 0 3px var(--bg);cursor:pointer}#dface{width:72px;height:72px;flex:none;background:#47767a;border-radius:9px}#dname{display:block;color:var(--hot);font-weight:800;font-size:14px}#dtext{margin:0;min-height:3em;font-size:16.5px;word-break:keep-all;white-space:pre-line}#dnext{position:absolute;right:14px;bottom:10px;border:7px solid transparent;border-top-color:var(--hot);border-bottom:0;animation:bob .7s steps(2) infinite}@keyframes bob{50%{transform:translateY(4px)}}
 #choices{display:grid;gap:6px;margin-top:8px}#choices button{min-height:44px;border-radius:10px;background:color-mix(in srgb,var(--panel) 80%,var(--ink) 14%);font-weight:700;text-align:left;padding:8px 14px}#choices button:active{background:var(--hot);color:var(--on)}
 #got{position:absolute;z-index:7;left:50%;top:34%;transform:translate(-50%,-50%);background:var(--bg);border:var(--fr);border-radius:var(--r);padding:18px 26px;animation:pop .28s cubic-bezier(.3,1.7,.5,1);display:grid;justify-items:center;gap:4px;min-width:200px}#got.sys,.skin #got.sys{border:1px solid #8ccdf2;border-image:none;border-radius:3px;background:rgba(20,44,104,.86);box-shadow:0 0 0 3px rgba(20,44,104,.5),0 0 26px rgba(110,190,255,.55);color:#eaf7ff;min-width:250px;width:max-content;max-width:88%;padding:16px 22px;word-break:keep-all}#got.sys small{color:#c8ecfb;white-space:pre-line;font-size:14.5px;line-height:1.6}#got.sys b{border-bottom:1px solid #5aa0dc;padding:0 6px 6px;margin-bottom:4px;width:100%;text-align:center}#got.sys #goti{display:none}#got b{font-size:18px}#got small{color:var(--dim)}
@@ -234,6 +234,36 @@ hero: { items: { honey_tea: 1 } }                                // from the beg
 <tr><td><code>heal</code> <code>buff: { time, mul, add, regen, guard }</code> <code>party</code></td><td>Help, and whether friends nearby get it too</td></tr>
 <tr><td><code>cast</code> <code>big</code> <code>hit</code> <code>link</code> <code>step</code> <code>sound</code> <code>shake</code></td><td>Effects at the feet, in the middle, on each enemy, between two points, along a line, then sound and shaking</td></tr>
 </table>
+<h2>Shops, smithies and inns</h2>
+<p><code>K.indoor(kind, { … })</code> makes a whole room you can walk into: the layout, a keeper, a counter and what they do. Kinds: <code>weaponshop</code> <code>smithy</code> <code>inn</code> <code>apothecary</code> <code>store</code>. Everything is a starting point, and what you don't write keeps its default.</p>
+<pre><code>maps: {
+  forge_in: K.indoor('smithy', {
+    out: ['town', [12, 9], 'down'],                   // where the door leads
+    name: 'Ember Forge', number: 2,                   // an even number mirrors the room
+    without: ['barrel'], add: [['lamp', 7, 9]],       // take things out, put things in
+    // objects: list =&gt; …  or a whole list of your own. layout: a map you drew yourself
+    keeper: { sprite: 'fisher', name: 'Mulgyeol' },
+    say: { hello: 'You again!', forge: 'Show me the metal.', bye: 'Off you go.' },
+    label: { forge: 'Make me something', bye: 'Never mind' },
+    goods: ['ore', { id: 'ingot', price: 25 }],       // null for none
+    forge: {
+      make: [{ id: 'sword', need: { ingot: 2 }, gold: 20 }],
+      upgrade: { max: 5, need: [{ ore: 2 }, { ingot: 2 }], gold: [30, 80] }   // step by step. The last one repeats
+    },
+    more: [{ label: 'About the bell', when: g =&gt; g.quest('bell') &gt; 0, run: g =&gt; g.say('smithy_keeper', 'I cast it.') }]
+  }),
+  inn_in: K.indoor('inn', { out: ['town', [20, 9], 'down'], inn: { price: 15 }, say: { morning: 'Up already?' } })
+}
+// and a door on the town map
+exits: [{ rect: [11.5, 8, 1, 0.45], to: 'forge_in', at: [6.5, 10.5], face: 'up' }]</code></pre>
+<table>
+<tr><td><code>say</code></td><td><code>hello</code> <code>goods</code> <code>forge</code> <code>bye</code>. At an inn also <code>ask</code> <code>yes</code> <code>no</code> <code>poor</code> <code>night</code> <code>morning</code></td></tr>
+<tr><td><code>talk: async (g, t) =&gt; { … }</code></td><td>Write the whole conversation yourself. <code>t.goods()</code> <code>t.forge()</code> <code>t.inn()</code> open each part, and <code>t.serve()</code> is the usual talk</td></tr>
+<tr><td><code>K.autoMap('inn', 0, 0, 1, { without, add, objects, floor, wall })</code></td><td>Only the room. <code>layout.places</code> tells where the keeper, counter, beds, forge and anvil are</td></tr>
+<tr><td><code>await g.forge({ make, upgrade, who, line })</code></td><td>The smithy window anywhere. A strengthened item shows +1, and its main stat rises by 15% a step</td></tr>
+<tr><td><code>await g.inn({ price: 10, who, bed, hour: 7, save: true, say, onNight })</code></td><td>A night's sleep: pay, morning, full HP and MP, and a question about saving. True if they stayed. <code>onNight</code> is a good place for a dream or a visitor</td></tr>
+</table>
+<p>On a game server these shops, recipes and rooms go into <code>world.json</code> by themselves.</p>
 <h2>Making quests</h2>
 <p>A quest is a list of steps in <code>STORY.quests</code> plus a character who talks differently at each step. The current step shows at the top of the screen.</p>
 <pre><code>quests: {
@@ -323,6 +353,7 @@ await g.say('isak', _('Thank you!', '고마워!'));</code></pre>
 <tr><td><code>g.ask('question', ['Yes','No'], 'id')</code></td><td>Choices. Returns the number picked, starting at 0</td></tr>
 <tr><td><code>g.give('potion', 2)</code> <code>g.take</code> <code>g.has</code> <code>g.count</code></td><td>Give, remove, check and count items</td></tr>
 <tr><td><code>g.gold(50)</code> <code>g.exp(20)</code> <code>g.learn('ice')</code></td><td>Gold, experience, learning a skill</td></tr>
+<tr><td><code>await g.practice('yard', [10, 14], 'up')</code> <code>g.skillSlots(['fire', 'dash'])</code></td><td>A practice yard: while the hero is on that map, every skill is ready and MP never runs out. Leaving puts back their own skills, slots, HP and MP. Place <code>dummy</code> and <code>dummy_red</code> as monsters. The second fills the skill buttons at once</td></tr>
 <tr><td><code>g.quest('id')</code> <code>g.quest('id', 2)</code> <code>g.questDone('id')</code> <code>g.kills('wolf')</code></td><td>Check the step (0 for none, 99 when done), change it, finish and give the reward, count defeated monsters</td></tr>
 <tr><td><code>g.set('name', value)</code> <code>g.flag('name')</code> <code>g.add('name')</code></td><td>What the story remembers. Included in saves</td></tr>
 <tr><td><code>g.move('id', [x, y])</code> <code>g.face</code> <code>g.jump</code> <code>g.emote('id', '!')</code></td><td>Walk, turn, jump, emotes</td></tr>
@@ -597,6 +628,36 @@ hero: { items: { honey_tea: 1 } }                                // 처음부터
 <tr><td><code>heal</code> <code>buff: { time, mul, add, regen, guard }</code> <code>party</code></td><td>돕는 힘, 그리고 곁의 동료에게도 걸리는지</td></tr>
 <tr><td><code>cast</code> <code>big</code> <code>hit</code> <code>link</code> <code>step</code> <code>sound</code> <code>shake</code></td><td>발밑, 가운데, 맞은 적, 두 점 사이, 뻗는 길의 이펙트와 소리, 흔들림</td></tr>
 </table>
+<h2>상점, 대장간, 여관</h2>
+<p><code>K.indoor(종류, { … })</code>는 들어갈 수 있는 가게 하나를 통째로 만듭니다. 내부 배치, 주인, 계산대, 하는 일까지 들어 있습니다. 종류는 <code>weaponshop</code>(무기점) <code>smithy</code>(대장간) <code>inn</code>(여관) <code>apothecary</code>(약방) <code>store</code>(잡화점)입니다. 모두 출발점일 뿐이고, 적은 것만 바뀌고 나머지는 기본값을 씁니다.</p>
+<pre><code>maps: {
+  forge_in: K.indoor('smithy', {
+    out: ['town', [12, 9], 'down'],                   // 문을 나가면 갈 곳
+    name: '불씨 대장간', number: 2,                     // 짝수면 방의 좌우가 뒤집힌다
+    without: ['barrel'], add: [['lamp', 7, 9]],       // 빼기와 더하기
+    // objects: list => …  또는 직접 적은 목록. layout: 직접 그린 맵
+    keeper: { sprite: 'fisher', name: '물결' },
+    say: { hello: '또 왔구먼!', forge: '쇠부터 보여 주게.', bye: '잘 가게.' },
+    label: { forge: '하나 만들어 주세요', bye: '아니에요' },
+    goods: ['ore', { id: 'ingot', price: 25 }],       // 안 팔면 null
+    forge: {
+      make: [{ id: 'sword', need: { ingot: 2 }, gold: 20 }],
+      upgrade: { max: 5, need: [{ ore: 2 }, { ingot: 2 }], gold: [30, 80] }   // 단계마다. 마지막 줄은 되풀이
+    },
+    more: [{ label: '종 이야기', when: g => g.quest('bell') > 0, run: g => g.say('smithy_keeper', '그 종, 내가 만들었지.') }]
+  }),
+  inn_in: K.indoor('inn', { out: ['town', [20, 9], 'down'], inn: { price: 15 }, say: { morning: '벌써 일어났어?' } })
+}
+// 마을 맵에는 문을 단다
+exits: [{ rect: [11.5, 8, 1, 0.45], to: 'forge_in', at: [6.5, 10.5], face: 'up' }]</code></pre>
+<table>
+<tr><td><code>say</code></td><td><code>hello</code> 인사, <code>goods</code> 물건을 볼 때, <code>forge</code> 맡길 때, <code>bye</code> 그냥 갈 때. 여관은 <code>ask</code> <code>yes</code> <code>no</code> <code>poor</code>(돈이 모자랄 때) <code>night</code> <code>morning</code>도</td></tr>
+<tr><td><code>talk: async (g, t) => { … }</code></td><td>대화를 통째로 직접 쓰기. <code>t.goods()</code> <code>t.forge()</code> <code>t.inn()</code>이 각 화면을 열고, <code>t.serve()</code>는 원래 대화</td></tr>
+<tr><td><code>K.autoMap('inn', 0, 0, 1, { without, add, objects, floor, wall })</code></td><td>방만 만들기. <code>layout.places</code>에 주인, 계산대, 침대, 화로, 모루 자리가 있음</td></tr>
+<tr><td><code>await g.forge({ make, upgrade, who, line })</code></td><td>어디서든 대장간 창 열기. 강화한 장비는 +1로 보이고 주된 능력치가 한 단계에 15%씩 오름</td></tr>
+<tr><td><code>await g.inn({ price: 10, who, bed, hour: 7, save: true, say, onNight })</code></td><td>하룻밤 자기. 값을 치르면 아침이 되고 HP와 MP가 차며 저장할지 물어봄. 잤으면 true. <code>onNight</code>에는 꿈이나 밤손님 장면을 넣기 좋음</td></tr>
+</table>
+<p>게임 서버를 쓰면 이 가게의 물건, 제작법, 숙박비가 <code>world.json</code>에 저절로 들어갑니다.</p>
 <h2>퀘스트 만들기</h2>
 <p>퀘스트는 <code>STORY.quests</code>에 적은 단계 목록과, 단계마다 다르게 말하는 인물로 이루어집니다. 지금 단계가 화면 위에 표시됩니다.</p>
 <pre><code>quests: {
@@ -686,6 +747,7 @@ await g.say('isak', _('Thank you!', '고마워!'));</code></pre>
 <tr><td><code>g.ask('질문', ['예','아니요'], 'id')</code></td><td>선택지. 고른 번호(0부터)를 돌려줌</td></tr>
 <tr><td><code>g.give('potion', 2)</code> <code>g.take</code> <code>g.has</code> <code>g.count</code></td><td>아이템 주기, 빼기, 확인, 개수</td></tr>
 <tr><td><code>g.gold(50)</code> <code>g.exp(20)</code> <code>g.learn('ice')</code></td><td>골드, 경험치, 기술 배우기</td></tr>
+<tr><td><code>await g.practice('yard', [10, 14], 'up')</code> <code>g.skillSlots(['fire', 'dash'])</code></td><td>수련장. 그 맵에 있는 동안 모든 기술을 쓰고 MP가 줄지 않으며, 나가면 배운 기술과 칸, HP와 MP가 원래대로 돌아옴. 몬스터 자리에 <code>dummy</code>와 <code>dummy_red</code>를 둠. 둘째 명령은 기술 칸을 한 번에 채움</td></tr>
 <tr><td><code>g.quest('id')</code> <code>g.quest('id', 2)</code> <code>g.questDone('id')</code> <code>g.kills('wolf')</code></td><td>단계 확인(없음 0, 완료 99), 단계 바꾸기, 완료와 보상, 쓰러뜨린 수</td></tr>
 <tr><td><code>g.set('이름', 값)</code> <code>g.flag('이름')</code> <code>g.add('이름')</code></td><td>이야기 기억. 저장에 포함됨</td></tr>
 <tr><td><code>g.move('id', [x, y])</code> <code>g.face</code> <code>g.jump</code> <code>g.emote('id', '!')</code></td><td>걷기, 바라보기, 뛰기, 말풍선</td></tr>

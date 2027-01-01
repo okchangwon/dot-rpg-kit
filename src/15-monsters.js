@@ -346,6 +346,9 @@ defBoss('ent', 'Thornwood King', 'ent', RAMP.leaf, RAMP.straw, S(150, 13, 3, 16,
 defBoss('ent_dead', 'Withered King', 'ent', RAMP.pink, RAMP.red, S(220, 18, 4, 20, 180, 160), 'boss:leaf', [['ruby', 1]]);
 defBoss('dragon', 'Sunset Wyvern', 'dragon', RAMP.red, RAMP.straw, S(280, 22, 7, 24, 300, 300), 'boss:fire', [['dragon_scale', 1]]);
 defBoss('dragon_ice', 'Frost Wyvern', 'dragon', RAMP.blue, ['#283a6a', '#5078ac', '#82b8d6', '#a8d4e6', '#c4e8f0', '#ffffff'].map(hexRGB), S(280, 22, 7, 24, 300, 300), 'boss:ice', [['dragon_scale', 1]]);
+/* 훈련용 허수아비: 제자리에 서서 맞기만 하고(keep: 쓰러지지 않는다), 붉은 쪽은 다가온 사람을 때린다. 그림은 배경 물건의 허수아비를 쓴다 */
+for (const [id, name, ai, atk, tint] of [['dummy', 'Training dummy', 'still', 0, null], ['dummy_red', 'Sparring dummy', 'root', 7, 'rgba(226,74,52,.42)']]) MON[id] = { id, name, w: 32, h: 40, prop: true, keep: true, tint, stat: S(300, atk, 0, 0, 0, 0), ai, drops: [], fly: false, scale: 1 };
+const propSheet = M => { const c = mk(320, 160), g = cx(c), D = PROP.dummy; for (let r = 0; r < 4; r++) for (let i = 0; i < 10; i++) { const o = D[i === 9 ? 1 : i > 5 ? [0, 2, 2, 1][i - 5] : 0], dx = i === 9 ? 1 : i > 6 && i < 9 ? [0, 0, 3, -3][r] : 0; g.drawImage(o, i * 32 + 3 + dx, r * 40 + 5); } if (M.tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = M.tint; g.fillRect(0, 0, 320, 160); g.globalCompositeOperation = 'source-over'; } const sil = mk(320, 160), sg = cx(sil); sg.drawImage(c, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillRect(0, 0, 320, 160); return { c, sil, n: 10, w: 32, h: 40, colors: [] }; };
 const monCache = {};
 let monSheet = function (id) {
   if (monCache[id]) return monCache[id]; const M = MON[id], seq = []; for (const a of ['idle', 'walk', 'attack', 'hit']) for (let f = 0; f < MCOL[a][1]; f++) seq.push([a, f]);

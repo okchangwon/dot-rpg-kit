@@ -12,6 +12,7 @@ The same text as the Guide tab in `kit.html`.
 - [Modern scenes](#modern-scenes)
 - [Making items](#making-items)
 - [Skills](#skills)
+- [Shops, smithies and inns](#shops-smithies-and-inns)
 - [Making quests](#making-quests)
 - [Making events](#making-events)
 - [Languages](#languages)
@@ -217,6 +218,43 @@ skills: {
 | `heal` `buff: { time, mul, add, regen, guard }` `party` | Help, and whether friends nearby get it too |
 | `cast` `big` `hit` `link` `step` `sound` `shake` | Effects at the feet, in the middle, on each enemy, between two points, along a line, then sound and shaking |
 
+## Shops, smithies and inns
+
+`K.indoor(kind, { … })` makes a whole room you can walk into: the layout, a keeper, a counter and what they do. Kinds: `weaponshop` `smithy` `inn` `apothecary` `store`. Everything is a starting point, and what you don't write keeps its default.
+
+```js
+maps: {
+  forge_in: K.indoor('smithy', {
+    out: ['town', [12, 9], 'down'],                   // where the door leads
+    name: 'Ember Forge', number: 2,                   // an even number mirrors the room
+    without: ['barrel'], add: [['lamp', 7, 9]],       // take things out, put things in
+    // objects: list => …  or a whole list of your own. layout: a map you drew yourself
+    keeper: { sprite: 'fisher', name: 'Mulgyeol' },
+    say: { hello: 'You again!', forge: 'Show me the metal.', bye: 'Off you go.' },
+    label: { forge: 'Make me something', bye: 'Never mind' },
+    goods: ['ore', { id: 'ingot', price: 25 }],       // null for none
+    forge: {
+      make: [{ id: 'sword', need: { ingot: 2 }, gold: 20 }],
+      upgrade: { max: 5, need: [{ ore: 2 }, { ingot: 2 }], gold: [30, 80] }   // step by step. The last one repeats
+    },
+    more: [{ label: 'About the bell', when: g => g.quest('bell') > 0, run: g => g.say('smithy_keeper', 'I cast it.') }]
+  }),
+  inn_in: K.indoor('inn', { out: ['town', [20, 9], 'down'], inn: { price: 15 }, say: { morning: 'Up already?' } })
+}
+// and a door on the town map
+exits: [{ rect: [11.5, 8, 1, 0.45], to: 'forge_in', at: [6.5, 10.5], face: 'up' }]
+```
+
+| Code | What it does |
+|---|---|
+| `say` | `hello` `goods` `forge` `bye`. At an inn also `ask` `yes` `no` `poor` `night` `morning` |
+| `talk: async (g, t) => { … }` | Write the whole conversation yourself. `t.goods()` `t.forge()` `t.inn()` open each part, and `t.serve()` is the usual talk |
+| `K.autoMap('inn', 0, 0, 1, { without, add, objects, floor, wall })` | Only the room. `layout.places` tells where the keeper, counter, beds, forge and anvil are |
+| `await g.forge({ make, upgrade, who, line })` | The smithy window anywhere. A strengthened item shows +1, and its main stat rises by 15% a step |
+| `await g.inn({ price: 10, who, bed, hour: 7, save: true, say, onNight })` | A night's sleep: pay, morning, full HP and MP, and a question about saving. True if they stayed. `onNight` is a good place for a dream or a visitor |
+
+On a game server these shops, recipes and rooms go into `world.json` by themselves.
+
 ## Making quests
 
 A quest is a list of steps in `STORY.quests` plus a character who talks differently at each step. The current step shows at the top of the screen.
@@ -343,6 +381,7 @@ They all start with `g`. Put `await` in front to wait until one finishes. Target
 | `g.ask('question', ['Yes','No'], 'id')` | Choices. Returns the number picked, starting at 0 |
 | `g.give('potion', 2)` `g.take` `g.has` `g.count` | Give, remove, check and count items |
 | `g.gold(50)` `g.exp(20)` `g.learn('ice')` | Gold, experience, learning a skill |
+| `await g.practice('yard', [10, 14], 'up')` `g.skillSlots(['fire', 'dash'])` | A practice yard: while the hero is on that map, every skill is ready and MP never runs out. Leaving puts back their own skills, slots, HP and MP. Place `dummy` and `dummy_red` as monsters. The second fills the skill buttons at once |
 | `g.quest('id')` `g.quest('id', 2)` `g.questDone('id')` `g.kills('wolf')` | Check the step (0 for none, 99 when done), change it, finish and give the reward, count defeated monsters |
 | `g.set('name', value)` `g.flag('name')` `g.add('name')` | What the story remembers. Included in saves |
 | `g.move('id', [x, y])` `g.face` `g.jump` `g.emote('id', '!')` | Walk, turn, jump, emotes |

@@ -82,6 +82,12 @@ Only when the story asks for them: someone carried into another world, someone w
 - If modern life is only the opening, keep it to one map and two minutes. If the hero returns, treat it as a real place with its own people and quests
 - **One thing from the modern side must matter on the other side**: a phone at 3%, a song, a habit, a name
 
+## Shops and inns
+
+- `K.indoor('smithy', { out, … })` makes a room with a keeper and a counter: `weaponshop` `smithy` `inn` `apothecary` `store`. Add a door for it in the town's `exits`, in front of the matching building
+- **Make each one belong to this story.** Always write your own `keeper` and `say.hello`, and change the room a little with `without` and `add`. Two or three shops are plenty
+- A smithy needs metal to be found: put `ore` and `ingot` in chests, drops or its own `goods`. An inn's `onNight` is a good place for a dream, a noise outside or a visitor
+
 ## Fights
 
 | When | Hits to defeat it | Hits until the hero falls |

@@ -7,6 +7,11 @@ window.STORY = K => {
   const forest = K.autoMap('forest', 28, 38, 12), cave = K.autoMap('cave', 28, 36, 5), road = K.autoRoad('meadow', 0, 0, 9, { from: 'north', to: 'south', stops: ['farm', 'cart', 'camp'] }), room = K.autoMap('house', 13, 12, 1), room2 = K.autoMap('house', 11, 11, 2);
   const goods = ['potion', 'ether', 'bread', 'bomb', 'sword', 'dagger', 'staff', 'shield', 'armor', 'helm', 'boots'], lands = Object.keys(K.THEME).filter(t => K.tour[t]);
 
+  /* A yard with lamps and a pond, drawn by hand: grid rows start from the top left */
+  const rows = Array.from({ length: 28 }, (_, y) => Array.from({ length: 28 }, (_, x) => y > 16 && x > 11 && x < 16 ? 'p' : Math.hypot((x - 13.5) / 10.5, (y - 11) / 6.4) < 1 ? 'k' : Math.hypot((x - 3) / 3.4, (y - 15) / 3) < 1 ? '~' : '.').join(''));
+  const yard = { size: [28, 28], base: '.', grid: rows, objects: [...[2, 5.4, 8.6, 19, 22, 25.4].map((x, i) => ['tree' + (i % 3 + 1), x, 3]), ['tree2', 26, 9], ['tree1', 26.4, 15], ['tree3', 2, 9.4], ['lamp', 4.6, 7.4], ['lamp', 23.4, 7.4], ['lamp', 11, 19], ['lamp', 17, 19], ['weapon_rack', 24.4, 12], ['bench', 7, 17.6], ['fence1', 20, 19], ['fence2', 22, 19], ['fence1', 24, 19], ['tree2', 5, 24], ['tree3', 9, 26.6], ['tree1', 19.4, 25], ['blossom1', 23.6, 23.6], ['bush1', 7.4, 21.6], ['flowers', 18.6, 22], ['lamp', 11, 24.4], ['lamp', 17, 24.4]], light: 'outdoor' };
+  const marks = [['brazier', 6.4, _('Fire and lightning', '불과 번개'), ['fire', 'meteor', 'bolt', 'chain']], ['crystal_blue', 9.4, _('Ice and water', '얼음과 물'), ['ice', 'lance', 'snow', 'wave']], ['crystal_green', 12.4, _('Wind and earth', '바람과 땅'), ['wind', 'leaf', 'quake', 'mist']], ['crystal_violet', 15.4, _('Dark and light', '어둠과 빛'), ['vortex', 'drain', 'holy', 'lull']], ['post', 18.4, _('Blade and feet', '칼과 발'), ['spin', 'dash', 'blink', 'haste']], ['crystal_pink', 21.4, _('Guarding', '지키기'), ['heal', 'regen', 'guard', 'might']]];
+
   return {
     id: 'sample-1', languages: ['en', 'ko'], title: _('A Tale of Lantern Village', '등불 마을 이야기'),
     start: { map: 'village', at: [15, 23], face: 'down', hour: 19 },
@@ -31,7 +36,8 @@ window.STORY = K => {
     onKill: (g, id) => { if (g.quest('soup') === 1 && g.has('mushroom', 3)) g.quest('soup', 2); },
 
     maps: {
-      village: { // without a layout, the built-in map with the same name (K.MAPS) is used
+      village: { // without a layout, the built-in map with the same name (K.MAPS) is used. Here two houses become an inn and a smithy
+        layout: { ...K.MAPS.village, objects: K.MAPS.village.objects.filter(o => !(o[0].startsWith('bush') && o[1] > 26.5 && o[2] > 20 && o[2] < 21)).map(o => o[0] === 'gable_red' ? ['inn', o[1], o[2]] : o[0] === 'cottage_thatch' ? ['smithy', o[1], o[2]] : o) },
         npcs: [
           { id: 'elder', sprite: 'elder', at: [11.6, 20], face: 'right', talk: async g => {
             const q = g.quest('bell');
@@ -49,15 +55,31 @@ window.STORY = K => {
             for (;;) { const page = list.slice(p, p + 4), i = await g.ask(_('Where shall I send you?', '어디로 보내 드릴까요?'), [...page.map(t => K.THEME[t].name), _('Somewhere else', '다른 곳'), _('Never mind', '그만둘래요')], 'seren'); if (i === page.length) { p = p + 4 >= list.length ? 0 : p + 4; continue; } if (i > page.length) return; await g.fx('teleport', 'hero'); return g.warp('tour_' + page[i], K.tour[page[i]].entry, 'up'); } } },
           { id: 'tori', sprite: 'kid', at: [10.8, 23.6], wander: 2.6, speed: 2.1, talk: async g => { if (!g.flag('tori')) { g.set('tori'); await g.say('tori', [_('Raon! This is a secret, so I\'m only giving it to you.', '라온! 이거 비밀인데 너한테만 줄게.'), _('It\'s a flashy spell! I can\'t get it to work, though.', '빛나는 기술이래! 나는 못 쓰겠더라.')]); await g.grant('bolt'); } else await g.say('tori', g.hour() > 19 ? _('I\'m not sleepy. Really. …Yaaawn.', '안 졸려. 진짜야. …하암.') : _('Pots break if you hit them! There are coins inside.', '항아리는 때리면 깨져! 안에 동전도 있어.')); } },
           { id: 'doyun', sprite: 'guard', at: [16.6, 33.4], face: 'up', talk: g => g.say('doyun', [_('The road runs south past the fields. The forest is at the end of it.', '길은 밭을 지나 남쪽으로 이어진다. 그 끝이 숲이다.'), _('If you see a red mark, an attack is coming. Step aside.', '빨간 문양이 보이면 공격이 오니까 옆으로 피해라.')]) },
+          /* The practice yard: every skill is ready there, and nothing carries over when you leave */
+          { id: 'master', sprite: 'ranger', name: _('Master Sol', '수련 사범 솔'), at: [22.6, 27.4], face: 'left', talk: async g => {
+            if (g.online === 'server') return g.say('master', _('The yard is closed while so many people are around.', '사람이 많은 날에는 수련장을 닫아 둔단다.'));
+            await g.say('master', _('Want to try every skill there is? In my yard your MP never runs dry.', '세상의 기술을 모두 써 보고 싶나? 내 수련장에서는 MP가 마르지 않지.'));
+            if (await g.ask(_('Go to the practice yard?', '수련장으로 갈까?'), [_('Let\'s go', '갈래요'), _('Not now', '다음에요')], 'master') === 0) { await g.practice('yard', [14, 17.4], 'up'); await g.say('master', [_('Six marks stand along the back. Each one puts four skills on your buttons.', '안쪽에 표식이 여섯 있다. 손을 대면 기술 네 개가 버튼에 끼워진다.'), _('To pick your own, hold a skill button. The red dummy hits back!', '직접 고르려면 기술 버튼을 길게 눌러라. 붉은 허수아비는 때리니 조심하고!')]); } } },
           { id: 'girl', sprite: 'girl', at: [6.4, 13.2], wander: 2, talk: g => g.say('girl', _('You can go into the house with the blue roof. Just stand at the door!', '파란 지붕 집에 들어가 봐도 돼요. 문 앞에 서면 돼요!')) }
         ],
         signs: [{ at: [12.4, 13.6], text: [_('A note is pinned to the board.', '게시판에 쪽지가 붙어 있다.'), _('"Forest mushrooms are not poisonous, but beware of the ones that walk."', '「숲의 버섯은 독이 없지만, 걸어 다니는 버섯은 조심할 것」')] }],
         chests: [{ id: 'back', at: [18.6, 6.6], item: 'lantern' }],
         monsters: [],
-        exits: [{ rect: [13, 39.2, 4, 1], to: 'road', at: road.gates.north.at, face: 'down' }, { rect: [14.5, 11, 1, 0.45], to: 'shop_in', at: room.entry, face: 'up' }, { rect: [3.7, 10.6, 0.9, 0.5], to: 'house_in', at: room2.entry, face: 'up' }],
+        exits: [{ rect: [13, 39.2, 4, 1], to: 'road', at: road.gates.north.at, face: 'down' }, { rect: [14.5, 11, 1, 0.45], to: 'shop_in', at: room.entry, face: 'up' }, { rect: [3.7, 10.6, 0.9, 0.5], to: 'house_in', at: room2.entry, face: 'up' }, { rect: [24, 9.9, 1, 0.45], to: 'inn_in', at: [5.5, 11.5], face: 'up' }, { rect: [24.4, 20.4, 1, 0.45], to: 'smithy_in', at: [7.5, 10.5], face: 'up' }],
         events: [{ obj: 'save_crystal', at: [21.4, 23.4], label: _('Pray', '기도'), run: async g => { g.heal(); g.set('home', ['village', [21.4, 24.2]]); await g.say(null, _('You feel lighter. Record your journey so far?', '몸이 가벼워졌다. 지금까지의 여정을 기록할까?')); await g.save(); } }]
       },
+      yard: {
+        name: _('Practice yard', '수련장'), layout: yard,
+        npcs: [{ id: 'master', sprite: 'ranger', name: _('Master Sol', '수련 사범 솔'), at: [17.4, 17], face: 'left', talk: async g => { if (await g.ask(_('Had enough? You leave with the skills you came with.', '그만할까? 나가면 원래 배운 기술로 돌아간단다.'), [_('Back to the village', '마을로 갈래요'), _('A little longer', '조금 더 할래요')], 'master') === 0) await g.warp('village', [21.4, 28], 'left'); } }],
+        monsters: [[14, 9.6], [12.3, 10.6], [15.7, 10.6], [8.6, 12.6], [20.4, 9.8]].map((at, i) => ({ id: 'd' + i, type: 'dummy', at })).concat({ id: 'red', type: 'dummy_red', at: [20.6, 14], sight: 2 }),
+        events: marks.map(([obj, x, name, set]) => ({ obj, at: [x, 5.6], label: _('Take', '끼우기'), run: async g => { g.skillSlots(set); g.sound('power'); await g.fx('sparkle', 'hero'); g.toast(name); } })),
+        signs: [{ at: [10.6, 17], obj: 'sign', text: [_('From the left: fire and lightning, ice and water, wind and earth, dark and light, blade and feet, guarding.', '왼쪽부터 불과 번개, 얼음과 물, 바람과 땅, 어둠과 빛, 칼과 발, 지키기.'), _('Dummies never fall. They only count.', '허수아비는 쓰러지지 않는다. 세어 줄 뿐.')] }],
+        exits: [{ rect: [12, 27.2, 4, 0.8], to: 'village', at: [21.4, 28], face: 'left' }]
+      },
       shop_in: { name: _('Bori\'s shop', '보리네 상점'), layout: { ...room, objects: [['counter_wood', 5.2, 5.2], ['counter_wood', 7.3, 5.2], ['shelf_potion', 3.2, 2.6], ['shelf_food', 9.4, 2.6], ['window_in', 6.3, 1.5], ['barrel', 1.8, 9.6], ['crate_apple', 11, 9.4], ['weapon_rack', 10.4, 6.4], ['rug_blue', 6.3, 9]] }, npcs: [{ id: 'yeoul', sprite: 'innkeeper', at: [6.3, 4], face: 'down', talk: async g => { const i = await g.ask(_('Welcome! What can I do for you?', '어서 오세요! 무엇을 도와드릴까요?'), [_('Show me your goods', '물건을 볼래요'), _('Just looking', '그냥 왔어요')], 'yeoul'); if (i === 0) await g.shop(goods, { who: 'yeoul', line: _('Plenty of good things here. Take your time!', '좋은 물건 많아요. 천천히 보세요!') }); } }], events: [{ rect: [4, 5.3, 4.6, 0.9], on: 'action', at: [6.3, 6], r: 1.2, label: _('Counter', '계산대'), run: async g => g.shop(goods, { who: 'yeoul', line: _('Plenty of good things here. Take your time!', '좋은 물건 많아요. 천천히 보세요!') }) }], exits: [{ rect: [room.exit[0] - 1, 11.1, 2, 1], to: 'village', at: [15, 12.2], face: 'down' }] },
+      /* Ready-made shops. Change anything: the room, the keeper, what they say, goods, prices, what it takes to forge */
+      inn_in: K.indoor('inn', { out: ['village', [24.5, 11.1], 'down'], name: _('The Lamplight Inn', '등불 여관'), keeper: { sprite: 'noble', name: _('Dalhee', '달희') }, inn: { price: 8 }, say: { hello: _('Supper\'s warm and the beds are clean.', '저녁은 따뜻하고 이불은 깨끗해요.'), morning: _('You slept like a log. The sun\'s already on the fountain.', '푹 주무시던데요. 분수에 벌써 해가 들었어요.') } }),
+      smithy_in: K.indoor('smithy', { out: ['village', [24.9, 21.6], 'down'], name: _('Gangcheol\'s Smithy', '강철네 대장간'), say: { hello: _('Mind the sparks. What do you need?', '불똥 조심하게. 뭐가 필요한가?') }, more: [{ label: _('About the bell', '종 이야기'), when: g => g.quest('bell') > 0, run: g => g.say('smithy_keeper', g.quest('bell') === 99 ? _('I cast that bell myself. Good to hear it again.', '그 종, 내가 만들었지. 다시 들으니 좋구먼.') : _('I cast that bell myself. It won\'t break, wherever it fell.', '그 종, 내가 만들었지. 어디에 떨어졌든 깨지진 않았을 걸세.')) }] }),
       house_in: { name: _('The blue-roofed house', '파란 지붕 집'), layout: room2, npcs: [{ id: 'sua', sprite: 'noble', at: [6.5, 7.6], talk: async g => { if (!g.flag('cake')) { g.set('cake'); await g.say('sua', _('I just baked a cake. Take one.', '마침 케이크를 구웠어. 하나 가져가.')); await g.grant('cake'); } else await g.say('sua', _('The windows of this house look pretty at night.', '이 집은 밤에 창문 불빛이 예뻐.')); } }], exits: [{ rect: [room2.exit[0] - 1, 10.1, 2, 1], to: 'village', at: [4.1, 11.8], face: 'down' }] },
       /* The way there. A road has one thing to see, one person to meet and one choice to make */
       road: {
