@@ -693,7 +693,7 @@ window.STORY = K => {
       main: { name: '마왕을 쓰러뜨리고 집에 가기', steps: ['발밑의 이불 줍기', '여울(왼쪽 위 여관)과 강철(오른쪽 위 대장간) 만나기', '버섯 3개(왼쪽 숲)와 광석(오른쪽 폐광) 구해 주기', '광장의 모래에게 가기', '위쪽 다리로: 은호 만나고 편지 전하기', '다리 건너 도윤에게', '마왕을 쓰러뜨리기: 회랑 끝 계단', '마왕이 하려던 말 듣기: 다리 건너 옆문', '수정을 들 사람 모으기: 여울, 강철, 다리의 은호', '광장의 수정 앞 모래에게 말 걸기', '저장이 끝날 때까지 버티기', '수정에 손 대기'], reward: { exp: 50 } }
     },
     system: {
-      text: { quest: '할 일', attack: '베기' }, net: { modes: [] }, menu: ['bag', 'stat', 'quest', 'save'],
+      text: { quest: '할 일', attack: '베기' }, net: { modes: [] }, menu: ['bag', 'stat', 'skill', 'quest', 'save'],
       hud: { extra: g => { const p = g.state && g.flag('pct'); return p ? ['저장 ' + p + '%'] : []; } },
       save: { mode: 'auto', slots: 3 },
       formula: { damage: (a, d, o) => (a - d / 2) * (o.enemy ? 0.75 : 1) + (Math.random() - 0.5) * 2 }   // 받는 피해는 키트 기본값의 3/4
