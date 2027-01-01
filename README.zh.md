@@ -9,7 +9,7 @@
 
 <img src="docs/images/battle.gif" width="600" alt="星光湖畔，银发剑士用闪电、寒冰、陨石和光柱与巨龙战斗">
 
-**[▶ 马上试玩](https://okchangwon.github.io/dot-rpg-kit/)** · [Lantern Village（英语、韩语）](https://okchangwon.github.io/dot-rpg-kit/lantern/) · [Five Heroes（韩语）](https://okchangwon.github.io/dot-rpg-kit/five/) · [Woke Up as the Hero（英语、韩语）](https://okchangwon.github.io/dot-rpg-kit/awake/?lang=en) · [地图编辑器](https://okchangwon.github.io/dot-rpg-kit/kit/?lang=zh)
+**[▶ 马上试玩](https://okchangwon.github.io/dot-rpg-kit/)** · [Five Heroes（韩语）](https://okchangwon.github.io/dot-rpg-kit/five/) · [Woke Up as the Hero（英语、韩语）](https://okchangwon.github.io/dot-rpg-kit/awake/?lang=en) · [Playground（试玩场）](https://okchangwon.github.io/dot-rpg-kit/kit/?lang=zh)
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **简体中文**
 

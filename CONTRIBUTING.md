@@ -15,7 +15,7 @@ Bug reports, new assets and documentation fixes are all welcome.
 
 After changing the art, run `python3 tools/assets.py` to refresh `assets/`. The guide lives in `src/shell.html`, once in English (`d-en`) and once in Korean (`d-ko`). To remake the README pictures, run `python3 tools/pack.py local story-sample.js` and then `python3 tools/shots.py en` and `python3 tools/shots.py ko`. The battle clip at the top is made by `python3 tools/hero.py` on its own.
 
-The public site is made by `python3 tools/site.py` from `site/`, the sample, `kit.html` and the two demo branches. GitHub puts it up when `main` or a demo branch is pushed.
+The public site is made by `python3 tools/site.py` from `site/`, `kit.html` (the playground) and the two demo branches. GitHub puts it up when `main` or a demo branch is pushed.
 
 ## Text and translation
 
