@@ -130,7 +130,7 @@ system: {
 }
 ```
 
-<img src="docs/images/ko/screens.png" alt="대화, 가방, 능력, 상점 화면">
+<img src="docs/images/ko/screens.png" alt="대화, 가방, 상태, 상점 화면">
 <img src="docs/images/ko/skins.png" alt="나무, 양피지, 석조, 마법서 스킨">
 
 ## 올리기

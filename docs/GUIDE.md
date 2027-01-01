@@ -326,8 +326,10 @@ system: {
   },
   motion: 1.2,                                   // animation strength, 0 to 1.5
   settings: ['lang', 'sound', 'graphics', 'motion'], // what players can change. Also { id, name, draw(box, g) }
-  // add a new tab, or replace a whole screen with screens
-  menu: ['bag', 'stat', 'quest', 'save', 'net',
+  // tabs, in order. The bag button opens bag, stat, skill, quest and your own tabs.
+  // The menu button opens save, net and settings. Your tab goes there too with group: 'system'.
+  // To replace a whole screen, use screens
+  menu: ['bag', 'stat', 'skill', 'quest', 'save', 'net',
     { id: 'craft', name: 'Craft', draw: (box, g) => {
         const b = document.createElement('button');
         b.className = 'wide'; b.textContent = 'Forge a sword from 2 iron ingots';
@@ -426,7 +428,7 @@ The contract for replacing storage, login and networking is in `docs/PLATFORM.md
 
 ## Playing together
 
-Players start from the **Co-op** tab in the bag. Only what the platform offers is shown, and the tab disappears if there is nothing.
+Players start from the **Co-op** tab in the menu (≡). Only what the platform offers is shown, and the tab disappears if there is nothing.
 
 | Code | What it does |
 |---|---|

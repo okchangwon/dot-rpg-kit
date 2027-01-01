@@ -3,8 +3,8 @@
 const sysBase = () => ({
   stats: { maxhp: { name: 'Max HP', base: 30, grow: 6, hide: true }, maxmp: { name: 'Max MP', base: 12, grow: 2, hide: true }, atk: { name: 'Attack', base: 3, grow: 1.5 }, mat: { name: 'Magic', base: 3, grow: 1.5 }, def: { name: 'Defense', base: 0, grow: 0.5 }, spd: { name: 'Speed', base: 0, grow: 0 }, crit: { name: 'Critical', base: 8, grow: 0, unit: '%' } },
   slots: { weapon: 'Weapon', shield: 'Shield', head: 'Head', body: 'Body', acc: 'Accessory' },
-  menu: ['bag', 'stat', 'quest', 'save', 'net'],                // { id, name, draw(box, g) } 를 넣으면 새 탭
-  text: { bag: 'Bag', stat: 'Stats', quest: 'Quests', save: 'Save', net: 'Co-op', hp: 'HP', mp: 'MP', gold: 'Gold', level: 'Lv', attack: 'Slash', talk: 'Talk', next: 'Next' },
+  menu: ['bag', 'stat', 'skill', 'quest', 'save', 'net'],       // { id, name, draw(box, g) } 를 넣으면 새 탭. save, net, settings와 group: 'system'은 ≡ 메뉴로, 나머지는 가방 버튼으로 들어간다
+  text: { bag: 'Bag', stat: 'Status', skill: 'Skills', quest: 'Quests', save: 'Save', net: 'Co-op', settings: 'Settings', hp: 'HP', mp: 'MP', gold: 'Gold', level: 'Lv', attack: 'Slash', talk: 'Talk', next: 'Next' },
   bag: { view: 'grid', filter: true }, equip: { view: 'doll' }, shop: { view: 'list', sellRate: 0.5 }, // 상점: list|grid, 되파는 값의 비율
   hud: { level: true, mp: true, gold: true, quest: true, extra: null }, // extra: g => ['글자', …]
   theme: { panel: '#1b3b41', deep: '#0f262c', bg: '#12292f', ink: '#fff3d8', dim: '#b5cdc6', hot: '#ff8f66', on: '#2b1a26', hp: '#e0503a', mp: '#4fa3d8', radius: 14, frame: 'line', skin: 'wood', image: null },
