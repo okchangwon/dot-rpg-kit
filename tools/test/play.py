@@ -20,7 +20,7 @@ with sync_playwright() as p:
     near('elder');ev("action()");done();near('bori');ev("action()");done();print('quests',ev("JSON.stringify(G.quests)"))
     near('tori');ev("action()");done();print('skills',ev("G.skills"))
     # 실제로 걸어서 숲으로
-    ev("()=>{hero.x=240;hero.y=610;keys.add('ArrowDown')}");pg.wait_for_timeout(1800);ev("keys.clear()");done();print('walk to',ev("[G.map,hero.x/16,hero.y/16]"))
+    ev("()=>{hero.x=240;hero.y=610;keys.add('ArrowDown')}");pg.wait_for_timeout(1800);ev("keys.clear()");done();print('walk to',ev("[G.map,hero.x/16,hero.y/16]"));ev("()=>{const a=S0.maps.road.layout.gates.south.at;hero.x=a[0]*16;hero.y=a[1]*16;keys.add('ArrowDown')}");pg.wait_for_timeout(1800);ev("keys.clear()");done();print('walk on to',ev("[G.map,hero.x/16,hero.y/16]"))
     # 버섯 사냥: 실제 베기
     r=ev("""async()=>{const log=[];G.hp=999;G.maxhp=999;for(const m of actors.filter(a=>a.kind===2&&a.id==='mush')){let n=0;while(!m.dead&&n++<40){hero.x=m.x-16;hero.y=m.y;hero.row=2;hero.kb=0;if(hero.anim==='hit'){hero.anim='idle'}action();await new Promise(r=>setTimeout(r,260))}log.push([m.dead,n])}return log}""");print('kill',r)
     ev("()=>{G.items.mushroom=Math.max(3,G.items.mushroom||0);S0.onKill(g,'mush')}");print('after',ev("[G.lv,G.exp,G.gold,JSON.stringify(G.items),G.quests.soup.step]"))

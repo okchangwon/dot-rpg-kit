@@ -5,7 +5,7 @@ Instructions for AI agents. The person asking may not write code, so you do the 
 ## Work in this order
 
 1. **Understand the request.** If it is one line, fill the gaps yourself. Ask at most two questions, and only when the answer would change the whole game. Use the person's language for the game and for talking to them.
-2. **Plan before writing code.** Read [docs/DESIGN.md](docs/DESIGN.md), then write a short plan: the story in three sentences, the maps, the prologue, the quest steps, the twist, the last scene, the epilogue. For each map add one line: its ground, its landmark, and the sides you enter and leave by. No two lines may match. Show it in a few plain lines and carry on, unless they asked to approve it first.
+2. **Plan before writing code.** Read [docs/DESIGN.md](docs/DESIGN.md), then write a short plan: the story in three sentences, the maps, the prologue, the quest steps, the twist, the last scene, the epilogue. For each map add one line: its ground, its landmark, and the sides you enter and leave by. No two lines may match. Then write the route in one line, such as `village → road → forest → cave`, with a road wherever a town would touch a cave or dungeon. Show it in a few plain lines and carry on, unless they asked to approve it first.
 3. **Write `game/story.js`.** Look up commands in [docs/GUIDE.md](docs/GUIDE.md) and every id in [docs/IDS.md](docs/IDS.md). `game/story-sample.js` is a longer example.
 4. **Run `python3 tools/check.py`** and fix everything under FIX. Read LOOK AT and SUGGESTIONS and decide. Run it again until it is clean.
 5. **Look at the pictures** in `dist/check/`: is there something to see on the first screen, is the path clear, are things spread out? Put the towns side by side: if two could be swapped without anyone noticing, change the ground of one.
@@ -16,7 +16,7 @@ If you can't run Python or a browser, open `game/index.html#check` where you can
 
 ## Size, unless they say otherwise
 
-15 to 20 minutes of play. 3 to 5 maps, 5 to 8 people, one main quest of 3 to 5 steps, 1 or 2 side quests, one boss, one ending. Finish a small game before making a big one. For a bigger one, build and check one chapter at a time.
+15 to 20 minutes of play. 3 to 5 places plus the short roads between them (roads don't count toward the 3 to 5), 5 to 8 people, one main quest of 3 to 5 steps, 1 or 2 side quests, one boss, one ending. Finish a small game before making a big one. For a bigger one, build and check one chapter at a time.
 
 ## Files
 
@@ -37,6 +37,18 @@ If you can't run Python or a browser, open `game/index.html#check` where you can
 - Remember things with `g.set('name')`, and read them with `g.flag('name')`
 - Use `languages: ['ko']` or `['en']` with plain strings. Only when they want both, write `{ en, ko }` everywhere
 - Never leave the player stuck: anything needed to go on must still be obtainable after a mistake or a defeat
+
+## A journey, not a menu
+
+The easy habit is a town with a mine to the east and a dungeon to the west. Every place is one step from home, so nothing feels far and nobody has traveled. So:
+
+- **Never open a town's edge straight into a cave, mine, dungeon or castle.** Put a road between: `K.autoRoad('meadow', 0, 0, 1, { from: 'north', to: 'south' })`. It is about two screens long and has two or three stops on it
+- **Places lead on to each other.** Town, road, forest, cave is a journey. Town with four doors is a menu. One side branch is enough
+- **Every road has one thing to see, one person to meet and one choice to make.** `layout.stops` says where they fit, in order from where you enter. Name what you want: `stops: ['bridge', 'camp', 'cart']`. If a road has nothing to say, leave it out: an empty walk is worse than none
+- **The road belongs to the story.** Someone coming back from where the hero is going, a cart that didn't make it, a sign with the destination on it. It is where the player learns what is ahead
+- **One or two weak fights, off the path,** and none near either end
+- **The land changes on the way.** Fields near home, darker and wilder near the goal. Two roads in one game need different themes or sides
+- **Walk it once, maybe twice.** After the goal is reached, open a way back: `g.warp`, a cart driver who offers a ride, or a shortcut that unlocks
 
 ## Maps that don't look the same
 
@@ -61,11 +73,12 @@ The easy habit is a cross of roads, a fountain in the middle and four houses in 
 
 ## A skeleton that works
 
-Three maps, one quest, a side secret, a boss, an ending. Copy the structure, not the story.
+Four maps, one quest, a side secret, a boss, an ending. Copy the structure, not the story.
 
 ```js
 window.STORY = K => {
   const home = K.autoTown('grove', 0, 0, 2, { landmark: 'well' });                                          // the story is about a well in the woods, so the town is too
+  const road = K.autoRoad('meadow', 0, 0, 2, { from: 'north', to: 'south', stops: ['cart', 'camp'] });                     // the way there. road.stops: where to put people, in order
   const wood = K.autoMap('forest', 32, 34, 5, { from: 'north', to: 'west', path: 'fork' }), cave = K.autoMap('cave', 30, 28, 4, { from: 'east', to: 'north' });
   const order = m => [...m.spots].sort((a, b) => Math.hypot(a[0] - m.entry[0], a[1] - m.entry[1]) - Math.hypot(b[0] - m.entry[0], b[1] - m.entry[1])); // spots from near the entry to far
   const wn = order(wood), cn = order(cave), deep = cn[cn.length - 1], well = home.landmark.at, door = home.doors[0].at;
@@ -87,7 +100,7 @@ window.STORY = K => {
     maps: {
       home: {                                                                   // 1. a safe place, someone who cares, a reason to go
         name: 'Hollow Village', layout: home,
-        exits: [K.gate(home.gates.south, 'wood', wood.gates.north)],
+        exits: [K.gate(home.gates.south, 'road', road.gates.north)],
         chests: [{ at: home.spots[0], item: 'potion' }], signs: [{ at: home.spots[3], obj: 'sign', text: 'Four clearings, four chimneys, one well. Please sing to it.' }],
         npcs: [
           { id: 'priest', sprite: 'priest', at: [well[0] - 1.8, well[1] + 1], talk: async g => {
@@ -112,14 +125,26 @@ window.STORY = K => {
           } }
         ]
       },
-      wood: {                                                                   // 2. learn one enemy alone, then in a group, then with a twist
+      road: {                                                                   // 2. one thing to see, one person, one choice. No fight near either end
+        name: 'The Old Road', layout: road,
+        exits: [K.gate(road.gates.north, 'home', home.gates.south), K.gate(road.gates.south, 'wood', wood.gates.north)],
+        signs: [{ at: road.sign, obj: 'sign', text: 'Humming Forest, half a day south. Someone added: too quiet.' }],
+        npcs: [{ id: 'carter', sprite: 'shop', at: road.stops[0].at, talk: async g => {
+          if (g.flag('carter')) return g.say('carter', g.quest('well') === 99 ? 'I hear it from the road now.' : g.flag('helped') ? 'Going round by the hills. Thank you.' : 'Still here. Still stuck.');
+          await g.say('carter', ['My horse heard something down there and ran.', 'It sounded like a child singing.']); g.set('carter');
+          if (await g.ask('Could you spare a potion for my leg?', ['Here', 'I need them'], 'carter') === 0 && g.has('potion')) { g.take('potion'); g.set('helped'); await g.say('carter', 'Then take this. Light is better than a sword in there.'); await g.give('lantern'); }
+        } }],
+        monsters: [{ type: 'slime', at: road.nook, count: 1, range: 2 }],
+        events: [{ id: 'camp', at: road.stops[1].at, obj: null, label: 'Rest', run: async g => { g.heal(); await g.say(null, 'The embers are still warm. Small footprints lead south.'); } }]
+      },
+      wood: {                                                                   // 3. learn one enemy alone, then in a group, then with a twist
         name: 'Humming Forest', layout: wood,
-        exits: [K.gate(wood.gates.north, 'home', home.gates.south), K.gate(wood.gates.west, 'cave', cave.gates.east)],
+        exits: [K.gate(wood.gates.north, 'road', road.gates.south), K.gate(wood.gates.west, 'cave', cave.gates.east)],
         signs: [{ at: wn[0], obj: 'sign', text: 'Something scratched out the arrow. The scratches are small.' }],
         monsters: [{ type: 'mush', at: wn[3], count: 1 }, { type: 'mush', at: wn[6], count: 2 }, { type: 'spider', at: wn[9], count: 2 }],
         chests: [{ at: wood.nook, item: 'shield' }, { at: wn[wn.length - 1], item: 'potion', count: 2 }]
       },
-      cave: {                                                                   // 3. rest, then the truth, then the choice
+      cave: {                                                                   // 4. rest, then the truth, then the choice
         name: 'Echo Cave', layout: cave,
         exits: [K.gate(cave.gates.east, 'wood', wood.gates.west)],
         monsters: [{ type: 'bat', at: cn[Math.floor(cn.length / 2)], count: 2 }],
@@ -144,6 +169,7 @@ window.STORY = K => {
 - [ ] Something happens in the first 30 seconds, and the player knows what to do next
 - [ ] Every fight, chest and person has a reason to be there
 - [ ] The first enemy appears alone. Nothing dangerous waits at an entrance
+- [ ] No town opens straight into a cave or dungeon, and every road has something to see, someone to meet and a choice
 - [ ] No two maps share the same ground, landmark and way through
 - [ ] There is at least one choice that someone remembers later
 - [ ] People say different things after the story moves on

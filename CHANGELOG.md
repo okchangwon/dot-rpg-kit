@@ -6,6 +6,9 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 
 ## Unreleased
 
+- `K.autoRoad(theme, 0, 0, number, { from, to, stops })` makes a short road between two places, with two or three stops such as a bridge, a camp or a broken cart
+- The story checker says so when a town's edge opens straight into a cave or dungeon, or when every way out of town is a dead end
+- The lantern village sample has a road between the village and the forest, and `AGENTS.md` explains how to make a journey
 - The starter story opens with a prologue that explains what to write there, and the lantern village sample has a short one of its own
 - Settings now show only what players need: language, sound, graphics quality and reduced motion, kept on the device. Time, weather and effect switches moved to a makers' section, shown in `kit.html` or with `#dev` at the end of a game's address. `system.settings` chooses the items
 - `tools/pack.py` writes the game's title and language into the page, so stores and link previews don't show "My game"

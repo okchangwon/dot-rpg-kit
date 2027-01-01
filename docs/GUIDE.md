@@ -92,7 +92,13 @@ const wood = K.autoMap('forest', 30, 34, 5, { from: 'south', to: 'east', path: '
 // from, to: south north west east. path: winding fork loop lake switchback
 wood.nook;             // the end of the side path, a good place for a chest
 
-exits: [K.gate(home.gates.north, 'wood', wood.gates.south)]     // leave by the north, arrive from the south
+// a short road to put between a town and a cave, about two screens long
+const road = K.autoRoad('meadow', 0, 0, 1, { from: 'south', to: 'north', stops: ['bridge', 'cart', 'camp'] });
+// stops: bridge camp cart shrine ruins farm market graves mill watch. Leave them out and it picks three
+road.stops[0].at;      // in front of the first stop you reach, a good place for a person. road.sign is a spot for a signpost
+
+exits: [K.gate(home.gates.north, 'road', road.gates.south)]     // leave by the north, arrive from the south
+// on the road: exits: [K.gate(road.gates.south, 'home', home.gates.north), K.gate(road.gates.north, 'wood', wood.gates.south)]
 ```
 
 Dungeons, castles and houses ignore `from`, `to` and `path`. Try the kinds under **New / settings** in the Maps tab.
