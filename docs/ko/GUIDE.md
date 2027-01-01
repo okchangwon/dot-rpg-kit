@@ -12,6 +12,7 @@
 - [현대 장면](#현대-장면)
 - [아이템 만들기](#아이템-만들기)
 - [기술](#기술)
+- [상점, 대장간, 여관](#상점-대장간-여관)
 - [퀘스트 만들기](#퀘스트-만들기)
 - [이벤트 만들기](#이벤트-만들기)
 - [언어](#언어)
@@ -216,6 +217,43 @@ skills: {
 | `dash` `blink` `phys` | 움직이는 거리. `phys: true`면 마력 대신 공격력을 씁니다 |
 | `heal` `buff: { time, mul, add, regen, guard }` `party` | 돕는 힘, 그리고 곁의 동료에게도 걸리는지 |
 | `cast` `big` `hit` `link` `step` `sound` `shake` | 발밑, 가운데, 맞은 적, 두 점 사이, 뻗는 길의 이펙트와 소리, 흔들림 |
+
+## 상점, 대장간, 여관
+
+`K.indoor(종류, { … })`는 들어갈 수 있는 가게 하나를 통째로 만듭니다. 내부 배치, 주인, 계산대, 하는 일까지 들어 있습니다. 종류는 `weaponshop`(무기점) `smithy`(대장간) `inn`(여관) `apothecary`(약방) `store`(잡화점)입니다. 모두 출발점일 뿐이고, 적은 것만 바뀌고 나머지는 기본값을 씁니다.
+
+```js
+maps: {
+  forge_in: K.indoor('smithy', {
+    out: ['town', [12, 9], 'down'],                   // 문을 나가면 갈 곳
+    name: '불씨 대장간', number: 2,                     // 짝수면 방의 좌우가 뒤집힌다
+    without: ['barrel'], add: [['lamp', 7, 9]],       // 빼기와 더하기
+    // objects: list => …  또는 직접 적은 목록. layout: 직접 그린 맵
+    keeper: { sprite: 'fisher', name: '물결' },
+    say: { hello: '또 왔구먼!', forge: '쇠부터 보여 주게.', bye: '잘 가게.' },
+    label: { forge: '하나 만들어 주세요', bye: '아니에요' },
+    goods: ['ore', { id: 'ingot', price: 25 }],       // 안 팔면 null
+    forge: {
+      make: [{ id: 'sword', need: { ingot: 2 }, gold: 20 }],
+      upgrade: { max: 5, need: [{ ore: 2 }, { ingot: 2 }], gold: [30, 80] }   // 단계마다. 마지막 줄은 되풀이
+    },
+    more: [{ label: '종 이야기', when: g => g.quest('bell') > 0, run: g => g.say('smithy_keeper', '그 종, 내가 만들었지.') }]
+  }),
+  inn_in: K.indoor('inn', { out: ['town', [20, 9], 'down'], inn: { price: 15 }, say: { morning: '벌써 일어났어?' } })
+}
+// 마을 맵에는 문을 단다
+exits: [{ rect: [11.5, 8, 1, 0.45], to: 'forge_in', at: [6.5, 10.5], face: 'up' }]
+```
+
+| 쓰는 법 | 하는 일 |
+|---|---|
+| `say` | `hello` 인사, `goods` 물건을 볼 때, `forge` 맡길 때, `bye` 그냥 갈 때. 여관은 `ask` `yes` `no` `poor`(돈이 모자랄 때) `night` `morning`도 |
+| `talk: async (g, t) => { … }` | 대화를 통째로 직접 쓰기. `t.goods()` `t.forge()` `t.inn()`이 각 화면을 열고, `t.serve()`는 원래 대화 |
+| `K.autoMap('inn', 0, 0, 1, { without, add, objects, floor, wall })` | 방만 만들기. `layout.places`에 주인, 계산대, 침대, 화로, 모루 자리가 있음 |
+| `await g.forge({ make, upgrade, who, line })` | 어디서든 대장간 창 열기. 강화한 장비는 +1로 보이고 주된 능력치가 한 단계에 15%씩 오름 |
+| `await g.inn({ price: 10, who, bed, hour: 7, save: true, say, onNight })` | 하룻밤 자기. 값을 치르면 아침이 되고 HP와 MP가 차며 저장할지 물어봄. 잤으면 true. `onNight`에는 꿈이나 밤손님 장면을 넣기 좋음 |
+
+게임 서버를 쓰면 이 가게의 물건, 제작법, 숙박비가 `world.json`에 저절로 들어갑니다.
 
 ## 퀘스트 만들기
 

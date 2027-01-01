@@ -8,6 +8,9 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 
 - 24 skills instead of 6: ice lance, blizzard, chain lightning, meteor, earthquake, leaf blades, tidal wave, poison mist, dark vortex, life drain, spinning slash, dash strike, blink, lullaby, spring rain, barrier, battle cry and tailwind are new. Enemies can be frozen, dizzy, asleep or slowed, and active help shows under the HP bar
 - Up to four skill buttons around the attack button. Pick a slot and tap a skill in the Skills tab, or press 1 to 4. New skills fill empty slots by themselves, and `system.skillSlots` sets the number
+- Shops you can walk into: `K.indoor('weaponshop' | 'smithy' | 'inn' | 'apothecary' | 'store', { … })`. The layout, keeper, every line, goods and prices can each be changed, or left as they are. 15 new indoor objects
+- `g.forge` makes gear from materials and strengthens it to +1, +2, +3. `g.inn` is a night's sleep with a morning after. Both work on a server, which lists such shops by itself
+- The lantern village has an inn and a smithy to go into
 - A practice yard in the lantern village sample: talk to Master Sol to try all 24 skills on dummies that never fall. `g.practice(map, at, face)` and `g.skillSlots(list)` make one in your own game, with the monsters `dummy` and `dummy_red`
 - The MP cost on a skill button has a small drop next to it
 - Every skill has its own picture on an element color, its own sound, and effects much larger than before: magic circles, a falling rock, a wave that rolls ahead. Effects can now be any size (`w`, `h`, `n`)
