@@ -7,7 +7,7 @@
 Art, sound, combat, shops, quests, saving and co-op are all built in.<br>
 No libraries and no image files. It runs straight in the browser.
 
-<img src="docs/images/battle.gif" width="420" alt="Fighting slimes, a mushroom and a moss golem in the village square">
+<img src="docs/images/battle.gif" width="600" alt="A silver-haired swordsman fights a dragon by a starlit lake with lightning, ice, a meteor and pillars of light">
 
 **English** · [한국어](README.ko.md)
 

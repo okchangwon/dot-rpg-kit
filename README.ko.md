@@ -7,7 +7,7 @@
 그림, 소리, 전투, 상점, 퀘스트, 저장, 함께하기가 모두 들어 있습니다.<br>
 외부 라이브러리도, 이미지 파일도 없이 브라우저에서 바로 돌아갑니다.
 
-<img src="docs/images/battle.gif" width="420" alt="광장에서 슬라임과 버섯, 이끼 골렘과 싸우는 게임 화면">
+<img src="docs/images/battle.gif" width="600" alt="별빛 호숫가에서 은발 검사가 번개, 얼음, 운석, 빛기둥으로 용과 싸우는 장면">
 
 [English](README.md) · **한국어**
 

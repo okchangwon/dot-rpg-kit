@@ -13,7 +13,7 @@
 5. 게임을 만드는 사람에게 영향이 있으면 `CHANGELOG.md`에 한 줄 적습니다
 6. 만들어진 파일까지 함께 커밋합니다
 
-사용법은 `src/shell.html`에 영어(`d-en`)와 한국어(`d-ko`)로 한 벌씩 있습니다. README 그림은 `python3 tools/pack.py local story-sample.js` 뒤에 `python3 tools/shots.py en`과 `python3 tools/shots.py ko`로 다시 만듭니다.
+사용법은 `src/shell.html`에 영어(`d-en`)와 한국어(`d-ko`)로 한 벌씩 있습니다. README 그림은 `python3 tools/pack.py local story-sample.js` 뒤에 `python3 tools/shots.py en`과 `python3 tools/shots.py ko`로 다시 만듭니다. 맨 위 전투 장면은 `python3 tools/hero.py`로 따로 만듭니다.
 
 ## 글과 번역
 
