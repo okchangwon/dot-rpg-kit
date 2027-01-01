@@ -1,0 +1,11 @@
+# When this demo changes, ask main to put the public site up again
+name: update site
+on:
+  push: { branches: [pickle-demo], paths: [game/**, tools/pack.py, .github/workflows/site.yml] }
+permissions: { actions: write }
+jobs:
+  ask:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: gh workflow run pages.yml --ref main -R "$GITHUB_REPOSITORY"
+        env: { GH_TOKEN: "${{ github.token }}" }
