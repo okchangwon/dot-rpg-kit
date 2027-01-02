@@ -6,6 +6,8 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js`, `game/dot-rpg-
 
 ## Unreleased
 
+- Skills cool down, each on its own, and the button fills up like a clock. Another skill can follow after a quarter of a second, so freezing and then striking works. Left out, the time fits the effect. Set it with `cool: 5`, or turn it off with `cool: 0`. `chant: 0.8` adds a chant that a hit breaks
+- A frozen or dizzy enemy that also falls asleep no longer wakes at the first hit
 - `?lang=en` at the end of the address picks the language, so a link can choose it. Switching in Settings still works and updates the address
 - `STORY.words` keeps translations in a table, for stories already written in one language: `words: { en: { '고마워!': 'Thank you!' } }`
 - Walking into another map no longer stops for a moment on slower phones. The maps next door are prepared a little at a time while you play, and drawing a map takes about 30% less time. Maps look exactly the same

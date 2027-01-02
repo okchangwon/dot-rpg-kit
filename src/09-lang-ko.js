@@ -855,6 +855,7 @@ DICT.ko = {
   'You reached level {0}': '레벨 {0}이 됐어요',
   'Everything goes dark…': '눈앞이 캄캄해졌다…',
   'You don\'t need that right now': '지금은 필요 없어요',
+  '{0}s': '{0}초',
   'Not enough MP': 'MP가 부족해요',
   'Depth of field': '피사계 심도',
   'Bloom': '블룸',

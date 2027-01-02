@@ -198,6 +198,8 @@ A hero can learn any number of skills and carry up to four. A new one goes into 
 
 Two or three are enough for a short game. Give a new one after a hard moment, and put enemies right after it where it shines.
 
+Every skill cools down on its own, so you can freeze a crowd and then hit it with something else. Without `cool` the kit picks a time: as long as the effect is on screen, until a storm or a boost ends, twice as long as it stops an enemy, and longer for strong ones. `cool: 0` turns it off.
+
 Make your own in `STORY.skills` by putting parts together. It works alone, in co-op and on a server.
 
 ```js
@@ -218,6 +220,7 @@ skills: {
 | `zone: { time, every }` `delay` | Stays and repeats, or lands a moment later |
 | `freeze` `stun` `sleep` `slow` `drain` | Seconds of each state. Shorter on bosses, and they don't sleep. `drain: 0.5` gives back half the damage |
 | `dash` `blink` `phys` | Distance to move. `phys: true` uses attack instead of magic |
+| `cool` `chant` | Seconds until it can be used again, and seconds of chanting before it goes off. A hit breaks the chant, and no MP is spent |
 | `heal` `buff: { time, mul, add, regen, guard }` `party` | Help, and whether friends nearby get it too |
 | `cast` `big` `hit` `link` `step` `sound` `shake` | Effects at the feet, in the middle, on each enemy, between two points, along a line, then sound and shaking |
 

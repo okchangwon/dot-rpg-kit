@@ -6,6 +6,7 @@
    힘     pow: 배율(마력, phys면 공격력) / push: 밀기, 음수면 당기기 / delay: 몇 초 뒤에 / zone: { time, every } 그 자리에 남아 되풀이
    덤     freeze, stun, sleep, slow: 몇 초 / drain: 입힌 피해에서 HP로 돌아오는 비율
    도움   heal: 회복 배율 / buff: { time, mul, add, regen, guard } / party: 곁의 동료에게도
+   간격   cool: 다시 쓸 수 있을 때까지 몇 초(안 적으면 coolOf가 정하고, 0이면 없음) / chant: 쓰기 전에 외우는 시간. 맞으면 끊긴다
    보임   cast: 발밑 / big: 가운데 한 번 / hit: 맞은 적마다 / link: 잇는 줄기 / sound, shake */
 const SKILL = {
   fire: { name: 'Fireball', mp: 4, pow: 1.5, shot: 'fireball', hit: 'fire_burst', cast: 'cast_fire', sound: 'fire', icon: ['fireball', 'fire'], desc: 'Throws a ball of fire ahead' },
@@ -36,6 +37,12 @@ const SKILL = {
 /* E = { mons() → 살아 있는 몬스터, hit(u, m, s, kx, ky, push) → 입힌 피해, status(u, m, 종류, 초), heal(u, n), free(x, y) → 걸을 수 있나, wall(x, y) → 막혔나(물 위는 아니다),
          shoot(u, s, x, y, vx, vy), fx(이름, x, y, { on, late, to }), go(u, s, dx, dy, 거리, 초) }
    u = { x, y, r: 바라보는 쪽 } */
+/* 쿨타임을 안 적은 기술의 값. look: 화면에 보이는 길이. 그보다 오래 남는 효과가 있으면 그게 끝날 때까지,
+   적을 멈추는 기술은 멈추는 시간의 두 배(적도 움직일 틈이 있게), 센 기술과 무적이 되는 기술은 더 길게 */
+function coolOf(s, look = 0.5) {
+  if (s.cool !== undefined) return Math.max(0, +s.cool || 0);
+  const t = Math.max(0.3, look, s.zone ? s.zone.time : 0, s.buff ? s.buff.time || 0 : 0, 2 * Math.max(s.freeze || 0, s.stun || 0, s.sleep || 0), s.pow >= 2 ? s.pow : 0, s.heal || s.blink ? 2 : 0, s.dash ? 1 : 0); return Math.ceil(t * 10 - 1e-6) / 10;
+}
 function makeSkills(D, E) {
   const Q = [], DIR = [[0, 1], [0, -1], [1, 0], [-1, 0]], later = (t, f) => t > 0 ? Q.push({ t, f }) : f();
   const near = (x, y, r) => E.mons().map(m => [Math.hypot(m.x - x, m.y - y), m]).filter(q => q[0] < r).sort((a, b) => a[0] - b[0]);
@@ -63,4 +70,4 @@ function makeSkills(D, E) {
     }
   };
 }
-if (typeof module !== 'undefined') module.exports.makeSkills = makeSkills;
+if (typeof module !== 'undefined') Object.assign(module.exports, { makeSkills, coolOf });

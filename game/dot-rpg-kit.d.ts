@@ -236,7 +236,11 @@ interface Story {
   items?: { [id: string]: Item };
   /** New characters by recoloring */
   chars?: { [id: string]: { base: CharId; name?: Words; role?: Words; hair?: any[]; cloth?: any[]; trim?: any[]; [more: string]: any } };
-  skills?: { [id: string]: { name?: Words; mp?: number; pow?: number; desc?: Words; icon?: Icon; [part: string]: any } };
+  skills?: { [id: string]: { name?: Words; mp?: number; pow?: number; desc?: Words; icon?: Icon;
+    /** Seconds before it can be used again. Left out, it fits the effect. 0 for none */
+    cool?: number;
+    /** Seconds of chanting first. A hit breaks it */
+    chant?: number; [part: string]: any } };
   music?: { [id: string]: any };
   system?: System;
   online?: { grants?: { [id: string]: any }; shops?: any[]; battles?: { [id: string]: any }; warps?: any[]; [more: string]: any };

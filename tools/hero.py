@@ -35,7 +35,7 @@ STAGE = r"""() => {
   ui.abort(); ev.busy = 0; ev.fade = 0; ev.tasks.length = 0; grace = 0; window.MANUAL = true; G.mp = G.maxmp = 999; setGfx(2);
   const foe = (t, x, y, hp, o) => { const m = mkMon(t, x * 16, y * 16, { range: 20, sight: 20 }); m.hp = m.max = hp; m.seen = true; m.mon = { ...m.mon, drops: [], stat: { ...m.mon.stat, exp: 0, gold: 0, ...(t === 'dragon' ? { spd: 3 } : {}) } }; Object.assign(m, o); addActor(m); return m; };
   const F = { a: foe('goblin_red', 21.8, 16.4, 52), b: foe('mush', 23.6, 17.2, 46), c: foe('slime', 24.8, 16.2, 46), d: foe('skeleton', 14.8, 15, 78), e: foe('imp', 15.4, 18.4, 78), f: foe('skeleton_gold', 25.6, 18.6, 108), D: foe('dragon', 22.6, 14, 900, { cd: 2.4 }) };
-  const face = d => { hero.row = { down: 0, up: 1, right: 2, left: 3 }[d]; }, go = (...k) => { keys.clear(); for (const d of k) keys.add('Arrow' + d); }, cast = (k, d) => () => { go(); if (d) face(d); hero.anim = 'idle'; hero.cast = 0; G.mp = 999; castSkill(k); }, slash = d => () => { go(); face(d); action(); };
+  const face = d => { hero.row = { down: 0, up: 1, right: 2, left: 3 }[d]; }, go = (...k) => { keys.clear(); for (const d of k) keys.add('Arrow' + d); }, cast = (k, d) => () => { go(); if (d) face(d); hero.anim = 'idle'; hero.cast = 0; clearCool(); G.mp = 999; castSkill(k); }, slash = d => () => { go(); face(d); action(); };
   window.PLAN = __PLAN__; window.F = F; window.NOW = 0; window.CLK = performance.now(); last = CLK;
   window.step = () => { for (let i = 0; i < 3; i++) { while (PLAN.length && PLAN[0][0] <= NOW) PLAN.shift()[1](); CLK += __MS__ / 3; NOW += __MS__ / 3000; loop(CLK); } return view.toDataURL(); };
 }"""

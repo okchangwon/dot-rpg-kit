@@ -856,6 +856,7 @@ DICT.zh = {
   'You reached level {0}': '升到了{0}级',
   'Everything goes dark…': '眼前一片漆黑……',
   'You don\'t need that right now': '现在不需要',
+  '{0}s': '{0}秒',
   'Not enough MP': 'MP不足',
   'Depth of field': '景深',
   'Bloom': '泛光',

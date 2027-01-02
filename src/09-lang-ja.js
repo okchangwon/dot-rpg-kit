@@ -856,6 +856,7 @@ DICT.ja = {
   'You reached level {0}': 'レベル{0}になりました',
   'Everything goes dark…': '目の前が真っ暗になった…',
   'You don\'t need that right now': '今は必要ありません',
+  '{0}s': '{0}秒',
   'Not enough MP': 'MPが足りません',
   'Depth of field': '被写界深度',
   'Bloom': 'ブルーム',

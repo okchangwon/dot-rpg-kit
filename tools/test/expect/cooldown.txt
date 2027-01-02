@@ -1,0 +1,11 @@
+seconds fire 0.6, lance 0.6, ice 2.4, snow 3, bolt 2.4, chain 0.6, meteor 3.6, quake 3, leaf 0.6, wind 0.7, wave 0.6, mist 4, vortex 0.8, drain 0.6, holy 3, spin 0.5, dash 1, blink 2, lull 10, heal 2, regen 10, guard 14, might 12, haste 12
+same skill, pressed 20 times at once, used 1
+freeze then hit {'frozen': 'freeze', 'meteorWaitsItsTurn': True, 'meteorUsed': True, 'hurt': True, 'stillFrozen': ['freeze', True], 'fireToo': True}
+thaws True not frozen forever True
+frozen then lullaby, still frozen after a hit ['freeze', True, True]
+cool 0 True
+chant [99, 900, True, 96, True] broken by a hit [99, 900, False, 0]
+buttons [True, True, False]
+  ready again 0
+new game clears 0
+menu ['MP 16 · 3.6초', 'MP 5 · 2.4초', 'MP 4']
