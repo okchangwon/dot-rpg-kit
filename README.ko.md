@@ -152,6 +152,8 @@ python3 tools/pack.py muse      # 뮤즈 스페이스
 python3 tools/pack.py server    # 직접 운영하는 서버
 ```
 
+게임이 쓰는 것만 담기 때문에 가벼운 게임은 파일도 가볍습니다. 시작용 게임은 856KB가 아니라 453KB입니다. Vite와 webpack에서도 `npm i github:okchangwon/dot-rpg-kit`으로 쓸 수 있습니다. [쓰는 것만 담기](docs/ko/PLATFORM.md#쓰는-것만-담기)를 보세요.
+
 | 함께하기 방식 | 쓰임 | 속임수 방지 |
 |---|---|---|
 | 서로 나누기 | 친구 2~4명 협동 | 없음. 믿는 사람끼리 |

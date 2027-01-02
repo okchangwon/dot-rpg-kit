@@ -5,6 +5,8 @@ You need Python and Playwright (`pip install playwright pillow`, `playwright ins
 | File | What it checks |
 |---|---|
 | `play.py` | The sample story from start to end, whether every map can be crossed, the editor, the asset browser |
+| `slim.py` | The small kit draws and plays the same as the whole one, one thing at a time (`--all` for everything), and Python and JavaScript cut it the same way |
+
 | `maps.py` | Generated towns and wild maps in many shapes: every gate, door and open spot can be reached |
 | `lang.py` | Starting language, switching, asking the first time, missing translations |
 | `guide.py` | Plays the guide's own code for maps, items, quests and events, in both languages |

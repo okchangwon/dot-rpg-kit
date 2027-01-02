@@ -505,7 +505,7 @@ events: [
   }
 }</code></pre>
 <h2>Where the game runs</h2>
-<p>The same story can run on a device, as a Pickle mini-app, as a Muse space, as an artifact or on your own server. Change only <code>platform.js</code> in the download, then pack it, for example with <code>python3 tools/pack.py pickle</code>.</p>
+<p>The same story can run on a device, as a Pickle mini-app, as a Muse space, as an artifact or on your own server. Change only <code>platform.js</code> in the download, then pack it, for example with <code>python3 tools/pack.py pickle</code>. The packed file holds only what the game uses. If a name is put together while the game runs and never written out, add <code>keep: ['golem']</code> to the story. Vite and webpack are covered in <code>docs/PLATFORM.md</code>.</p>
 <pre><code>// game/platform.js
 window.PLATFORM = 'pickle';   // auto, local, pickle, muse, artifact
 
@@ -948,7 +948,7 @@ events: [
   }
 }</code></pre>
 <h2>어디서 돌릴지 정하기</h2>
-<p>같은 이야기를 내 기기, 피클 미니앱, 뮤즈 스페이스, 아티팩트, 직접 운영하는 서버에 올릴 수 있습니다. 내려받은 묶음의 <code>platform.js</code>만 바꾸고 <code>python3 tools/pack.py pickle</code>처럼 묶으세요.</p>
+<p>같은 이야기를 내 기기, 피클 미니앱, 뮤즈 스페이스, 아티팩트, 직접 운영하는 서버에 올릴 수 있습니다. 내려받은 묶음의 <code>platform.js</code>만 바꾸고 <code>python3 tools/pack.py pickle</code>처럼 묶으세요. 묶은 파일에는 게임이 쓰는 것만 들어갑니다. 실행 중에 이름을 이어 붙여 만들고 어디에도 그대로 적지 않은 것이 있다면 이야기에 <code>keep: ['golem']</code>을 더하세요. Vite와 webpack은 <code>docs/ko/PLATFORM.md</code>에 있습니다.</p>
 <pre><code>// game/platform.js
 window.PLATFORM = 'pickle';   // auto, local, pickle, muse, artifact
 

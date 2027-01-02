@@ -6,6 +6,8 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 
 ## Unreleased (pickle-demo)
 
+- Packed games hold only what they use. `tools/pack.py` leaves out the art, monsters, items, skills, music, maps and features a story doesn't need, after playing every scene and drawing every map to make sure nothing changed. The starter game goes from 856 KB to 453 KB. `keep: ['name']` in the story keeps something, `--whole` turns it off. When you move a game to this version, bring `slim/` and `tools/` along
+- The kit works with Vite and webpack: `import { boot } from 'dot-rpg-kit'`, one line of configuration, and `npx dot-rpg-kit check` to try the small game. Examples are in `examples/vite` and `examples/webpack`
 - Classes: Swordsman, Mage, Archer and Cleric, each with its own stats, growth, skills by level, gear and basic attack. `hero: { job: 'mage' }` starts as one and `await g.job()` lets the player choose. They are defaults: change any part in `STORY.jobs`, add your own or leave them out. Games without classes play as before
 - `tools/check.py` answers the class screen, so a story that opens it can be checked to the end
 - The basic attack can be changed in a class, on a weapon or in `system.attack`: shooting arrows or magic, reach, speed, which stat it uses, MP back on each hit

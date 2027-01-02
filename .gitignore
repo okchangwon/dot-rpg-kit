@@ -7,3 +7,5 @@ __pycache__/
 examples/server/world.json
 examples/server/custom.js
 dist/
+examples/webpack/public/*.js*
+examples/webpack/public/*.txt
