@@ -134,6 +134,8 @@ python3 tools/pack.py muse      # Muse空间
 python3 tools/pack.py server    # 自己的服务器
 ```
 
+文件里只包含游戏用到的内容。也可以在Vite和webpack中使用，从GitHub安装即可（[英文说明](docs/PLATFORM.md#only-what-the-game-uses)）。
+
 如何把存档、登录和网络接入自己的服务，见[PLATFORM.md（英文）](docs/PLATFORM.md)。可运行的服务器示例在[`examples/server`](examples/server/README.md)。
 
 ## 当前状态

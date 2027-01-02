@@ -615,7 +615,7 @@ system: {
 
 ## Where the game runs
 
-The same story can run on a device, as a Pickle mini-app, as a Muse space, as an artifact or on your own server. Change only `platform.js` in the download, then pack it, for example with `python3 tools/pack.py pickle`.
+The same story can run on a device, as a Pickle mini-app, as a Muse space, as an artifact or on your own server. Change only `platform.js` in the download, then pack it, for example with `python3 tools/pack.py pickle`. The packed file holds only what the game uses. If a name is put together while the game runs and never written out, add `keep: ['golem']` to the story. Vite and webpack are covered in `docs/PLATFORM.md`.
 
 ```js
 // game/platform.js

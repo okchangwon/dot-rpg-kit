@@ -255,6 +255,8 @@ interface Story {
   /** Saves are kept under this name. Don't change it later */
   id: string;
   languages?: Lang[]; askLanguage?: boolean;
+  /** Names to keep in the packed game although the story never writes them out */
+  keep?: string[];
   /** Translations kept in a table: { en: { '안녕': 'Hello' } }. The left side is the text exactly as it is written in the story */
   words?: { [lang: string]: { [text: string]: string } };
   title: Words;
@@ -315,6 +317,6 @@ interface Kit {
   RULE: any; SYS: any; SAVE: any; NET: any; STORES: any; CHANNEL: any; LINK: any; HOSTS: any; FEEL: any; ui: any; platform: any; GameMap: any;
   lang: Lang; t(text: Words): string; setLang(lang: Lang): void; setSystem(o: System): void; setPlatform(p: any): void;
   defObj(...a: any[]): any; who(id: string): any; el(...a: any[]): HTMLElement; icon(...a: any[]): HTMLElement; squash(...a: any[]): void; atlas(...a: any[]): any; actors(): any[];
-  start(story: Story, saved?: any): void; mount(...a: any[]): void; bakeWorld(...a: any[]): any; saveWorld(...a: any[]): any; check(): any; checkText(r?: any): string; boot(root: HTMLElement): Promise<any>; tourMaps: any; overview: any; tryScenes: any;
+  start(story: Story, saved?: any): void; mount(...a: any[]): void; bakeWorld(...a: any[]): any; saveWorld(...a: any[]): any; check(): any; checkText(r?: any): string; boot(root: HTMLElement): Promise<any>; tourMaps: any; overview: any; tryScenes: any; story(): Story;
 }
 interface Window { STORY: (K: Kit) => Story; KIT: Kit; PLATFORM: any }

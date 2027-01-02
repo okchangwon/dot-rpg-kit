@@ -1,0 +1,13 @@
+Python and JavaScript agree, problems: 0
+small kit, everything in it 538 pictures, problems: 0  []
+functions of K 24 problems: 0
+chars one at a time 4 problems: 0
+monsters one at a time 4 problems: 0
+items one at a time 13 problems: 0
+effects one at a time 10 problems: 0
+objects one at a time 25 problems: 0
+terrain one at a time 7 problems: 0
+maps one at a time 36 problems: 0
+skill one at a time 9 problems: 0
+music one at a time 5 problems: 0
+sound one at a time 12 problems: 0

@@ -21,6 +21,65 @@ python3 tools/pack.py server     # game/platform.server.js 를 쓴다
 
 내 환경을 더하려면 `game/platform.내이름.js`를 만들고 `python3 tools/pack.py 내이름`을 실행하세요.
 
+## 쓰는 것만 담기
+
+만드는 동안에는 키트의 모든 것이 들어 있습니다. 완성본에서는 게임이 쓰지 않는 몬스터, 아이템, 기술, 음악, 맵, 기능이 빠집니다. 시작용 게임은 856KB에서 453KB로(gzip 279 → 174KB), 샘플 이야기는 876KB에서 538KB로 줄어듭니다. 이야기는 고칠 것이 없습니다.
+
+| 가진 것 | 하는 일 |
+|---|---|
+| 브라우저만 | `game/index.html`을 열거나 `game` 폴더를 그대로 올립니다. 빠지는 것 없이 똑같이 돌아갑니다 |
+| 파이썬 | `python3 tools/pack.py local`. [Playwright](https://playwright.dev/python/)가 있으면 가장 작아집니다. 없으면 안 쓰는 기능만 빠지고 그림과 소리는 모두 남습니다 |
+| Vite | `npm i github:okchangwon/dot-rpg-kit` 뒤에 아래 플러그인 |
+| webpack | 설치는 같고, 아래 로더 |
+
+**빠지면 안 될 것이 빠지지 않게.** 쓰는 것은 이야기에 적힌 이름을 읽어서 찾는데, `g.give(목록[n])`처럼 이름이 드러나지 않을 수도 있습니다. 그래서 줄인 게임을 쓰기 전에 먼저 시험합니다. 모든 대화와 이벤트를 돌리고 모든 맵을 그려서 줄이지 않은 게임과 견줍니다. 장면이 찾았는데 없던 것은 다시 넣습니다. 그래도 다른 곳이 있으면 그림과 소리를 모두 남기고 이유를 알려 줍니다.
+
+시험하지 못한 장면은 목록으로 나옵니다. 그 장면이 이야기에 이름이 없는 것을 쓴다면 이야기 아무 곳에나 적어 두세요.
+
+```js
+keep: ['golem', 'crown', 'boss'],
+```
+
+묶은 파일을 직접 고치지 말고 `platform.<이름>.js`를 고친 뒤 다시 묶으세요. 그 환경에 함께하기가 없으면 관련 코드도 빠져 있습니다.
+
+`pack.py`에 붙이는 말: `--keep golem,crown`은 위와 같고, `--unchecked`는 시험을 건너뛰고, `--whole`은 아무것도 빼지 않습니다.
+
+### Vite와 webpack
+
+이야기는 그대로이고, 첫 줄만 `window.STORY = K => ({ … })` 대신 `export default K => ({ … })`로 시작합니다.
+
+```js
+// main.js
+import { boot } from 'dot-rpg-kit';
+import story from './story.js';
+boot(document.getElementById('game'), story);          // 필요하면 셋째 자리에 window.PLATFORM에 적을 값
+```
+
+```js
+// vite.config.js
+import dotRpgKit from 'dot-rpg-kit/vite';
+export default { plugins: [dotRpgKit()] };
+```
+
+```js
+// webpack.config.js
+module: { rules: [{ test: /slim[\\/]kit\.min\.js$/, use: 'dot-rpg-kit/webpack' }] }
+```
+
+개발 중에는 전부 들어 있습니다. 배포용 빌드에서는 안 쓰는 기능이 빠지고, 아래 명령을 한 번 돌린 뒤부터는 그림과 소리도 빠집니다.
+
+```
+npm i -D playwright && npx playwright install chromium
+npx dot-rpg-kit check "npm run build" dist     # 빌드 명령과 결과 폴더
+npm run build
+```
+
+결과는 `dot-rpg-kit.json`에 적힙니다. 프로젝트와 함께 보관하세요. 이야기를 고치면 이 명령을 다시 돌릴 때까지 빌드가 그림과 소리를 모두 남깁니다.
+
+- 둘 다 쓰는 설정: `{ keep: ['golem'], story: 'src/story', unchecked: true }`. `story`는 `import.meta.glob`처럼 보통의 import로 이어지지 않는 파일이 있을 때 적습니다
+- 게임이 화면 전체를 씁니다. 다른 페이지 안에 넣으려면 iframe을 쓰세요
+- npm에는 올라가 있지 않아 GitHub에서 설치합니다. 완성된 예시는 [examples/vite](../../examples/vite)와 [examples/webpack](../../examples/webpack)에 있습니다
+
 ## 환경 파일
 
 ```js

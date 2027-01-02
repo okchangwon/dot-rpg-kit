@@ -10,7 +10,7 @@ Instructions for AI agents. The person asking may not write code, so you do the 
 4. **Run `python3 tools/check.py`** and fix everything under FIX. Read LOOK AT and SUGGESTIONS and decide. Run it again until it is clean.
 5. **Look at the pictures** in `dist/check/`: is there something to see on the first screen, is the path clear, are things spread out? Put the towns side by side: if two could be swapped without anyone noticing, change the ground of one.
 6. **Read all the dialogue once more** as the player, and cut a third of it.
-7. **Hand it over**: how to open it (`game/index.html`), what it is about, how long it takes, and one or two ideas for what to add next. Pack it with `python3 tools/pack.py <place>` when they say where it goes ([docs/PLATFORM.md](docs/PLATFORM.md)).
+7. **Hand it over**: how to open it (`game/index.html`), what it is about, how long it takes, and one or two ideas for what to add next. Pack it with `python3 tools/pack.py <place>` when they say where it goes ([docs/PLATFORM.md](docs/PLATFORM.md)). Packing leaves out what the game doesn't use and tries every scene, so read what it prints.
 
 If you can't run Python or a browser, open `game/index.html#check` where you can, or go through the checklist below by hand and tell the person it hasn't been run.
 
@@ -27,7 +27,7 @@ If you can't run Python or a browser, open `game/index.html#check` where you can
 
 ## Rules that prevent most bugs
 
-- Use only ids from `docs/IDS.md`, or ones you define in `STORY.items`, `STORY.chars`, `STORY.skills` or `STORY.music`. Guessing an id is the most common mistake
+- Use only ids from `docs/IDS.md`, or ones you define in `STORY.items`, `STORY.chars`, `STORY.skills` or `STORY.music`. Guessing an id is the most common mistake. Write ids out whole: one put together while the game runs, like `'go' + 'lem'`, can't be found when the game is packed, so list it in `keep: ['golem']`
 - Positions are in tiles from the top left. Use `gates`, `entry`, `exit`, `spots`, and `doors` and `landmark` in towns, instead of guessing. `spots` are open places with room around them, in no particular order: measure from `entry` to know what is near
 - Join maps with `K.gate(home.gates.south, 'wood', wood.gates.north)`. Leave by the south and you arrive from the north. `Object.keys(layout.gates)` tells you which sides a map has
 - Put `await` before every `g.` command that takes time: `say`, `ask`, `give`, `move`, `battle`, `shop`, `warp`, `wait`, `fade`, `end`

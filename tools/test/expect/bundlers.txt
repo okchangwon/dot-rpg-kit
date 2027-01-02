@@ -1,0 +1,16 @@
+python ['walked', True, 'errors', []]
+vite before the check, everything stays: True
+vite ['Tried 5 scenes and every map: the same as the whole game']
+vite after it, less: True True ['walked', True, 'errors', []]
+vite keeps the license: True
+vite changed story, everything again: True
+vite ['Kept because a scene asked for them: crown']
+vite while developing ['walked', True, 'errors', []]
+webpack before the check, everything stays: True
+webpack ['Tried 5 scenes and every map: the same as the whole game']
+webpack after it, less: True True ['walked', True, 'errors', []]
+webpack keeps the license: True
+webpack changed story, everything again: True
+webpack ['Kept because a scene asked for them: crown']
+webpack while developing ['walked', True, 'errors', []]
+KB {'python': *, 'vite': *, 'webpack': *}

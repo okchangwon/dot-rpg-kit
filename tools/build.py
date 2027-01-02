@@ -47,3 +47,8 @@ def guide(lang, path, head, note):
 GEN = '<!-- Made by tools/build.py from src/shell.html. Do not edit -->'
 guide('en', 'docs/GUIDE.md', '| Code | What it does |', f'# Guide\n\n[한국어](ko/GUIDE.md)\n\n{GEN}\n\nThe same text as the Guide tab in `kit.html`.')
 guide('ko', 'docs/ko/GUIDE.md', '| 쓰는 법 | 하는 일 |', f'# 사용법\n\n[English](../GUIDE.md)\n\n{GEN}\n\n`kit.html`의 [사용법] 탭과 같은 내용입니다.')
+
+# The small kit is cut from the one above
+import shutil, subprocess
+if shutil.which('node') and os.path.isdir(os.path.join(R, 'node_modules', 'esbuild')): subprocess.run(['node', os.path.join(R, 'tools', 'slim.mjs')], check=True)
+else: print('slim/ was not made again. Run npm install once, and then npm run slim')

@@ -101,7 +101,7 @@ function overview(id) { const D = S0.maps[id], lay = layoutOf(id, D), m = built[
 let trial = null;
 async function tryScenes(o = {}) {
   const res = { played: 0, ended: false, problems: [], skipped: [] }, S = S0, ids = Object.keys(S.maps).filter(k => !o.maps || o.maps.includes(k)), wait = ms => new Promise(r => setTimeout(r, ms)), limit = o.limit || 25000, ran = new Set(), list = [];
-  if (typeof S.onStart === 'function' && !o.maps) list.push([S.start.map, 'open', 0, 'the opening (onStart)']);
+  if (typeof S.onStart === 'function' && (!o.maps || o.open)) list.push([S.start.map, 'open', 0, 'the opening (onStart)']);
   for (const id of ids) { (S.maps[id].npcs || []).forEach((n, i) => n.talk && list.push([id, 'npc', i, `character '${n.id || n.sprite}'`])); (S.maps[id].events || []).forEach((e, i) => list.push([id, 'event', i, `event '${e.id || i + 1}'`])); }
   const states = [['at the start', 0, 0], ['on the first step of every quest, last choice', 1, 9], ['on the last step of every quest', 98, 0], ['after every quest', 99, 0]];
   for (const [when, step, pick] of states) for (const [id, kind, i, nm] of list) {
@@ -115,4 +115,4 @@ async function tryScenes(o = {}) {
   }
   for (const [id, , , nm] of list) if (!ran.has(`${id} ${nm}`)) res.skipped.push(`map '${id}', ${nm}`); ui.abort(); return res;
 }
-Object.assign(window.KIT, { check: checkStory, checkText, overview, tryScenes });
+Object.assign(window.KIT, { check: checkStory, checkText, overview, tryScenes, story: () => S0 });

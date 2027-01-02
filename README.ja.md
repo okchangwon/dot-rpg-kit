@@ -134,6 +134,8 @@ python3 tools/pack.py muse      # ミューズスペース
 python3 tools/pack.py server    # 自分のサーバー
 ```
 
+ファイルにはゲームで使うものだけが入ります。ViteとwebpackでもGitHubからインストールして使えます（[英語の説明](docs/PLATFORM.md#only-what-the-game-uses)）。
+
 セーブ、ログイン、通信を自分のサービスにつなぐ方法は[PLATFORM.md（英語）](docs/PLATFORM.md)、動くサーバーの例は[`examples/server`](examples/server/README.md)にあります。
 
 ## いまの状態

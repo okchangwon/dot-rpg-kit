@@ -156,6 +156,8 @@ python3 tools/pack.py muse      # Muse space
 python3 tools/pack.py server    # your own server
 ```
 
+The file holds only what your game uses, so a small game stays small: the starter game is 453 KB instead of 856. Vite and webpack work too: `npm i github:okchangwon/dot-rpg-kit`. See [Only what the game uses](docs/PLATFORM.md#only-what-the-game-uses).
+
 | Playing together | Good for | Cheating |
 |---|---|---|
 | Peers share their state | Co-op for 2 to 4 friends | Not prevented. Play with people you trust |
