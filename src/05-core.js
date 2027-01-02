@@ -28,9 +28,11 @@ const hash = (x, y, s = 0) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(
 function vnoise(x, y, s) { const X = Math.floor(x), Y = Math.floor(y), fx = x - X, fy = y - Y, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy); return (hash(X, Y, s) * (1 - u) + hash(X + 1, Y, s) * u) * (1 - v) + (hash(X, Y + 1, s) * (1 - u) + hash(X + 1, Y + 1, s) * u) * v; }
 const clampi = (v, a, b) => v < a ? a : v > b ? b : v;
 
+const FLOOR = -9999;
 class Px { // 한 번만 쓰는 도트 도화지 (불러올 때만 사용)
-  constructor(w, h) { this.w = w; this.h = h; this.im = new ImageData(w, h); this.d = this.im.data; }
-  set(x, y, c) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const o = (y * this.w + x) * 4; this.d[o] = c[0]; this.d[o + 1] = c[1]; this.d[o + 2] = c[2]; this.d[o + 3] = 255; }
+  constructor(w, h, deep) { this.w = w; this.h = h; this.im = new ImageData(w, h); this.d = this.im.data; this.k = NaN; this.z = deep ? new Float32Array(w * h).fill(NaN) : null; }
+  at(y) { this.k = y; return this; } // 이펙트: 지금부터 찍는 점이 서 있는 땅의 줄. FLOOR면 바닥에 깔린 것
+  set(x, y, c) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const o = (y * this.w + x) * 4; this.d[o] = c[0]; this.d[o + 1] = c[1]; this.d[o + 2] = c[2]; this.d[o + 3] = 255; if (this.z) this.z[o >> 2] = this.k; }
   a(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? 0 : this.d[(y * this.w + x) * 4 + 3]; }
   clr(x, y) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[(y * this.w + x) * 4 + 3] = 0; }
   rect(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, c); }
