@@ -7,6 +7,7 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js`, `game/dot-rpg-
 ## Unreleased
 
 - Skill effects have depth. Magic circles lie on the ground, and spikes, pillars and wind go behind or in front of the hero, monsters, trees and houses, depending on where they stand. They used to be drawn on top of everything
+- The whirlwind opens into a round mouth, and light pillars, lightning, meteors and fire fade out at the top. They used to end in a straight line
 - Ten new skills for fighters, 34 in all. Swordplay: Sword Wave, Flurry, Leaping Slam, Counterstrike. Martial arts: Rapid Fists, Rising Fist, Flying Kick, Palm Blast, Focus. Archery: Arrow Rain. They grow with attack
 - Skills have a `kind`, and the Skills tab groups them by it. `system: { needWeapon: true }` asks for the right weapon
 - New parts for your own skills: `combo`, `leap`, `air`, and `firm` and `counter` in `buff`
