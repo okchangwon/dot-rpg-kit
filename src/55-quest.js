@@ -42,9 +42,9 @@ const QG = { key: '', acc: 0, idle: 0, counts: {}, at: null, side: false, marks:
   tick(dt) {
     QG.idle += dt; if ((QG.acc -= dt) > 0) return; QG.acc = 0.25; QG.show(); const o = SYS.quest, Q = S0.quests || {}; QG.marks = [];
     if (o.marks) for (const k in Q) { const D = Q[k], on = questOn(k), t = !G.quests[k] && D.from && ok(D.when) ? [D.from, '!'] : on && questReady(k) && questBack(D) ? [questBack(D), '?'] : null, p = t && questPlace(t[0]); if (p && p.who) { const m = [p.who, t[1], questSide(k)], i = QG.marks.findIndex(m => m[0] === p.who), old = QG.marks[i], w = m => (m[1] === '?' ? 2 : 0) + (m[2] ? 0 : 1); if (!old) QG.marks.push(m); else if (w(m) > w(old)) QG.marks[i] = m; } }
+    const px = (devicePixelRatio || 1) / SCL, a = $('qnow'), b = $('pad'); QG.top = ((a.hidden ? $('bars').offsetHeight + $('hud').offsetTop : a.offsetTop + a.offsetHeight) + 14) * px; QG.low = b.offsetTop ? (b.offsetTop - 12) * px : H - 20;
     QG.at = null; const k = questNow(); if (!k || !o.guide || o.guide === 'off' || o.guide === 'lost' && QG.idle < o.lost) return; const D = Q[k], s = Array.isArray(D.to) ? D.to[G.quests[k].step - 1] : D.to, p = questPlace(questReady(k) && questBack(D) || s); if (!p) return;
     QG.at = p.map === G.map ? p.x === undefined ? null : p : questWay(p.map); QG.side = questSide(k);
-    const px = (devicePixelRatio || 1) / SCL, a = $('qnow'), b = $('pad'); QG.top = ((a.hidden ? $('bars').offsetHeight + $('hud').offsetTop : a.offsetTop + a.offsetHeight) + 14) * px; QG.low = b.offsetTop ? (b.offsetTop - 12) * px : H - 20;
   },
   /* 게임 화면 위에 도트로 그린다 */
   draw(c) {
