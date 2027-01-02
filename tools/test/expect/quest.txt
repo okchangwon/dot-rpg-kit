@@ -1,23 +1,24 @@
 before [['bo!'], None, None]
 when ['ann!', 'bo!']
-taken [['ann!'], 'Bring 3 caps 0/3', [10, 20]]
-two ['Bring 3 caps 2/3', False]
+taken [['ann!'], '서브 Bring 3 caps 0/3', [10, 20]]
+two ['서브 Bring 3 caps 2/3', False]
 through an event [4, 16]
 there None
-ready ['Bring 3 caps 3/3', True, None]
+ready ['서브 Bring 3 caps 3/3', True, None]
 back [10, 1]
 tell [['ann!', 'bo?'], [5, 10]]
-newest One 풀 슬라임 0/2 동굴 박쥐 0/1
-no pointing ['Two 풀 슬라임 1/2 동굴 박쥐 0/1', None]
+newest 서브 One 풀 슬라임 0/2 동굴 박쥐 0/1
+no pointing ['서브 Two 풀 슬라임 1/2 동굴 박쥐 0/1', None]
 map:id [10, 20]
 main first ['Go', [3, 3]]
 last step [['ann?', 'bo?'], [15, 10]]
 tab ['Keys|true|', 'Hunt|false|', 'Caps|false|보상 5 회복 물약 ×2']
-follow ['cap', 'Bring 3 caps 3/3', 'Caps', 'cap']
+follow ['cap', '서브 Bring 3 caps 3/3', 'Caps', 'cap']
+main and side [[True, False, ['botrue', 'annfalse']], True]
 done [[None, True], 'Tell Ann', ['ann?']]
 not lost yet [[], None]
 lost [15, 10]
-no count Three
+no count 서브 Three
 off None
 checker 4
 no quests [[], None, None]

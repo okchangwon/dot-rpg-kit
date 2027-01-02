@@ -22,7 +22,7 @@ window.STORY = K => {
     /* Quests: steps are the hints shown at each stage, need is handed over at the end, reward is what you get */
     quests: {
       soup: { from: 'bori', to: 'forest', name: _('Bori\'s mushroom soup', '보리의 버섯 수프'), steps: [_('Gather 3 cap shrooms in the forest down the road', '남쪽 길 끝의 숲에서 갓버섯 3개를 모으자'), _('Bring the mushrooms to Bori', '보리에게 버섯을 가져다주자')], need: { mushroom: 3 }, reward: { gold: 60, exp: 20, items: { sword: 1, soup: 2 } } },
-      bell: { from: 'elder', to: ['forest', 'cave', 'elder'], name: _('The missing bell', '사라진 종소리'), steps: [_('Find the key to the iron gate at the end of the forest', '숲 끝의 쇠창살 문을 열 열쇠를 찾자'), _('Search the depths of the cave', '동굴 깊은 곳을 살펴보자'), _('Return the bell to Elder Hanul', '촌장 한울에게 종을 돌려주자')], need: { bell: 1 }, reward: { gold: 150, exp: 60, items: { ring: 1 } } }
+      bell: { main: true, from: 'elder', to: ['forest', 'cave', 'elder'], name: _('The missing bell', '사라진 종소리'), steps: [_('Find the key to the iron gate at the end of the forest', '숲 끝의 쇠창살 문을 열 열쇠를 찾자'), _('Search the depths of the cave', '동굴 깊은 곳을 살펴보자'), _('Return the bell to Elder Hanul', '촌장 한울에게 종을 돌려주자')], need: { bell: 1 }, reward: { gold: 150, exp: 60, items: { ring: 1 } } }
     },
 
     /* Rewards given during the story (g.grant), and what a game server checks. A single-player game only needs grants */

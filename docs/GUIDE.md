@@ -372,11 +372,13 @@ onKill: (g, type) => {
 
 - `from`: who asks. Add `when: g => g.quest('first') === 99` if they only ask later
 
-- `to`: a person, an event, a chest or a map by its id, `'cave:lever'` when two maps use the same id, or `{ map: 'cave', at: [9, 4] }`. Write `null` for a step the player should work out alone. On another map the arrow points to the exit. If the way there is an event and not an exit, write `to: 'cave'` on that event
+- `to`: a person, an event, a chest or a map by its id, `'cave:lever'` when two maps use the same id, or `{ map: 'cave', at: [9, 4] }`. When it depends, write a function: `g => g.flag('key') ? 'gate' : 'forest'`. Write `null` for a step the player should work out alone. On another map the arrow points to the exit. If the way there is an event and not an exit, write `to: 'cave'` on that event
 
 - `back`: who to tell at the end, if it isn't the one who asked
 
-- `main: true` shows a quest before the others, and `secret: true` keeps its reward hidden
+- `main: true`: the quest the story can't go on without. It is gold, comes first in the tab and is followed by itself. Every other quest becomes a side quest in blue, and taking one doesn't move the arrow. Without any `main`, quests look alike and the newest is followed
+
+- `secret: true` keeps the reward hidden
 
 With two or more quests, the player picks the one to follow in the Quests tab. To show less, change `system.quest`: `{ guide: 'lost', lost: 45 }` brings the arrow out only after 45 seconds without progress, `guide: 'off'` never, and `marks`, `count` and `rewards` can be `false`.
 

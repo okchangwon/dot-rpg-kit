@@ -1107,6 +1107,10 @@ DICT.ko = {
   'Selected': '선택됨',
   'Following': '따라가는 중',
   'Follow': '따라가기',
+  'Main': '메인',
+  'Side': '서브',
+  'Finished': '끝난 퀘스트',
+  'New main quest: ': '새 메인 퀘스트: ',
   'EXP {0}': '경험치 {0}',
   'Reward': '보상',
   'No quests yet': '아직 받은 퀘스트가 없어요',
@@ -2487,6 +2491,10 @@ DICT.ja = {
   'Selected': '選択中',
   'Following': '追跡中',
   'Follow': '追跡する',
+  'Main': 'メイン',
+  'Side': 'サブ',
+  'Finished': '完了したクエスト',
+  'New main quest: ': '新しいメインクエスト: ',
   'EXP {0}': '経験値 {0}',
   'Reward': '報酬',
   'No quests yet': 'クエストはまだありません',
@@ -3903,6 +3911,10 @@ DICT.zh = {
   'Selected': '已选择',
   'Following': '追踪中',
   'Follow': '追踪',
+  'Main': '主线',
+  'Side': '支线',
+  'Finished': '已完成',
+  'New main quest: ': '新主线任务：',
   'EXP {0}': '经验 {0}',
   'Reward': '奖励',
   'No quests yet': '还没有任务',
@@ -7968,7 +7980,7 @@ const g = {
   gold(n) { srvNo('g.gold'); if (n < 0 && G.gold + n < 0) return false; G.gold += n; if (n > 0) { sfx('coin'); ui.toast(tr`${n} gold`, itemIcon('coin')); } ui.hud(); return true; },
   flag: k => G.flags[k], set(k, v = true) { G.flags[k] = v; }, add(k, n = 1) { return G.flags[k] = (G.flags[k] || 0) + n; },
   /* 퀘스트: quest(id) 단계 확인(0=없음) / quest(id, 단계) 진행 / questDone(id) 완료와 보상 */
-  quest(id, step) { const D = (S0.quests || {})[id]; if (!D) throw new Error(tr('Unknown quest: ') + id); const q = G.quests[id]; if (step === undefined) return q ? (q.done ? 99 : q.step) : 0; if (!q) { G.quests[id] = { step, done: false }; sfx('quest'); ui.toast(tr('New quest: ') + tr(D.name)); } else if (q.step !== step) { q.step = step; sfx('quest'); ui.toast(tr('Quest updated: ') + questStep(D, step)); } SAVE.want = true; ui.hud(); return step; },
+  quest(id, step) { const D = (S0.quests || {})[id]; if (!D) throw new Error(tr('Unknown quest: ') + id); const q = G.quests[id]; if (step === undefined) return q ? (q.done ? 99 : q.step) : 0; if (!q) { G.quests[id] = { step, done: false }; sfx('quest'); ui.toast(tr(D.main ? 'New main quest: ' : 'New quest: ') + tr(D.name)); } else if (q.step !== step) { q.step = step; sfx('quest'); ui.toast(tr('Quest updated: ') + questStep(D, step)); } SAVE.want = true; ui.hud(); return step; },
   kills: k => G.flags['count:' + k] || 0,
   async questDone(id) { const D = S0.quests[id], q = G.quests[id] || (G.quests[id] = { step: 1 }); if (q.done) return true; const r = D.reward || {}; if (NET.mode === 'server') { NET.story(); await NET.req({ t: 'quest', id }); } else if (!met(D)) return false; q.done = true; if (G.track === id) G.track = null; sfx('quest'); ui.toast(tr('Quest complete: ') + tr(D.name)); if (NET.mode === 'server') { for (const i in r.items || {}) { sfx('item'); await ui.got(i, r.items[i]); } } else { for (const i in D.need || {}) g.take(i, D.need[i]); if (r.gold) g.gold(r.gold); if (r.exp) gainExp(r.exp); for (const i in r.items || {}) await g.give(i, r.items[i]); } ui.hud(); SAVE.want = true; tell('quest', { id }); return true; },
   /* 보상: STORY.online.grants에 적어 둔 것을 준다. 혼자, 협동, 서버 방식에서 모두 똑같이 동작한다 */
@@ -8100,9 +8112,11 @@ const packState = () => { const s = { ...G, x: hero.x / 16, y: hero.y / 16, face
      from: 'bori'                 부탁하는 사람. 받기 전까지 !가 뜬다. when: g => … 으로 때를 정한다
      to: ['forest', 'elder']      단계마다 갈 곳. 하나만 적으면 모든 단계에 쓴다. null이면 그 단계는 안내하지 않는다
      back: 'bori'                 다 모으고 알릴 사람. 그때부터 ?가 뜬다. need나 kill이 있고 비워 두면 from과 같다
-   갈 곳은 인물 id, 이벤트나 상자 id, 맵 id, '맵:인물이나 이벤트', { map, at: [x, y] } 가운데 하나. 다른 맵이면 그리로 가는 출구를 가리킨다.
+   갈 곳은 인물 id, 이벤트나 상자 id, 맵 id, '맵:인물이나 이벤트', { map, at: [x, y] } 가운데 하나. g => … 로 적으면 그때그때 정한다. 다른 맵이면 그리로 가는 출구를 가리킨다.
    이벤트로 넘어가는 맵은 이벤트에 to: '맵'을 적으면 그 길도 안다 */
 const questOn = k => G.quests[k] && !G.quests[k].done && !!(S0.quests || {})[k];
+/* 메인과 서브: 본줄거리에 main: true를 적은 게임에서만 나눈다. 서브는 하늘색이고 표시가 조금 작다 */
+const questSplit = () => Object.values(S0.quests || {}).some(D => D.main), questSide = k => questSplit() && !S0.quests[k].main;
 /* 따라가는 퀘스트: 고른 것 → main: true인 것 → 가장 나중에 받은 것 */
 const questNow = () => { if (G.track && questOn(G.track)) return G.track; const L = Object.keys(G.quests).filter(questOn); return L.filter(k => S0.quests[k].main).pop() || L.pop() || null; };
 const questAsks = D => Object.keys(D.need || {}).length + Object.keys(D.kill || {}).length > 0;
@@ -8114,7 +8128,7 @@ const questReady = k => { const D = S0.quests[k]; return questAsks(D) ? met(D) :
 const questBack = D => D.back || (questAsks(D) ? D.from : null);
 /* 적은 곳을 실제 자리로: { map, x, y, who } */
 function questPlace(t) {
-  if (!t) return null; if (typeof t === 'object') return S0.maps[t.map] ? t.at ? { map: t.map, x: t.at[0] * 16, y: t.at[1] * 16 } : t.npc || t.event ? questPlace(`${t.map}:${t.npc || t.event}`) : { map: t.map } : null;
+  if (typeof t === 'function') t = t(g); if (!t) return null; if (typeof t === 'object') return S0.maps[t.map] ? t.at ? { map: t.map, x: t.at[0] * 16, y: t.at[1] * 16 } : t.npc || t.event ? questPlace(`${t.map}:${t.npc || t.event}`) : { map: t.map } : null;
   const [m, one] = t.includes(':') ? t.split(':') : [null, t], ids = m ? [m] : [G.map, ...Object.keys(S0.maps).filter(k => k !== G.map)];
   for (const sure of [true, false]) for (const id of ids) { const D = S0.maps[id]; if (!D) continue; if (id === G.map) { const a = actors.find(a => a.kind === 1 && a.id === one && !a.hidden); if (a) return { map: id, x: a.x, y: a.y, who: a }; }
     const n = (D.npcs || []).find(n => n.id === one && (!sure || ok(n.when))); if (n && !(id === G.map && sure)) return { map: id, x: n.at[0] * 16, y: n.at[1] * 16 }; const e = [...(D.events || []), ...(D.chests || [])].find(e => e.id === one && (!sure || ok(e.when))); if (e) return e.at ? { map: id, x: e.at[0] * 16, y: e.at[1] * 16 } : { map: id, x: (e.rect[0] + e.rect[2] / 2) * 16, y: (e.rect[1] + e.rect[3] / 2) * 16 }; }
@@ -8123,35 +8137,35 @@ function questPlace(t) {
 /* 다른 맵이면 그쪽으로 이어지는 첫 출구 */
 const mapWays = id => { const D = S0.maps[id] || {}; return [...(D.exits || []), ...(D.events || []).filter(e => e.to)].filter(e => S0.maps[e.to] && ok(e.when)); };
 function questWay(to) { const seen = new Set([G.map]), todo = mapWays(G.map).map(e => [e.to, e]); while (todo.length) { const [id, e] = todo.shift(); if (id === to) return e.rect ? { x: (e.rect[0] + e.rect[2] / 2) * 16, y: (e.rect[1] + e.rect[3] / 2) * 16 } : { x: e.at[0] * 16, y: e.at[1] * 16 }; if (seen.has(id)) continue; seen.add(id); for (const n of mapWays(id)) if (!seen.has(n.to)) todo.push([n.to, e]); } return null; }
-const QG = { key: '', acc: 0, idle: 0, counts: {}, at: null, marks: [], top: 40, low: 60,
+const QG = { key: '', acc: 0, idle: 0, counts: {}, at: null, side: false, marks: [], top: 40, low: 60,
   /* 상단 글. 바뀐 것이 있을 때만 다시 그린다 */
   show() {
     const o = SYS.quest, k = SYS.hud.quest ? questNow() : null, box = $('qnow'); if (!k) { if (QG.key) { QG.key = ''; QG.counts = {}; } box.hidden = true; return; }
-    const D = S0.quests[k], q = G.quests[k], C = o.count ? questCounts(D) : [], done = questAsks(D) && met(D), text = questStep(D, q.step), key = [k, q.step, text, done, ...C.map(c => c.have)].join('|'); box.hidden = false; if (key === QG.key) return;
-    const was = QG.key.split('|')[0] === k ? QG.counts : null; QG.key = key; QG.idle = 0; QG.counts = Object.fromEntries(C.map(c => [c.id, c.have])); box.classList.toggle('ready', done && C.length > 0);
-    box.replaceChildren(el('span', '', text + (C.length ? ' ' : '')), ...C.map(c => { const s = el('b', 'cnt' + (c.have >= c.n ? ' full' : '')); if (C.length > 1) s.append(c.kill ? el('small', '', MON[c.id] ? MON[c.id].name : c.id) : ITEM[c.id] ? icoEl(c.id, 1) : ''); s.append(`${c.have}/${c.n}`); if (was && c.have > (was[c.id] || 0)) s.classList.add('bump'); return s; }));
+    const D = S0.quests[k], q = G.quests[k], C = o.count ? questCounts(D) : [], done = questAsks(D) && met(D), text = questStep(D, q.step), key = [k, q.step, text, done, ...C.map(c => c.have)].join('|'); box.hidden = false; if (key === QG.key) return; const side = questSide(k);
+    const was = QG.key.split('|')[0] === k ? QG.counts : null; QG.key = key; QG.idle = 0; QG.counts = Object.fromEntries(C.map(c => [c.id, c.have])); box.classList.toggle('ready', done && C.length > 0); box.classList.toggle('side', side);
+    box.replaceChildren(...(side ? [el('i', 'qs', tr('Side')), ' '] : []), el('span', '', text + (C.length ? ' ' : '')), ...C.map(c => { const s = el('b', 'cnt' + (c.have >= c.n ? ' full' : '')); if (C.length > 1) s.append(c.kill ? el('small', '', MON[c.id] ? MON[c.id].name : c.id) : ITEM[c.id] ? icoEl(c.id, 1) : ''); s.append(`${c.have}/${c.n}`); if (was && c.have > (was[c.id] || 0)) s.classList.add('bump'); return s; }));
     if (was && done && C.length && C.some(c => c.have > (was[c.id] || 0))) sfx('quest'); ui.under();
   },
   /* 1초에 네 번: 개수, 머리 위 표시, 가리킬 곳 */
   tick(dt) {
     QG.idle += dt; if ((QG.acc -= dt) > 0) return; QG.acc = 0.25; QG.show(); const o = SYS.quest, Q = S0.quests || {}; QG.marks = [];
-    if (o.marks) for (const k in Q) { const D = Q[k], on = questOn(k), t = !G.quests[k] && D.from && ok(D.when) ? [D.from, '!'] : on && questReady(k) && questBack(D) ? [questBack(D), '?'] : null, p = t && questPlace(t[0]); if (p && p.who) { const i = QG.marks.findIndex(m => m[0] === p.who); if (i < 0) QG.marks.push([p.who, t[1]]); else if (t[1] === '?') QG.marks[i][1] = '?'; } }
+    if (o.marks) for (const k in Q) { const D = Q[k], on = questOn(k), t = !G.quests[k] && D.from && ok(D.when) ? [D.from, '!'] : on && questReady(k) && questBack(D) ? [questBack(D), '?'] : null, p = t && questPlace(t[0]); if (p && p.who) { const m = [p.who, t[1], questSide(k)], i = QG.marks.findIndex(m => m[0] === p.who), old = QG.marks[i], w = m => (m[1] === '?' ? 2 : 0) + (m[2] ? 0 : 1); if (!old) QG.marks.push(m); else if (w(m) > w(old)) QG.marks[i] = m; } }
     QG.at = null; const k = questNow(); if (!k || !o.guide || o.guide === 'off' || o.guide === 'lost' && QG.idle < o.lost) return; const D = Q[k], s = Array.isArray(D.to) ? D.to[G.quests[k].step - 1] : D.to, p = questPlace(questReady(k) && questBack(D) || s); if (!p) return;
-    QG.at = p.map === G.map ? p.x === undefined ? null : p : questWay(p.map);
+    QG.at = p.map === G.map ? p.x === undefined ? null : p : questWay(p.map); QG.side = questSide(k);
     const px = (devicePixelRatio || 1) / SCL, a = $('qnow'), b = $('pad'); QG.top = ((a.hidden ? $('bars').offsetHeight + $('hud').offsetTop : a.offsetTop + a.offsetHeight) + 14) * px; QG.low = b.offsetTop ? (b.offsetTop - 12) * px : H - 20;
   },
   /* 게임 화면 위에 도트로 그린다 */
   draw(c) {
     if (ev.busy || ev.fade > 0 || ui.dark || !G) return; const bob = calm ? 0 : Math.round(Math.sin(T * 4) * 1.4);
-    for (const [a, m] of QG.marks) if (!a.hidden && !(a.emoT > 0) && actors.includes(a)) c.drawImage(questArt(m), Math.round(a.x) - cam.x - 7, Math.round(a.y) - cam.y - a.sheet.h - 13 + (a.id === 'kid' ? 8 : 0) + bob);
+    for (const [a, m, z] of QG.marks) if (!a.hidden && !(a.emoT > 0) && actors.includes(a)) c.drawImage(questArt(m, z), Math.round(a.x) - cam.x - 7, Math.round(a.y) - cam.y - a.sheet.h - 13 + (a.id === 'kid' ? 8 : 0) + bob);
     const p = QG.at; if (!p || ui.bossOf()) return; const w = p.who, tx = (w ? w.x : p.x) - cam.x, ty = (w ? w.y : p.y) - cam.y - 8, hx = hero.x - cam.x, hy = hero.y - cam.y - 10, l = 14, r = W - 14, t = QG.top, b = Math.max(t + 30, QG.low), dx = tx - hx, dy = ty - hy, d = Math.hypot(dx, dy);
-    if (tx > l && tx < r && ty > t && ty < b) { if (d > 44 && !(w && QG.marks.some(m => m[0] === w))) c.drawImage(questArt(4), Math.round(tx) - 8, Math.round(ty) - (w ? 34 : 22) + bob); return; }
+    if (tx > l && tx < r && ty > t && ty < b) { if (d > 44 && !(w && QG.marks.some(m => m[0] === w))) c.drawImage(questArt(4, QG.side), Math.round(tx) - 8, Math.round(ty) - (w ? 34 : 22) + bob); return; }
     if (d < 30) return; let k = 1; if (dx > 0) k = Math.min(k, (r - hx) / dx); if (dx < 0) k = Math.min(k, (l - hx) / dx); if (dy > 0) k = Math.min(k, (b - hy) / dy); if (dy < 0) k = Math.min(k, (t - hy) / dy); k = Math.max(0, k); const i = Math.round(Math.atan2(dy, dx) / Math.PI * 8 + 16) % 16;
-    c.drawImage(questArt(i), Math.round(hx + dx * k + dx / d * bob) - 8, Math.round(hy + dy * k + dy / d * bob) - 8);
+    c.drawImage(questArt(i, QG.side), Math.round(hx + dx * k + dx / d * bob) - 8, Math.round(hy + dy * k + dy / d * bob) - 8);
   } };
 /* 금빛 느낌표와 물음표, 열여섯 방향 화살표(0 오른쪽, 4 아래) */
-const questPix = {}, questArt = k => questPix[k] || (questPix[k] = (() => {
-  const R = ['#8a4a1c', '#c77a1e', '#f0a82c', '#ffc93f', '#ffdf6e', '#fff4b8'].map(hexRGB); if (typeof k === 'string') { const S = k === '!' ? ['.####', '.####', '.####', '.####', '.####', '..##.', '..##.', '.....', '..##.', '..##.'] : ['.#####..', '#######.', '###.####', '.....###', '...####.', '..####..', '..###...', '........', '..###...', '..###...'], p = new Px(14, 14); S.forEach((s, y) => [...s].forEach((h, x) => { if (h === '#') p.set(x + (k === '!' ? 4 : 3), y + 2, R[s[x - 1] !== '#' && y < 7 ? 5 : y < 3 ? 4 : y < 8 ? 3 : 2]); })); return p.outline(INKC, INKC).canvas(); }
+const questPix = {}, questArt = (k, side = false) => questPix[k + (side ? 's' : '')] || (questPix[k + (side ? 's' : '')] = (() => {
+  const R = (side ? ['#1c4a7a', '#2a6fae', '#3f9ae0', '#62bdf5', '#9adcff', '#e4f7ff'] : ['#8a4a1c', '#c77a1e', '#f0a82c', '#ffc93f', '#ffdf6e', '#fff4b8']).map(hexRGB); if (typeof k === 'string') { const S = k === '!' ? ['.####', '.####', '.####', '.####', '.####', '..##.', '..##.', '.....', '..##.', '..##.'] : ['.#####..', '#######.', '###.####', '.....###', '...####.', '..####..', '..###...', '........', '..###...', '..###...'], p = new Px(14, 14); if (side) { S.splice(1, 1); S.splice(4, 1); } S.forEach((s, y) => [...s].forEach((h, x) => { if (h === '#' && !(side && k === '!' && x === 1)) p.set(x + (k === '!' ? 4 : 3), y + (side ? 4 : 2), R[s[x - 1] !== '#' && y < 7 ? 5 : y < 3 ? 4 : y < 8 ? 3 : 2]); })); return p.outline(INKC, INKC).canvas(); }
   const p = new Px(17, 17), a = k * Math.PI / 8, c = Math.cos(a), s = Math.sin(a); for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) { const u = (x - 8) * c + (y - 8) * s, v = Math.abs(-(x - 8) * s + (y - 8) * c); if (u > -5 && u < 6.2 && v < (6 - u) * 0.62 && u > -5 + Math.max(0, 3.4 - v) * 0.9) p.set(x, y, R[-(x - 8) * 0.4 - (y - 8) > 2.4 ? 5 : y > 10 ? 3 : 4]); } return p.outline(INKC, INKC).canvas(); })());
 /* ───────── 장면 넘어가기 ─────────
    await g.cross('light', 'village', [15, 20], 'down', { during: async g => … })
@@ -8326,7 +8340,7 @@ const skPad = (C, ink, R) => { const n = 58, p = skDisc(n, C, R, 1); for (let i 
 /* 막대 끝의 둥근 쇠마개: 밝은 테와 징 하나 */
 const skTip = (h, R) => { const p = new Px(6, h), m = h >> 1; for (let y = 0; y < h; y++) { const e = Math.min(y, h - 1 - y), w = e === 0 ? 3 : e === 1 ? 4 : 5; for (let x = 0; x <= w; x++) p.set(x, y, e === 0 || x === w ? INKC : x === 0 ? R[y < m ? 4 : 2] || R[3] : x === 1 ? R[1] : e === 1 ? (y < m ? R[4] || R[3] : R[1]) : R[y < m ? 3 : 2]); } if (h > 8) for (const y of [m - 1, m]) p.set(3, y, y < m ? skMix(R[R.length - 1], 0.4) : R[1]); return p; };
 /* 퀘스트 표시: 금빛 마름모 안의 느낌표. 다 모으면 초록 동그라미 안의 체크 */
-const skMark = ok => { const p = new Px(11, 11), G = ['#2c6b3c', '#3f9a4c', '#63c25a', '#a4e67c'].map(hexRGB); for (let y = 0; y < 11; y++) for (let x = 0; x < 11; x++) { const d = ok ? Math.hypot(x - 5, y - 5) : Math.abs(x - 5) + Math.abs(y - 5); if (d < (ok ? 5.6 : 6)) p.set(x, y, d >= (ok ? 4.6 : 5) ? INKC : ok ? G[y < 3 ? 3 : y < 6 ? 2 : 1] : GOLDR[d === 4 ? (y < 5 ? 5 : 2) : y < 5 ? 4 : 3]); } for (const [x, y] of ok ? [[2, 5], [3, 6], [4, 7], [5, 6], [6, 5], [7, 4], [8, 3], [3, 5], [4, 6], [5, 5], [6, 4], [7, 3]] : [[5, 3], [5, 4], [5, 5], [5, 7]]) p.set(x, y, ok ? [255, 255, 240] : INKC); return p; };
+const skMark = (ok, side) => { const p = new Px(11, 11), G = ['#2c6b3c', '#3f9a4c', '#63c25a', '#a4e67c'].map(hexRGB); for (let y = 0; y < 11; y++) for (let x = 0; x < 11; x++) { const d = ok ? Math.hypot(x - 5, y - 5) : Math.abs(x - 5) + Math.abs(y - 5); if (d < (ok ? 5.6 : 6)) p.set(x, y, d >= (ok ? 4.6 : 5) ? INKC : ok ? G[y < 3 ? 3 : y < 6 ? 2 : 1] : (side ? ['#1c4a7a', '#1c4a7a', '#2a6fae', '#3f9ae0', '#7accff', '#e4f7ff'].map(hexRGB) : GOLDR)[d === 4 ? (y < 5 ? 5 : 2) : y < 5 ? 4 : 3]); } for (const [x, y] of ok ? [[2, 5], [3, 6], [4, 7], [5, 6], [6, 5], [7, 4], [8, 3], [3, 5], [4, 6], [5, 5], [6, 4], [7, 3]] : [[5, 3], [5, 4], [5, 5], [5, 7]]) p.set(x, y, ok ? [255, 255, 240] : INKC); return p; };
 const skMat = k => k === 'stone' ? RAMP.stone.slice(0, 6) : k === 'parchment' ? ['#5c3a2c', '#96623f', '#b08454', '#cea870', '#e2c692', '#fff3d0'].map(hexRGB) : k === 'wood' ? RAMP.wood : GOLDR;
 let skKey = '', skU = 0; const skImg = {};
 function skURL(p, u) { const c = document.createElement('canvas'); c.width = p.w * u; c.height = p.h * u; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(p.canvas ? p.canvas() : p, 0, 0, c.width, c.height); return `url(${c.toDataURL()})`; }
@@ -8335,7 +8349,7 @@ function applySkin() {
   { const d = devicePixelRatio || 1, s = $('play').style; s.setProperty('--u', Math.max(1, SCL) / d + 'px'); s.setProperty('--hu', Math.max(1, Math.min(SCL, Math.round(2.6 * d))) / d + 'px'); } if (!on) { skKey = ''; return; }
   const dpr = devicePixelRatio || 1, u = Math.max(1, SCL), key = [t.skin, u, dpr, t.panel, t.deep, t.bg, t.hot, t.image && t.image.src].join(); const s = $('play').style; s.setProperty('--r', '0px'); if (key === skKey) return; skKey = key; const px = u / dpr, c = k => hexRGB(t[k]), R = skMat(t.skin), set = (k, v) => s.setProperty('--' + k, v), put = (k, p) => set('i-' + k, skURL(p, u));
   let f = { ...FR, p: skFrame(S) }; if (t.image) { const I = skImg[t.image.src]; if (I && I.naturalWidth) f = { c: t.image.slice || 9, e: t.image.edge || 5, p: Object.assign(I, { w: I.naturalWidth, h: I.naturalHeight }) }; else if (!I) { const q = skImg[t.image.src] = new Image(); q.onload = () => { skKey = ''; applySkin(); }; q.onerror = () => report(new Error(tr('Can\'t find the frame image: ') + t.image.src)); q.src = t.image.src; } }
-  put('tip', skTip(10, R)); put('tips', skTip(7, R)); put('mark', skMark()); put('check', skMark(true)); set('m3', `rgb(${R[3]})`); set('m1', `rgb(${R[1]})`);
+  put('tip', skTip(10, R)); put('tips', skTip(7, R)); put('mark', skMark()); put('check', skMark(true)); put('marks', skMark(false, true)); set('m3', `rgb(${R[3]})`); set('m1', `rgb(${R[1]})`);
   set('fs', f.c * u); set('fc', f.c * px + 'px'); set('fw', f.e * px + 'px'); set('bs', 4 * u); set('bc', 4 * px + 'px'); set('ts', 32 * px + 'px'); put('frame', f.p); const tile = k => { const p = new Px(32, 32); S.tile(p, c(k)); return p; }; put('panel', tile('panel')); put('bg', tile('bg'));
   const calm1 = skMix(c('panel'), c('panel')[0] + c('panel')[1] + c('panel')[2] > 420 ? -0.12 : 0.13); put('btn', skButton(calm1)); put('btnp', skButton(calm1, true)); put('hot', skButton(c('hot'))); put('hotp', skButton(c('hot'), true)); put('slot', skSlot(c('deep'))); put('pick', skSlot(c('deep'), c('hot'))); put('plate', skPlate(c('bg'), R)); put('tab', skTab(c('deep'))); put('tabh', skTab(c('hot'), true)); put('tube', skTube(R));
   put('act', skDisc(38, c('bg'), R, 2)); put('acth', skDisc(38, c('hot'), R, 2)); put('actp', skDisc(38, skMix(c('bg'), -0.2), R, 2, true)); put('skill', skDisc(26, c('bg'), R, 1)); put('nub', skDisc(24, R[3], R, 1)); put('pad', skPad(c('bg'), hexRGB(t.ink), R)); for (const [k, v] of [['btn', calm1], ['hot', c('hot')], ['slot', c('deep')], ['plate', c('bg')]]) set('c-' + k, `rgb(${v})`);
@@ -8536,7 +8550,8 @@ const ui = {
       const S = el('div', 'jsk'); for (const l of Object.keys(J.learn || {}).map(Number).sort((a, b) => a - b)) for (const k of [].concat(J.learn[l])) if (SKILL[k]) { const s = el('span', ''); s.append(copyCv(drawIcon(...SKILL[k].icon), 0, 0, 16, 16, 2, 'px'), el('small', '', SKILL[k].name), el('small', 'lv', SYS.text.level + ' ' + l)); S.append(s); } D.append(S); L.append(D); $('jobgo').textContent = o.ok ? tr(o.ok) : tr`Become a ${J.name}`; }; $('jobgo').hidden = false; $('jobgo').onclick = () => end(sel); draw(); P.hidden = false; }); }, jobEnd: null,
   m_quest(L) {
     const ks = Object.keys(G.quests).filter(k => S0.quests && S0.quests[k]).reverse(), now = questNow(), live = ks.filter(questOn); if (!ks.length) L.append(el('p', 'empty', tr('No quests yet')));
-    for (const k of [...live, ...ks.filter(k => !questOn(k))]) { const D = S0.quests[k], q = G.quests[k], on = k === now, r = el(q.done || live.length < 2 ? 'div' : 'button', 'quest' + (q.done ? ' done' : on ? ' on' : '')), h = el('b', 'qh', tr(D.name) + (q.done ? tr(' (done)') : '')); r.append(h); if (q.done) { L.append(r); continue; }
+    const split = questSplit() && live.length > 0, main = live.filter(k => !questSide(k)), side = live.filter(questSide), done = ks.filter(k => !questOn(k)), head = { [main[0]]: tr('Main'), [side[0]]: tr('Side'), [done[0]]: tr('Finished') };
+    for (const k of split ? [...main, ...side, ...done] : [...live, ...done]) { if (split && head[k]) L.append(el('h3', 'qg' + (k === side[0] ? ' side' : ''), head[k])); const D = S0.quests[k], q = G.quests[k], on = k === now, r = el(q.done || live.length < 2 ? 'div' : 'button', 'quest' + (q.done ? ' done' : on ? ' on' : '')), h = el('b', 'qh', tr(D.name) + (q.done ? tr(' (done)') : '')); r.append(h); if (q.done) { L.append(r); continue; }
       if (live.length > 1) { h.append(el('i', 'qf', on ? tr('Following') : tr('Follow'))); r.setAttribute('aria-pressed', on); r.onclick = () => { G.track = k; QG.idle = 0; sfx('select'); SAVE.want = true; QG.show(); ui.menu('quest'); }; }
       trAll(D.steps).forEach((s, i) => { if (i < q.step) r.append(el('small', i + 1 < q.step ? 'ok' : 'now', s)); });
       const C = SYS.quest.count ? questCounts(D) : []; if (C.length) { const w = el('div', 'qc'); for (const c of C) { const s = el('span', c.have >= c.n ? 'full' : ''); if (!c.kill && ITEM[c.id]) s.append(icoEl(c.id, 1)); s.append(`${c.kill ? MON[c.id] ? MON[c.id].name : c.id : ITEM[c.id] ? ITEM[c.id].name : c.id} ${c.have}/${c.n}`); w.append(s); } r.append(w); }
@@ -8668,7 +8683,7 @@ function checkStory(S = S0) {
   for (const id in S.quests || {}) { const q = S.quests[id], w = `quest '${id}'`; if (!q.steps || !trAll(q.steps).length) W.push(`${w}: no steps, so the player sees only its name`);
     if (src) { if (!new RegExp(`\\.quest\\(\\s*['"]${id}['"]\\s*,`).test(code)) W.push(`${w}: nothing starts it. Call g.quest('${id}', 1)`); if (!new RegExp(`\\.questDone\\(\\s*['"]${id}['"]`).test(code)) W.push(`${w}: nothing finishes it. Call g.questDone('${id}')`); }
     for (const i in q.need || {}) { if (!items(i)) E.push(`${w}: needs unknown item '${i}'`); else if (!got.has(i) && !says(i)) E.push(`${w}: needs '${i}', but nothing in the game gives it`); } for (const k in q.kill || {}) { if (!MON[k]) E.push(`${w}: unknown monster '${k}'`); else if (!live.has(k)) E.push(`${w}: asks to defeat '${k}', but none appear`); } for (const i in (q.reward || {}).items || {}) if (!items(i)) E.push(`${w}: rewards unknown item '${i}'`); if (!q.reward) N.push(`${w}: no reward`);
-    const spot = (g, f) => { if (!g) return; const o = typeof g === 'object' ? g : g.includes(':') ? { map: g.split(':')[0], one: g.split(':')[1] } : { one: g }, one = o.one || o.npc || o.event, has = (id, x) => [...(maps[id].npcs || []), ...(maps[id].events || []), ...(maps[id].chests || [])].some(e => e.id === x); if (o.map && !maps[o.map]) E.push(`${w}: ${f} points to '${o.map}', but there is no such map`); else if (one && !(o.map ? has(o.map, one) : maps[one] || Object.keys(maps).some(id => has(id, one)))) E.push(`${w}: ${f} points to '${one}', but no person, event, chest or map${o.map ? ` in '${o.map}'` : ''} has that id`); };
+    const spot = (g, f) => { if (!g || typeof g === 'function') return; const o = typeof g === 'object' ? g : g.includes(':') ? { map: g.split(':')[0], one: g.split(':')[1] } : { one: g }, one = o.one || o.npc || o.event, has = (id, x) => [...(maps[id].npcs || []), ...(maps[id].events || []), ...(maps[id].chests || [])].some(e => e.id === x); if (o.map && !maps[o.map]) E.push(`${w}: ${f} points to '${o.map}', but there is no such map`); else if (one && !(o.map ? has(o.map, one) : maps[one] || Object.keys(maps).some(id => has(id, one)))) E.push(`${w}: ${f} points to '${one}', but no person, event, chest or map${o.map ? ` in '${o.map}'` : ''} has that id`); };
     spot(q.from, 'from'); spot(q.back, 'back'); const go = Array.isArray(q.to) ? q.to : [q.to]; go.forEach(g => spot(g, 'to')); const n = trAll(q.steps || []).length; if (Array.isArray(q.to) && n && q.to.length !== n) W.push(`${w}: to has ${q.to.length} places for ${n} steps. Write one for each, null where there is nothing to point at`); if (!q.from && !q.to) N.push(`${w}: nothing shows who asks for it or where to go. Add from: 'person' and to: ['place for each step']`); }
   /* 4. fights: how many hits each side takes, at the level the hero arrives with.
      The level is a guess: every monster on the maps nearer to the start beaten once, plus a share of the quest rewards, small at first because early quests give little. maps.x.level says it outright */

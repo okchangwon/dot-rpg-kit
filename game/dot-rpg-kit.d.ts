@@ -207,7 +207,7 @@ interface MadeLayout extends Layout {
   places: { [name: string]: any };
 }
 /** A person, an event, a chest or a map by id, 'map:id' when two share a name, or a spot on a map */
-type Goal = string | { map: string; at?: Pos; npc?: string; event?: string } | null;
+type Goal = string | { map: string; at?: Pos; npc?: string; event?: string } | ((g: Game) => any) | null;
 interface Quest { name: Words; steps: WordList;
   /** Who asks for it: a ! over their head until it starts. when says from what time */
   from?: Goal; when?: When;
@@ -215,7 +215,7 @@ interface Quest { name: Words; steps: WordList;
   to?: Goal | Goal[];
   /** Who to tell once everything is done: a ? over their head. Left out, it is from */
   back?: Goal;
-  /** Shown before other quests */ main?: boolean; /** Keeps the reward a surprise */ secret?: boolean;
+  /** The quest that carries the story: gold, listed first and followed by itself. The others turn blue */ main?: boolean; /** Keeps the reward a surprise */ secret?: boolean;
   need?: { [item: string]: number }; kill?: { [monster: string]: number }; reward?: Reward; [more: string]: any }
 interface Item extends StatBonus {
   name: Words; icon?: Icon; kind?: 'use' | 'equip' | 'etc' | 'key' | Own; slot?: string; price?: number; desc?: Words;
