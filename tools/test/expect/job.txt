@@ -1,0 +1,25 @@
+defaults swordsman hero 40 spin sword_wood 2 | true,1.5 false,0 false,0 / mage mage 27 fire staff_oak 1 | true,1.2 true,1.2 true,1.2 / archer ranger 28 pierce bow_short 2 | true,1.5 true,1.5 true,1.5 / cleric priest 32 heal staff_oak 1 | true,0.7 true,0.7 true,0.7
+without a class: same as before [False, 5, 6, None, [True, 0], [False, 0], '베기', 6.5, 36, True]
+levels teach skills 1:1 2:2 3:2 4:3 5:3 6:4 7:4
+changing class [5, 10, 'blink,spin,dash,parry', 'sword_wood', 'hero', 'hero', True, 'blink,fire,ice,chain', 'staff_oak', True]
+keep, looks ['fire,pierce', 'mage', True, False, True]
+gear ['10011001', '01001101', '00101011', '01001101'] limits off True
+guide example ['swordsman,mage,archer,monk,ranger', 'witch', 1.6, 4.5, 'pierce', 170, 'arrow', 38, 'jabs', '{}', False, False, [True, 1], [False, 0]]
+ monk swings faster True
+ two arrows, no class shoots, keeps old skills [2, False, [True, 1], 'fire,spin']
+what it holds ['none', 'glow', 'bow', 'sword'] own look True
+weapon wins over class ['icelance', [True, 1.5]]
+range ends [True, False]
+picker ['길을 골라라', ['궁수', '마법사'], '궁수 선택하기', False, 4]
+ picked ['mage', 'mage'] True
+ cancelled [None, 'mage']
+ your own screen ['cleric', 'swordsman,mage,archer,cleric']
+button ['마법', '쏘기', '베기']
+bag and shop say so ['마법사: 쓸 수 없는 장비예요', True]
+later skills ['순풍', '부채 화살', '화살비']
+save and load [True, 'cleric']
+a mage without a class still slashes ['idle', True, True]
+checker ["Unknown class 'wizard'. Use swordsman, mage, archer, cleric, x, or add it to STORY.jobs", "class 'mage': unknown skill 'fier'", "class 'mage' starts with 'sword', but it can't hold a sword. Add 'sword' to arms", "class 'x': from 'nobody' is not one of swordsman, mage, archer, cleric", "class 'x': unknown item 'nope'", "class 'x': unknown sprite 'zzz'", "class 'x': unknown shot 'pea'"]
+co-op True [True, True, True]
+server ['server', 'archer', 'hero', 'pierce', 'bow_short']
+ arrows land True

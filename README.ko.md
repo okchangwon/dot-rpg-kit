@@ -7,7 +7,7 @@
 그림, 소리, 전투, 상점, 퀘스트, 저장, 함께하기가 모두 들어 있습니다.<br>
 외부 라이브러리도, 이미지 파일도 없이 브라우저에서 바로 돌아갑니다.
 
-<img src="docs/images/battle.gif" width="600" alt="별빛 호숫가에서 은발 검사가 번개, 얼음, 운석, 빛기둥으로 용과 싸우는 장면">
+<img src="docs/images/battle.gif" width="600" alt="별빛 호숫가에서 검사, 마법사, 궁수, 성직자가 화살과 돌개바람, 운석, 빛기둥으로 드래곤과 싸우는 장면">
 
 **[▶ 바로 해 보기](https://okchangwon.github.io/dot-rpg-kit/?lang=ko)** · [다섯 영웅의 거짓](https://okchangwon.github.io/dot-rpg-kit/five/?lang=ko) · [눈떠보니 중세 RPG 주인공](https://okchangwon.github.io/dot-rpg-kit/awake/?lang=ko) · [플레이그라운드](https://okchangwon.github.io/dot-rpg-kit/kit/?lang=ko)
 
@@ -139,9 +139,11 @@ system: {
 
 <img src="docs/images/modern.png" alt="원룸, 밤거리, 마법진, 같은 거리의 예전 모습">
 
-마법, 검술, 무투, 활, 보조까지 기술 34가지. 저마다 그림, 이펙트, 소리가 다르고, `STORY.skills`에서 새로 조립할 수도 있습니다.
+마법, 검술, 무투, 활, 보조까지 기술 36가지. 저마다 그림, 이펙트, 소리가 다르고, `STORY.skills`에서 새로 조립할 수도 있습니다.
 
-<img src="docs/images/ko/skills.png" width="620" alt="기술 34가지를 쓰는 장면">
+검사, 마법사, 궁수, 성직자 네 직업이 능력치, 장비, 기술, 공격 방식까지 갖춰 들어 있습니다. 어디까지나 기본값이라 숫자 하나까지 바꾸거나, 새 직업을 더하거나, 직업 없는 게임을 만들 수 있습니다([안내](docs/ko/GUIDE.md#직업)).
+
+<img src="docs/images/ko/skills.png" width="620" alt="기술 36가지를 쓰는 장면">
 
 ## 올리기
 

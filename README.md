@@ -7,7 +7,7 @@
 Art, sound, combat, shops, quests, saving and co-op are all built in.<br>
 No libraries and no image files. It runs straight in the browser.
 
-<img src="docs/images/battle.gif" width="600" alt="A silver-haired swordsman fights a dragon by a starlit lake with lightning, ice, a meteor and pillars of light">
+<img src="docs/images/battle.gif" width="600" alt="A swordsman, a mage, an archer and a cleric fight a dragon by a starlit lake with arrows, a whirlwind, a meteor and pillars of light">
 
 **[▶ Play it now](https://okchangwon.github.io/dot-rpg-kit/?lang=en)** · [Five Heroes (Korean)](https://okchangwon.github.io/dot-rpg-kit/five/?lang=en) · [Woke Up as the Hero](https://okchangwon.github.io/dot-rpg-kit/awake/?lang=en) · [Playground](https://okchangwon.github.io/dot-rpg-kit/kit/?lang=en)
 
@@ -19,9 +19,9 @@ No libraries and no image files. It runs straight in the browser.
 
 ## What's inside
 
-- 🎨 **Assets drawn in code**: 31 characters, 34 monsters (6 bosses), 219 objects, 60 terrains, 98 items, 71 effects
+- 🎨 **Assets drawn in code**: 31 characters, 34 monsters (6 bosses), 219 objects, 60 terrains, 112 items, 71 effects
 - 🗺️ **Map editor**: paint with a finger and edges join by themselves. 14 themes and 8 kinds of town can generate a map for you
-- ⚔️ **Ready-made game systems**: real-time combat, 34 skills, equipment, shops, quests, dialogue, day and night, weather
+- ⚔️ **Ready-made game systems**: real-time combat, 36 skills, four classes, equipment, shops, quests, dialogue, day and night, weather
 - 🎵 **Sound**: 17 music tracks and 41 sound effects, all synthesized live. Write new tunes as text
 - 🪵 **Pixel window skins**: wood, parchment, stone and spellbook, or your own frame
 - 🌏 **Four languages**: English, Korean, Japanese and Simplified Chinese. Make your game in one, or in several and let players choose
@@ -139,9 +139,11 @@ Stories that move between our world and another are covered too: modern clothes,
 
 <img src="docs/images/modern.png" alt="A small flat, a night street, a magic circle and the same street years earlier">
 
-34 skills: spells, swordplay, martial arts, archery and support, each with its own picture, effect and sound. You can also put together your own in `STORY.skills`.
+36 skills: spells, swordplay, martial arts, archery and support, each with its own picture, effect and sound. You can also put together your own in `STORY.skills`.
 
-<img src="docs/images/skills.png" width="620" alt="All 34 skills in use, each with its own effect">
+Four classes come ready: swordsman, mage, archer and cleric, each with its own stats, gear, skills and way of attacking. They are only defaults. Change any number, add your own, or make a game without classes ([guide](docs/GUIDE.md#classes)).
+
+<img src="docs/images/skills.png" width="620" alt="All 36 skills in use, each with its own effect">
 
 ## Publishing
 

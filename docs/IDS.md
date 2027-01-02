@@ -55,7 +55,7 @@ From easy to hard. A level 1 hero has 30 HP and about 4 attack plus a weapon. Da
 
 **Used once**: `potion` Potion (회복 물약) hp+20 12G, `potion_big` Large Potion (큰 회복 물약) hp+60 40G, `ether` Ether (마나 물약) mp+15 18G, `ether_big` Large Ether (큰 마나 물약) mp+40 55G, `elixir` Elixir (엘릭서) hp+999 mp+999 300G, `antidote` Antidote (해독제) hp+8 10G, `wine` Wine (포도주) hp+5 mp+5 20G, `apple` Apple (사과) hp+6 3G, `apple_green` Green Apple (풋사과) hp+5 3G, `apple_gold` Golden Apple (황금 사과) hp+100 200G, `bread` Bread (빵) hp+12 6G, `cheese` Cheese (치즈) hp+14 9G, `meat` Meat (고기) hp+25 14G, `fish` Fish (물고기) hp+15 8G, `fish_red` Red Fish (붉은 물고기) hp+22 16G, `egg` Egg (달걀) hp+7 4G, `cake` Strawberry Cake (딸기 케이크) hp+40 mp+10 45G, `soup` Pumpkin Soup (호박 수프) hp+30 18G, `herb` Herb (약초) hp+8 5G, `carrot` Carrot (당근) hp+5 3G, `heart` Life Shard (생명의 조각) maxhp+10 hp+999 500G, `star` Star Shard (별 조각) maxmp+5 mp+999 500G, `bomb` Bomb (폭탄) bomb+30 25G, `cup_noodle` Cup Noodles (컵라면) hp+25 12G, `rice_ball` Rice Triangle (삼각김밥) hp+18 9G, `energy_drink` Energy Drink (에너지 음료) mp+20 20G
 
-**Worn**: `sword_wood` Wooden Sword (나무 검) weapon atk+2 15G, `sword` Iron Sword (철검) weapon atk+5 80G, `sword_gold` Golden Sword (황금 검) weapon atk+9 260G, `sword_ice` Frost Sword (서리 검) weapon atk+13 520G, `sword_fire` Flame Sword (불꽃 검) weapon atk+17 800G, `greatsword` Greatsword (대검) weapon atk+11 380G, `dagger` Dagger (단검) weapon atk+3 35G, `spear` Spear (창) weapon atk+7 140G, `axe` Axe (도끼) weapon atk+8 170G, `hammer` Hammer (망치) weapon atk+9 210G, `bow` Bow (활) weapon atk+6 120G, `staff` Wooden Staff (나무 지팡이) weapon atk+3 mat+4 110G, `staff_fire` Flame Staff (불꽃 지팡이) weapon atk+4 mat+9 380G, `wand` Star Wand (별 지팡이) weapon atk+2 mat+7 260G, `shield` Wooden Shield (나무 방패) shield def+1 40G, `shield_iron` Iron Shield (철 방패) shield def+3 160G, `shield_gold` Royal Shield (왕국 방패) shield def+6 480G, `helm` Helmet (투구) head def+2 110G, `crown` Crown (왕관) head def+5 900G, `armor` Leather Armor (가죽 갑옷) body def+2 90G, `armor_iron` Iron Armor (철 갑옷) body def+5 320G, `robe` Mage Robe (마법사 옷) body def+2 mat+3 220G, `cape` Red Cape (붉은 망토) acc def+1 120G, `boots` Boots (장화) acc spd+10 130G, `glove` Gloves (장갑) acc atk+2 100G, `ring` Ruby Ring (루비 반지) acc atk+3 300G, `ring_blue` Sapphire Ring (사파이어 반지) acc mat+4 300G, `amulet` Necklace (목걸이) acc def+2 200G
+**Worn**: `sword_wood` Wooden Sword (나무 검) weapon atk+2 15G, `sword` Iron Sword (철검) weapon atk+5 80G, `sword_gold` Golden Sword (황금 검) weapon atk+9 260G, `sword_ice` Frost Sword (서리 검) weapon atk+13 520G, `sword_fire` Flame Sword (불꽃 검) weapon atk+17 800G, `greatsword` Greatsword (대검) weapon atk+11 380G, `dagger` Dagger (단검) weapon atk+3 35G, `spear` Spear (창) weapon atk+7 140G, `axe` Axe (도끼) weapon atk+8 170G, `hammer` Hammer (망치) weapon atk+9 210G, `bow` Bow (활) weapon atk+6 120G, `bow_short` Short Bow (짧은 활) weapon atk+2 15G, `bow_long` Longbow (긴 활) weapon atk+10 320G, `bow_wind` Gale Bow (질풍의 활) weapon atk+15 spd+4 780G, `staff_oak` Apprentice Staff (견습 지팡이) weapon atk+1 mat+2 15G, `staff_moon` Moon Staff (달의 지팡이) weapon atk+4 mat+14 820G, `scepter` Silver Scepter (은빛 홀) weapon atk+3 def+2 mat+6 270G, `scepter_sun` Sun Scepter (태양의 홀) weapon atk+4 def+4 mat+11 790G, `staff` Wooden Staff (나무 지팡이) weapon atk+3 mat+4 110G, `staff_fire` Flame Staff (불꽃 지팡이) weapon atk+4 mat+9 380G, `wand` Star Wand (별 지팡이) weapon atk+2 mat+7 260G, `quiver` Quiver (화살통) shield atk+2 crit+3 150G, `tome` Spellbook (마법서) shield mat+1 maxmp+8 150G, `hat` Wizard Hat (마법사 모자) head def+1 mat+1 130G, `hood` Ranger Hood (사냥꾼 두건) head def+1 crit+4 130G, `coat` Ranger Coat (사냥꾼 외투) body def+4 spd+5 260G, `vestment` Vestment (법의) body def+5 mat+1 300G, `robe_star` Star Robe (별의 로브) body def+5 mat+5 660G, `shield` Wooden Shield (나무 방패) shield def+1 40G, `shield_iron` Iron Shield (철 방패) shield def+3 160G, `shield_gold` Royal Shield (왕국 방패) shield def+6 480G, `helm` Helmet (투구) head def+2 110G, `crown` Crown (왕관) head def+5 900G, `armor` Leather Armor (가죽 갑옷) body def+2 90G, `armor_iron` Iron Armor (철 갑옷) body def+5 320G, `robe` Mage Robe (마법사 옷) body def+2 mat+3 220G, `cape` Red Cape (붉은 망토) acc def+1 120G, `boots` Boots (장화) acc spd+10 130G, `glove` Gloves (장갑) acc atk+2 100G, `ring` Ruby Ring (루비 반지) acc atk+3 300G, `ring_blue` Sapphire Ring (사파이어 반지) acc mat+4 300G, `amulet` Necklace (목걸이) acc def+2 200G
 
 **Story items, not for sale**: `key` Key (열쇠), `key_iron` Iron Key (철 열쇠), `key_red` Red Key (붉은 열쇠), `letter` Letter (편지), `map` Area Map (지도), `scroll` Scroll (두루마리) 30G, `book_red` Red Book (붉은 책) 40G, `book_blue` Blue Book (푸른 책) 40G, `lantern` Lantern (등불) 60G, `oil` Oil Lamp (등잔) 80G, `bell` Bell (종) 50G, `flute` Flute (피리) 50G, `hourglass` Hourglass (모래시계) 90G, `orb` Crystal Ball (예언 구슬) 150G, `pickaxe` Pickaxe (곡괭이) 60G, `rod` Fishing Rod (낚싯대) 50G, `phone` Phone (휴대폰), `id_card` ID Card (사원증)
 
@@ -130,6 +130,17 @@ From easy to hard. A level 1 hero has 30 HP and about 4 attack plus a weapon. Da
 
 `town` Lantern Village (등불 마을), `town_night` Night in Lantern Village (등불 마을의 밤), `field` Country road (들길), `forest` Deep forest (깊은 숲), `cave` Dripping cave (물방울 동굴), `dark` Shade (그늘), `snow` Snowflakes (눈꽃), `desert` Sandstorm (모래바람), `castle` Royal hall (왕의 홀), `home` Warm home (따뜻한 집), `battle` Clash (격돌), `boss` Giant shadow (거대한 그림자), `city` City after midnight (자정 넘은 도시), `sad` Farewell (이별), `victory` Victory (승리), `festival` Festival night (축제의 밤), `mystery` Secret of the stars (별의 비밀)
 
+## Classes
+
+For `hero.job` and `g.job`. Every part can be changed in `STORY.jobs`.
+
+| id | Name | Learns, by level | Holds | Starts with |
+|---|---|---|---|---|
+| `swordsman` | Swordsman (검사) | 1: spin, 2: dash, 4: parry, 6: slam | sword | sword_wood |
+| `mage` | Mage (마법사) | 1: fire, 2: ice, 4: chain, 6: meteor | staff | staff_oak |
+| `archer` | Archer (궁수) | 1: pierce, 2: haste, 4: volley, 6: rain | bow | bow_short |
+| `cleric` | Cleric (성직자) | 1: heal, 2: guard, 4: regen, 6: holy | staff | staff_oak |
+
 ## Skills
 
 For `g.learn`, `hero.skills` and rewards. Magic grows with magic. Sword, fist and bow grow with attack.
@@ -161,6 +172,8 @@ For `g.learn`, `hero.skills` and rewards. Magic grows with magic. Sword, fist an
 - `palm` Palm Blast (장풍), fist, 6 MP. Pushes out a ball of force that hits from afar
 - `focus` Focus (기합), fist, 6 MP. For 10 seconds, attack rises and blows do not push you back
 - `rain` Arrow Rain (화살비), bow, 9 MP. Arrows pour down where the enemy stands
+- `pierce` Piercing Arrow (꿰뚫는 화살), bow, 5 MP. An arrow that goes through every enemy in line. Uses attack
+- `volley` Fan Shot (부채 화살), bow, 6 MP. Five arrows spread out ahead. Uses attack
 - `blink` Blink (순간 이동), aid, 3 MP. Slips ahead in an instant, unharmed
 - `lull` Lullaby (자장가), aid, 7 MP. Nearby enemies sleep until they are hit
 - `heal` Heal (치유), aid, 5 MP. Restores HP

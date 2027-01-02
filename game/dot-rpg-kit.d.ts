@@ -5,12 +5,13 @@
 type Own = string & {};
 type CharId = 'hero' | 'mage' | 'shop' | 'kid' | 'guard' | 'elder' | 'healer' | 'farmer' | 'smith' | 'noble' | 'rogue' | 'boy' | 'hero_red' | 'hero_black' | 'mage_ice' | 'witch' | 'girl' | 'fisher' | 'guard_blue' | 'sage' | 'innkeeper' | 'ranger' | 'priest' | 'hoodie' | 'hoodie_f' | 'uniform' | 'uniform_f' | 'suit' | 'suit_f' | 'clerk' | 'office_worker' | Own;
 type MonsterId = 'slime' | 'slime_blue' | 'slime_red' | 'slime_gold' | 'bat' | 'bat_red' | 'mush' | 'mush_blue' | 'ghost' | 'ghost_dark' | 'boar' | 'boar_snow' | 'wolf' | 'wolf_dark' | 'skeleton' | 'skeleton_gold' | 'beetle' | 'beetle_red' | 'plant' | 'plant_poison' | 'goblin' | 'goblin_red' | 'spider' | 'spider_gold' | 'imp' | 'imp_ice' | 'golem' | 'golem_lava' | 'ent' | 'ent_dead' | 'dragon' | 'dragon_ice' | 'dummy' | 'dummy_red' | Own;
-type ItemId = 'potion' | 'potion_big' | 'ether' | 'ether_big' | 'elixir' | 'antidote' | 'wine' | 'apple' | 'apple_green' | 'apple_gold' | 'bread' | 'cheese' | 'meat' | 'fish' | 'fish_red' | 'egg' | 'cake' | 'soup' | 'mushroom' | 'mushroom_blue' | 'herb' | 'carrot' | 'sword_wood' | 'sword' | 'sword_gold' | 'sword_ice' | 'sword_fire' | 'greatsword' | 'dagger' | 'spear' | 'axe' | 'hammer' | 'bow' | 'staff' | 'staff_fire' | 'wand' | 'shield' | 'shield_iron' | 'shield_gold' | 'helm' | 'crown' | 'armor' | 'armor_iron' | 'robe' | 'cape' | 'boots' | 'glove' | 'ring' | 'ring_blue' | 'amulet' | 'key' | 'key_iron' | 'key_red' | 'letter' | 'map' | 'scroll' | 'book_red' | 'book_blue' | 'lantern' | 'oil' | 'bell' | 'flute' | 'hourglass' | 'orb' | 'heart' | 'star' | 'bomb' | 'coin' | 'bag' | 'ruby' | 'sapphire' | 'emerald' | 'amethyst' | 'diamond' | 'ore' | 'ore_gold' | 'ingot' | 'ingot_gold' | 'wood' | 'feather' | 'feather_red' | 'bone' | 'fang' | 'shell' | 'jelly' | 'silk' | 'leaf' | 'dragon_scale' | 'pickaxe' | 'rod' | 'phone' | 'cup_noodle' | 'rice_ball' | 'energy_drink' | 'earphones' | 'id_card' | 'lighter' | 'flashlight' | Own;
+type ItemId = 'potion' | 'potion_big' | 'ether' | 'ether_big' | 'elixir' | 'antidote' | 'wine' | 'apple' | 'apple_green' | 'apple_gold' | 'bread' | 'cheese' | 'meat' | 'fish' | 'fish_red' | 'egg' | 'cake' | 'soup' | 'mushroom' | 'mushroom_blue' | 'herb' | 'carrot' | 'sword_wood' | 'sword' | 'sword_gold' | 'sword_ice' | 'sword_fire' | 'greatsword' | 'dagger' | 'spear' | 'axe' | 'hammer' | 'bow' | 'bow_short' | 'bow_long' | 'bow_wind' | 'staff_oak' | 'staff_moon' | 'scepter' | 'scepter_sun' | 'staff' | 'staff_fire' | 'wand' | 'quiver' | 'tome' | 'hat' | 'hood' | 'coat' | 'vestment' | 'robe_star' | 'shield' | 'shield_iron' | 'shield_gold' | 'helm' | 'crown' | 'armor' | 'armor_iron' | 'robe' | 'cape' | 'boots' | 'glove' | 'ring' | 'ring_blue' | 'amulet' | 'key' | 'key_iron' | 'key_red' | 'letter' | 'map' | 'scroll' | 'book_red' | 'book_blue' | 'lantern' | 'oil' | 'bell' | 'flute' | 'hourglass' | 'orb' | 'heart' | 'star' | 'bomb' | 'coin' | 'bag' | 'ruby' | 'sapphire' | 'emerald' | 'amethyst' | 'diamond' | 'ore' | 'ore_gold' | 'ingot' | 'ingot_gold' | 'wood' | 'feather' | 'feather_red' | 'bone' | 'fang' | 'shell' | 'jelly' | 'silk' | 'leaf' | 'dragon_scale' | 'pickaxe' | 'rod' | 'phone' | 'cup_noodle' | 'rice_ball' | 'energy_drink' | 'earphones' | 'id_card' | 'lighter' | 'flashlight' | Own;
 type ObjectId = 'tree1' | 'tree_autumn1' | 'tree2' | 'tree_autumn2' | 'tree3' | 'tree_autumn3' | 'tree4' | 'tree_autumn4' | 'pine1' | 'blossom1' | 'pine_snow1' | 'pine2' | 'blossom2' | 'pine_snow2' | 'pine3' | 'blossom3' | 'pine_snow3' | 'dead_tree1' | 'dead_tree2' | 'palm1' | 'palm2' | 'cactus1' | 'cactus2' | 'bush1' | 'bush2' | 'bush3' | 'bush4' | 'bush_autumn' | 'bush_snow' | 'rock1' | 'rock2' | 'rock3' | 'rock_sand' | 'rock_ice' | 'rock_dark' | 'stump' | 'log' | 'crystal_blue' | 'crystal_pink' | 'crystal_green' | 'crystal_violet' | 'shroom_red' | 'shroom_blue' | 'reeds' | 'lily' | 'tall_grass' | 'flowers' | 'bones' | 'cottage_blue' | 'gable_blue' | 'cottage_red' | 'gable_red' | 'cottage_teal' | 'gable_teal' | 'cottage_violet' | 'gable_violet' | 'cottage_thatch' | 'shop' | 'inn' | 'smithy' | 'guild' | 'tower' | 'windmill' | 'tent_red' | 'tent_blue' | 'tent_straw' | 'lamp' | 'fence1' | 'fence2' | 'fence3' | 'fence_v' | 'barrel' | 'crate_apple' | 'crate_grain' | 'bench' | 'sign' | 'dummy' | 'post' | 'crop1' | 'crop2' | 'crop3' | 'fountain' | 'crate' | 'chest' | 'chest_open' | 'chest_red' | 'chest_red_open' | 'chest_blue' | 'chest_blue_open' | 'well' | 'statue' | 'stall_red' | 'stall_blue' | 'stall_teal' | 'cart' | 'haystack' | 'flag_red' | 'flag_blue' | 'campfire' | 'mailbox' | 'noticeboard' | 'anvil' | 'cauldron' | 'torch' | 'brazier' | 'pillar' | 'pillar_broken' | 'grave1' | 'grave2' | 'gate' | 'gate_open' | 'lever' | 'lever_on' | 'plate' | 'stairs_down' | 'stairs_up' | 'portal' | 'save_crystal' | 'altar' | 'coffin' | 'pot_red' | 'pot_blue' | 'pot_straw' | 'spikes' | 'cobweb' | 'bed_red' | 'bed_blue' | 'bed_teal' | 'table' | 'table_round' | 'chair' | 'stool' | 'bookshelf' | 'shelf_potion' | 'shelf_food' | 'dresser' | 'counter_wood' | 'counter_stone' | 'fireplace' | 'stove' | 'plant_pot' | 'rug_red' | 'rug_blue' | 'window_in' | 'painting' | 'weapon_rack' | 'longhouse' | 'townhouse_red' | 'townhouse_blue' | 'townhouse_teal' | 'stilt_house' | 'adobe_house' | 'dome_house' | 'warehouse' | 'barn' | 'lighthouse' | 'chapel' | 'round_hut' | 'mushroom_house' | 'igloo' | 'manor' | 'ruined_house' | 'cottage_snow' | 'gable_snow' | 'bed_low_blue' | 'bed_low_pink' | 'desk_pc' | 'desk_old' | 'chair_office' | 'fridge' | 'sink' | 'washer' | 'laundry_rack' | 'table_low' | 'hanger' | 'tv' | 'tv_old' | 'game_console' | 'backpack' | 'books_pile' | 'poster' | 'window_city' | 'door_flat' | 'shelf_store' | 'fridge_drinks' | 'street_light' | 'traffic_light' | 'vending' | 'phone_booth' | 'truck' | 'car_white' | 'taxi' | 'bus_stop' | 'utility_pole' | 'bicycle' | 'trash_bags' | 'parasol_table' | 'guard_rail' | 'store_24' | 'apartment' | 'flats_shop' | 'villa' | 'corner_shop' | 'sword_wall' | 'shield_wall' | 'armor_stand' | 'forge' | 'forge_cold' | 'quench_tub' | 'grindstone' | 'tool_wall' | 'coal_bin' | 'herb_rack' | 'alchemy_table' | 'key_board' | 'kegs' | 'sacks' | 'cloth_shelf' | 'candle_table' | Own;
 type ThemeId = 'meadow' | 'forest' | 'autumn' | 'snow' | 'desert' | 'swamp' | 'volcano' | 'magic' | 'cave' | 'lava_cave' | 'ice_cave' | 'dungeon' | 'castle' | 'house' | 'room' | 'street' | 'weaponshop' | 'smithy' | 'inn' | 'apothecary' | 'store' | Own;
 type TownId = 'river' | 'harbor' | 'hill' | 'market' | 'grove' | 'walled' | 'island' | 'ruins' | Own;
 type StopId = 'bridge' | 'camp' | 'cart' | 'shrine' | 'ruins' | 'farm' | 'market' | 'graves' | 'mill' | 'watch' | Own;
-type SkillId = 'fire' | 'lance' | 'ice' | 'snow' | 'bolt' | 'chain' | 'meteor' | 'quake' | 'leaf' | 'wind' | 'wave' | 'mist' | 'vortex' | 'drain' | 'holy' | 'spin' | 'dash' | 'edge' | 'flurry' | 'slam' | 'parry' | 'jabs' | 'rise' | 'kick' | 'palm' | 'focus' | 'rain' | 'blink' | 'lull' | 'heal' | 'regen' | 'guard' | 'might' | 'haste' | Own;
+type SkillId = 'fire' | 'lance' | 'ice' | 'snow' | 'bolt' | 'chain' | 'meteor' | 'quake' | 'leaf' | 'wind' | 'wave' | 'mist' | 'vortex' | 'drain' | 'holy' | 'spin' | 'dash' | 'edge' | 'flurry' | 'slam' | 'parry' | 'jabs' | 'rise' | 'kick' | 'palm' | 'focus' | 'rain' | 'pierce' | 'volley' | 'blink' | 'lull' | 'heal' | 'regen' | 'guard' | 'might' | 'haste' | Own;
+type JobId = 'swordsman' | 'mage' | 'archer' | 'cleric' | Own;
 type EffectId = 'slash' | 'slash_fire' | 'slash_dark' | 'claw' | 'hit' | 'fire' | 'explosion' | 'fire_pillar' | 'ice' | 'blizzard' | 'lightning' | 'heal' | 'holy' | 'dark' | 'poison' | 'water' | 'wind' | 'levelup' | 'buff' | 'debuff' | 'poof' | 'dust' | 'sparkle' | 'teleport' | 'ring' | 'leaves' | 'music' | 'hearts' | 'cast_fire' | 'cast_ice' | 'cast_volt' | 'cast_life' | 'cast_holy' | 'cast_dark' | 'cast_venom' | 'cast_sea' | 'cast_wind' | 'cast_earth' | 'cast_dream' | 'cast_ki' | 'fire_burst' | 'meteor' | 'ice_ring' | 'shatter' | 'snowstorm' | 'thunder' | 'spark' | 'arc' | 'quake' | 'tornado' | 'leaf_cut' | 'wave' | 'mist' | 'vortex' | 'soul' | 'bite' | 'judgement' | 'bloom' | 'spring_rain' | 'barrier' | 'barrier_loop' | 'guard' | 'roar' | 'haste' | 'spin' | 'cross' | 'cut' | 'slam' | 'parry' | 'riposte' | 'punch' | 'uppercut' | 'kick' | 'palm_hit' | 'focus' | 'arrowrain' | 'blink' | 'lullaby' | 'st_sleep' | 'st_freeze' | 'st_stun' | 'st_slow' | Own;
 type EmoteId = '!' | '?' | '...' | '♥' | '♪' | 'zzz' | '💧' | '💢' | '💡' | '★' | '$' | Own;
 type SoundId = 'select' | 'ok' | 'cancel' | 'swing' | 'flurry' | 'slam' | 'punch' | 'jabs' | 'palm' | 'arrows' | 'hit' | 'hurt' | 'kill' | 'coin' | 'item' | 'heal' | 'level' | 'quest' | 'door' | 'chest' | 'fire' | 'ice' | 'thunder' | 'boom' | 'jump' | 'alert' | 'save' | 'warp' | 'step' | 'page' | 'drink' | 'rock' | 'buzz' | 'horn' | 'type' | 'notice' | 'rewind' | 'splash' | 'gust' | 'quake' | 'meteor' | 'zap' | 'dark' | 'blink' | 'guard' | 'power' | 'lull' | Own;
@@ -49,6 +50,9 @@ interface Game {
   gold(amount: number): boolean;
   exp(amount: number): any;
   learn(skill: SkillId): any;
+  /** Changes the class. Without an id, or with a list, the player chooses. Gives back the id */
+  job(id?: JobId | JobId[] | null, o?: { sprite?: CharId | false; keep?: boolean; title?: Words; ok?: Words; cancel?: boolean; quiet?: boolean }): Promise<string | null>;
+  isJob(id?: JobId): boolean;
   /** The step of a quest: 0 before it starts, 99 when done. With a number, starts it or moves it there */
   quest(id: string, step?: number): number;
   /** Finishes the quest and gives its reward, if need and kill are met. Otherwise false */
@@ -205,10 +209,33 @@ interface MadeLayout extends Layout {
 interface Quest { name: Words; steps: WordList; need?: { [item: string]: number }; kill?: { [monster: string]: number }; reward?: Reward; [more: string]: any }
 interface Item extends StatBonus {
   name: Words; icon?: Icon; kind?: 'use' | 'equip' | 'etc' | 'key' | Own; slot?: string; price?: number; desc?: Words;
+  /** Kind of weapon, for classes and needWeapon */
+  arms?: 'sword' | 'staff' | 'bow' | 'fist' | Own; heavy?: boolean; jobs?: JobId[]; attack?: Attack;
   use?: { hp?: number; mp?: number; maxhp?: number; maxmp?: number; bomb?: number };
   [more: string]: any;
 }
+/** The basic attack. Without shot the hero swings */
+interface Attack { shot?: 'arrow' | 'spark' | 'halo' | 'fireball' | 'icelance' | 'leafblade' | 'swordwave' | 'palm' | Own | null; stat?: string; pow?: number; range?: number; speed?: number; reach?: number; push?: number; rate?: number; mp?: number; pierce?: boolean; count?: number; fan?: number; label?: Words; sound?: string; hit?: EffectId; look?: 'sword' | 'bow' | 'staff' | 'none' }
+interface Job {
+  name?: Words; desc?: Words; sprite?: CharId;
+  /** Start from another built-in class */
+  from?: JobId;
+  /** Stats at level 1, and what each level adds */
+  base?: { [stat: string]: number }; grow?: { [stat: string]: number };
+  /** { level: [skills] } */
+  learn?: { [level: number]: SkillId[] | SkillId };
+  /** Kinds of gear it can hold. null for anything */
+  arms?: ('sword' | 'staff' | 'bow' | 'fist' | Own)[] | null;
+  /** false: can't wear items marked heavy */
+  heavy?: boolean;
+  /** Given once, the first time */
+  items?: { [item: string]: number }; equip?: { [slot: string]: ItemId };
+  attack?: Attack;
+}
 interface System {
+  /** The basic attack of a game without classes */
+  attack?: Attack;
+  jobs?: { /** false: anyone can wear anything */ wear?: boolean; /** false: a new class keeps the old skills */ forget?: boolean };
   slots?: { [id: string]: Words }; stats?: { [id: string]: { name?: Words; base?: number; grow?: number; hide?: boolean; unit?: string } | null };
   theme?: { skin?: 'wood' | 'parchment' | 'stone' | 'tome' | 'plain' | Own; [color: string]: any };
   text?: { [word: string]: Words };
@@ -232,7 +259,9 @@ interface Story {
   words?: { [lang: string]: { [text: string]: string } };
   title: Words;
   start: { map: string; at: Pos; face?: Face; hour?: number };
-  hero?: StatBonus & { sprite?: CharId; name?: Words; hp?: number; mp?: number; gold?: number; items?: { [item: string]: number }; equip?: { [slot: string]: ItemId }; skills?: SkillId[]; stats?: { [stat: string]: number }; luck?: number };
+  /** Changes to the built-in classes, and new ones. null takes one out */
+  jobs?: { [id: string]: Job | null };
+  hero?: StatBonus & { /** Starts as this class */ job?: JobId; sprite?: CharId; name?: Words; hp?: number; mp?: number; gold?: number; items?: { [item: string]: number }; equip?: { [slot: string]: ItemId }; skills?: SkillId[]; stats?: { [stat: string]: number }; luck?: number };
   maps: { [id: string]: StoryMap };
   quests?: { [id: string]: Quest };
   items?: { [id: string]: Item };
@@ -280,7 +309,7 @@ interface Kit {
   defItem(id: string, name: Words, icon: Icon, o: any): any;
   defMon(id: string, name: Words, o: any): any;
   MAPS: { [id: string]: any }; tour: { [theme: string]: MadeLayout };
-  MON: { [id: string]: any }; ITEM: { [id: string]: any }; CHARS: { [id: string]: any }; OBJ: { [id: string]: any }; SKILL: { [id: string]: any }; THEME: { [id: string]: any };
+  MON: { [id: string]: any }; ITEM: { [id: string]: any }; CHARS: { [id: string]: any }; OBJ: { [id: string]: any }; SKILL: { [id: string]: any }; JOB: { [id: string]: any }; THEME: { [id: string]: any };
   g: Game;
   TOWN: { [id: string]: any }; STOP: { [id: string]: any }; CROSS: { [id: string]: any }; TRADE: { [id: string]: any }; TER: { [id: string]: any }; FXD: { [id: string]: any }; EMO: { [id: string]: any }; BGM: { [id: string]: any }; SFX: { [id: string]: any }; RAMP: { [id: string]: any }; SKINS: { [id: string]: any }; INST: { [id: string]: any };
   RULE: any; SYS: any; SAVE: any; NET: any; STORES: any; CHANNEL: any; LINK: any; HOSTS: any; FEEL: any; ui: any; platform: any; GameMap: any;

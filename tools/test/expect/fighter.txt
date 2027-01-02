@@ -1,4 +1,4 @@
-kinds magic: fire lance ice snow bolt chain meteor quake leaf wind wave mist vortex drain holy / sword: spin dash edge flurry slam parry / fist: jabs rise kick palm focus / bow: rain / aid: blink lull heal regen guard might haste
+kinds magic: fire lance ice snow bolt chain meteor quake leaf wind wave mist vortex drain holy / sword: spin dash edge flurry slam parry / fist: jabs rise kick palm focus / bow: rain pierce volley / aid: blink lull heal regen guard might haste
 hits, pushed back {'flurry': [4, True], 'jabs': [6, True]}
 leap reaches, in the air, lands {'slam': [True, True, True, True], 'kick': [True, True, True, True]}
 leap toward a slant [True, True] with nobody there [0, True]

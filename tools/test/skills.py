@@ -2,7 +2,7 @@ import t
 # 기술 전부를 혼자, 협동, 서버에서 써 보고 제 효과를 내는지 확인한다
 import subprocess,time,json,os,shutil
 from playwright.sync_api import sync_playwright
-HURT=set('fire lance ice snow bolt chain meteor quake leaf wind wave mist vortex drain holy spin dash edge flurry slam jabs rise kick palm rain'.split())
+HURT=set('fire lance ice snow bolt chain meteor quake leaf wind wave mist vortex drain holy spin dash edge flurry slam jabs rise kick palm rain pierce volley'.split())
 ST={'lance':'slow','ice':'freeze','snow':'slow','quake':'stun','vortex':'slow','lull':'sleep','slam':'stun','rise':'stun','kick':'stun'}
 def judge(where,R,quiet=False):
     bad=[]

@@ -8,7 +8,7 @@ import difflib, os, re, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); SKIP = {'t', 'run', 'skill_sheet'}
 # These open ports or compare timing, so they never run next to another test
-ALONE = {'coop', 'save', 'platform', 'server', 'server_boss', 'server_shop', 'skills'}
+ALONE = {'coop', 'job', 'save', 'platform', 'server', 'server_boss', 'server_shop', 'skills'}
 a = sys.argv[1:]; opt = lambda n, d: int(a[a.index(n) + 1]) if n in a else d
 jobs, retry = opt('-j', 1), opt('--retry', 0); num = {a.index(n) + 1 for n in ('-j', '--retry') if n in a}
 pick = [x for i, x in enumerate(a) if not x.startswith('-') and i not in num]; every = sorted(f[:-3] for f in os.listdir(H) if f.endswith('.py') and f[:-3] not in SKIP)

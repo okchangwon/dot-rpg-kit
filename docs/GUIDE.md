@@ -12,6 +12,7 @@ The same text as the Guide tab in `kit.html`.
 - [Modern scenes](#modern-scenes)
 - [Making items](#making-items)
 - [Skills](#skills)
+- [Classes](#classes)
 - [Shops, smithies and inns](#shops-smithies-and-inns)
 - [Making quests](#making-quests)
 - [Making events](#making-events)
@@ -183,7 +184,7 @@ hero: { items: { honey_tea: 1 } }                                // from the beg
 
 ## Skills
 
-There are 34 skills in five kinds, each with its own picture, motion, effect and sound. Give them with `g.learn('meteor')`, `hero.skills` or a quest reward. The list is in `docs/IDS.md`.
+There are 36 skills in five kinds, each with its own picture, motion, effect and sound. Give them with `g.learn('meteor')`, `hero.skills` or a quest reward. The list is in `docs/IDS.md`.
 
 | Code | What it does |
 |---|---|
@@ -193,7 +194,7 @@ There are 34 skills in five kinds, each with its own picture, motion, effect and
 | `meteor` `wave` `snow` `mist` | Cover ground: a falling rock, a wave ahead, a snowstorm and a poison cloud that stay |
 | `spin` `dash` `edge` `flurry` `slam` `parry` | Swordplay: cut all around, run through, a wave that flies and goes through, four quick cuts, leap in and slam, block a blow and strike back |
 | `jabs` `rise` `kick` `palm` `focus` | Martial arts: six punches, knock into the air, fly in and kick away, a ball of force, more attack without being pushed back |
-| `rain` | Archery: arrows pour down where the enemy stands |
+| `pierce` `volley` `rain` | Archery: one that goes through, five in a fan, arrows pour down where the enemy stands |
 | `heal` `regen` `guard` `might` `haste` `lull` `blink` | Support: HP now, HP over time, a barrier, more power, speed, putting enemies to sleep, slipping ahead unharmed. Heal, Spring Rain and Battle Cry also reach friends nearby |
 
 A hero can learn any number of skills and carry up to four. A new one goes into an empty slot by itself. In the Skills tab the player picks a slot and taps a skill, and holding a skill button opens that tab. Keys `1` to `4` work too. Set the number with `system.skillSlots`.
@@ -219,7 +220,7 @@ skills: {
 
 | Code | What it does |
 |---|---|
-| `shot` `count` `fan` `pierce` | Something that flies: `fireball` `icelance` `leafblade` `swordwave` `palm` or a monster's shot |
+| `shot` `count` `fan` `pierce` | Something that flies: `fireball` `icelance` `leafblade` `swordwave` `palm` `arrow` or a monster's shot |
 | `area` `near` `chain` `aim` `line` | Around you, how many of the nearest, how many jumps, a circle on the enemy ahead, a line ahead |
 | `zone: { time, every }` `delay` | Stays and repeats, or lands a moment later |
 | `freeze` `stun` `sleep` `slow` `drain` | Seconds of each state. Shorter on bosses, and they don't sleep. `drain: 0.5` gives back half the damage |
@@ -230,6 +231,64 @@ skills: {
 | `cool` `chant` | Seconds until it can be used again, and seconds of chanting before it goes off. A hit breaks the chant, and no MP is spent |
 | `heal` `buff: { time, mul, add, regen, guard, firm, counter }` `party` | Help, and whether friends nearby get it too |
 | `cast` `big` `hit` `link` `step` `sound` `shake` | Effects at the feet, in the middle, on each enemy, between two points, along a line, then sound and shaking |
+
+## Classes
+
+A class sets how the hero starts, grows, attacks and learns. Four are ready: `swordsman` `mage` `archer` `cleric`. They are only defaults. Everything in them can be changed, and a game without classes works as it always did.
+
+```js
+hero: { job: 'mage' }                        // start as one
+onStart: async g => { await g.job(); }        // or let the player choose
+await g.job(['archer', 'cleric'])            // choose between some
+await g.job('swordsman')                     // change in the middle of the story
+if (g.isJob('mage')) { … }                   // people can react to it
+```
+
+| Code | What it does |
+|---|---|
+| Swordsman | The toughest, and hits hard up close. Spinning Slash, Dash Strike, Counterstrike, Leaping Slam |
+| Mage | Fragile, and the quickest against a crowd. Fireball, Ice Spikes, Chain Lightning, Meteor |
+| Archer | Strong against one big enemy, from far away. Piercing Arrow, Tailwind, Fan Shot, Arrow Rain |
+| Cleric | Slow to win but hard to beat. Heal, Barrier, Spring Rain, Light Pillar |
+
+Change them in `STORY.jobs`. What you don't write keeps its default, a new name makes a new class, and `null` takes one out.
+
+```js
+jobs: {
+  mage: { sprite: 'witch', grow: { mat: 1.6 }, learn: { 1: ['fire', 'leaf'], 3: ['mist'], 7: ['vortex'] } },
+  cleric: null,
+  monk: {
+    name: 'Monk', desc: 'Two fists are enough', sprite: 'farmer',
+    base: { maxhp: 38, maxmp: 12, atk: 6, def: 1 }, grow: { maxhp: 7, atk: 2.4, def: 0.6 },
+    learn: { 1: ['jabs'], 3: ['kick'], 5: ['rise', 'focus'] },
+    arms: ['fist'],                           // kinds of gear it can hold: 'sword' 'staff' 'bow' 'fist' or your own. null for anything
+    heavy: false,                             // can't wear items marked heavy: true
+    items: { potion: 3 }, equip: {},          // given once, the first time
+    attack: { rate: 1.4, reach: 26, hit: 'punch', mp: 1 }   // the basic attack
+  },
+  ranger: { from: 'archer', name: 'Hunter', attack: { range: 170, rate: 0.8, pow: 1.2 } }   // start from another class
+}
+```
+
+The basic attack is made of parts too. Write it in a class, on a weapon, or in `system.attack` for a game without classes. The weapon wins over the class, and the class over `system.attack`.
+
+| Code | What it does |
+|---|---|
+| `shot` `range` `speed` `pierce` `count` `fan` | Something that flies, such as `arrow` `spark` `halo` or any shot from the skills. Without it the hero swings |
+| `stat` `pow` | Which stat it grows with, and how strongly: `{ stat: 'mat', pow: 0.9 }` |
+| `rate` `reach` `push` | How quickly it repeats, how far a swing reaches, how hard it pushes |
+| `mp` | MP that comes back each time it hits |
+| `label` `sound` `hit` `look` | The word on the button, the sound, the effect on the enemy, and what the hero is seen holding: `sword` `bow` `staff` `none` |
+
+```js
+items: { bow_twin: { name: 'Twin Bow', icon: ['bow', 'red'], kind: 'equip', slot: 'weapon', atk: 7, arms: 'bow', attack: { count: 2, fan: 0.2 } } },
+system: { attack: { shot: 'arrow', mp: 1 },            // without classes: the hero shoots
+          jobs: { wear: false, forget: false } }       // anyone can wear anything, and a new class keeps the old skills
+```
+
+On an item, `arms` says what kind it is, `heavy: true` keeps light classes from wearing it, and `jobs: ['mage']` keeps it for some. `g.job(id, { sprite: false })` keeps the hero's looks, `{ keep: true }` the old skills. The choosing screen takes `{ title, ok, cancel: true }`, and `system.screens.job = (box, g, { list, pick }) => …` draws your own.
+
+To see whether your classes are fair, run `python3 tools/balance.py 40 jobs.json`. Each class fights the same enemies many times, and it prints who wins, how fast and how hurt.
 
 ## Shops, smithies and inns
 

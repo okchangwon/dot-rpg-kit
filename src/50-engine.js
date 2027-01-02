@@ -33,8 +33,10 @@ let drawList = []; const actors = []; let hero = null;
 function sortList() { const a = drawList; for (let i = 1; i < a.length; i++) { const e = a[i], k = e.sy; let j = i - 1; while (j >= 0 && a[j].sy > k) { a[j + 1] = a[j]; j--; } a[j + 1] = e; } }
 const colOf = a => a.sheet.n > 6 || a.anim !== 'attack' && a.anim !== 'hit' ? COL0[a.anim] + a.fr : COL0.idle;
 function sprPos(a) { if (a.kind === 2) { a.sx = (MCOL[a.anim][0] + a.fr) * a.sheet.w; a.syy = a.row * a.sheet.h; } else { a.sx = colOf(a) * CW; a.syy = a.row * CH; } }
+/* 공격할 때 손에 든 것. 직업이 없으면 늘 검이고, 지팡이 몸은 지팡이를 이미 들고 있어 끝의 빛만 그린다 */
+const NOARM = []; function armArt(a) { const own = a.sheet.id && CHARS[a.sheet.id] && holdsStaff(a.sheet.id), A = a === hero ? RULE.attack(G) : {}, k = a === hero ? A.look || (G.job || A.shot ? RULE.armsOf(ITEM[G.equip.weapon]) || ((RULE.job(G) || {}).arms || [])[0] : null) : a.arm; return k === 'fist' || k === 'none' ? NOARM : k === 'bow' ? ARMS.bow : k === 'staff' ? own ? ARMS.glow : ARMS.staff : own ? k ? WEAPON : NOARM : WEAPON; }
 function drawActor(g, a) {
-  if (a.hidden || a.dash && a.dash.hide || a.inv > 0 && !a.dash && (T * 16 | 0) & 1 && a.hp > 0) return; const w = a.sheet.w, h = a.sheet.h, x = Math.round(a.x) - (w >> 1) - cam.x, y = Math.round(a.y) - h + 1 - cam.y - (a.z | 0); sprPos(a); const wp = a.kind === 1 && a.anim === 'attack' && !a.bare && a.sheet.n > 6 ? WEAPON[a.row * 4 + a.fr] : null;
+  if (a.hidden || a.dash && a.dash.hide || a.inv > 0 && !a.dash && (T * 16 | 0) & 1 && a.hp > 0) return; const w = a.sheet.w, h = a.sheet.h, x = Math.round(a.x) - (w >> 1) - cam.x, y = Math.round(a.y) - h + 1 - cam.y - (a.z | 0); sprPos(a); const wp = a.kind === 1 && a.anim === 'attack' && !a.bare && a.sheet.n > 6 ? armArt(a)[a.row * 4 + a.fr] : null;
   const q = a.q || 0, dw = q ? Math.round(w * (1 + q * 0.75)) : w, dh = q ? Math.round(h * (1 - q)) : h; a.dw = dw; a.dh = dh; const X = x + ((w - dw) >> 1), Y = y + h - dh;
   if (wp && a.row === 1) g.drawImage(wp, x - 12, y - 10); g.drawImage(a.sheet.c, a.sx, a.syy, w, h, X, Y, dw, dh); if (wp && a.row !== 1) g.drawImage(wp, x - 12, y - 10);
   if (a.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, a.flash * 5); g.drawImage(a.sheet.c, a.sx, a.syy, w, h, X, Y, dw, dh); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }

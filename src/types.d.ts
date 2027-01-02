@@ -38,6 +38,9 @@ interface Game {
   gold(amount: number): boolean;
   exp(amount: number): any;
   learn(skill: SkillId): any;
+  /** Changes the class. Without an id, or with a list, the player chooses. Gives back the id */
+  job(id?: JobId | JobId[] | null, o?: { sprite?: CharId | false; keep?: boolean; title?: Words; ok?: Words; cancel?: boolean; quiet?: boolean }): Promise<string | null>;
+  isJob(id?: JobId): boolean;
   /** The step of a quest: 0 before it starts, 99 when done. With a number, starts it or moves it there */
   quest(id: string, step?: number): number;
   /** Finishes the quest and gives its reward, if need and kill are met. Otherwise false */
@@ -194,10 +197,33 @@ interface MadeLayout extends Layout {
 interface Quest { name: Words; steps: WordList; need?: { [item: string]: number }; kill?: { [monster: string]: number }; reward?: Reward; [more: string]: any }
 interface Item extends StatBonus {
   name: Words; icon?: Icon; kind?: 'use' | 'equip' | 'etc' | 'key' | Own; slot?: string; price?: number; desc?: Words;
+  /** Kind of weapon, for classes and needWeapon */
+  arms?: 'sword' | 'staff' | 'bow' | 'fist' | Own; heavy?: boolean; jobs?: JobId[]; attack?: Attack;
   use?: { hp?: number; mp?: number; maxhp?: number; maxmp?: number; bomb?: number };
   [more: string]: any;
 }
+/** The basic attack. Without shot the hero swings */
+interface Attack { shot?: 'arrow' | 'spark' | 'halo' | 'fireball' | 'icelance' | 'leafblade' | 'swordwave' | 'palm' | Own | null; stat?: string; pow?: number; range?: number; speed?: number; reach?: number; push?: number; rate?: number; mp?: number; pierce?: boolean; count?: number; fan?: number; label?: Words; sound?: string; hit?: EffectId; look?: 'sword' | 'bow' | 'staff' | 'none' }
+interface Job {
+  name?: Words; desc?: Words; sprite?: CharId;
+  /** Start from another built-in class */
+  from?: JobId;
+  /** Stats at level 1, and what each level adds */
+  base?: { [stat: string]: number }; grow?: { [stat: string]: number };
+  /** { level: [skills] } */
+  learn?: { [level: number]: SkillId[] | SkillId };
+  /** Kinds of gear it can hold. null for anything */
+  arms?: ('sword' | 'staff' | 'bow' | 'fist' | Own)[] | null;
+  /** false: can't wear items marked heavy */
+  heavy?: boolean;
+  /** Given once, the first time */
+  items?: { [item: string]: number }; equip?: { [slot: string]: ItemId };
+  attack?: Attack;
+}
 interface System {
+  /** The basic attack of a game without classes */
+  attack?: Attack;
+  jobs?: { /** false: anyone can wear anything */ wear?: boolean; /** false: a new class keeps the old skills */ forget?: boolean };
   slots?: { [id: string]: Words }; stats?: { [id: string]: { name?: Words; base?: number; grow?: number; hide?: boolean; unit?: string } | null };
   theme?: { skin?: 'wood' | 'parchment' | 'stone' | 'tome' | 'plain' | Own; [color: string]: any };
   text?: { [word: string]: Words };
@@ -221,7 +247,9 @@ interface Story {
   words?: { [lang: string]: { [text: string]: string } };
   title: Words;
   start: { map: string; at: Pos; face?: Face; hour?: number };
-  hero?: StatBonus & { sprite?: CharId; name?: Words; hp?: number; mp?: number; gold?: number; items?: { [item: string]: number }; equip?: { [slot: string]: ItemId }; skills?: SkillId[]; stats?: { [stat: string]: number }; luck?: number };
+  /** Changes to the built-in classes, and new ones. null takes one out */
+  jobs?: { [id: string]: Job | null };
+  hero?: StatBonus & { /** Starts as this class */ job?: JobId; sprite?: CharId; name?: Words; hp?: number; mp?: number; gold?: number; items?: { [item: string]: number }; equip?: { [slot: string]: ItemId }; skills?: SkillId[]; stats?: { [stat: string]: number }; luck?: number };
   maps: { [id: string]: StoryMap };
   quests?: { [id: string]: Quest };
   items?: { [id: string]: Item };
@@ -269,7 +297,7 @@ interface Kit {
   defItem(id: string, name: Words, icon: Icon, o: any): any;
   defMon(id: string, name: Words, o: any): any;
   MAPS: { [id: string]: any }; tour: { [theme: string]: MadeLayout };
-  MON: { [id: string]: any }; ITEM: { [id: string]: any }; CHARS: { [id: string]: any }; OBJ: { [id: string]: any }; SKILL: { [id: string]: any }; THEME: { [id: string]: any };
+  MON: { [id: string]: any }; ITEM: { [id: string]: any }; CHARS: { [id: string]: any }; OBJ: { [id: string]: any }; SKILL: { [id: string]: any }; JOB: { [id: string]: any }; THEME: { [id: string]: any };
   g: Game;
   TOWN: { [id: string]: any }; STOP: { [id: string]: any }; CROSS: { [id: string]: any }; TRADE: { [id: string]: any }; TER: { [id: string]: any }; FXD: { [id: string]: any }; EMO: { [id: string]: any }; BGM: { [id: string]: any }; SFX: { [id: string]: any }; RAMP: { [id: string]: any }; SKINS: { [id: string]: any }; INST: { [id: string]: any };
   RULE: any; SYS: any; SAVE: any; NET: any; STORES: any; CHANNEL: any; LINK: any; HOSTS: any; FEEL: any; ui: any; platform: any; GameMap: any;
