@@ -12,6 +12,7 @@
 - [현대 장면](#현대-장면)
 - [아이템 만들기](#아이템-만들기)
 - [기술](#기술)
+- [직업](#직업)
 - [상점, 대장간, 여관](#상점-대장간-여관)
 - [퀘스트 만들기](#퀘스트-만들기)
 - [이벤트 만들기](#이벤트-만들기)
@@ -180,7 +181,7 @@ hero: { items: { honey_tea: 1 } }                                // 처음부터
 
 ## 기술
 
-기술은 24개이고 저마다 그림, 움직임, 이펙트, 소리가 다릅니다. `g.learn('meteor')`, `hero.skills`, 퀘스트 보상으로 줍니다. 전체 목록은 `docs/IDS.md`에 있습니다.
+기술은 다섯 계열에 36개이고 저마다 그림, 움직임, 이펙트, 소리가 다릅니다. `g.learn('meteor')`, `hero.skills`, 퀘스트 보상으로 줍니다. 전체 목록은 `docs/IDS.md`에 있습니다.
 
 | 쓰는 법 | 하는 일 |
 |---|---|
@@ -188,12 +189,18 @@ hero: { items: { honey_tea: 1 } }                                // 처음부터
 | `ice` `quake` `wind` `vortex` `holy` `spin` | 내 둘레에 쓰는 기술: 얼리기, 어지럽게 하기, 밀어내기, 끌어당기기, 강한 빛, 회전 베기 |
 | `bolt` `chain` `drain` | 적을 알아서 찾는 기술: 가까운 셋, 차례로 옮겨붙기, 하나의 HP 빼앗기 |
 | `meteor` `wave` `snow` `mist` | 넓게 덮는 기술: 떨어지는 운석, 앞으로 밀려가는 물결, 그 자리에 남는 눈보라와 독 안개 |
-| `dash` `blink` | 움직이는 기술: 뚫고 지나가며 베기, 다치지 않고 앞으로 빠지기 |
+| `spin` `dash` `edge` `flurry` `slam` `parry` | 검술: 둘레 베기, 뚫고 지나가며 베기, 날아가며 꿰뚫는 검기, 네 번 빠르게 베기, 뛰어들어 내려찍기, 한 번 막고 받아치기 |
+| `jabs` `rise` `kick` `palm` `focus` | 무투: 주먹 여섯 번, 공중으로 올려치기, 날아들어 걷어차기, 기운 쏘기, 안 밀리면서 공격력 올리기 |
+| `pierce` `volley` `rain` | 활: 꿰뚫는 화살, 부채처럼 퍼지는 화살 다섯, 적이 있는 자리에 화살 쏟기 |
 | `heal` `regen` `guard` `might` `haste` `lull` | 돕는 기술: 바로 회복, 조금씩 회복, 보호막, 힘, 속도, 적 재우기. 치유, 봄비, 함성은 곁의 동료에게도 걸립니다 |
 
 기술은 몇 개든 배울 수 있고, 들고 다니는 것은 네 칸까지입니다. 새로 배우면 빈칸에 저절로 들어갑니다. 기술 탭에서 칸을 고르고 기술을 누르면 끼워지고, 기술 버튼을 길게 누르면 그 탭이 열립니다. 키보드는 숫자 `1`~`4`입니다. 칸 수는 `system.skillSlots`로 정합니다.
 
 짧은 게임에는 두세 개면 넉넉합니다. 힘든 고비 뒤에 새 기술을 주고, 그 기술이 빛날 만한 적을 바로 다음에 두세요.
+
+마법은 마력으로, 검술과 무투와 활은 공격력으로 세집니다. 기본은 누구나 모든 기술을 쓸 수 있습니다. 무기를 가리게 하려면 `system: { needWeapon: true }`를 적습니다. 검술은 검, 활 기술은 활을 들어야 하고 무투는 빈손이어야 합니다. 직접 만든 무기에는 아이템에 `arms: 'sword'`, `'bow'`, `'fist'`, `'staff'` 중 하나를 적습니다.
+
+쿨타임은 기술마다 따로 돕니다. 그래서 적을 얼려 놓고 바로 다른 기술로 때릴 수 있습니다. `cool`을 안 적으면 키트가 정합니다. 이펙트가 보이는 동안, 눈보라나 강화는 끝날 때까지, 적을 멈추는 기술은 멈추는 시간의 두 배, 센 기술은 더 길게 잡습니다. `cool: 0`이면 쿨타임이 없습니다.
 
 새 기술은 `STORY.skills`에서 부품을 모아 만듭니다. 혼자 할 때도, 협동에서도, 서버에서도 똑같이 움직입니다.
 
@@ -210,13 +217,75 @@ skills: {
 
 | 쓰는 법 | 하는 일 |
 |---|---|
-| `shot` `count` `fan` `pierce` | 날아가는 것: `fireball` `icelance` `leafblade` 또는 몬스터의 투사체. 몇 발, 벌어짐, 꿰뚫기 |
+| `shot` `count` `fan` `pierce` | 날아가는 것: `fireball` `icelance` `leafblade` `swordwave` `palm` `arrow` 또는 몬스터의 투사체. 몇 발, 벌어짐, 꿰뚫기 |
 | `area` `near` `chain` `aim` `line` | 내 둘레, 가까운 몇 마리, 몇 번 옮겨붙나, 앞쪽 적이 있는 곳의 원, 앞으로 뻗는 길이 |
 | `zone: { time, every }` `delay` | 그 자리에 남아 되풀이하기, 조금 뒤에 떨어지기 |
 | `freeze` `stun` `sleep` `slow` `drain` | 걸리는 시간(초). 보스는 짧게 걸리고 잠들지 않습니다. `drain: 0.5`면 피해의 절반이 HP로 돌아옵니다 |
+| `combo` `every` `reach` `wide` `last` | 앞의 적을 잇달아 때리는 횟수, 간격(초), 닿는 거리, 곁의 적까지 맞는 범위, 마지막에 미는 세기 |
+| `leap` `high` `air` | 적에게 뛰어드는 거리와 높이. 내려서면서 `area` 안을 칩니다. `air`는 적이 공중에 떠 있는 시간(초) |
+| `kind` | 계열: `magic` `sword` `fist` `bow` `aid`. 기술 탭에서 이 계열대로 모입니다 |
 | `dash` `blink` `phys` | 움직이는 거리. `phys: true`면 마력 대신 공격력을 씁니다 |
-| `heal` `buff: { time, mul, add, regen, guard }` `party` | 돕는 힘, 그리고 곁의 동료에게도 걸리는지 |
+| `cool` `chant` | 다시 쓸 수 있을 때까지의 시간(초)과, 나가기 전에 외우는 시간(초). 외우다 맞으면 끊기고 MP는 줄지 않습니다 |
+| `heal` `buff: { time, mul, add, regen, guard, firm, counter }` `party` | 돕는 힘, 그리고 곁의 동료에게도 걸리는지 |
 | `cast` `big` `hit` `link` `step` `sound` `shake` | 발밑, 가운데, 맞은 적, 두 점 사이, 뻗는 길의 이펙트와 소리, 흔들림 |
+
+## 직업
+
+직업은 주인공이 어떻게 시작하고, 자라고, 공격하고, 기술을 배우는지를 정합니다. 네 직업이 들어 있습니다: `swordsman` 검사, `mage` 마법사, `archer` 궁수, `cleric` 성직자. 어디까지나 기본값이라 전부 바꿀 수 있고, 직업을 안 쓰는 게임은 예전과 똑같이 돌아갑니다.
+
+```js
+hero: { job: 'mage' }                        // 이 직업으로 시작
+onStart: async g => { await g.job(); }        // 플레이어가 고르게
+await g.job(['archer', 'cleric'])            // 몇 가지 중에서 고르게
+await g.job('swordsman')                     // 이야기 중에 전직
+if (g.isJob('mage')) { … }                   // 직업에 따라 다른 대사
+```
+
+| 쓰는 법 | 하는 일 |
+|---|---|
+| 검사 | 가장 튼튼하고 가까이서 세게 때립니다. 회전 베기, 돌진 베기, 받아치기, 내려찍기 |
+| 마법사 | 약하지만 무리를 가장 빨리 정리합니다. 화염구, 얼음 가시, 연쇄 번개, 운석 |
+| 궁수 | 큰 적 하나를 멀리서 잡는 데 강합니다. 꿰뚫는 화살, 순풍, 부채 화살, 화살비 |
+| 성직자 | 느리게 이기지만 잘 쓰러지지 않습니다. 치유, 보호막, 봄비, 빛기둥 |
+
+`STORY.jobs`에서 바꿉니다. 안 적은 것은 기본값 그대로이고, 새 이름을 적으면 새 직업이 되고, `null`이면 빠집니다.
+
+```js
+jobs: {
+  mage: { sprite: 'witch', grow: { mat: 1.6 }, learn: { 1: ['fire', 'leaf'], 3: ['mist'], 7: ['vortex'] } },
+  cleric: null,
+  monk: {
+    name: '권사', desc: '두 주먹이면 충분하다', sprite: 'farmer',
+    base: { maxhp: 38, maxmp: 12, atk: 6, def: 1 }, grow: { maxhp: 7, atk: 2.4, def: 0.6 },
+    learn: { 1: ['jabs'], 3: ['kick'], 5: ['rise', 'focus'] },
+    arms: ['fist'],                           // 들 수 있는 것: 'sword' 'staff' 'bow' 'fist' 또는 직접 정한 이름. null이면 무엇이든
+    heavy: false,                             // heavy: true인 아이템은 못 입는다
+    items: { potion: 3 }, equip: {},          // 처음 그 직업이 될 때 한 번 받는다
+    attack: { rate: 1.4, reach: 26, hit: 'punch', mp: 1 }   // 기본 공격
+  },
+  ranger: { from: 'archer', name: '사냥꾼', attack: { range: 170, rate: 0.8, pow: 1.2 } }   // 다른 직업에서 시작하기
+}
+```
+
+기본 공격도 재료를 조립해서 만듭니다. 직업이나 무기에 적고, 직업이 없는 게임은 `system.attack`에 적습니다. 무기에 적은 것이 가장 먼저이고, 그다음이 직업, 그다음이 `system.attack`입니다.
+
+| 쓰는 법 | 하는 일 |
+|---|---|
+| `shot` `range` `speed` `pierce` `count` `fan` | 날아가는 것. `arrow` `spark` `halo`와 기술에서 쓰는 것 모두. 없으면 앞을 벱니다 |
+| `stat` `pow` | 어떤 능력치로 얼마나 세지는지: `{ stat: 'mat', pow: 0.9 }` |
+| `rate` `reach` `push` | 되풀이하는 빠르기, 베는 거리, 밀어내는 세기 |
+| `mp` | 맞힐 때마다 돌아오는 MP |
+| `label` `sound` `hit` `look` | 버튼의 글자, 소리, 적에게 나오는 이펙트, 공격할 때 손에 든 것: `sword` `bow` `staff` `none` |
+
+```js
+items: { bow_twin: { name: '쌍둥이 활', icon: ['bow', 'red'], kind: 'equip', slot: 'weapon', atk: 7, arms: 'bow', attack: { count: 2, fan: 0.2 } } },
+system: { attack: { shot: 'arrow', mp: 1 },            // 직업 없이도 주인공이 활을 쏜다
+          jobs: { wear: false, forget: false } }       // 누구나 무엇이든 입고, 전직해도 앞 기술을 잊지 않는다
+```
+
+아이템에는 `arms`로 종류를 적고, `heavy: true`면 가벼운 직업이 못 입고, `jobs: ['mage']`면 그 직업만 입습니다. `g.job(id, { sprite: false })`는 모습을 그대로 두고, `{ keep: true }`는 앞 기술을 간직합니다. 고르는 화면에는 `{ title, ok, cancel: true }`를 줄 수 있고, `system.screens.job = (box, g, { list, pick }) => …`로 통째로 새로 그릴 수 있습니다.
+
+직업끼리 공평한지 보려면 `python3 tools/balance.py 40 jobs.json`을 돌려 보세요. 직업마다 같은 적과 여러 번 싸우고, 누가 이기는지, 얼마나 빠른지, 얼마나 다치는지 알려 줍니다.
 
 ## 상점, 대장간, 여관
 
