@@ -523,7 +523,7 @@ system: {
   shop:  { view: 'grid', sellRate: 0.4 },        // list 또는 grid, 원래 값의 40%에 되팔기
   theme: { skin: 'tome', hot: '#ffd766' },       // wood, parchment, stone, tome, plain
   text:  { bag: '소지품', attack: '공격', gold: '코인' },
-  hud:   { quest: false, extra: g => ['행운 ' + g.stat('luck')] },
+  hud:   { face: false, quest: false, extra: g => ['행운 ' + g.stat('luck')] },
   formula: {
     damage: (atk, def, o) => Math.max(1, atk * 2 - def) * (o.crit ? 2 : 1),
     exp: lv => 20 * lv,
