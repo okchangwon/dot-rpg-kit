@@ -6,6 +6,7 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 
 ## Unreleased
 
+- Skill effects have depth. Magic circles lie on the ground, and spikes, pillars and wind go behind or in front of the hero, monsters, trees and houses, depending on where they stand. They used to be drawn on top of everything
 - Walking into another map no longer stops for a moment on slower phones. The maps next door are prepared a little at a time while you play, and drawing a map takes about 30% less time. Maps look exactly the same
 - 24 skills instead of 6: ice lance, blizzard, chain lightning, meteor, earthquake, leaf blades, tidal wave, poison mist, dark vortex, life drain, spinning slash, dash strike, blink, lullaby, spring rain, barrier, battle cry and tailwind are new. Enemies can be frozen, dizzy, asleep or slowed, and active help shows under the HP bar
 - Up to four skill buttons around the attack button. Pick a slot and tap a skill in the Skills tab, or press 1 to 4. New skills fill empty slots by themselves, and `system.skillSlots` sets the number
