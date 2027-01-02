@@ -7,6 +7,7 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 ## Unreleased
 
 - Classes: Swordsman, Mage, Archer and Cleric, each with its own stats, growth, skills by level, gear and basic attack. `hero: { job: 'mage' }` starts as one and `await g.job()` lets the player choose. They are defaults: change any part in `STORY.jobs`, add your own or leave them out. Games without classes play as before
+- `tools/check.py` answers the class screen, so a story that opens it can be checked to the end
 - The basic attack can be changed in a class, on a weapon or in `system.attack`: shooting arrows or magic, reach, speed, which stat it uses, MP back on each hit
 - 14 new items for bows and staffs, two bow skills (`pierce`, `volley`), and drawing a bow and raising a staff. `tools/balance.py` lets every class fight the same enemies and compares them
 - Chain Lightning now takes 1.6 seconds to come back, Barrier takes 24 and absorbs about a third less, and Light Pillar is a quarter weaker. They were far ahead of the others

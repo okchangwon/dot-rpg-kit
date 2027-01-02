@@ -1,8 +1,8 @@
 """game/story.js를 처음부터 엔딩까지 봇으로 끝낸다. 지나가는 글을 모두 모아 번역이 빠진 줄과 넘치는 글을 찾는다
-python3 tools/test/awake.py [ko|en] [0|1]   1은 선택지를 다르게 고른다. 싸움은 봇이 이기게 해 두었다(균형은 보지 않는다)"""
+python3 tools/test/awake.py [ko|en] [0|1] [swordsman|mage|archer|cleric]   1은 선택지를 다르게 고른다. 싸움은 봇이 이기게 해 두었다(균형은 보지 않는다)"""
 import t, sys, re
-lang = sys.argv[1] if len(sys.argv) > 1 else 'en'; alt = '1' if '1' in sys.argv[2:] else '0'
-BOT = r"""(alt) => {
+lang = sys.argv[1] if len(sys.argv) > 1 else 'en'; alt = '1' if '1' in sys.argv[2:] else '0'; job = next((a for a in sys.argv[2:] if a in ('swordsman', 'mage', 'archer', 'cleric')), 'swordsman')
+BOT = r"""([alt, job]) => {
   const B = window.AWAKE = { log: [], texts: new Set(), over: [], done: false, stuck: null, ends: 0, shots: [] }, tr0 = tr; let still = 0, last = '', lastDlg = '';
   const P = () => G.flags.ph || 0, q = id => (G.quests[id] || {}).done ? 99 : (G.quests[id] || {}).step || 0, F = k => G.flags[k];
   window.P0 = P; const see = s => { s = (s || '').trim(); if (s) B.texts.add(s); };
@@ -26,17 +26,18 @@ BOT = r"""(alt) => {
     if (B.done || B.stuck) return; const k = [G.map, P(), ev.busy, dlg.on && dlg.lines[dlg.i], JSON.stringify(G.flags).length, actors.length].join(); if (k !== last) { last = k; still = 0; } if (++still > 2500) { B.stuck = `ph ${P()} @${G.map} ${hero.x / 16 | 0},${hero.y / 16 | 0} busy ${ev.busy} ${B.why || ''} ${JSON.stringify(G.flags)}`; return; }
     for (const id of ['place', 'qnow', 'toast', 'actL', 'extra', 'ttl', 'end', 'goti', 'gotn', 'gotd']) { const e = $(id); if (e && !e.hidden) see(e.innerText); } for (const a of actors) if (a.name) see(a.name); fits($('qnow'), 'quest');
     if (!$('end').hidden) { const b = $('end').querySelector('button'); if (!B.ended) { B.ended = 1; B.ends++; B.log.push('end ' + $('end').innerText.replace(/\n+/g, ' / ')); } if (b) b.click(); else $('end').click(); } else B.ended = 0;
+    if (!$('jobp').hidden) { const L = [...$('jobl').querySelectorAll('.job')], k = Object.keys(JOB).indexOf(job); L.forEach((b, i) => { $('jobl').querySelectorAll('.job')[i].click(); see($('jobp').innerText); fits($('jobgo'), 'job'); for (const e of $('jobp').querySelectorAll('.job b,.jsk small')) fits(e, 'job'); }); if (P() >= 10) return $('jobl').querySelectorAll('.job')[(k + 1) % L.length].click(), $('jobgo').click(); $('jobl').querySelectorAll('.job')[k].click(); return $('jobgo').click(); }
     if (!$('choices').hidden) { const c = [...$('choices').children]; c.forEach(x => { see(x.textContent); fits(x, 'choice'); }); see($('dtext').textContent); return c[pick(c)].click(); }
     if (!$('shopp').hidden) { see($('shopp').innerText); return ui.shopClose(); } if (dlg.on) { if (dlg.n < dlg.lines[dlg.i].length) ui.press(); else { see($('dname').textContent); see($('dtext').textContent); fits($('dtext'), 'dialogue'); fits($('dlg'), 'box'); ui.press(); } return; } if (ui.gotRes) { see($('got').innerText); return ui.press(); }
     G.hp = G.maxhp; hero.inv = 1; for (let i = 0; i < 4; i++) update(0.033);
     const m = actors.find(a => a.kind === 2 && !a.dead && !a.src); if (m && G.flags && ev.depth + 1) hurtMon(m, Math.max(12, m.max / 6), 1, 0);
-    if (ev.busy || ev.tasks.length || ev.fade > 0) return; if (still % 12 === 0) { const r = plan(); if (typeof r === 'string') B.why = r; if (B.p !== P()) { B.p = P(); B.log.push('ph ' + B.p + ' @' + G.map); } }
+    if (ev.busy || ev.tasks.length || ev.fade > 0) return; if (still % 12 === 0) { const r = plan(); if (typeof r === 'string') B.why = r; if (B.p !== P()) { B.p = P(); B.log.push('ph ' + B.p + ' @' + G.map + ' ' + [G.job, 'lv' + G.lv, G.equip.weapon, G.skills.join('/')].join(' ')); } }
   };
   ui.abort(); ev.busy = 0; $('cont').hidden = true; const s = window.__s; useWords(s); setLang(document.documentElement.dataset.l); startGame(s); B.timer = setInterval(() => { try { tick(); } catch (e) { B.stuck = 'error ' + e.stack; } }, 10);
 }"""
 with t.sync_playwright() as p:
     b = p.chromium.launch(); c = b.new_context(locale='en-US' if lang == 'en' else 'ko-KR', viewport={'width': 360, 'height': 700}); pg = c.new_page(); pg.on('pageerror', lambda e: print('ERR', e, (e.stack or '')[:500])); pg.on('console', lambda m: m.type == 'error' and print('CON', m.text[:400]))
-    pg.goto('file://' + t.ROOT + '/kit.html'); pg.wait_for_timeout(2500); pg.add_script_tag(path=t.ROOT + '/game/story.js'); pg.evaluate("l=>{document.documentElement.dataset.l=l;window.__s=window.STORY(KIT)}", lang); pg.evaluate('a=>(' + BOT + ')(a)', alt)
+    pg.goto('file://' + t.ROOT + '/kit.html'); pg.wait_for_timeout(2500); pg.add_script_tag(path=t.ROOT + '/game/story.js'); pg.evaluate("l=>{document.documentElement.dataset.l=l;window.__s=window.STORY(KIT)}", lang); pg.evaluate('a=>(' + BOT + ')(a)', [alt, job])
     for i in range(2400):
         pg.wait_for_timeout(250)
         if i % 40 == 0 and 'v' in sys.argv: print(pg.evaluate("[P0(),G.map,ev.busy,AWAKE.why,AWAKE.log.at(-1),dlg.on&&dlg.lines[dlg.i],!!ui.titleRes,ev.fade]"), flush=True)
