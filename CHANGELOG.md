@@ -6,6 +6,9 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js`, `game/dot-rpg-
 
 ## Unreleased
 
+- Ten new skills for fighters, 34 in all. Swordplay: Sword Wave, Flurry, Leaping Slam, Counterstrike. Martial arts: Rapid Fists, Rising Fist, Flying Kick, Palm Blast, Focus. Archery: Arrow Rain. They grow with attack
+- Skills have a `kind`, and the Skills tab groups them by it. `system: { needWeapon: true }` asks for the right weapon
+- New parts for your own skills: `combo`, `leap`, `air`, and `firm` and `counter` in `buff`
 - Skills cool down, each on its own, and the button fills up like a clock. Another skill can follow after a quarter of a second, so freezing and then striking works. Left out, the time fits the effect. Set it with `cool: 5`, or turn it off with `cool: 0`. `chant: 0.8` adds a chant that a hit breaks
 - A frozen or dizzy enemy that also falls asleep no longer wakes at the first hit
 - `?lang=en` at the end of the address picks the language, so a link can choose it. Switching in Settings still works and updates the address

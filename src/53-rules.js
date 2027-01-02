@@ -36,9 +36,14 @@ function makeRules(D, rnd = Math.random) {
     /* price: 그 가게만의 값. 없으면 아이템의 원래 값 */
     buy(p, id, n = 1, price) { const it = D.items[id], c = price > 0 ? price : it && it.price; if (!it || !(c > 0) || !R.qty(n) || p.gold < c * n) return false; p.gold -= c * n; return R.give(p, id, n); },
     sell(p, id, n = 1) { const c = R.sellPrice(id); if (!c || !R.qty(n) || !R.take(p, id, n)) return false; p.gold += c * n; return true; },
-    cast(p, k) { const s = D.skills[k]; if (!s || !p.skills.includes(k) || p.mp < s.mp) return null; p.mp -= s.mp; const mat = R.stat(p, 'mat') + 4; return { s, mat, heal: R.bless(p, k, mat) }; },
+    /* system.needWeapon이면 검술은 검, 활은 활을 들어야 하고 무투는 빈손이어야 한다. 아이템의 arms: 'sword' 'bow' 'fist' 'staff' */
+    lacks(p, s) { const k = s.kind; if (!sys().needWeapon || !['sword', 'fist', 'bow'].includes(k)) return null; const it = D.items[p.equip && p.equip.weapon], a = it ? it.arms || ((it.mat || 0) > (it.atk || 0) ? 'staff' : 'sword') : 'fist'; return a === k ? null : k; },
+    cast(p, k) { const s = D.skills[k]; if (!s || !p.skills.includes(k) || p.mp < s.mp || !p.practice && R.lacks(p, s)) return null; p.mp -= s.mp; const mat = R.stat(p, 'mat') + 4; return { s, mat, heal: R.bless(p, k, mat) }; },
     /* 회복과 강화. mat은 쓴 사람의 마력이라 동료에게도 같은 힘으로 걸린다 */
     bless(p, k, mat) { const s = D.skills[k], q = s.buff; let heal = 0; if (s.heal) { heal = Math.round(mat * s.heal); p.hp = Math.min(R.stat(p, 'maxhp'), p.hp + heal); } if (q) { const b = { t: q.time, age: 0 }; if (q.regen) { b.regen = Math.max(1, Math.round(mat * q.regen)); b.a = 0; } if (q.guard) b.guard = Math.round(mat * q.guard); (p.buff || (p.buff = {}))[k] = b; } return heal; },
+    /* 받아치기를 준비하고 있었으면 그 기술의 이름. 한 번 쓰면 끝난다 */
+    counter(p) { for (const k in p.buff || {}) { const q = D.skills[k] && D.skills[k].buff; if (q && q.counter) { delete p.buff[k]; return k; } } return null; },
+    firm(p) { return Object.keys(p.buff || {}).some(k => D.skills[k] && D.skills[k].buff && D.skills[k].buff.firm); },
     /* 시간이 지나면 돌아오는 HP와 끝난 강화. look이면 세기만 한다 */
     buffs(p, dt, look) { let heal = 0; const end = []; for (const k in p.buff || {}) { const b = p.buff[k]; b.t -= dt; b.age += dt; if (b.regen && (b.a += dt) >= 1) { b.a -= 1; heal += b.regen; } if (b.t <= 0) { delete p.buff[k]; end.push(k); } } if (heal && !look) p.hp = Math.min(R.stat(p, 'maxhp'), p.hp + heal); return { heal, end }; },
     reward(p, r) { const got = { items: {}, gold: 0, exp: 0, up: 0 }; if (!r) return got; if (r.gold) { p.gold += r.gold; got.gold = r.gold; } for (const i in r.items || {}) if (R.give(p, i, r.items[i])) got.items[i] = r.items[i]; if (r.skill && !p.skills.includes(r.skill)) { p.skills.push(r.skill); if (!p.skill) p.skill = r.skill; got.skill = r.skill; } if (r.exp) { got.exp = r.exp; got.up = R.addExp(p, r.exp); } return got; }

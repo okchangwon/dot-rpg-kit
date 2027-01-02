@@ -21,7 +21,7 @@ No libraries and no image files. It runs straight in the browser.
 
 - 🎨 **Assets drawn in code**: 31 characters, 34 monsters (6 bosses), 219 objects, 60 terrains, 98 items, 71 effects
 - 🗺️ **Map editor**: paint with a finger and edges join by themselves. 14 themes and 8 kinds of town can generate a map for you
-- ⚔️ **Ready-made game systems**: real-time combat, 24 skills, equipment, shops, quests, dialogue, day and night, weather
+- ⚔️ **Ready-made game systems**: real-time combat, 34 skills, equipment, shops, quests, dialogue, day and night, weather
 - 🎵 **Sound**: 17 music tracks and 41 sound effects, all synthesized live. Write new tunes as text
 - 🪵 **Pixel window skins**: wood, parchment, stone and spellbook, or your own frame
 - 🌏 **Four languages**: English, Korean, Japanese and Simplified Chinese. Make your game in one, or in several and let players choose
@@ -139,9 +139,9 @@ Stories that move between our world and another are covered too: modern clothes,
 
 <img src="docs/images/modern.png" alt="A small flat, a night street, a magic circle and the same street years earlier">
 
-24 skills, each with its own picture, effect and sound. You can also put together your own in `STORY.skills`.
+34 skills: spells, swordplay, martial arts, archery and support, each with its own picture, effect and sound. You can also put together your own in `STORY.skills`.
 
-<img src="docs/images/skills.png" width="620" alt="All 24 skills in use, each with its own effect">
+<img src="docs/images/skills.png" width="620" alt="All 34 skills in use, each with its own effect">
 
 ## Publishing
 

@@ -10,10 +10,10 @@ type ObjectId = 'tree1' | 'tree_autumn1' | 'tree2' | 'tree_autumn2' | 'tree3' | 
 type ThemeId = 'meadow' | 'forest' | 'autumn' | 'snow' | 'desert' | 'swamp' | 'volcano' | 'magic' | 'cave' | 'lava_cave' | 'ice_cave' | 'dungeon' | 'castle' | 'house' | 'room' | 'street' | 'weaponshop' | 'smithy' | 'inn' | 'apothecary' | 'store' | Own;
 type TownId = 'river' | 'harbor' | 'hill' | 'market' | 'grove' | 'walled' | 'island' | 'ruins' | Own;
 type StopId = 'bridge' | 'camp' | 'cart' | 'shrine' | 'ruins' | 'farm' | 'market' | 'graves' | 'mill' | 'watch' | Own;
-type SkillId = 'fire' | 'lance' | 'ice' | 'snow' | 'bolt' | 'chain' | 'meteor' | 'quake' | 'leaf' | 'wind' | 'wave' | 'mist' | 'vortex' | 'drain' | 'holy' | 'spin' | 'dash' | 'blink' | 'lull' | 'heal' | 'regen' | 'guard' | 'might' | 'haste' | Own;
-type EffectId = 'slash' | 'slash_fire' | 'slash_dark' | 'claw' | 'hit' | 'fire' | 'explosion' | 'fire_pillar' | 'ice' | 'blizzard' | 'lightning' | 'heal' | 'holy' | 'dark' | 'poison' | 'water' | 'wind' | 'levelup' | 'buff' | 'debuff' | 'poof' | 'dust' | 'sparkle' | 'teleport' | 'ring' | 'leaves' | 'music' | 'hearts' | 'cast_fire' | 'cast_ice' | 'cast_volt' | 'cast_life' | 'cast_holy' | 'cast_dark' | 'cast_venom' | 'cast_sea' | 'cast_wind' | 'cast_earth' | 'cast_dream' | 'fire_burst' | 'meteor' | 'ice_ring' | 'shatter' | 'snowstorm' | 'thunder' | 'spark' | 'arc' | 'quake' | 'tornado' | 'leaf_cut' | 'wave' | 'mist' | 'vortex' | 'soul' | 'bite' | 'judgement' | 'bloom' | 'spring_rain' | 'barrier' | 'barrier_loop' | 'guard' | 'roar' | 'haste' | 'spin' | 'cross' | 'blink' | 'lullaby' | 'st_sleep' | 'st_freeze' | 'st_stun' | 'st_slow' | Own;
+type SkillId = 'fire' | 'lance' | 'ice' | 'snow' | 'bolt' | 'chain' | 'meteor' | 'quake' | 'leaf' | 'wind' | 'wave' | 'mist' | 'vortex' | 'drain' | 'holy' | 'spin' | 'dash' | 'edge' | 'flurry' | 'slam' | 'parry' | 'jabs' | 'rise' | 'kick' | 'palm' | 'focus' | 'rain' | 'blink' | 'lull' | 'heal' | 'regen' | 'guard' | 'might' | 'haste' | Own;
+type EffectId = 'slash' | 'slash_fire' | 'slash_dark' | 'claw' | 'hit' | 'fire' | 'explosion' | 'fire_pillar' | 'ice' | 'blizzard' | 'lightning' | 'heal' | 'holy' | 'dark' | 'poison' | 'water' | 'wind' | 'levelup' | 'buff' | 'debuff' | 'poof' | 'dust' | 'sparkle' | 'teleport' | 'ring' | 'leaves' | 'music' | 'hearts' | 'cast_fire' | 'cast_ice' | 'cast_volt' | 'cast_life' | 'cast_holy' | 'cast_dark' | 'cast_venom' | 'cast_sea' | 'cast_wind' | 'cast_earth' | 'cast_dream' | 'cast_ki' | 'fire_burst' | 'meteor' | 'ice_ring' | 'shatter' | 'snowstorm' | 'thunder' | 'spark' | 'arc' | 'quake' | 'tornado' | 'leaf_cut' | 'wave' | 'mist' | 'vortex' | 'soul' | 'bite' | 'judgement' | 'bloom' | 'spring_rain' | 'barrier' | 'barrier_loop' | 'guard' | 'roar' | 'haste' | 'spin' | 'cross' | 'cut' | 'slam' | 'parry' | 'riposte' | 'punch' | 'uppercut' | 'kick' | 'palm_hit' | 'focus' | 'arrowrain' | 'blink' | 'lullaby' | 'st_sleep' | 'st_freeze' | 'st_stun' | 'st_slow' | Own;
 type EmoteId = '!' | '?' | '...' | '♥' | '♪' | 'zzz' | '💧' | '💢' | '💡' | '★' | '$' | Own;
-type SoundId = 'select' | 'ok' | 'cancel' | 'swing' | 'hit' | 'hurt' | 'kill' | 'coin' | 'item' | 'heal' | 'level' | 'quest' | 'door' | 'chest' | 'fire' | 'ice' | 'thunder' | 'boom' | 'jump' | 'alert' | 'save' | 'warp' | 'step' | 'page' | 'drink' | 'rock' | 'buzz' | 'horn' | 'type' | 'notice' | 'rewind' | 'splash' | 'gust' | 'quake' | 'meteor' | 'zap' | 'dark' | 'blink' | 'guard' | 'power' | 'lull' | Own;
+type SoundId = 'select' | 'ok' | 'cancel' | 'swing' | 'flurry' | 'slam' | 'punch' | 'jabs' | 'palm' | 'arrows' | 'hit' | 'hurt' | 'kill' | 'coin' | 'item' | 'heal' | 'level' | 'quest' | 'door' | 'chest' | 'fire' | 'ice' | 'thunder' | 'boom' | 'jump' | 'alert' | 'save' | 'warp' | 'step' | 'page' | 'drink' | 'rock' | 'buzz' | 'horn' | 'type' | 'notice' | 'rewind' | 'splash' | 'gust' | 'quake' | 'meteor' | 'zap' | 'dark' | 'blink' | 'guard' | 'power' | 'lull' | Own;
 type MusicId = 'town' | 'town_night' | 'field' | 'forest' | 'cave' | 'dark' | 'snow' | 'desert' | 'castle' | 'home' | 'battle' | 'boss' | 'city' | 'sad' | 'victory' | 'festival' | 'mystery' | Own;
 /** Position in tiles from the top left: [x, y] */
 type Pos = [x: number, y: number] | number[];
@@ -216,6 +216,8 @@ interface System {
   hud?: { level?: boolean; mp?: boolean; gold?: boolean; quest?: boolean; extra?: ((g: Game) => any) | null };
   formula?: { damage?: (atk: number, def: number, o: any) => number; exp?: (lv: number) => number; levelUp?: (G: any, g: Game) => any };
   save?: { mode?: 'manual' | 'auto' | 'live' | 'none' | Own; slots?: number; auto?: boolean; every?: number; export?: boolean; store?: any; version?: number; [more: string]: any };
+  /** Swordplay needs a sword, archery a bow, martial arts empty hands */
+  needWeapon?: boolean;
   net?: { modes?: string[] | null; url?: string }; menu?: any[]; settings?: any[]; screens?: { [id: string]: (box: HTMLElement, g: Game) => any };
   /** Strength of the animation, 0 to 1.5 */
   motion?: number;
@@ -239,6 +241,7 @@ interface Story {
   skills?: { [id: string]: { name?: Words; mp?: number; pow?: number; desc?: Words; icon?: Icon;
     /** Seconds before it can be used again. Left out, it fits the effect. 0 for none */
     cool?: number;
+    kind?: 'magic' | 'sword' | 'fist' | 'bow' | 'aid' | Own;
     /** Seconds of chanting first. A hit breaks it */
     chant?: number; [part: string]: any } };
   music?: { [id: string]: any };

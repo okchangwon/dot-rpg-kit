@@ -183,20 +183,24 @@ hero: { items: { honey_tea: 1 } }                                // from the beg
 
 ## Skills
 
-There are 24 skills, each with its own picture, motion, effect and sound. Give them with `g.learn('meteor')`, `hero.skills` or a quest reward. The list is in `docs/IDS.md`.
+There are 34 skills in five kinds, each with its own picture, motion, effect and sound. Give them with `g.learn('meteor')`, `hero.skills` or a quest reward. The list is in `docs/IDS.md`.
 
 | Code | What it does |
 |---|---|
 | `fire` `lance` `leaf` | Fly ahead: one ball, a lance that goes through, five leaves in a fan |
-| `ice` `quake` `wind` `vortex` `holy` `spin` | All around the hero: freeze, dizzy, push away, pull in, strong light, a sword cut |
+| `ice` `quake` `wind` `vortex` `holy` | All around the hero: freeze, dizzy, push away, pull in, strong light |
 | `bolt` `chain` `drain` | Find enemies by themselves: the three nearest, one after another, one whose HP you take |
 | `meteor` `wave` `snow` `mist` | Cover ground: a falling rock, a wave ahead, a snowstorm and a poison cloud that stay |
-| `dash` `blink` | Move: run through and cut, or slip ahead unharmed |
-| `heal` `regen` `guard` `might` `haste` `lull` | Help: HP now, HP over time, a barrier, more power, speed, putting enemies to sleep. Heal, Spring Rain and Battle Cry also reach friends nearby |
+| `spin` `dash` `edge` `flurry` `slam` `parry` | Swordplay: cut all around, run through, a wave that flies and goes through, four quick cuts, leap in and slam, block a blow and strike back |
+| `jabs` `rise` `kick` `palm` `focus` | Martial arts: six punches, knock into the air, fly in and kick away, a ball of force, more attack without being pushed back |
+| `rain` | Archery: arrows pour down where the enemy stands |
+| `heal` `regen` `guard` `might` `haste` `lull` `blink` | Support: HP now, HP over time, a barrier, more power, speed, putting enemies to sleep, slipping ahead unharmed. Heal, Spring Rain and Battle Cry also reach friends nearby |
 
 A hero can learn any number of skills and carry up to four. A new one goes into an empty slot by itself. In the Skills tab the player picks a slot and taps a skill, and holding a skill button opens that tab. Keys `1` to `4` work too. Set the number with `system.skillSlots`.
 
 Two or three are enough for a short game. Give a new one after a hard moment, and put enemies right after it where it shines.
+
+Spells grow with magic. Swordplay, martial arts and archery grow with attack. Any hero can use any skill. To ask for the right weapon, set `system: { needWeapon: true }`: swordplay needs a sword, archery a bow, and martial arts empty hands. For a weapon of your own, write `arms: 'sword'`, `'bow'`, `'fist'` or `'staff'` on the item.
 
 Every skill cools down on its own, so you can freeze a crowd and then hit it with something else. Without `cool` the kit picks a time: as long as the effect is on screen, until a storm or a boost ends, twice as long as it stops an enemy, and longer for strong ones. `cool: 0` turns it off.
 
@@ -215,13 +219,16 @@ skills: {
 
 | Code | What it does |
 |---|---|
-| `shot` `count` `fan` `pierce` | Something that flies: `fireball` `icelance` `leafblade` or a monster's shot |
+| `shot` `count` `fan` `pierce` | Something that flies: `fireball` `icelance` `leafblade` `swordwave` `palm` or a monster's shot |
 | `area` `near` `chain` `aim` `line` | Around you, how many of the nearest, how many jumps, a circle on the enemy ahead, a line ahead |
 | `zone: { time, every }` `delay` | Stays and repeats, or lands a moment later |
 | `freeze` `stun` `sleep` `slow` `drain` | Seconds of each state. Shorter on bosses, and they don't sleep. `drain: 0.5` gives back half the damage |
+| `combo` `every` `reach` `wide` `last` | How many hits in a row on the enemy in front, seconds between them, how far it reaches, enemies beside it, the push of the last hit |
+| `leap` `high` `air` | Distance to jump at an enemy and how high, hitting everything within `area` on landing. `air`: seconds an enemy stays in the air |
+| `kind` | `magic` `sword` `fist` `bow` `aid`. Groups the Skills tab |
 | `dash` `blink` `phys` | Distance to move. `phys: true` uses attack instead of magic |
 | `cool` `chant` | Seconds until it can be used again, and seconds of chanting before it goes off. A hit breaks the chant, and no MP is spent |
-| `heal` `buff: { time, mul, add, regen, guard }` `party` | Help, and whether friends nearby get it too |
+| `heal` `buff: { time, mul, add, regen, guard, firm, counter }` `party` | Help, and whether friends nearby get it too |
 | `cast` `big` `hit` `link` `step` `sound` `shake` | Effects at the feet, in the middle, on each enemy, between two points, along a line, then sound and shaking |
 
 ## Shops, smithies and inns

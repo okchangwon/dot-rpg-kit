@@ -205,6 +205,8 @@ interface System {
   hud?: { level?: boolean; mp?: boolean; gold?: boolean; quest?: boolean; extra?: ((g: Game) => any) | null };
   formula?: { damage?: (atk: number, def: number, o: any) => number; exp?: (lv: number) => number; levelUp?: (G: any, g: Game) => any };
   save?: { mode?: 'manual' | 'auto' | 'live' | 'none' | Own; slots?: number; auto?: boolean; every?: number; export?: boolean; store?: any; version?: number; [more: string]: any };
+  /** Swordplay needs a sword, archery a bow, martial arts empty hands */
+  needWeapon?: boolean;
   net?: { modes?: string[] | null; url?: string }; menu?: any[]; settings?: any[]; screens?: { [id: string]: (box: HTMLElement, g: Game) => any };
   /** Strength of the animation, 0 to 1.5 */
   motion?: number;
@@ -228,6 +230,7 @@ interface Story {
   skills?: { [id: string]: { name?: Words; mp?: number; pow?: number; desc?: Words; icon?: Icon;
     /** Seconds before it can be used again. Left out, it fits the effect. 0 for none */
     cool?: number;
+    kind?: 'magic' | 'sword' | 'fist' | 'bow' | 'aid' | Own;
     /** Seconds of chanting first. A hit breaks it */
     chant?: number; [part: string]: any } };
   music?: { [id: string]: any };

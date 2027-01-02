@@ -24,6 +24,6 @@ erase tree4
 undo windmill
 test [True, '__test', True]
 back [False, 'village', 'edit']
-atlas ['chars 512x2560 31', 'monsters 640x3360 34', 'objects 512x2438 219', 'terrain 512x1152 60', 'items 512x64 98', 'effects 2640x2224 71', 'extra 512x14 19']
-all cards 532
+atlas ['chars 512x2560 31', 'monsters 640x3360 34', 'objects 512x2438 219', 'terrain 512x1152 60', 'items 512x64 98', 'effects 2640x2848 82', 'extra 512x14 19']
+all cards 543
 overflow True

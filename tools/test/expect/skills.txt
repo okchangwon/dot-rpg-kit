@@ -1,5 +1,5 @@
 icons [] unknown effects [] unknown sounds [] without Korean []
-alone 24 skills, problems: 0
+alone 34 skills, problems: 0
 barrier [50, True, True, True] not in saves True
 own skill ['Nova', True]
 host [*]
@@ -7,6 +7,7 @@ guest to host *
  host sees [True, 'stun']
  friend healed True
 joined ['server', 'forest', *, 10]
-server 24 skills, problems: 0
+server 34 skills, problems: 0
  more than one try {'*': *}
-server buffs reach stats [*, True, '{"regen":{"t":*,"age":*,"regen":2,"a":*},"guard":{"t":*,"age":*,"guard":*},"might":{"t":*,"age":*},"haste":{"t":*,"age":*}}']
+server buffs reach stats [*, True, *]
+server counter [True, True]

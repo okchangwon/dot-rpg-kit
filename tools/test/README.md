@@ -21,6 +21,7 @@ You need Python and Playwright (`pip install playwright pillow`, `playwright ins
 | `agents.py` | The game inside `AGENTS.md`, the starter game and the game checker itself, and whether `docs/IDS.md` is up to date |
 | `story_types.py` | `game/dot-rpg-kit.d.ts` matches the engine, the samples fit it, and misspelled names are caught |
 | `cooldown.py` | Cooldowns, skills in a row such as freezing and then striking, chants, and the buttons |
+| `fighter.py` | Swordplay, martial arts and archery: combos, leaps, lifting, countering, kinds and weapons |
 | `docs.py` | Whether the other code in the guide runs |
 | `save.py` | Slots, autosave, save codes, custom storage, the live room (simulated) |
 | `savemode.py` | The four ways of saving, forced live saving in co-op, failures and retries |
