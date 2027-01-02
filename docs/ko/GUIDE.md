@@ -587,7 +587,7 @@ system: {
 
 ## 어디서 돌릴지 정하기
 
-같은 이야기를 내 기기, 피클 미니앱, 뮤즈 스페이스, 아티팩트, 직접 운영하는 서버에 올릴 수 있습니다. 내려받은 묶음의 `platform.js`만 바꾸고 `python3 tools/pack.py pickle`처럼 묶으세요.
+같은 이야기를 내 기기, 피클 미니앱, 뮤즈 스페이스, 아티팩트, 직접 운영하는 서버에 올릴 수 있습니다. 내려받은 묶음의 `platform.js`만 바꾸고 `python3 tools/pack.py pickle`처럼 묶으세요. 묶은 파일에는 게임이 쓰는 것만 들어갑니다. 실행 중에 이름을 이어 붙여 만들고 어디에도 그대로 적지 않은 것이 있다면 이야기에 `keep: ['golem']`을 더하세요. Vite와 webpack은 `docs/ko/PLATFORM.md`에 있습니다.
 
 ```js
 // game/platform.js

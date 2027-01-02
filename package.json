@@ -1,0 +1,31 @@
+{
+  "name": "dot-rpg-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Make a pixel art RPG that runs in a browser",
+  "license": "MIT",
+  "repository": "github:okchangwon/dot-rpg-kit",
+  "exports": {
+    ".": {
+      "types": "./slim/index.d.ts",
+      "default": "./slim/index.mjs"
+    },
+    "./vite": "./slim/vite.mjs",
+    "./webpack": "./slim/webpack.mjs",
+    "./slim/kit.min.js": "./slim/kit.min.js"
+  },
+  "bin": {
+    "dot-rpg-kit": "slim/cli.mjs"
+  },
+  "files": [
+    "slim",
+    "game/dot-rpg-kit.d.ts"
+  ],
+  "scripts": {
+    "slim": "node tools/slim.mjs"
+  },
+  "devDependencies": {
+    "acorn": "^8.14.0",
+    "esbuild": "^0.25.0"
+  }
+}

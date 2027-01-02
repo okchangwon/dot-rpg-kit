@@ -1,9 +1,14 @@
 # 실행 환경 시험: 피클과 비슷한 제약, 내 백엔드 저장, 느린 통로로 협동, 서버 판정 통로(http), 중계 소켓 약속
-import t,json,threading,time,subprocess
+import t,json,os,shutil,threading,time,subprocess
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 R=t.ROOT;pack=lambda *a:subprocess.run(['python3',R+'/tools/pack.py',*a],check=True,capture_output=True)
-pack('pickle','story-sample.js');page=open(R+'/dist/pickle/index.html').read()
+def packed(name,old,new): # a platform file of one's own, packed the way a person would do it. Only what it uses is in the page
+    f=R+'/game/platform.zztest.js';s=open(R+f'/game/platform.{name}.js').read();assert old in s
+    try:open(f,'w').write(s.replace(old,new));pack('zztest','story-sample.js','--unchecked');return open(R+'/dist/zztest/index.html').read()
+    finally:os.remove(f);shutil.rmtree(R+'/dist/zztest',ignore_errors=True)
+pack('pickle','story-sample.js','--unchecked');page=open(R+'/dist/pickle/index.html').read()
+FULL=packed('pickle',"base: 'pickle',","base:'pickle',storage:P.store.http('/api/save'),user:async()=>({id:'u',name:'피클친구'}),multi:{friends:P.channel.http('/api/room',{every:400,rooms:true}),see:P.channel.http('/api/room',{every:700,coop:false,name:'구경'}),world:P.link.http('/api/link')},event:(n,d)=>{(window.__ev=window.__ev||[]).push(n)},")
 KV={};ROOM={};SES={};big=[0,0];calls=[0]
 CSP="default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self'"
 class H(BaseHTTPRequestHandler):
@@ -13,7 +18,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(s):
         if s.path.startswith('/api') or s.path=='/favicon.ico':s.send_response(404);s.end_headers();return
         h=page
-        if s.path.startswith('/full'):h=page.replace("base: 'pickle',","base:'pickle',storage:P.store.http('/api/save'),user:async()=>({id:'u',name:'피클친구'}),multi:{friends:P.channel.http('/api/room',{every:400,rooms:true}),see:P.channel.http('/api/room',{every:700,coop:false,name:'구경'}),world:P.link.http('/api/link')},event:(n,d)=>{(window.__ev=window.__ev||[]).push(n)},")
+        if s.path.startswith('/full'):h=FULL
         s.out(h.encode(),'text/html; charset=utf-8')
     def do_POST(s):
         n=int(s.headers['content-length']);big[0]=max(big[0],n);calls[0]+=1;b=json.loads(s.rfile.read(n));u=s.headers.get('X-User','?');r={}
@@ -67,7 +72,7 @@ with sync_playwright() as p:
 t.sheet(['pk0','pk1','pk2'],'pk.png')
 
 # Muse: a static page, then the same page with storage and co-op going through declared actions (functions, no URLs)
-pack('muse','story-sample.js');page=open(R+'/dist/muse/index.html').read()
+pack('muse','story-sample.js','--unchecked');page=open(R+'/dist/muse/index.html').read()
 ACT="""base: 'muse',storage:P.store.call(i=>act('save',i)),multi:{friends:P.channel.call(i=>act('room',i),{every:500})},"""
 def act(name,i,who):
     if name=='save':
@@ -85,6 +90,6 @@ with sync_playwright() as p:
     def op(h,who):
         c=b.new_context(locale='ko-KR',viewport={'width':390,'height':760});pg=c.new_page();pg.on('pageerror',lambda e:err.append(str(e)));pg.expose_function('act',lambda n,i:act(n,i,who));pg.route('**/*',lambda r:(req.append(r.request.url),r.fulfill(body=h,content_type='text/html; charset=utf-8')));pg.goto('http://muse.test/');pg.wait_for_timeout(1500);pg.evaluate(AUTO);pg.wait_for_timeout(9000+4500);return pg
     A=op(page,'a');print('muse page',A.evaluate("async()=>{KIT.g.state.gold=61;await KIT.SAVE.write(1,true);return [KIT.platform.name,KIT.ui.tabsOf().map(t=>t.id).join(),(await KIT.SAVE.read(1)).g.gold]}"),'requests',len(req));A.close()
-    h=page.replace("base: 'muse',",ACT);A,B=op(h,'a'),op(h,'b');print('muse actions save',A.evaluate("async()=>{KIT.g.state.gold=62;return KIT.SAVE.write(1,true)}"),'other person sees',B.evaluate("KIT.SAVE.read(1)"),len(act.db)>0)
+    h=packed('muse',"base: 'muse',",ACT);A,B=op(h,'a'),op(h,'b');print('muse actions save',A.evaluate("async()=>{KIT.g.state.gold=62;return KIT.SAVE.write(1,true)}"),'other person sees',B.evaluate("KIT.SAVE.read(1)"),len(act.db)>0)
     for x,n in((A,'가람'),(B,'나래')):x.evaluate("n=>KIT.NET.join('friends',n)",n)
     A.wait_for_timeout(3000);print('muse co-op',[x.evaluate("[...KIT.NET.peers.values()].map(p=>p.n).join()") for x in(A,B)],'requests',len(req),'errors',err);b.close()

@@ -21,6 +21,65 @@ python3 tools/pack.py server     # uses game/platform.server.js
 
 To add your own, create `game/platform.<name>.js` and run `python3 tools/pack.py <name>`.
 
+## Only what the game uses
+
+Everything in the kit is there while you make a game. The finished file leaves out monsters, items, skills, music, maps and features the game doesn't use. The starter game goes from 856 KB to 453 KB (279 to 174 KB gzipped), the sample story from 876 KB to 538 KB. You don't change anything in the story.
+
+| You have | Do this |
+|---|---|
+| Only a browser | Open `game/index.html`, or upload the `game` folder as it is. Nothing is left out, and it works the same |
+| Python | `python3 tools/pack.py local`. With [Playwright](https://playwright.dev/python/) it is as small as it gets. Without it, unused features go and all the art and sounds stay |
+| Vite | `npm i github:okchangwon/dot-rpg-kit`, then the plugin below |
+| webpack | The same install, then the loader below |
+
+**How it stays safe.** Names are found by reading the story, and a name can be hidden, as in `g.give(list[n])`. So the small game is tried before it is used: every conversation and event is played and every map is drawn, in the small game and in the whole one. What a scene asked for and didn't get is put back. If anything still differs, all the art and sounds stay and you are told why.
+
+Scenes that couldn't be tried are listed. If one of them uses something the story doesn't name, write it anywhere in the story:
+
+```js
+keep: ['golem', 'crown', 'boss'],
+```
+
+Change `platform.<name>.js` and pack again rather than editing the packed page: if nobody can play together with that file, the code for it is gone too.
+
+Options for `pack.py`: `--keep golem,crown` does the same, `--unchecked` skips the trial, `--whole` leaves everything in.
+
+### Vite and webpack
+
+The story is the same, except that it starts with `export default K => ({ … })` instead of `window.STORY = K => ({ … })`.
+
+```js
+// main.js
+import { boot } from 'dot-rpg-kit';
+import story from './story.js';
+boot(document.getElementById('game'), story);          // third, if needed: what you would write in window.PLATFORM
+```
+
+```js
+// vite.config.js
+import dotRpgKit from 'dot-rpg-kit/vite';
+export default { plugins: [dotRpgKit()] };
+```
+
+```js
+// webpack.config.js
+module: { rules: [{ test: /slim[\\/]kit\.min\.js$/, use: 'dot-rpg-kit/webpack' }] }
+```
+
+While developing, everything is there. A production build leaves out unused features, and after this command also the art and sounds:
+
+```
+npm i -D playwright && npx playwright install chromium
+npx dot-rpg-kit check "npm run build" dist     # the build command and its output folder
+npm run build
+```
+
+It writes `dot-rpg-kit.json`. Keep that file with your project. When the story changes, builds keep everything again until you run the command once more.
+
+- Options for both: `{ keep: ['golem'], story: 'src/story', unchecked: true }`. `story` is for files that aren't reached by ordinary imports, such as `import.meta.glob`
+- The game fills the page. To put it inside another page, use an iframe
+- It isn't on npm, so it installs from GitHub. Complete projects are in [examples/vite](https://github.com/okchangwon/dot-rpg-kit/tree/main/examples/vite) and [examples/webpack](https://github.com/okchangwon/dot-rpg-kit/tree/main/examples/webpack)
+
 ## The platform file
 
 ```js
