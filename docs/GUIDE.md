@@ -495,7 +495,7 @@ system: {
   shop:  { view: 'grid', sellRate: 0.4 },        // list or grid, sells back at 40% of the price
   theme: { skin: 'tome', hot: '#ffd766' },       // wood, parchment, stone, tome, plain
   text:  { bag: 'Pack', attack: 'Attack', gold: 'Coins' },
-  hud:   { quest: false, extra: g => ['Luck ' + g.stat('luck')] },
+  hud:   { face: false, quest: false, extra: g => ['Luck ' + g.stat('luck')] },
   formula: {
     damage: (atk, def, o) => Math.max(1, atk * 2 - def) * (o.crit ? 2 : 1),
     exp: lv => 20 * lv,
