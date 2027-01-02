@@ -5,6 +5,9 @@ const sysBase = () => ({
   slots: { weapon: 'Weapon', shield: 'Shield', head: 'Head', body: 'Body', acc: 'Accessory' },
   menu: ['bag', 'stat', 'skill', 'quest', 'save', 'net'],       // { id, name, draw(box, g) } 를 넣으면 새 탭. save, net, settings와 group: 'system'은 ≡ 메뉴로, 나머지는 가방 버튼으로 들어간다
   text: { bag: 'Bag', stat: 'Status', skill: 'Skills', quest: 'Quests', save: 'Save', net: 'Co-op', settings: 'Settings', hp: 'HP', mp: 'MP', gold: 'Gold', level: 'Lv', attack: 'Slash', talk: 'Talk', next: 'Next' },
+  attack: null,                                                  // 직업 없이 기본 공격 바꾸기: { shot: 'arrow', … } 53-job.js 참고
+  jobs: { wear: true, forget: true },                            // wear: 직업마다 장비를 가리는지, forget: 전직하면 앞 직업의 기술을 잊는지
+  needWeapon: false,                                             // true면 검술은 검, 활은 활, 무투는 빈손이어야 쓸 수 있다
   skillSlots: 4,                                                 // 공격 버튼 둘레의 기술 칸 1~4. 배우는 개수에는 제한이 없다
   bag: { view: 'grid', filter: true }, equip: { view: 'doll' }, shop: { view: 'list', sellRate: 0.5 }, // 상점: list|grid, 되파는 값의 비율
   hud: { level: true, mp: true, gold: true, quest: true, extra: null }, // extra: g => ['글자', …]

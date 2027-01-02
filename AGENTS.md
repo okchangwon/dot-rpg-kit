@@ -100,6 +100,14 @@ Only when the story asks for them: someone carried into another world, someone w
 
 Give two or three skills over the game, not all at the start, and pick ones that feel different: one that hits, one that moves or protects. Put enemies right after a new skill where it shines, such as a crowd after `chain` or a charging enemy after `blink`. Skills, and how to make your own, are in the guide.
 
+## Classes
+
+Only when the story wants them, such as a player who should choose who to be. `hero: { job: 'mage' }` starts as one, `await g.job()` lets the player choose, and `STORY.jobs` changes the four built-in ones or adds new ones.
+
+- **Choose early and say why it matters.** Put it after the first scene, and let at least two people say something different with `g.isJob('mage')`
+- Stats, growth, skills by level, gear limits and the basic attack are all yours to set. Start from a built-in class with `from` and change a few numbers
+- Put gear for every class in shops and chests, or only one class finds something to wear: a sword, a staff and a bow at each step. `check.py` guesses the balance from a hero without a class, so after changing numbers run `python3 tools/balance.py 40 jobs.json`
+
 ## A skeleton that works
 
 Four maps, one quest, a side secret, a boss, an ending. Copy the structure, not the story.

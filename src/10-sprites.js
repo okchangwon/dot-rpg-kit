@@ -543,7 +543,11 @@ const POSE = (() => {
     }
     return L;
   };
+  /* 공격: 지팡이를 낮췄다가 번쩍 들어 겨눈다. 맞음: 뒤로 젖힌다 */
   const mage = (dir, anim, f) => {
+    if (anim === 'attack' || anim === 'hit') { const hit = anim === 'hit', up = hit ? 0 : [2, -3, -3, -1][f], bob = hit ? 1 : [1, -1, -1, 0][f], sx = (dir === 'side' ? hit ? -1 : [-1, 1, 1, 0][f] : 0), L = mage(dir, 'idle', 0);
+      for (const q of L) { const n = q[0]; if (/^foot/.test(n)) continue; q[1] += /^(staff|grip)/.test(n) ? (dir === 'side' ? (hit ? -1 : [-2, 1, 1, 0][f]) : 0) : sx; q[2] += /^(staff|grip)/.test(n) ? up + (hit ? 1 : 0) : bob; if (dir !== 'side' && n === (dir === 'front' ? 'sleeve' : 'sleeveR') || n === 'sleeveSF') q[2] += hit ? 0 : Math.round(up / 2); }
+      return L; }
     const g = phase(anim, f), b = g.bob, br = g.br || 0, L = [], fl = g.flow;
     if (dir === 'front') {
       L.push(P('foot', g.st === 0 ? 7 : 8, 28 + (g.st === 2 ? 0 : 1)), P('foot', g.st === 2 ? 13 : 12, 28 + (g.st === 0 ? 0 : 1)));

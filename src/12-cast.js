@@ -438,5 +438,6 @@ function keysToCanvas(frames, rows, W, H, pal, flipRow) {
   return { c, sil: s, n, w: W, h: H, colors: [...new Set([...used].map(k => pal[k]))] };
 }
 const canFight = id => (CHARS[id].body || id) === 'hero' || id.startsWith('hero') || !!CHARS[id].from && canFight(CHARS[id].from);   // 색만 바꾼 인물은 본디 인물의 동작을 그대로 쓴다
-function buildSheet(id) { const n = canFight(id) ? 11 : 6, F = DIRS.map(d => COLS.slice(0, n).map(([a, f]) => composeKeys(POSE[id](d, a, f), PARTS[id], CHARS[id], CW, CH))); return Object.assign(keysToCanvas(F, 4, CW, CH, CHARS[id].pal, 3), { id }); }
+const holdsStaff = id => { let b = id; for (let i = 0; i < 6 && b !== 'mage'; i++) b = CHARS[b].from || CHARS[b].body || 'hero'; return b === 'mage'; };   // 지팡이를 든 몸
+function buildSheet(id) { const n = canFight(id) || holdsStaff(id) ? 11 : 6, F = DIRS.map(d => COLS.slice(0, n).map(([a, f]) => composeKeys(POSE[id](d, a, f), PARTS[id], CHARS[id], CW, CH))); return Object.assign(keysToCanvas(F, 4, CW, CH, CHARS[id].pal, 3), { id }); }
 const sheetCache = {}; const charSheet = id => sheetCache[id] || (sheetCache[id] = buildSheet(id));

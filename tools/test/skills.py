@@ -2,17 +2,17 @@ import t
 # 기술 전부를 혼자, 협동, 서버에서 써 보고 제 효과를 내는지 확인한다
 import subprocess,time,json,os,shutil
 from playwright.sync_api import sync_playwright
-HURT=set('fire lance ice snow bolt chain meteor quake leaf wind wave mist vortex drain holy spin dash'.split())
-ST={'lance':'slow','ice':'freeze','snow':'slow','quake':'stun','vortex':'slow','lull':'sleep'}
+HURT=set('fire lance ice snow bolt chain meteor quake leaf wind wave mist vortex drain holy spin dash edge flurry slam jabs rise kick palm rain pierce volley'.split())
+ST={'lance':'slow','ice':'freeze','snow':'slow','quake':'stun','vortex':'slow','lull':'sleep','slam':'stun','rise':'stun','kick':'stun'}
 def judge(where,R,quiet=False):
     bad=[]
     for k,r in R.items():
-        if (k in HURT)!=(r['dmg']>0):bad.append([k,'damage',r['dmg']])
+        if k!='parry' and (k in HURT)!=(r['dmg']>0):bad.append([k,'damage',r['dmg']])
         if k in ST and ST[k] not in r['st']:bad.append([k,'state',r['st']])
         if r['mp']<=0:bad.append([k,'mp',r['mp']])
         if k in('dash','blink') and r['dx']<50:bad.append([k,'moved',r['dx']])
         if k in('heal','regen','drain') and r['hp']<=0:bad.append([k,'heal',r['hp']])
-        if k in('regen','guard','might','haste') and k not in r['buff']:bad.append([k,'buff',r['buff']])
+        if k in('regen','guard','might','haste','focus') and k not in r['buff']:bad.append([k,'buff',r['buff']])
     if not quiet:print(where,len(R),'skills, problems:',bad or 0)
     return bad
 SRV=subprocess.Popen(['python3','-m','http.server','8124','--bind','127.0.0.1','-d',t.ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1);s=None
@@ -62,7 +62,10 @@ try:
             if not judge('',{k:R[k]},True):break
     judge('server',R);print(' more than one try',{k:n for k,n in tries.items() if n>1})
     if '-v' in os.sys.argv:print(json.dumps(R))
-    print('server buffs reach stats',pg.evaluate("()=>{const G=KIT.g.state;return [G.mp,G.hp>0,JSON.stringify(G.buff)]}"));b.close()
+    print('server buffs reach stats',pg.evaluate("()=>{const G=KIT.g.state;return [G.mp,G.hp>0,JSON.stringify(G.buff)]}"))
+    # 서버에서 받아치기: 몬스터가 먼저 때리게 두고 기다린다
+    print('server counter',pg.evaluate("""async()=>{const h=KIT.g.hero,G=KIT.g.state,zz=ms=>new Promise(r=>setTimeout(r,ms)),b=document.getElementById('skill'),key=(t,c)=>dispatchEvent(new KeyboardEvent(t,{key:c}));G.bar={on:['parry'],seen:[...G.skills]};for(let n=0;n<40;n++){const L=()=>KIT.actors().filter(a=>a.pup&&!a.dead),q=L().sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))[0];if(Math.hypot(q.x-h.x,q.y-h.y)>34){const c=Math.abs(q.x-h.x)>Math.abs(q.y-h.y)?(q.x>h.x?'ArrowRight':'ArrowLeft'):(q.y>h.y?'ArrowDown':'ArrowUp');key('keydown',c);await zz(250);key('keyup',c);continue}for(let i=0;i<300&&b.classList.contains('cool');i++)await zz(25);const s=()=>L().reduce((a,m)=>a+m.hp,0),h0=s(),l0=G.hp;dispatchEvent(new KeyboardEvent('keydown',{key:'1'}));dispatchEvent(new KeyboardEvent('keyup',{key:'1'}));for(let i=0;i<24;i++){await zz(50);if(s()<h0)return [true,G.hp>=l0]}}return 'never'}"""),flush=True)
+    b.close()
 finally:
     SRV.kill()
     if s:s.terminate()
