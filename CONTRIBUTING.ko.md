@@ -14,7 +14,7 @@
 6. `npm install`을 한 번 해 둡니다. 그다음부터 `build.py`가 완성본을 잘라 내는 작은 키트 `slim/`도 함께 만듭니다. 그전까지 `pack.py`는 아무것도 빼지 않습니다
 7. 만들어진 파일까지 함께 커밋합니다
 
-사용법은 `src/shell.html`에 영어(`d-en`)와 한국어(`d-ko`)로 한 벌씩 있습니다. README 그림은 `python3 tools/pack.py local story-sample.js` 뒤에 `python3 tools/shots.py en`과 `python3 tools/shots.py ko`로 다시 만듭니다. 맨 위 전투 장면은 `python3 tools/hero.py`로 따로 만듭니다.
+사용법은 `src/shell.html`에 영어(`d-en`)와 한국어(`d-ko`)로 한 벌씩 있습니다. README 그림은 `python3 tools/pack.py local story-sample.js --whole` 뒤에 `python3 tools/shots.py en`과 `python3 tools/shots.py ko`로 다시 만듭니다. 맨 위 전투 장면은 `python3 tools/hero.py`로 따로 만듭니다.
 
 공개 사이트는 `python3 tools/site.py`가 `site/`, `kit.html`(플레이그라운드), 두 데모 브랜치로 만듭니다. `main`이나 데모 브랜치에 푸시하면 GitHub가 올립니다.
 

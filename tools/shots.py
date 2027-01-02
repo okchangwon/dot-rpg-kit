@@ -1,4 +1,4 @@
-"""Makes the pictures in README: docs/images/*, except battle.gif, which tools/hero.py makes. First run python3 tools/pack.py local story-sample.js
+"""Makes the pictures in README: docs/images/*, except battle.gif, which tools/hero.py makes. First run python3 tools/pack.py local story-sample.js --whole
 Usage: python3 tools/shots.py [en|ko]. Korean pictures go to docs/images/ko, without the ones that have no text"""
 import os, io, sys
 from PIL import Image
@@ -28,7 +28,7 @@ with sync_playwright() as p:
     # modern scenes
     b = p.chromium.launch(); pg = b.new_context(locale=LOC, viewport={'width': W, 'height': H}, device_scale_factor=2, has_touch=True).new_page(); pg.goto('file://' + R + '/dist/local/index.html'); w = pg.wait_for_timeout; w(2500); md = []
     pg.evaluate("()=>{const K=KIT,r=K.autoMap('room',0,0,1),a=K.autoMap('street',0,0,1),z=K.autoMap('street',0,0,2,{era:'past'}),t=f=>({talk:f});K.start({id:'shot',title:'t',languages:['en','ko'],start:{map:'room',at:[7.4,6.6],hour:21.5},hero:{sprite:'hoodie',name:{en:'Jiho',ko:'지호'},hp:30},maps:{room:{name:' ',layout:r},now:{name:' ',layout:a,npcs:[{id:'a',sprite:'clerk',at:[17.4,12.5],...t(g=>0)},{id:'b',sprite:'uniform_f',at:[12.6,12.8],...t(g=>0)},{id:'c',sprite:'office_worker',at:[19,20.8],...t(g=>0)}]},past:{name:' ',layout:z}}})}"); w(2500); md.append(png(pg))
-    pg.evaluate("()=>{KIT.g.warp('now',[15,12.7],'down')}"); w(3200); md.append(png(pg)); pg.evaluate("()=>{KIT.g.cross('circle')}"); w(1150); md.append(png(pg)); w(3500); pg.evaluate("()=>{KIT.g.warp('past',[15,12.7],'down')}"); w(3200); md.append(png(pg)); KO or row(md, 'modern.png', 760, 16); b.close()
+    pg.evaluate("()=>KIT.g.warp('now',[15,12.7],'down')"); w(3200); md.append(png(pg)); pg.evaluate("()=>{KIT.g.cross('circle')}"); w(1150); md.append(png(pg)); w(3500); pg.evaluate("()=>KIT.g.warp('past',[15,12.7],'down')"); w(3200); md.append(png(pg)); KO or row(md, 'modern.png', 760, 16); b.close()
     # tools
     b = p.chromium.launch(); pg = b.new_context(locale=LOC, viewport={'width': W, 'height': H}, device_scale_factor=2, has_touch=True).new_page(); pg.goto('file://' + R + '/kit.html'); w = pg.wait_for_timeout; w(2500); pg.evaluate("()=>{ui.abort();ev.busy=0;setTab('edit')}"); w(600); tl = [png(pg)]
     pg.evaluate("setTab('design')"); w(600); tl.append(png(pg)); pg.evaluate("()=>{setTab('lib');lib.cat='monsters';drawLib()}"); w(900); tl.append(png(pg)); pg.evaluate("()=>{lib.cat='objects';drawLib()}"); w(900); tl.append(png(pg)); row(tl, 'tools.png', 760, 16); b.close()

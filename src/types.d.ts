@@ -228,7 +228,7 @@ interface System {
   theme?: { skin?: 'wood' | 'parchment' | 'stone' | 'tome' | 'plain' | Own; [color: string]: any };
   text?: { [word: string]: Words };
   bag?: { view?: 'grid' | 'list' | Own; filter?: boolean }; equip?: { view?: 'doll' | 'list' | Own }; shop?: { view?: 'grid' | 'list' | Own; sellRate?: number };
-  hud?: { face?: boolean; level?: boolean; mp?: boolean; gold?: boolean; quest?: boolean; extra?: ((g: Game) => any) | null };
+  hud?: { face?: boolean; level?: boolean; mp?: boolean; gold?: boolean; /** 1.2M instead of 1234567 */ short?: boolean; quest?: boolean; extra?: ((g: Game) => any) | null };
   formula?: { damage?: (atk: number, def: number, o: any) => number; exp?: (lv: number) => number; levelUp?: (G: any, g: Game) => any };
   save?: { mode?: 'manual' | 'auto' | 'live' | 'none' | Own; slots?: number; auto?: boolean; every?: number; export?: boolean; store?: any; version?: number; [more: string]: any };
   /** Swordplay needs a sword, archery a bow, martial arts empty hands */

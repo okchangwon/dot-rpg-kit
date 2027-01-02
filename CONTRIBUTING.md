@@ -14,7 +14,7 @@ Bug reports, new assets and documentation fixes are all welcome.
 6. Run `npm install` once. From then on `build.py` also makes `slim/`, the small kit that packed games are cut from. Without it, `pack.py` leaves everything in
 7. Commit the generated files too
 
-After changing the art, run `python3 tools/assets.py` to refresh `assets/`. The guide lives in `src/shell.html`, once in English (`d-en`) and once in Korean (`d-ko`). To remake the README pictures, run `python3 tools/pack.py local story-sample.js` and then `python3 tools/shots.py en` and `python3 tools/shots.py ko`. The battle clip at the top is made by `python3 tools/hero.py` on its own.
+After changing the art, run `python3 tools/assets.py` to refresh `assets/`. The guide lives in `src/shell.html`, once in English (`d-en`) and once in Korean (`d-ko`). To remake the README pictures, run `python3 tools/pack.py local story-sample.js --whole` and then `python3 tools/shots.py en` and `python3 tools/shots.py ko`. The battle clip at the top is made by `python3 tools/hero.py` on its own.
 
 The public site is made by `python3 tools/site.py` from `site/`, `kit.html` (the playground) and the two demo branches. GitHub puts it up when `main` or a demo branch is pushed.
 
