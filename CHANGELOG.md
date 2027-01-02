@@ -7,6 +7,7 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 ## Unreleased (pickle-demo)
 
 - Skill effects have depth. Magic circles lie on the ground, and spikes, pillars and wind go behind or in front of the hero, monsters, trees and houses, depending on where they stand. They used to be drawn on top of everything
+- The whirlwind opens into a round mouth, and light pillars, lightning, meteors and fire fade out at the top. They used to end in a straight line
 - Party members who follow and fight (`g.party`), human-shaped enemies (`K.defMon`), objective marks and an off-screen arrow (`mark`), `mapDef.tick`, `g.run`
 - `g.battle` options `spare`, `until`, `start`, `tick`, and `guard` on a monster. Battles always start on ground the hero can reach
 - Quests with `main: true` stay in the tracker. Interior light `dim`
