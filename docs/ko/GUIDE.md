@@ -336,6 +336,8 @@ quests: {
   wolves: {
     name: '밤의 울음소리',
     steps: ['숲의 늑대 3마리 쓰러뜨리기', '이삭에게 알려 주기'],
+    from: 'isak',               // 부탁하는 사람. 머리 위에 !가, 알리러 갈 때가 되면 ?가 뜬다
+    to: ['forest', 'isak'],     // 단계마다 갈 곳. 화살표가 그쪽을 가리킨다
     kill: { wolf: 3 },          // 쓰러뜨릴 몬스터. 게임을 시작한 때부터 센다
     // need: { jelly: 2 },      // 가져올 아이템. 완료할 때 가져간다
     reward: { gold: 120, exp: 40, items: { potion: 2 } }
@@ -365,6 +367,18 @@ onKill: (g, type) => {
   if (type === 'wolf' && g.quest('wolves') === 1 && g.kills('wolf') >= 3) g.quest('wolves', 2);
 }
 ```
+
+**길 안내.** `2/3` 같은 진행 개수는 `need`와 `kill`을 보고 저절로 나옵니다. 나머지는 적었을 때만 나타납니다.
+
+- `from`: 부탁하는 사람. 나중에야 부탁한다면 `when: g => g.quest('first') === 99`처럼 때를 적습니다
+
+- `to`: 인물, 이벤트, 상자, 맵의 id. 여러 맵에 같은 id가 있으면 `'cave:lever'`, 자리를 바로 적으려면 `{ map: 'cave', at: [9, 4] }`. 스스로 찾게 할 단계는 `null`로 둡니다. 다른 맵이면 화살표가 출구를 가리킵니다. 출구가 아니라 이벤트로 넘어가는 곳이면 그 이벤트에 `to: 'cave'`를 적으세요
+
+- `back`: 부탁한 사람과 알릴 사람이 다를 때, 알릴 사람
+
+- `main: true`는 다른 퀘스트보다 먼저 보여 주고, `secret: true`는 보상을 숨깁니다
+
+퀘스트가 둘 이상이면 플레이어가 퀘스트 탭에서 따라갈 것을 고릅니다. 덜 친절하게 하려면 `system.quest`를 바꾸세요. `{ guide: 'lost', lost: 45 }`는 45초 동안 진전이 없을 때만 화살표를 보여 주고, `guide: 'off'`는 아예 끕니다. `marks`, `count`, `rewards`도 `false`로 끌 수 있습니다.
 
 ## 이벤트 만들기
 
@@ -524,6 +538,7 @@ system: {
   theme: { skin: 'tome', hot: '#ffd766' },       // wood, parchment, stone, tome, plain
   text:  { bag: '소지품', attack: '공격', gold: '코인' },
   hud:   { face: false, quest: false, extra: g => ['행운 ' + g.stat('luck')] },
+  quest: { guide: 'lost', marks: false },        // 화살표: always, lost, off. count와 rewards도 있다
   formula: {
     damage: (atk, def, o) => Math.max(1, atk * 2 - def) * (o.crit ? 2 : 1),
     exp: lv => 20 * lv,

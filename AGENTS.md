@@ -34,6 +34,7 @@ If you can't run Python or a browser, open `game/index.html#check` where you can
 - Give events with `once: true` an `id`. Give the game its own `id`, and don't change it later, or saves are lost
 - Each talking person needs a line for before, during and after the quests that touch them
 - Start a quest with `g.quest('id', 1)`, finish it with `await g.questDone('id')`. It returns false until `need` and `kill` are met, and it gives the reward itself, so don't give it twice
+- Show the way: `from: 'isak'` on a quest puts a ! over who asks and a ? when it is time to tell them, and `to: ['forest', 'isak']` points an arrow at each step. Write `null` for a step worth working out alone, and `to: 'cave'` on an event that leads to another map
 - Remember things with `g.set('name')`, and read them with `g.flag('name')`
 - Use one language with plain strings: `languages: ['en']`, `['ko']`, `['ja']` or `['zh']` (Simplified Chinese). Menus, items and monsters follow. Only when they want several, write `{ en, ja }` everywhere
 - Never leave the player stuck: anything needed to go on must still be obtainable after a mistake or a defeat
@@ -126,8 +127,8 @@ window.STORY = K => {
     hero: { sprite: 'ranger', name: 'Mira', hp: 36, mp: 12, atk: 4, items: { sword_wood: 1, potion: 2 }, equip: { weapon: 'sword_wood' }, skills: ['wind'] },
     items: { well_stone: { name: 'Humming Stone', icon: ['gem', 'blue'], kind: 'key', price: 0, desc: 'It hums the tune the well used to sing' } },
     quests: {
-      well: { name: 'The Quiet Well', steps: ['Ask Dawn why the well went quiet', 'Follow the humming through the forest', 'Bring the stone back to Dawn'], need: { well_stone: 1 }, reward: { gold: 100, exp: 40 } },
-      cap: { name: 'Soup for One', steps: ['Bring Isak 2 cap shrooms'], need: { mushroom: 2 }, reward: { items: { sword: 1 } } }
+      well: { from: 'priest', to: ['priest', 'cave', 'priest'], name: 'The Quiet Well', steps: ['Ask Dawn why the well went quiet', 'Follow the humming through the forest', 'Bring the stone back to Dawn'], need: { well_stone: 1 }, reward: { gold: 100, exp: 40 } },
+      cap: { from: 'isak', to: 'wood', name: 'Soup for One', steps: ['Bring Isak 2 cap shrooms'], need: { mushroom: 2 }, reward: { items: { sword: 1 } } }
     },
     onStart: async g => {                                                       // the hook, under 20 seconds
       await g.fade(true);                                                       // prologue on a black screen

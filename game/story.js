@@ -20,7 +20,7 @@ window.STORY = K => {
       await g.title({ en: 'My First Game', ko: '나의 첫 게임' });
     },
     quests: {
-      first: { name: { en: 'A first favor', ko: '첫 부탁' }, steps: { en: ['Collect 2 slime jellies, then go back to Isak'], ko: ['슬라임 젤리 2개를 모아 이삭에게 돌아가기'] }, need: { jelly: 2 }, reward: { gold: 50, exp: 15 } }
+      first: { from: 'isak', name: { en: 'A first favor', ko: '첫 부탁' }, steps: { en: ['Collect 2 slime jellies, then go back to Isak'], ko: ['슬라임 젤리 2개를 모아 이삭에게 돌아가기'] }, need: { jelly: 2 }, reward: { gold: 50, exp: 15 } }
     },
     maps: {
       home: {

@@ -206,7 +206,17 @@ interface MadeLayout extends Layout {
   /** Rooms: bed, desk, keeper, counter and so on */
   places: { [name: string]: any };
 }
-interface Quest { name: Words; steps: WordList; need?: { [item: string]: number }; kill?: { [monster: string]: number }; reward?: Reward; [more: string]: any }
+/** A person, an event, a chest or a map by id, 'map:id' when two share a name, or a spot on a map */
+type Goal = string | { map: string; at?: Pos; npc?: string; event?: string } | null;
+interface Quest { name: Words; steps: WordList;
+  /** Who asks for it: a ! over their head until it starts. when says from what time */
+  from?: Goal; when?: When;
+  /** Where to go, one for each step, or one for all of them. An arrow points there */
+  to?: Goal | Goal[];
+  /** Who to tell once everything is done: a ? over their head. Left out, it is from */
+  back?: Goal;
+  /** Shown before other quests */ main?: boolean; /** Keeps the reward a surprise */ secret?: boolean;
+  need?: { [item: string]: number }; kill?: { [monster: string]: number }; reward?: Reward; [more: string]: any }
 interface Item extends StatBonus {
   name: Words; icon?: Icon; kind?: 'use' | 'equip' | 'etc' | 'key' | Own; slot?: string; price?: number; desc?: Words;
   /** Kind of weapon, for classes and needWeapon */
@@ -237,6 +247,7 @@ interface System {
   attack?: Attack;
   jobs?: { /** false: anyone can wear anything */ wear?: boolean; /** false: a new class keeps the old skills */ forget?: boolean };
   slots?: { [id: string]: Words }; stats?: { [id: string]: { name?: Words; base?: number; grow?: number; hide?: boolean; unit?: string } | null };
+  quest?: { /** lost: only after nothing has changed for a while */ guide?: 'always' | 'lost' | 'off'; lost?: number; marks?: boolean; count?: boolean; rewards?: boolean };
   theme?: { skin?: 'wood' | 'parchment' | 'stone' | 'tome' | 'plain' | Own; [color: string]: any };
   text?: { [word: string]: Words };
   bag?: { view?: 'grid' | 'list' | Own; filter?: boolean }; equip?: { view?: 'doll' | 'list' | Own }; shop?: { view?: 'grid' | 'list' | Own; sellRate?: number };

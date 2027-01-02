@@ -25,6 +25,7 @@ You need Python and Playwright (`pip install playwright pillow`, `playwright ins
 | `cooldown.py` | Cooldowns, skills in a row such as freezing and then striking, chants, and the buttons |
 | `fighter.py` | Swordplay, martial arts and archery: combos, leaps, lifting, countering, kinds and weapons |
 | `docs.py` | Whether the other code in the guide runs |
+| `quest.py` | Progress counts, who gets a ! or ?, where the arrow points across maps, following a quest, rewards, turning parts off |
 | `save.py` | Slots, autosave, save codes, custom storage, the live room (simulated) |
 | `savemode.py` | The four ways of saving, forced live saving in co-op, failures and retries |
 | `coop.py` | Three tabs hunting together and handing over the host |

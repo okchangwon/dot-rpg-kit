@@ -11,6 +11,7 @@ const sysBase = () => ({
   skillSlots: 4,                                                 // 공격 버튼 둘레의 기술 칸 1~4. 배우는 개수에는 제한이 없다
   bag: { view: 'grid', filter: true }, equip: { view: 'doll' }, shop: { view: 'list', sellRate: 0.5 }, // 상점: list|grid, 되파는 값의 비율
   hud: { face: true, level: true, mp: true, gold: true, short: true, quest: true, extra: null }, // extra: g => ['글자', …]
+  quest: { guide: 'always', lost: 45, marks: true, count: true, rewards: true },  // 55-quest.js. guide: 'always' | 'lost'(lost초 동안 그대로일 때만) | 'off'
   theme: { panel: '#1b3b41', deep: '#0f262c', bg: '#12292f', ink: '#fff3d8', dim: '#b5cdc6', hot: '#ff8f66', on: '#2b1a26', hp: '#e0503a', mp: '#4fa3d8', radius: 14, frame: 'line', skin: 'wood', image: null },
   formula: { damage: null, exp: null, levelUp: null },          // damage(atk, def, {crit, skill}) / exp(lv) / levelUp(G, g)
   settings: ['lang', 'sound', 'graphics', 'motion'],              // 플레이어 설정에 보일 것. { id, name, draw(box, g) } 를 넣으면 새 항목
