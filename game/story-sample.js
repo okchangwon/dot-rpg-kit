@@ -19,8 +19,8 @@ window.STORY = K => {
 
     /* Quests: steps are the hints shown at each stage, need is handed over at the end, reward is what you get */
     quests: {
-      soup: { name: _('Bori\'s mushroom soup', '보리의 버섯 수프'), steps: [_('Gather 3 cap shrooms in the forest down the road', '남쪽 길 끝의 숲에서 갓버섯 3개를 모으자'), _('Bring the mushrooms to Bori', '보리에게 버섯을 가져다주자')], need: { mushroom: 3 }, reward: { gold: 60, exp: 20, items: { sword: 1, soup: 2 } } },
-      bell: { name: _('The missing bell', '사라진 종소리'), steps: [_('Find the key to the iron gate at the end of the forest', '숲 끝의 쇠창살 문을 열 열쇠를 찾자'), _('Search the depths of the cave', '동굴 깊은 곳을 살펴보자'), _('Return the bell to Elder Hanul', '촌장 한울에게 종을 돌려주자')], need: { bell: 1 }, reward: { gold: 150, exp: 60, items: { ring: 1 } } }
+      soup: { from: 'bori', to: 'forest', name: _('Bori\'s mushroom soup', '보리의 버섯 수프'), steps: [_('Gather 3 cap shrooms in the forest down the road', '남쪽 길 끝의 숲에서 갓버섯 3개를 모으자'), _('Bring the mushrooms to Bori', '보리에게 버섯을 가져다주자')], need: { mushroom: 3 }, reward: { gold: 60, exp: 20, items: { sword: 1, soup: 2 } } },
+      bell: { main: true, from: 'elder', to: ['forest', 'cave', 'elder'], name: _('The missing bell', '사라진 종소리'), steps: [_('Find the key to the iron gate at the end of the forest', '숲 끝의 쇠창살 문을 열 열쇠를 찾자'), _('Search the depths of the cave', '동굴 깊은 곳을 살펴보자'), _('Return the bell to Elder Hanul', '촌장 한울에게 종을 돌려주자')], need: { bell: 1 }, reward: { gold: 150, exp: 60, items: { ring: 1 } } }
     },
 
     /* Rewards given during the story (g.grant), and what a game server checks. A single-player game only needs grants */
@@ -102,7 +102,7 @@ window.STORY = K => {
         monsters: [{ type: 'mush', at: forest.spots[0], count: 2, range: 4 }, { type: 'mush', at: forest.spots[3], count: 2, range: 4 }, { type: 'slime', at: forest.spots[1], count: 2, range: 5 }, { type: 'slime', at: forest.spots[5], count: 2 }, { type: 'bat', at: forest.spots[6] }, { type: 'boar', at: forest.spots[4] }],
         chests: [{ id: 'key', at: forest.spots[2], item: 'key_iron', obj: 'chest_blue' }, { id: 'pot', at: forest.spots[4], item: 'potion', count: 2 }],
         exits: [{ rect: [forest.exit[0] - 2.5, 0, 5, 1], to: 'road', at: road.gates.south.at, face: 'up' }],
-        events: [{ obj: 'gate', at: [forest.entry[0], 35], label: _('Gate', '문'), run: async (g, obj) => { if (!g.has('key_iron')) return g.say(null, _('It\'s locked tight. You need an iron key.', '굳게 잠겨 있다. 철 열쇠가 있어야 한다.')); if (!g.flag('gate')) { g.set('gate'); g.objSwap(obj, 'gate_open'); g.sound('door'); await g.say(null, _('Click. The gate opened.', '철컥, 문이 열렸다.')); if (g.quest('bell') === 1) g.quest('bell', 2); } await g.warp('cave', cave.entry, 'up'); } }]
+        events: [{ id: 'gate', to: 'cave', obj: 'gate', at: [forest.entry[0], 35], label: _('Gate', '문'), run: async (g, obj) => { if (!g.has('key_iron')) return g.say(null, _('It\'s locked tight. You need an iron key.', '굳게 잠겨 있다. 철 열쇠가 있어야 한다.')); if (!g.flag('gate')) { g.set('gate'); g.objSwap(obj, 'gate_open'); g.sound('door'); await g.say(null, _('Click. The gate opened.', '철컥, 문이 열렸다.')); if (g.quest('bell') === 1) g.quest('bell', 2); } await g.warp('cave', cave.entry, 'up'); } }]
       },
       cave: {
         name: _('Echo Cave', '메아리 동굴'), layout: cave,

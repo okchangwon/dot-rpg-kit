@@ -333,6 +333,8 @@ quests: {
   wolves: {
     name: 'Howls at Night',
     steps: ['Defeat 3 wolves in the forest', 'Tell Isak the good news'],
+    from: 'isak',               // who asks: a ! over their head, and a ? when it is time to tell them
+    to: ['forest', 'isak'],     // where to go, one for each step: an arrow points there
     kill: { wolf: 3 },          // monsters to defeat, counted from the start of the game
     // need: { jelly: 2 },      // items to bring. They are taken when the quest is finished
     reward: { gold: 120, exp: 40, items: { potion: 2 } }
@@ -362,6 +364,20 @@ onKill: (g, type) => {
   if (type === 'wolf' && g.quest('wolves') === 1 && g.kills('wolf') >= 3) g.quest('wolves', 2);
 }
 ```
+
+**Showing the way.** Progress such as `2/3` comes from `need` and `kill` by itself. The rest appears only when you write it:
+
+- `from`: who asks. Add `when: g => g.quest('first') === 99` if they only ask later
+
+- `to`: a person, an event, a chest or a map by its id, `'cave:lever'` when two maps use the same id, or `{ map: 'cave', at: [9, 4] }`. When it depends, write a function: `g => g.flag('key') ? 'gate' : 'forest'`. Write `null` for a step the player should work out alone. On another map the arrow points to the exit. If the way there is an event and not an exit, write `to: 'cave'` on that event
+
+- `back`: who to tell at the end, if it isn't the one who asked
+
+- `main: true`: the quest the story can't go on without. It is gold, comes first in the tab and is followed by itself. Every other quest becomes a side quest in blue, and taking one doesn't move the arrow. Without any `main`, quests look alike and the newest is followed
+
+- `secret: true` keeps the reward hidden
+
+With two or more quests, the player picks the one to follow in the Quests tab. To show less, change `system.quest`: `{ guide: 'lost', lost: 45 }` brings the arrow out only after 45 seconds without progress, `guide: 'off'` never, and `marks`, `count` and `rewards` can be `false`.
 
 ## Making events
 
@@ -496,6 +512,7 @@ system: {
   theme: { skin: 'tome', hot: '#ffd766' },       // wood, parchment, stone, tome, plain
   text:  { bag: 'Pack', attack: 'Attack', gold: 'Coins' },
   hud:   { face: false, quest: false, extra: g => ['Luck ' + g.stat('luck')] },
+  quest: { guide: 'lost', marks: false },        // arrow: always, lost or off. Also count and rewards
   formula: {
     damage: (atk, def, o) => Math.max(1, atk * 2 - def) * (o.crit ? 2 : 1),
     exp: lv => 20 * lv,

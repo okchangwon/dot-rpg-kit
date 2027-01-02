@@ -1548,10 +1548,13 @@ window.STORY = K => {
       blade_rod: { name: '용사의 은지팡이', icon: ['scepter', 'white', 'blue'], kind: 'equip', slot: 'weapon', atk: 3, mat: 6, def: 2, arms: 'staff', price: 0, desc: '손잡이에 12년 전 날짜가 있다' }
     },
     quests: {
-      soup: { name: '버섯 세 개만 (12년 지남)', steps: ['버섯 3개 모으기: 마을 왼쪽 숲', '여관의 여울에게 버섯 가져다주기'], need: { mushroom: 3 }, reward: { exp: 25, items: { lid: 1 } } },
-      sword: { name: '맡긴 무기 찾아가기 (12년 지남)', steps: ['강철광석 구하기: 마을 오른쪽 폐광', '대장간의 강철에게 광석 가져다주기'], need: { ore: 1 }, reward: { exp: 25 } },
-      letter: { name: '해 지기 전에 전할 편지 (12년 지남)', steps: ['다리 건너 도윤에게 편지 전하기'], need: { letter: 1 }, reward: { exp: 30, gold: 60 } },
-      main: { name: '마왕을 쓰러뜨리고 집에 가기', steps: ['발밑의 이불 줍기', '여울(왼쪽 위 여관)과 강철(오른쪽 위 대장간 안) 만나기', '버섯 3개(왼쪽 숲)와 광석(오른쪽 폐광) 구해 주기', '광장의 모래에게 가기', '위쪽 다리로: 은호 만나고 편지 전하기', '다리 건너 도윤에게', '마왕을 쓰러뜨리기: 회랑 끝 계단', '마왕이 하려던 말 듣기: 다리 건너 옆문', '수정을 들 사람 모으기: 여울, 강철, 다리의 은호', '광장의 수정 앞 모래에게 말 걸기', '저장이 끝날 때까지 버티기', '수정에 손 대기'], reward: { exp: 50 } }
+      soup: { main: true, from: 'inn:yeo', when: g => !!g.flag('met'), to: 'wood', name: '버섯 세 개만 (12년 지남)', steps: ['버섯 3개 모으기: 마을 왼쪽 숲', '여관의 여울에게 버섯 가져다주기'], need: { mushroom: 3 }, reward: { exp: 25, items: { lid: 1 } } },
+      sword: { main: true, from: 'smith:kang', when: g => !!g.flag('met'), to: 'mine:ore', name: '맡긴 무기 찾아가기 (12년 지남)', steps: ['강철광석 구하기: 마을 오른쪽 폐광', '대장간의 강철에게 광석 가져다주기'], need: { ore: 1 }, reward: { exp: 25 } },
+      letter: { main: true, back: 'bridge:do', to: 'bridge:do', name: '해 지기 전에 전할 편지 (12년 지남)', steps: ['다리 건너 도윤에게 편지 전하기'], need: { letter: 1 }, reward: { exp: 30, gold: 60 } },
+      main: {
+        main: true, to: ['village:quilt', g => !g.flag('yeo1') ? 'inn:yeo' : 'smith:kang', g => g.quest('soup') !== 99 ? g.has('mushroom', 3) ? 'inn:yeo' : 'wood' : g.has('ore') ? 'smith:kang' : 'mine:ore', 'village:mo',
+          g => g.flag('eun1') ? 'bridge:do' : 'bridge:eun', 'bridge:do', 'throne:boss', 'throne:teatime', g => !g.flag('p_yeo') ? 'inn:yeo' : !g.flag('p_kang') ? 'smith:kang' : !g.flag('p_eun') ? 'bridge:eun' : 'village:stone5', 'village:mo', null, 'throne:crystal'],
+        name: '마왕을 쓰러뜨리고 집에 가기', steps: ['발밑의 이불 줍기', '여울(왼쪽 위 여관)과 강철(오른쪽 위 대장간 안) 만나기', '버섯 3개(왼쪽 숲)와 광석(오른쪽 폐광) 구해 주기', '광장의 모래에게 가기', '위쪽 다리로: 은호 만나고 편지 전하기', '다리 건너 도윤에게', '마왕을 쓰러뜨리기: 회랑 끝 계단', '마왕이 하려던 말 듣기: 다리 건너 옆문', '수정을 들 사람 모으기: 여울, 강철, 다리의 은호', '광장의 수정 앞 모래에게 말 걸기', '저장이 끝날 때까지 버티기', '수정에 손 대기'], reward: { exp: 50 } }
     },
     system: {
       text: { quest: '할 일', attack: '베기' }, net: { modes: [] }, menu: ['bag', 'stat', 'skill', 'quest', 'save'],
