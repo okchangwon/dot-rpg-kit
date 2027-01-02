@@ -100,6 +100,7 @@ function weatherFx(g, w, n) {
   g.globalAlpha = 1;
 }
 function overlay(g) { // 숫자, 감정 표시, 체력 막대: 언제나 선명하게
+  if (chantOn && hero && !hero.hidden) { const x = Math.round(hero.x) - cam.x, y = Math.round(hero.y) - cam.y - hero.sheet.h - 2; g.fillStyle = '#1c1430'; g.fillRect(x - 11, y, 22, 4); g.fillStyle = '#9fd8ff'; g.fillRect(x - 10, y + 1, Math.round(20 * (1 - Math.max(0, chantOn.t) / chantOn.len)), 2); }
   for (const a of actors) { if (a.hidden) continue; const x = Math.round(a.x) - cam.x, y = Math.round(a.y) - cam.y - a.sheet.h; if (a.emoT > 0) g.drawImage(emoCanvas(a.emo), x - 8, y - 13 + (a.id === 'kid' ? 8 : 0) - Math.max(0, Math.round((a.emoT - a.emoD + 0.15) * 20))); if (a.kind === 2 && a.hp < a.max && !a.boss) { g.fillStyle = '#1c1430'; g.fillRect(x - 9, y + 4, 18, 4); g.fillStyle = '#e0503a'; g.fillRect(x - 8, y + 5, Math.max(1, Math.round(16 * a.hp / a.max)), 2); } }
   for (const f of nums) if (f.on) { const y = Math.round(f.y - cam.y - Math.sin(Math.min(1, f.t * 2.4) * 1.57) * 13), k = f.big ? (f.t < 0.05 ? 3 : 2) : f.t < 0.06 ? 2 : 1, x0 = Math.round(f.x - cam.x - f.s.length * 2 * k); for (let i = 0; i < f.s.length; i++) { const d = f.s[i] === '+' ? 10 : +f.s[i]; g.drawImage(f.c, d * 6, 0, 6, 8, x0 + i * 4 * k, y - 4 * (k - 1), 6 * k, 8 * k); } }
   if (ev.fade > 0) { g.globalAlpha = ev.fade; g.fillStyle = ev.fadeCol; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } if (ev.cross) ev.cross(g);
