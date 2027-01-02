@@ -6,6 +6,7 @@ To move a game to a newer version, replace `game/dot-rpg-kit.js` and `game/index
 
 ## Unreleased (pickle-demo)
 
+- The top of the game screen is out of its boxes: the hero's face in a round medal, HP and MP as gauges that run out of it, round buttons that match the ones below, and outlined text for gold and the quest. It follows the window skin. `system.hud.face: false` takes the face away. A million gold or more is shown as 1.2M (`system.hud.short: false` for every digit), and the status screen has the exact amount
 - Packed games hold only what they use. `tools/pack.py` leaves out the art, monsters, items, skills, music, maps and features a story doesn't need, after playing every scene and drawing every map to make sure nothing changed. The starter game goes from 856 KB to 453 KB. `keep: ['name']` in the story keeps something, `--whole` turns it off. When you move a game to this version, bring `slim/` and `tools/` along
 - The kit works with Vite and webpack: `import { boot } from 'dot-rpg-kit'`, one line of configuration, and `npx dot-rpg-kit check` to try the small game. Examples are in `examples/vite` and `examples/webpack`
 - Classes: Swordsman, Mage, Archer and Cleric, each with its own stats, growth, skills by level, gear and basic attack. `hero: { job: 'mage' }` starts as one and `await g.job()` lets the player choose. They are defaults: change any part in `STORY.jobs`, add your own or leave them out. Games without classes play as before
